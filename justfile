@@ -51,7 +51,7 @@ typecheck files="":
 
 
 # Run all the tests.
-test flags="--cov-report term-missing --cov=normal_form --workers auto":
+test flags="--cov-report term-missing --cov=normal_form -n auto":
     # Helpful command for debugging: just test "-x --ff -v -s --pdb"
     poetry run pytest {{ flags }}
     # Consider running "just typecheck" for statically checking types.

@@ -36,7 +36,7 @@ wheel = ">=0.38.1"
 flake8 = ">=5.0.4,<8.0.0"
 pytest = ">=7.1.2,<10.0.0"
 pytest-coverage = "^0.0"
-pytest-parallel = "^0.1.1"
+pytest-xdist = "^3.6"
 safety = "^2.1.1"
 hypothesis = {extras = ["cli"], version = "^6.54.4"}
 mypy = ">=0.971,<1.12"
