@@ -202,7 +202,6 @@ def cnf_minisat_satcheck(cnf_instance: Cnf) -> bool:
                                  input=cnf_dimacs,
                                  text=True,
                                  capture_output=True,
-                                 shell=True,
                                  check=False).stdout
     assert output, "Empty output. Check if minisat is installed on your system."
     result: str = output.split()[-1]
