@@ -5,9 +5,12 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from normal_form.cnf import Clause, Cnf, clause, cnf, lit
-from normal_form.cnf_simplify import (differing_lits,
-                                      equivalent_smaller_clause, reduce_cnf,
-                                      subclause_reduction)
+from normal_form.cnf_simplify import (
+    differing_lits,
+    equivalent_smaller_clause,
+    reduce_cnf,
+    subclause_reduction,
+)
 from normal_form.sat import cnf_pysat_satcheck
 
 
@@ -38,7 +41,7 @@ def test_subclause_reduction() -> None:
 
 
 @given(st.from_type(Cnf))
-def test_subclause_reduction_results_in_equisatisfiable_clauses(
-        cnf_instance: Cnf) -> None:
-    assert cnf_pysat_satcheck(cnf_instance) \
-        == cnf_pysat_satcheck(subclause_reduction(cnf_instance))
+def test_subclause_reduction_results_in_equisatisfiable_clauses(cnf_instance: Cnf) -> None:
+    assert cnf_pysat_satcheck(cnf_instance) == cnf_pysat_satcheck(
+        subclause_reduction(cnf_instance)
+    )

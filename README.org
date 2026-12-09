@@ -88,8 +88,10 @@ with the following principles in mind --
 - Use lazy evaluation strategy whenever possible (using the [[https://docs.python.org/3/library/itertools.html][itertools]]
   library).
 
-- Add type hints wherever possible (checked using the [[https://mypy.readthedocs.io/en/stable/][mypy]] static
+- Add type hints wherever possible (checked using the [[https://docs.astral.sh/ty/][ty]] static
   type-checker).
+
+- Lint and format code with [[https://docs.astral.sh/ruff/][ruff]].
 
 - Add unit-tests for each function (checked using the [[https://docs.pytest.org/en/latest/][pytest]]
   framework). Further, add property-based testing wherever possible

@@ -7,8 +7,8 @@ from normal_form.sxpr import AtomicSxpr, SatSxpr, Sxpr
 
 
 def test_Sxpr() -> None:
-    assert Sxpr(lambda x, y: x+y, (1, 2, 3, 4), 0).reduce() == 10
-    assert Sxpr(lambda x, y: x+y, (1, 2, 3, 4), 100).reduce() == 110
+    assert Sxpr(lambda x, y: x + y, (1, 2, 3, 4), 0).reduce() == 10
+    assert Sxpr(lambda x, y: x + y, (1, 2, 3, 4), 100).reduce() == 110
     assert Sxpr(lambda x, b: x**2 if b else x, (True, True, False, True), 2).reduce() == 256
 
 

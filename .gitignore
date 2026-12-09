@@ -2,3 +2,5 @@
 .hypothesis*
 docs/
 site/
+.venv/
+__pycache__/

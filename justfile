@@ -12,54 +12,48 @@ set shell := ["bash", "-uc"]
 list:
     @just --list
 
-# Check version of python.
+# Check that uv is installed and the lockfile is up to date.
 check-py:
-    # Check poetry installation and pyproject.toml is healthy.
-    poetry check
-    # Print environment being used by poetry.
-    poetry env info
-    # Make sure you are using Python >= 3.10
+    uv --version
+    uv lock --check
+    uv run python --version
 
-# Install all pip requirements for "normal_form" project.
+# Install the project and all dev dependencies into .venv.
 install:
-    python3 -m pip install --upgrade pip
-    poetry install
+    uv sync
     # Consider running "just test" for testing the project.
 
-# Update dependendencies (for package devs only).
+# Update dependencies (for package devs only).
 update:
-    poetry update
-    poetry run safety check
+    uv lock --upgrade
+    uv sync
 
-# Lint and check the codebase for style.
+# Lint and check formatting with ruff.
 lint:
-    poetry run autoflake --in-place --recursive --expand-star-imports --remove-all-unused-imports normal_form/*
-    poetry run isort normal_form/
-    # stop the build if there are Python syntax errors or undefined names
-    poetry run flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
-    # exit-zero treats all errors as warnings. The GitHub editor is 127 chars wide
-    poetry run flake8 . --count --exit-zero --max-complexity=10 --max-line-length=95 --statistics
-    -poetry run pylint -vvv normal_form/
-    -poetry run pycodestyle --max-line-length=95 normal_form/
-    -poetry run pydocstyle normal_form/
+    uv run ruff check .
+    uv run ruff format --check .
 
-# Typecheck the code using mypy.
+# Auto-fix lint issues and reformat the code with ruff.
+fmt:
+    uv run ruff check --fix .
+    uv run ruff format .
+
+# Typecheck the code using ty.
 typecheck files="":
-    poetry run python -m mypy {{ files }}
-    # poetry run nbqa mypy benchmarking/
+    uv run ty check {{ files }}
     # Consider running "just lint" for linting the code.
 
 
 # Run all the tests.
 test flags="--cov-report term-missing --cov=normal_form -n auto":
     # Helpful command for debugging: just test "-x --ff -v -s --pdb"
-    poetry run pytest {{ flags }}
+    uv run pytest {{ flags }}
     # Consider running "just typecheck" for statically checking types.
 
 # Run the "if __name__ == "__main__" block of all the scripts.
 mains:
-    poetry run python -m normal_form.cnf
-    poetry run python -m normal_form.sat
+    uv run python -m normal_form.cnf
+    uv run python -m normal_form.sat
 
 # Remove cache files.
 clean:
@@ -92,13 +86,13 @@ org2py:
 docs:
     org-weave -E emacs README.org > README.md
     just _write_md
-    -poetry run mkdocs serve
+    -uv run mkdocs serve
 
 # Create website docs and push to github-pages.
 publish:
     # Run `just docs` if you need to debug this command.
     just _write_md
-    poetry run mkdocs gh-deploy --force
+    uv run mkdocs gh-deploy --force
 
 # Write the markdown files.
 _write_md:
@@ -117,21 +111,19 @@ pypi type="patch":
     # Check if pyroject.toml has already been modified.
     git diff --exit-code pyproject.toml && exit
     # Bump package version in pyproject.toml.
-    poetry version {{ type }}
-    # Commit the pyproject.toml file.
-    git add pyproject.toml
+    uv version --bump {{ type }}
+    # Commit the pyproject.toml and uv.lock files.
+    git add pyproject.toml uv.lock
     git commit -m "bump package version"
     # Create lightweight git tag.
-    git tag `poetry version --short`
-    git push origin `poetry version --short`
-    # Publish to PyPI.
-    @poetry publish \
-    --username={{ env_var("PYPI_USERNAME") }} \
-    --password={{ env_var("PYPI_PASSWORD") }} \
-    --build --verbose
+    git tag `uv version --short`
+    git push origin `uv version --short`
+    # Build and publish to PyPI (reads UV_PUBLISH_TOKEN).
+    uv build
+    uv publish
 
 export_md:
 	emacsclient -e ''
 
 _badges:
-	poetry run python -m make_badges
+	uv run python -m make_badges

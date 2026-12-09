@@ -9,8 +9,17 @@ import functools as ft
 import itertools as it
 from collections.abc import Callable, Iterator
 from enum import Enum
-from typing import (Any, Final, Generator, Iterable, Mapping, NewType,
-                    TypeAlias, final, overload)
+from typing import (
+    Any,
+    Final,
+    Generator,
+    Iterable,
+    Mapping,
+    NewType,
+    TypeAlias,
+    final,
+    overload,
+)
 
 import more_itertools as mit
 from attrs import define
@@ -57,9 +66,11 @@ class Lit:  # pylint: disable=too-few-public-methods
 
 class Clause(frozenset[Lit]):  # pylint: disable=too-few-public-methods
     """`Clause` is a subclass of `frozenset[Lit]`."""
+
     def __repr__(self) -> str:
-        sorted_lit_values: Generator[str, None, None] = (str(lit.value)
-                                                         for lit in sorted(self))
+        sorted_lit_values: Generator[str, None, None] = (
+            str(lit.value) for lit in sorted(self)
+        )
         return f"Clause({{{', '.join(sorted_lit_values)}}})"
 
 
@@ -176,10 +187,8 @@ def neg(literal: Lit) -> Lit:
 
     """
     match literal.value:
-        case Bool.TRUE:
-            return lit(Bool.FALSE)
-        case Bool.FALSE:
-            return lit(Bool.TRUE)
+        case Bool():
+            return lit(Bool.FALSE if literal.value is Bool.TRUE else Bool.TRUE)
         case int():
             return lit(-literal.value)
         case _ as unreachable:  # pragma: nocover
@@ -240,7 +249,8 @@ def tautologically_reduce_clause(clause_instance: Clause) -> Clause:
         return FALSE_CLAUSE
     if lit(Bool.FALSE) in clause_instance:
         clause_instance = clause(
-            [literal for literal in clause_instance if literal != lit(Bool.FALSE)])
+            [literal for literal in clause_instance if literal != lit(Bool.FALSE)]
+        )
     if not set(map(neg, clause_instance)).isdisjoint(clause_instance):
         return TRUE_CLAUSE
     return clause(clause_instance)
@@ -288,16 +298,14 @@ def tautologically_reduce_cnf(cnf_instance: Cnf) -> Cnf:
 
 
 @overload
-def tauto_reduce(clause_instance: Clause) -> Clause:
-    ...  # pragma: nocover
+def tauto_reduce(clause_instance: Clause, /) -> Clause: ...  # pragma: nocover
 
 
 @overload
-def tauto_reduce(cnf_instance: Cnf) -> Cnf:
-    ...  # pragma: nocover
+def tauto_reduce(cnf_instance: Cnf, /) -> Cnf: ...  # pragma: nocover
 
 
-def tauto_reduce(arg):  # type: ignore[no-untyped-def]
+def tauto_reduce(arg: Clause | Cnf, /) -> Clause | Cnf:
     match arg:
         case Clause():
             return tautologically_reduce_clause(arg)
@@ -309,9 +317,7 @@ def tauto_reduce(arg):  # type: ignore[no-untyped-def]
 
 # Functions for Assignment
 # ========================
-def assign_variable_in_lit(
-    literal: Lit, variable_instance: Variable, boolean: Bool
-) -> Lit:
+def assign_variable_in_lit(literal: Lit, variable_instance: Variable, boolean: Bool) -> Lit:
     """Assign Bool value to a Variable if present in Lit.
 
     Replace all instances of ``variable_instance`` and its negation with ``boolean`` and its
@@ -327,7 +333,7 @@ def assign_variable_in_lit(
     """
     if literal.value == variable_instance:
         return lit(boolean)
-    if literal.value == - variable_instance:
+    if literal.value == -variable_instance:
         return neg(lit(boolean))
     return literal
 
@@ -417,8 +423,9 @@ def assign(cnf_instance: Cnf, assignment: Assignment) -> Cnf:
 
 
 def int_repr(cnf_instance: Cnf) -> tuple[tuple[int | Bool, ...], ...]:
-    return tuple(tuple(literal.value for literal in clause_instance)
-                 for clause_instance in cnf_instance)
+    return tuple(
+        tuple(literal.value for literal in clause_instance) for clause_instance in cnf_instance
+    )
 
 
 if __name__ == "__main__":  # pragma: no cover

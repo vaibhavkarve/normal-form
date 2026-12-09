@@ -7,6 +7,7 @@ algorithm. But for our simple use-case, this might be over-engineered.
 Instead we implement our own functions for making this simplification.
 
 """
+
 import itertools as it
 
 from normal_form import cnf
