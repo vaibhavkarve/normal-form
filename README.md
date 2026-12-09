@@ -1,21 +1,21 @@
 **A Python package for working with Conjunctive Normal Form (CNFs) and Boolean Satisfiability (SAT)**
 
 <a href="https://img.shields.io/github/license/vaibhavkarve/normal-form?style=flat-square"> <img src="https://img.shields.io/github/license/vaibhavkarve/normal-form?style=flat-square" alt="License"> </a>
-<a href="https://img.shields.io/badge/Python-v3.10-blue?style=flat-square"> <img src="https://img.shields.io/badge/Python-v3.10-blue?style=flat-square" alt="Python:v3.10"> </a>
+<a href="https://img.shields.io/badge/Python-v3.11+-blue?style=flat-square"> <img src="https://img.shields.io/badge/Python-v3.11+-blue?style=flat-square" alt="Python:v3.11+"> </a>
 
 This Python package is brought to you by [Vaibhav Karve](https://vaibhavkarve.github.io) and [Anil N. Hirani](https://faculty.math.illinois.edu/~hirani/), Department of Mathematics, University of Illinois at Urbana-Champaign.
 
 `normal-form` recognizes variables, literals, clauses, and CNFs. The package implements an interface to easily construct CNFs and SAT-check them via third-part libraries [MINISAT](http://minisat.se/) and [PySAT](https://pysathq.github.io/).
 
-This package is written in Python v3.10, and is publicly available under the [GNU-GPL-v3.0 license](https://github.com/vaibhavkarve/normal-form/blob/main/LICENSE). It is set to be released on the [Python Packaging Index](https://pypi.org/) as an open-source scientific package written in the literate programming style. We specifically chose to write this package as a literate program, despite the verbosity of this style, with the goal to create reproducible computational research.
+This package is written in Python v3.11, and is publicly available under the [GNU-GPL-v3.0 license](https://github.com/vaibhavkarve/normal-form/blob/main/LICENSE). It is set to be released on the [Python Packaging Index](https://pypi.org/) as an open-source scientific package written in the literate programming style. We specifically chose to write this package as a literate program, despite the verbosity of this style, with the goal to create reproducible computational research.
 
 
 # Installation and usage
 
 To get started on using this package,
 
-1.  Istall Python 3.10 or higher.
-2.  `python3.10 -m pip install normal-form`
+1.  Istall Python 3.11 or higher.
+2.  `python3 -m pip install normal-form`
 3.  Use it in a python script (or interactive REPL) as &#x2013;
     
     ```python

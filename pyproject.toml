@@ -5,14 +5,17 @@ description = "A Python package for working with Conjunctive Normal Form (CNFs) 
 authors = [{ name = "Vaibhav Karve", email = "vkarve@protonmail.com" }]
 readme = "README.md"
 license = "GPL-3.0-or-later"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 keywords = ["cnf", "typed", "logic", "python3", "sat-solver", "sat", "clause"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Intended Audience :: Science/Research",
   "Natural Language :: English",
   "Operating System :: OS Independent",
-  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
   "Topic :: Scientific/Engineering :: Mathematics",
   "Typing :: Typed",
 ]
@@ -67,7 +70,7 @@ omit = ["normal_form/tests/*.py"]
 
 [tool.ruff]
 line-length = 95
-target-version = "py310"
+target-version = "py311"
 extend-exclude = ["stubs"]
 
 [tool.ruff.format]
@@ -77,7 +80,7 @@ quote-style = "preserve"
 select = ["E", "F", "W", "I"]
 
 [tool.ty.environment]
-python-version = "3.10"
+python-version = "3.11"
 extra-paths = ["stubs"]
 
 [tool.ty.src]
