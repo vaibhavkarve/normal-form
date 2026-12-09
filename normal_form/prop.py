@@ -28,7 +28,7 @@ def clause_and_clause(clause1: Clause, clause2: Clause) -> Cnf:
 
 def cnf_and_literal(cnf1: Cnf, literal: Lit) -> Cnf:
     """Conjuncton of a Cnf and a literal."""
-    return cnf(cnf1 | {(literal, )})
+    return cnf(cnf1 | {(literal,)})
 
 
 def cnf_and_clause(cnf1: Cnf, clause_: Clause) -> Cnf:
@@ -111,8 +111,7 @@ if __name__ == '__main__':  # pragma: no cover
     logger.info('>>> cnf_or_cnf(cnf([[1, 2], [3, 4]]), cnf([[-1, 5], [6]]))')
     logger.info(cnf_or_cnf(cnf([[1, 2], [3, 4]]), cnf([[-1, 5], [6]])))
     logger.info('>>> tauto_reduce(_)')
-    logger.info(tauto_reduce(cnf_or_cnf(cnf([[1, 2], [3, 4]]),
-                                        cnf([[-1, 5], [6]]))))
+    logger.info(tauto_reduce(cnf_or_cnf(cnf([[1, 2], [3, 4]]), cnf([[-1, 5], [6]]))))
     logger.info('\n')
     logger.info('Negation of a Cnf:')
     logger.info('>>> neg_cnf(cnf([[1, -2], [2, -3]]))')

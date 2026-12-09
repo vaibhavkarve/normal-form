@@ -3,6 +3,7 @@
 
 s-expressions are inspired from Lisp.
 """
+
 # Imports from standard library.
 import functools as ft
 from dataclasses import dataclass
@@ -45,28 +46,31 @@ class SatSxpr(Sxpr[Src, bool]):  # pylint: disable=too-few-public-methods
     Returns:
        Computes `init` value based on `op`. Then calls the `__init__` method of `Sxpr`.
     """
+
     def __init__(self, op: Callable[[bool, Src], bool], terms: Tuple[Src, ...]):
         init: bool
-        if op.__name__ in ('sat_and', 'and_'):
+        op_name: str = getattr(op, '__name__', '')
+        if op_name in ('sat_and', 'and_'):
             init = True
-        elif op.__name__ in ('sat_or', 'or_'):
+        elif op_name in ('sat_or', 'or_'):
             init = False
         else:
-            raise ValueError(f'Unknown operation {op.__name__ = } encountered')
+            raise ValueError(f'Unknown operation {op_name = } encountered')
         super().__init__(op, terms, init)
 
     def __repr__(self) -> str:  # pragma: no cover
         """Use for pretty-printing an S-expression."""
-        if self.op.__name__ in ('sat_and', 'and'):
+        op_name: str = getattr(self.op, '__name__', '')
+        if op_name in ('sat_and', 'and'):
             symb: str = ' ∧ '
             color: str = Fore.RED
-        elif self.op.__name__ in ('sat_or', 'or'):
+        elif op_name in ('sat_or', 'or'):
             symb = ' ∨ '
             color = Fore.GREEN
         else:
             symb = ' ? '
             color = ''
-            logger.warning(f'Unknown operation {self.op.__name__ = } encountered')
+            logger.warning(f'Unknown operation {op_name = } encountered')
 
         reset: str = Style.RESET_ALL
         colored_symbol: str = color + symb + reset

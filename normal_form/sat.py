@@ -21,6 +21,7 @@ This module implements three different sat-solvers:
 
 TODO: Add a function for equisatisfiability of Cnfs
 """
+
 # Imports from standard library
 import itertools as it
 import subprocess
@@ -32,9 +33,23 @@ from loguru import logger
 from pysat.solvers import Minisat22  # type: ignore[import]
 
 # Imports from local modules.
-from normal_form.cnf import (FALSE_CNF, TRUE_CNF, Assignment, Bool, Cnf, Lit,
-                             Variable, absolute_value, assign, cnf, int_repr,
-                             lit, lits, tauto_reduce, variable)
+from normal_form.cnf import (
+    FALSE_CNF,
+    TRUE_CNF,
+    Assignment,
+    Bool,
+    Cnf,
+    Lit,
+    Variable,
+    absolute_value,
+    assign,
+    cnf,
+    int_repr,
+    lit,
+    lits,
+    tauto_reduce,
+    variable,
+)
 
 # Functions for Checking Satisfiability of Cnfs
 # =============================================
@@ -146,7 +161,8 @@ def cnf_pysat_satcheck(cnf_instance: Cnf) -> bool:
         cnf_reduced: Cnf = tauto_reduce(cnf_instance)
         if cnf_reduced == cnf_instance:
             raise RuntimeError(
-                "Irreducible Cnf not getting solved by Minisat22") from exc  # pragma: nocover
+                "Irreducible Cnf not getting solved by Minisat22"
+            ) from exc  # pragma: nocover
         return cnf_pysat_satcheck(cnf_instance=cnf_reduced)
 
 
@@ -177,8 +193,7 @@ def cnf_to_dimacs(cnf_instance: Cnf) -> str:
     clause_strs = map(lambda clause: map(str, clause), int_repr(cnf_reduced))
 
     clause_strs_with_tails: map[str]
-    clause_strs_with_tails = map(lambda clause_str: ' '.join(clause_str) + ' 0',
-                                 clause_strs)
+    clause_strs_with_tails = map(lambda clause_str: ' '.join(clause_str) + ' 0', clause_strs)
 
     return '\n'.join(clause_strs_with_tails)
 
@@ -198,18 +213,20 @@ def cnf_minisat_satcheck(cnf_instance: Cnf) -> bool:
     cnf_dimacs: str
     cnf_dimacs = cnf_to_dimacs(cnf_instance)
 
-    output: str = subprocess.run(['minisat', '-rnd-init', '-verb=0'],
-                                 input=cnf_dimacs,
-                                 text=True,
-                                 capture_output=True,
-                                 check=False).stdout
+    output: str = subprocess.run(
+        ['minisat', '-rnd-init', '-verb=0'],
+        input=cnf_dimacs,
+        text=True,
+        capture_output=True,
+        check=False,
+    ).stdout
     assert output, "Empty output. Check if minisat is installed on your system."
     result: str = output.split()[-1]
     if result == 'SATISFIABLE':
         return True
     if result == 'UNSATISFIABLE':
         return False
-    raise RuntimeError('Unexpected output from minisat.', output)   # pragma: no cover
+    raise RuntimeError('Unexpected output from minisat.', output)  # pragma: no cover
 
 
 if __name__ == '__main__':  # pragma: no cover

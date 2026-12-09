@@ -4,8 +4,12 @@
 import pytest
 
 from normal_form.cnf import Bool, cnf
-from normal_form.sat import (cnf_bruteforce_satcheck, cnf_minisat_satcheck,
-                             cnf_pysat_satcheck, generate_assignments)
+from normal_form.sat import (
+    cnf_bruteforce_satcheck,
+    cnf_minisat_satcheck,
+    cnf_pysat_satcheck,
+    generate_assignments,
+)
 
 
 def test_generate_assignments() -> None:

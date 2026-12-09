@@ -1,105 +1,94 @@
-[tool.poetry]
+[project]
 name = "normal-form"
 version = "0.1.7"
 description = "A Python package for working with Conjunctive Normal Form (CNFs) and Boolean Satisfiability"
-authors = ["Vaibhav Karve <vkarve@protonmail.com>"]
-readme="README.md"
+authors = [{ name = "Vaibhav Karve", email = "vkarve@protonmail.com" }]
+readme = "README.md"
 license = "GPL-3.0-or-later"
+requires-python = ">=3.10"
 keywords = ["cnf", "typed", "logic", "python3", "sat-solver", "sat", "clause"]
-homepage = "https://vaibhavkarve.github.io/normal-form/"
-repository = "https://github.com/vaibhavkarve/normal-form"
-documentation = "https://vaibhavkarve.github.io/normal-form/"
-classifiers=[
-	'Development Status :: 4 - Beta',
-  'Intended Audience :: Science/Research',
-  'Natural Language :: English',
-  'Operating System :: OS Independent',
-  'Programming Language :: Python :: 3.10',
-  'Topic :: Scientific/Engineering :: Mathematics',
-  'Typing :: Typed'
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "Natural Language :: English",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3.10",
+  "Topic :: Scientific/Engineering :: Mathematics",
+  "Typing :: Typed",
 ]
-packages = [
-    { include = "normal_form" },
+dependencies = [
+  "attrs>=22.1",
+  "colorama>=0.4.5,<0.5",
+  "loguru>=0.6,<0.8",
+  "more-itertools>=8.14,<11.0",
+  "python-sat[aiger,pblib]>=0.1.7,<1.9.0",
+  "tqdm>=4.64.0,<5",
+  "typing-extensions>=4.3.0,<5",
 ]
 
-[tool.poetry.dependencies]
-python = "^3.10"
-more-itertools = ">=8.14,<11.0"
-loguru = ">=0.6,<0.8"
-typing-extensions = "^4.3.0"
-python-sat = {extras = ["pblib", "aiger"], version = ">=0.1.7,<1.9.0"}
-tqdm = "^4.64.0"
-colorama = "^0.4.5"
-wheel = ">=0.38.1"
+[project.urls]
+Homepage = "https://vaibhavkarve.github.io/normal-form/"
+Repository = "https://github.com/vaibhavkarve/normal-form"
+Documentation = "https://vaibhavkarve.github.io/normal-form/"
 
-[tool.poetry.group.dev.dependencies]
-flake8 = ">=5.0.4,<8.0.0"
-pytest = ">=7.1.2,<10.0.0"
-pytest-coverage = "^0.0"
-pytest-xdist = "^3.6"
-safety = "^2.1.1"
-hypothesis = {extras = ["cli"], version = "^6.54.4"}
-mypy = ">=0.971,<1.12"
-autoflake = "^1.4"
-isort = "^5.10.1"
-pylint = ">=4.0.9,<5.0.0"
-mkdocs-material = ">=8.4.1,<10.0.0"
-mkdocstrings = {extras = ["python"], version = ">=0.19,<0.23"}
-mkdocs-git-revision-date-localized-plugin = "^1.1.0"
-types-colorama = "^0.4.15"
-more-itertools = ">=8.14,<11.0"
-anybadge = "^1.14.0"
-types-setuptools = ">=65.3,<85.0"
-types-backports = "^0.1.3"
-types-pytz = "^2022.2.1.0"
+[dependency-groups]
+dev = [
+  "anybadge>=1.14.0,<2",
+  "hypothesis[cli]>=6.54.4,<7",
+  "pytest>=7.1.2,<10.0.0",
+  "pytest-cov",
+  "pytest-xdist>=3.6,<4",
+  "ruff",
+  "ty",
+  "types-colorama>=0.4.15",
+]
+docs = [
+  "mkdocs-git-revision-date-localized-plugin>=1.1.0,<2",
+  "mkdocs-material>=8.4.1,<10.0.0",
+  "mkdocstrings[python]>=0.19,<0.23",
+]
+
+[tool.uv]
+default-groups = ["dev", "docs"]
 
 [build-system]
-requires = ["poetry-core>=1.2.0"]
-build-backend = "poetry.core.masonry.api"
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["normal_form"]
 
 [tool.pytest.ini_options]
 testpaths = ["normal_form/tests"]
 norecursedirs = []
 
-
-[tool.mypy]
-mypy_path = "stubs/"
-python_version = "3.10"
-warn_return_any = true
-warn_unused_configs = true
-warn_unreachable = true
-strict = true
-disallow_untyped_defs = true
-disallow_any_unimported = true
-show_error_codes = true
-files = [
-    "normal_form/",
-]
-warn_incomplete_stub = true
-
-
-[tool.pyright]
-include = ["normal_form", "tests", "benchmarking", "stubs"]
-exclude = [
-  "sio2",
-  "**/__pycache__",
-  "sphinx_docs",
-  "literate_docs",
-]
-ignore = []
-defineConstant = { DEBUG = true }
-stubPath = "stubs"
-reportMissingImports = true
-reportMissingTypeStubs = false
-pythonVersion = "3.10"
-venvPath="~/.cache/pypoetry/virtualenvs/"
-
-[tool.pylint]
-py-version = "3.10"
-disable = [
-  "unsubscriptable-object",
-  "invalid-name",
-]
-
 [tool.coverage.run]
 omit = ["normal_form/tests/*.py"]
+
+[tool.ruff]
+line-length = 95
+target-version = "py310"
+extend-exclude = ["stubs"]
+
+[tool.ruff.format]
+quote-style = "preserve"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+
+[tool.ty.environment]
+python-version = "3.10"
+extra-paths = ["stubs"]
+
+[tool.ty.src]
+include = ["normal_form"]
+
+# Tests deliberately pass ill-typed values to check runtime validation, and
+# hypothesis' `from_type` stubs reject NewTypes and unions.
+[[tool.ty.overrides]]
+include = ["normal_form/tests/**"]
+
+[tool.ty.overrides.rules]
+invalid-argument-type = "ignore"
+unsupported-operator = "ignore"
+redundant-condition = "ignore"

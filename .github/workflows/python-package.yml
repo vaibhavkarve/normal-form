@@ -1,6 +1,5 @@
-# This workflow will install Python dependencies, run tests and lint
-# with a variety of Python versions. For more information see:
-# https://help.github.com/actions/language-and-framework-guides/using-python-with-github-actions
+# Install dependencies with uv, then lint (ruff), type-check (ty) and test
+# (pytest) the package.
 
 name: normal-form
 
@@ -21,35 +20,35 @@ jobs:
       matrix:
         python-version: ["3.10"]
 
+    env:
+      UV_PYTHON: ${{ matrix.python-version }}
+
     steps:
-    - uses: actions/checkout@v3
-
-    - name: Install poetry
-      run: |
-        pipx install poetry
-
-    - uses: actions/setup-python@v4
+    - uses: actions/checkout@v6
       with:
-        python-version: '3.10'
-        cache: 'poetry'
+        persist-credentials: false
 
-    - name: Setup just
-      uses: extractions/setup-just@v1
+    - name: Install uv
+      uses: astral-sh/setup-uv@v7
       with:
-        just-version: 1.5.0
+        enable-cache: true
 
     - name: Install Minisat
       run: |
-        sudo apt install -y minisat
+        sudo apt-get update
+        sudo apt-get install -y minisat
 
     - name: Install dependencies
-      run: |
-        just install
+      run: uv sync --locked
 
-    - name: Lint with flake8
-      run: |
-        just lint
+    - name: Lint with ruff
+      run: uv run ruff check .
+
+    - name: Check formatting with ruff
+      run: uv run ruff format --check .
+
+    - name: Type-check with ty
+      run: uv run ty check
 
     - name: Test with pytest
-      run: |
-        just test
+      run: uv run pytest --cov-report term-missing --cov=normal_form -n auto

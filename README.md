@@ -64,6 +64,8 @@ Currently, `normal-form` implements the following algorithms &#x2013;
 
 -   Use lazy evaluation strategy whenever possible (using the [itertools](https://docs.python.org/3/library/itertools.html) library).
 
--   Add type hints wherever possible (checked using the [mypy](https://mypy.readthedocs.io/en/stable/) static type-checker).
+-   Add type hints wherever possible (checked using the [ty](https://docs.astral.sh/ty/) static type-checker).
+
+-   Lint and format code with [ruff](https://docs.astral.sh/ruff/).
 
 -   Add unit-tests for each function (checked using the [pytest](https://docs.pytest.org/en/latest/) framework). Further, add property-based testing wherever possible (using the [hypothesis](https://hypothesis.readthedocs.io) framework).

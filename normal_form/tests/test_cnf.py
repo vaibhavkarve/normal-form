@@ -6,12 +6,29 @@ import pytest
 from hypothesis import assume, given
 from hypothesis import strategies as st
 
-from normal_form.cnf import (Assignment, Bool, Clause, Cnf, Lit, Variable,
-                             absolute_value, assign, assign_variable_in_clause,
-                             assign_variable_in_cnf, assign_variable_in_lit,
-                             clause, cnf, int_repr, lit, lits, neg,
-                             tauto_reduce, tautologically_reduce_clause,
-                             tautologically_reduce_cnf, variable)
+from normal_form.cnf import (
+    Assignment,
+    Bool,
+    Clause,
+    Cnf,
+    Lit,
+    Variable,
+    absolute_value,
+    assign,
+    assign_variable_in_clause,
+    assign_variable_in_cnf,
+    assign_variable_in_lit,
+    clause,
+    cnf,
+    int_repr,
+    lit,
+    lits,
+    neg,
+    tauto_reduce,
+    tautologically_reduce_clause,
+    tautologically_reduce_cnf,
+    variable,
+)
 
 
 @given(st.sampled_from(Bool))
@@ -49,8 +66,9 @@ def test_variable(instance: int) -> None:
 st.register_type_strategy(Variable, st.integers(min_value=1, max_value=100).map(variable))
 
 
-@given(st.one_of(st.from_type(Bool), st.integers()),
-       st.one_of(st.from_type(Bool), st.integers()))
+@given(
+    st.one_of(st.from_type(Bool), st.integers()), st.one_of(st.from_type(Bool), st.integers())
+)
 def test_lit_class(instance: Bool | int, other: Bool | int) -> None:
     assert Lit(instance) == Lit(instance)  # Self-equality.
     assert Lit(instance) <= Lit(instance)  # Order is defined.
@@ -73,11 +91,12 @@ def test_lit_on_int_and_bool_input(instance: Bool | int) -> None:
     assert lit(lit(instance)) == lit(instance)  # Check for idempotence.
 
 
-st.register_type_strategy(Lit,
-                          st.one_of(st.integers(min_value=-100,
-                                                max_value=100).filter(lambda x: x),
-                                    st.sampled_from(Bool))
-                          .map(lit))
+st.register_type_strategy(
+    Lit,
+    st.one_of(
+        st.integers(min_value=-100, max_value=100).filter(lambda x: x), st.sampled_from(Bool)
+    ).map(lit),
+)
 
 
 @given(st.from_type(Lit))
@@ -87,9 +106,12 @@ def test_lit_on_lit_input(instance: Lit) -> None:
     assert lit(lit(instance)) == lit(instance)  # Check for idempotence.
 
 
-@given(st.lists(
-    st.from_type(Bool | int | Lit),  # type: ignore[arg-type] # Mypy errors on union type.
-    min_size=1))
+@given(
+    st.lists(
+        st.from_type(Bool | int | Lit),  # type: ignore[arg-type] # Mypy errors on union type.
+        min_size=1,
+    )
+)
 def test_clause(instance: list[Bool | int | Lit]) -> None:
     pytest.raises(ValueError, clause, [])
     # Invalid input: zero value in collection.
@@ -99,9 +121,9 @@ def test_clause(instance: list[Bool | int | Lit]) -> None:
     assert clause(clause(instance)) == clause(instance)  # Check for idempotence.
 
 
-st.register_type_strategy(Clause,
-                          st.frozensets(st.from_type(Lit), min_size=1, max_size=10)
-                          .map(clause))
+st.register_type_strategy(
+    Clause, st.frozensets(st.from_type(Lit), min_size=1, max_size=10).map(clause)
+)
 
 
 @given(st.from_type(Clause))
@@ -110,9 +132,15 @@ def test_clause_on_clause_input(instance: Clause) -> None:
     assert clause(clause(instance)) == clause(instance)  # Check for idempotence.
 
 
-@given(st.lists(st.lists(
-    st.from_type(Bool | int | Lit),  # type: ignore[arg-type] # Mypy errors on union type.
-    min_size=1), min_size=1))
+@given(
+    st.lists(
+        st.lists(
+            st.from_type(Bool | int | Lit),  # type: ignore[arg-type] # Mypy errors on union type.
+            min_size=1,
+        ),
+        min_size=1,
+    )
+)
 def test_cnf_on_collection_input(instance: Collection[Collection[Bool | int | Lit]]) -> None:
     pytest.raises(ValueError, cnf, [])
     # Invalid input: empty collection.
@@ -128,9 +156,9 @@ def test_cnf_on_collection_input(instance: Collection[Collection[Bool | int | Li
     assert cnf(cnf(instance)) == cnf(instance)
 
 
-st.register_type_strategy(Cnf,
-                          st.frozensets(st.from_type(Clause), min_size=1, max_size=6)
-                          .map(cnf))
+st.register_type_strategy(
+    Cnf, st.frozensets(st.from_type(Clause), min_size=1, max_size=6).map(cnf)
+)
 
 
 @given(st.from_type(Cnf))
@@ -144,7 +172,8 @@ def test_cnf_on_cnf_input(instance: Cnf) -> None:
 def test_cnf_string_on_example() -> None:
     assert str(cnf([[1, -2], [3, Bool.TRUE]])) in (
         "Cnf({Clause({Bool.TRUE, 3}), Clause({-2, 1})})",
-        "Cnf({Clause({-2, 1}), Clause({Bool.TRUE, 3})})")
+        "Cnf({Clause({-2, 1}), Clause({Bool.TRUE, 3})})",
+    )
 
 
 @given(st.from_type(Lit))
@@ -176,15 +205,19 @@ def test_absolute_value(instance: Lit) -> None:
 
 @given(st.from_type(Cnf))
 def test_lits(instance: Cnf) -> None:
-    assert lits(instance) == {lit_collection for clause_collection in instance
-                              for lit_collection in clause_collection}
+    assert lits(instance) == {
+        lit_collection
+        for clause_collection in instance
+        for lit_collection in clause_collection
+    }
 
 
 @given(st.from_type(Clause))
 def test_tautologically_reduce_clause(instance: Clause) -> None:
     # Check for idempotence.
-    assert tautologically_reduce_clause(tautologically_reduce_clause(instance)) \
-       == tautologically_reduce_clause(instance)
+    assert tautologically_reduce_clause(
+        tautologically_reduce_clause(instance)
+    ) == tautologically_reduce_clause(instance)
 
 
 @pytest.mark.parametrize(
@@ -194,18 +227,20 @@ def test_tautologically_reduce_clause(instance: Clause) -> None:
         ({Bool.FALSE}, [Bool.FALSE]),
         ({1, Bool.FALSE}, [1]),
         ({1, -1}, [Bool.TRUE]),
-    ])
+    ],
+)
 def test_tautologically_reduce_clause_with_examples(
-        lit_collection: Collection[Bool | int],
-        output: Collection[Bool | int]) -> None:
+    lit_collection: Collection[Bool | int], output: Collection[Bool | int]
+) -> None:
     assert tautologically_reduce_clause(clause(lit_collection)) == clause(output)
 
 
 @given(st.from_type(Cnf))
 def test_tautologically_reduce_cnf(instance: Cnf) -> None:
     # Check for idempotence.
-    assert tautologically_reduce_cnf(tautologically_reduce_cnf(instance)) \
-       == tautologically_reduce_cnf(instance)
+    assert tautologically_reduce_cnf(
+        tautologically_reduce_cnf(instance)
+    ) == tautologically_reduce_cnf(instance)
 
 
 @given(arg=st.one_of(st.from_type(Clause), st.from_type(Cnf)))
@@ -231,7 +266,6 @@ def test_tauto_reduce(arg: Clause | Cnf) -> None:
         ([[Bool.FALSE], [1, 2]], [[Bool.FALSE]]),
         ([[1, Bool.FALSE], [1, 2]], [[1]]),
         ([[1, -1], [1, 2]], [[1, 2]]),
-
         # Cases where we might have two simultaneous clause reductions
         ([[1, Bool.TRUE], [Bool.FALSE]], [[Bool.FALSE]]),
         ([[1, Bool.TRUE], [1, Bool.FALSE]], [[1]]),
@@ -239,31 +273,36 @@ def test_tauto_reduce(arg: Clause | Cnf) -> None:
         ([[Bool.FALSE], [1, Bool.FALSE]], [[Bool.FALSE]]),
         ([[Bool.FALSE], [1, -1]], [[Bool.FALSE]]),
         ([[1, Bool.FALSE], [1, -1]], [[1]]),
-
         # Cases where we might have a cnf-related tautology
         ([[1], [Bool.FALSE]], [[Bool.FALSE]]),
         ([[Bool.TRUE]], [[Bool.TRUE]]),
         ([[1], [Bool.TRUE]], [[1]]),
-    ])
+    ],
+)
 def test_tautologically_reduce_cnf_with_examples(
-        clause_collection: Collection[Collection[Bool | int]],
-        output: Collection[Collection[Bool | int]]) -> None:
+    clause_collection: Collection[Collection[Bool | int]],
+    output: Collection[Collection[Bool | int]],
+) -> None:
     assert tautologically_reduce_cnf(cnf(clause_collection)) == cnf(output)
 
 
 @given(st.integers(min_value=1), st.from_type(Bool))
 def test_assign_variable_in_lit(positive_int: int, boolean: Bool) -> None:
+    assert assign_variable_in_lit(lit(positive_int), variable(positive_int), boolean) == lit(
+        boolean
+    )
+    assert assign_variable_in_lit(lit(-positive_int), variable(positive_int), boolean) == neg(
+        lit(boolean)
+    )
     assert assign_variable_in_lit(
-        lit(positive_int), variable(positive_int), boolean) == lit(boolean)
-    assert assign_variable_in_lit(
-        lit(- positive_int), variable(positive_int), boolean) == neg(lit(boolean))
-    assert assign_variable_in_lit(
-        lit(positive_int + 1), variable(positive_int), boolean) == lit(positive_int + 1)
+        lit(positive_int + 1), variable(positive_int), boolean
+    ) == lit(positive_int + 1)
 
 
 @given(st.from_type(Lit), st.from_type(Variable), st.from_type(Bool))
 def test_assign_variable_in_lit_idempotence(
-        literal: Lit, variable_instance: Variable, boolean: Bool) -> None:
+    literal: Lit, variable_instance: Variable, boolean: Bool
+) -> None:
     assign_once: Lit = assign_variable_in_lit(literal, variable_instance, boolean)
     assert assign_variable_in_lit(assign_once, variable_instance, boolean) == assign_once
 
@@ -279,22 +318,26 @@ def test_assign_variable_in_lit_idempotence(
         ([1, -2], 2, Bool.FALSE, {Bool.TRUE}),
         ([1, -2, -1], 2, Bool.TRUE, {Bool.TRUE}),
         ([1, -2, -1], 2, Bool.FALSE, {Bool.TRUE}),
-    ])
+    ],
+)
 def test_assign_variable_in_clause_with_example_cases(
-        lit_collection: Collection[Bool | int],
-        positive_integer: int,
-        boolean: Bool,
-        output: set[Bool]) -> None:
+    lit_collection: Collection[Bool | int],
+    positive_integer: int,
+    boolean: Bool,
+    output: set[Bool],
+) -> None:
     assert assign_variable_in_clause(
-        clause(lit_collection), variable(positive_integer), boolean) \
-        == frozenset(map(lit, output))
+        clause(lit_collection), variable(positive_integer), boolean
+    ) == frozenset(map(lit, output))
 
 
 @given(st.from_type(Clause), st.from_type(Variable), st.from_type(Bool))
 def test_assign_variable_in_clause(
-        clause_instance: Clause, variable_instance: Variable, boolean: Bool) -> None:
-    assign_once: Clause = assign_variable_in_clause(clause_instance, variable_instance,
-                                                    boolean)
+    clause_instance: Clause, variable_instance: Variable, boolean: Bool
+) -> None:
+    assign_once: Clause = assign_variable_in_clause(
+        clause_instance, variable_instance, boolean
+    )
     assert assign_variable_in_clause(assign_once, variable_instance, boolean) == assign_once
 
 
@@ -303,28 +346,28 @@ def test_assign_variable_in_clause(
     [
         ([[1, -2], [-1, 3]], 1, Bool.TRUE, [[3]]),
         ([[1, -2], [-1, 3]], 1, Bool.FALSE, [[-2]]),
-    ])
+    ],
+)
 def test_assign_variable_in_cnf(
-        clause_collection: Collection[Collection[Bool | int]],
-        positive_int: int,
-        boolean: Bool,
-        output: Collection[Collection[Bool | int]],
+    clause_collection: Collection[Collection[Bool | int]],
+    positive_int: int,
+    boolean: Bool,
+    output: Collection[Collection[Bool | int]],
 ) -> None:
     assert assign_variable_in_cnf(
-        cnf(clause_collection), variable(positive_int), boolean) == cnf(output)
+        cnf(clause_collection), variable(positive_int), boolean
+    ) == cnf(output)
 
 
 @given(st.from_type(Cnf), st.from_type(Variable), st.from_type(Bool))
 def test_assign_variable_in_cnf_idempotence(
-        cnf_instance: Cnf,
-        variable_instance: Variable,
-        boolean: Bool) -> None:
+    cnf_instance: Cnf, variable_instance: Variable, boolean: Bool
+) -> None:
     assign_once: Cnf = assign_variable_in_cnf(cnf_instance, variable_instance, boolean)
     assert assign_variable_in_cnf(assign_once, variable_instance, boolean) == assign_once
 
 
-@given(st.from_type(Cnf), st.dictionaries(st.from_type(Variable),
-                                          st.from_type(Bool)))
+@given(st.from_type(Cnf), st.dictionaries(st.from_type(Variable), st.from_type(Bool)))
 def test_assign(cnf_instance: Cnf, assignment: Assignment) -> None:
     assign_once: Cnf = assign(cnf_instance, assignment)
     assert assign(assign_once, assignment) == assign_once
@@ -341,15 +384,17 @@ def test_assign(cnf_instance: Cnf, assignment: Assignment) -> None:
         ([[Bool.TRUE]], {}, [[Bool.TRUE]]),
         ([[Bool.FALSE]], {}, [[Bool.FALSE]]),
         ([[1]], {}, [[1]]),
-    ])
+    ],
+)
 def test_assign_with_examples(
-        clause_collection: Collection[Collection[Bool | int]],
-        assignment_dict: dict[int, Bool],
-        output: Collection[Collection[Bool | int]]) -> None:
-    assert assign(cnf(clause_collection),
-                  {variable(k): v for k, v in assignment_dict.items()}) == cnf(output)
+    clause_collection: Collection[Collection[Bool | int]],
+    assignment_dict: dict[int, Bool],
+    output: Collection[Collection[Bool | int]],
+) -> None:
+    assert assign(
+        cnf(clause_collection), {variable(k): v for k, v in assignment_dict.items()}
+    ) == cnf(output)
 
 
 def test_int_repr() -> None:
-    assert int_repr(cnf([[1], [Bool.TRUE]])) in [((Bool.TRUE, ), (1, )),
-                                                 ((1, ), (Bool.TRUE, ))]
+    assert int_repr(cnf([[1], [Bool.TRUE]])) in [((Bool.TRUE,), (1,)), ((1,), (Bool.TRUE,))]
