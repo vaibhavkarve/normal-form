@@ -26,9 +26,9 @@
       <a href="https://0rwx.com/"><img src="https://github.com/vaibhavkarve/normal-form/raw/main/docs/assets/ai-w.png" width="80" height="80" alt="AI:W, AI collaboration"></a>
     </td>
     <td>
-      <b>Written by AI, directed and reviewed by a human.</b><br>
-      Every feature and idea in this library is chosen and shaped by a person.<br>
-      AI writes the code, and a person reviews every line before it is merged.
+      <b>Written by a human, now maintained with AI.</b><br>
+      The original library was written by hand. Every new feature and idea is still chosen and shaped by a person.<br>
+      AI now writes most new code, and a person reviews every line before it is merged.
     </td>
   </tr>
 </table>
