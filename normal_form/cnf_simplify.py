@@ -56,7 +56,7 @@ def equivalent_smaller_clause(clause1: cnf.Clause, clause2: cnf.Clause) -> cnf.C
 
 
 def reduce_distance_one_clauses(cnf_instance: cnf.Cnf) -> cnf.Cnf:
-    """Reduce all clauses in the the
+    """Reduce all clauses in the the.
 
     The problem this function is trying to solve is known to be NP-hard. This is an
     inefficient solution to this problem. Do not apply it to Cnfs with more than 5

@@ -2,6 +2,8 @@
 
 import operator as op
 
+import pytest
+
 from normal_form.cnf import Cnf
 from normal_form.sxpr import AtomicSxpr, SatSxpr, Sxpr
 
@@ -33,3 +35,8 @@ def test_SatSxpr() -> None:
 def test_SatSxpr_at_type_level() -> None:
     complex_sxpr: SatSxpr[Cnf | bool] = AtomicSxpr(op=op.and_, terms=(True, False))
     assert isinstance(complex_sxpr, type(complex_sxpr))
+
+
+def test_SatSxpr_rejects_unknown_operation() -> None:
+    with pytest.raises(ValueError, match="Unknown operation"):
+        SatSxpr(op.xor, (True, False))

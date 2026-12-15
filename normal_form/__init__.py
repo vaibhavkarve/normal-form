@@ -1,4 +1,5 @@
-#!/usr/bin/env python3
-"""Module `normal_form` is the core of the package `normal-form`."""
+"""Work with Conjunctive Normal Forms (CNFs) and Boolean satisfiability (SAT)."""
 
-__version__ = '0.1.0'
+import importlib.metadata
+
+__version__ = importlib.metadata.version("normal-form")

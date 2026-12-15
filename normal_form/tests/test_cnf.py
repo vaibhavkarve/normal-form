@@ -1,5 +1,5 @@
 #!/usr/bin/env python3.10
-from typing import Collection
+from collections.abc import Collection
 
 import attr
 import pytest
@@ -63,9 +63,6 @@ def test_variable(instance: int) -> None:
     assert variable(result) == result
 
 
-st.register_type_strategy(Variable, st.integers(min_value=1, max_value=100).map(variable))
-
-
 @given(
     st.one_of(st.from_type(Bool), st.integers()), st.one_of(st.from_type(Bool), st.integers())
 )
@@ -91,14 +88,6 @@ def test_lit_on_int_and_bool_input(instance: Bool | int) -> None:
     assert lit(lit(instance)) == lit(instance)  # Check for idempotence.
 
 
-st.register_type_strategy(
-    Lit,
-    st.one_of(
-        st.integers(min_value=-100, max_value=100).filter(lambda x: x), st.sampled_from(Bool)
-    ).map(lit),
-)
-
-
 @given(st.from_type(Lit))
 def test_lit_on_lit_input(instance: Lit) -> None:
     assert lit(instance) == instance  # Check that lit does not modify Lit instances.
@@ -119,11 +108,6 @@ def test_clause(instance: list[Bool | int | Lit]) -> None:
 
     assert clause(instance) == frozenset(map(lit, instance))  # Check type and value of output.
     assert clause(clause(instance)) == clause(instance)  # Check for idempotence.
-
-
-st.register_type_strategy(
-    Clause, st.frozensets(st.from_type(Lit), min_size=1, max_size=10).map(clause)
-)
 
 
 @given(st.from_type(Clause))
@@ -154,11 +138,6 @@ def test_cnf_on_collection_input(instance: Collection[Collection[Bool | int | Li
     assert cnf(instance) == frozenset(map(clause, instance))
     # Check for idempotence.
     assert cnf(cnf(instance)) == cnf(instance)
-
-
-st.register_type_strategy(
-    Cnf, st.frozensets(st.from_type(Clause), min_size=1, max_size=6).map(cnf)
-)
 
 
 @given(st.from_type(Cnf))

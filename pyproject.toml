@@ -12,6 +12,7 @@ classifiers = [
   "Intended Audience :: Science/Research",
   "Natural Language :: English",
   "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
@@ -36,7 +37,6 @@ Documentation = "https://vaibhavkarve.github.io/normal-form/"
 
 [dependency-groups]
 dev = [
-  "anybadge>=1.14.0,<2",
   "hypothesis[cli]>=6.168.5,<7",
   "pytest>=7.1.2,<10.0.0",
   "pytest-cov",
@@ -54,19 +54,26 @@ docs = [
 [tool.uv]
 default-groups = ["dev", "docs"]
 
-[build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
+[tool.uv.build-backend]
+module-name = "normal_form"
+module-root = ""
 
-[tool.hatch.build.targets.wheel]
-packages = ["normal_form"]
+[build-system]
+requires = ["uv_build>=0.11.0,<0.12.0"]
+build-backend = "uv_build"
 
 [tool.pytest.ini_options]
 testpaths = ["normal_form/tests"]
-norecursedirs = []
+filterwarnings = ["error"]
+# Every test run, local or CI, measures line and branch coverage of the library
+# and fails below 100%. Pass `--no-cov` to run a subset of tests without it.
+addopts = "--cov=normal_form --cov-branch --cov-report=term-missing:skip-covered --cov-fail-under=100"
 
 [tool.coverage.run]
 omit = ["normal_form/tests/*.py"]
+
+[tool.coverage.report]
+exclude_also = ['if __name__ == "__main__":']
 
 [tool.ruff]
 line-length = 95
@@ -77,7 +84,15 @@ extend-exclude = ["stubs"]
 quote-style = "preserve"
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I"]
+# pycodestyle, pyflakes, isort, bugbear, pyupgrade, pydocstyle.
+select = ["E", "F", "W", "I", "B", "UP", "D"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests are the only code that does not need docstrings.
+"normal_form/tests/**" = ["D"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
 
 [tool.ty.environment]
 python-version = "3.11"

@@ -7,18 +7,6 @@ resolution-markers = [
 ]
 
 [[package]]
-name = "anybadge"
-version = "1.18.0"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "packaging" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/29/3c/6130b92cc11cd962628a095ee5adb7c8fa4dd5091539dcb314f019376946/anybadge-1.18.0.tar.gz", hash = "sha256:1f275a1aa14a8d04d1043b420550504eb72d44d222fea78e2a6a0347f8a2e6e3", size = 186315, upload-time = "2026-11-08T00:12:51.127Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/66/6b/ad135215631611a7758760d298d14e2fa93b2f4216f65e0cba15bd75b216/anybadge-1.18.0-py3-none-any.whl", hash = "sha256:7924f3dbf355f412aa4bff4e90bf4079787299144408cc71d094c9ab96ab4a26", size = 56671, upload-time = "2026-11-08T00:12:49.678Z" },
-]
-
-[[package]]
 name = "attrs"
 version = "26.1.0"
 source = { registry = "https://pypi.org/simple" }
@@ -945,7 +933,6 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
-    { name = "anybadge" },
     { name = "hypothesis", extra = ["cli"] },
     { name = "pytest" },
     { name = "pytest-cov" },
@@ -973,7 +960,6 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "anybadge", specifier = ">=1.14.0,<2" },
     { name = "hypothesis", extras = ["cli"], specifier = ">=6.168.5,<7" },
     { name = "pytest", specifier = ">=7.1.2,<10.0.0" },
     { name = "pytest-cov" },

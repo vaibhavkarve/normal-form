@@ -1,40 +1,77 @@
 # yaml-language-server: $schema=https://squidfunk.github.io/mkdocs-material/schema.json
 
 site_name: normal-form
+site_description: A Python package for working with Conjunctive Normal Form (CNFs) and Boolean Satisfiability (SAT).
+site_url: https://vaibhavkarve.github.io/normal-form/
 
 repo_url: https://github.com/vaibhavkarve/normal-form
 repo_name: vaibhavkarve/normal-form
 
 theme:
   name: material
+  palette:
+    - scheme: default
+      primary: blue grey
+      accent: teal
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: blue grey
+      accent: teal
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
   features:
     - navigation.expand
     - navigation.top
+    - content.code.copy
+    - content.code.annotate
   icon:
     repo: fontawesome/brands/github
 
 plugins:
 - search
-- mkdocstrings
+- mkdocstrings:
+    handlers:
+      python:
+        paths: [.]
+        options:
+          show_signature_annotations: true
+          separate_signature: true
 - git-revision-date-localized:
     enable_creation_date: false
 
+watch:
+- normal_form
+- README.md
+
 markdown_extensions:
   - attr_list
+  - pymdownx.arithmatex:
+      generic: true
   - pymdownx.emoji:
       emoji_index: !!python/name:material.extensions.emoji.twemoji
       emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets:
+      check_paths: true
+  - pymdownx.superfences
 
 nav:
-    - Home: 'index.md'
+    - Home: index.md
     - API Reference:
-        - cnf.py: 'cnf.md'
-        - cnf_simplify.py: 'cnf_simplify.md'
-        - prop.py: 'prop.md'
-        - sat.py: 'sat.md'
-        - sxpr.py: 'sxpr.md'
-    - Literate Documentation:
-        - ...: 'literate_documentation.md'
+        - cnf: cnf.md
+        - cnf_simplify: cnf_simplify.md
+        - prop: prop.md
+        - sat: sat.md
+        - sxpr: sxpr.md
+
+extra_javascript:
+  - javascripts/mathjax.js
+  - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
 
 extra:
   social:
