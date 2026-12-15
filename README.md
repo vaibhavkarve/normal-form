@@ -16,7 +16,23 @@
   <a href="https://github.com/astral-sh/ty"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ty/main/assets/badge/v0.json" alt="Checked with ty"></a>
   <a href="https://github.com/astral-sh/ruff"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json" alt="Linted with Ruff"></a>
   <a href="https://github.com/astral-sh/uv"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json" alt="Managed with uv"></a>
+  <a href="https://0rwx.com/"><img src="https://github.com/vaibhavkarve/normal-form/raw/main/docs/assets/ai-w.png" width="20" height="20" alt="AI:W, AI collaboration"></a>
 </p>
+
+<div align="center">
+<table>
+  <tr>
+    <td align="center" width="96">
+      <a href="https://0rwx.com/"><img src="https://github.com/vaibhavkarve/normal-form/raw/main/docs/assets/ai-w.png" width="80" height="80" alt="AI:W, AI collaboration"></a>
+    </td>
+    <td>
+      <b>Written by AI, directed and reviewed by a human.</b><br>
+      Every feature and idea in this library is chosen and shaped by a person.<br>
+      AI writes the code, and a person reviews every line before it is merged.
+    </td>
+  </tr>
+</table>
+</div>
 
 This Python package is brought to you by [Vaibhav Karve](https://vaibhavkarve.github.io) and
 [Anil N. Hirani](https://faculty.math.illinois.edu/~hirani/), Department of Mathematics,
