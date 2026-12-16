@@ -45,9 +45,8 @@ interface to easily construct CNFs and SAT-check them via third-party libraries
 This package supports Python 3.11 and newer, and is publicly available under the
 [GNU-GPL-v3.0 license](https://github.com/vaibhavkarve/normal-form/blob/main/LICENSE). It is
 released on the [Python Packaging Index](https://pypi.org/project/normal-form/) as an
-open-source scientific package written in the literate programming style. We specifically
-chose to write this package as a literate program, despite the verbosity of this style, with
-the goal to create reproducible computational research.
+open-source scientific package. We wrote it in a functional style with docstrings and
+property-based tests, with the goal of reproducible computational research.
 
 ## Installation and usage
 
