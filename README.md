@@ -84,15 +84,15 @@ The package consists of the following modules.
 | [`sat.py`](https://vaibhavkarve.github.io/normal-form/sat/) | Functions for sat-checking Cnfs |
 | [`sxpr.py`](https://vaibhavkarve.github.io/normal-form/sxpr/) | Functions for working with s-expressions |
 | **Test suite** | |
-| `tests/*` | Unit- and property-based tests for each module |
+| `normal_form/tests/` | Unit- and property-based tests for each module |
 
 ## Algorithms
 
 Currently, `normal-form` implements the following algorithms.
 
 - For formulae in conjunctive normal forms (CNFs), it implements variables, literals, clauses,
-  Boolean formulae, and truth-assignments. It includes an API for reading, parsing and
-  defining new instances.
+  Boolean formulae, and truth-assignments. It includes constructors for defining new
+  instances, functions for assigning truth values, and export to the DIMACS format.
 - For satisfiability of CNFs, it contains a bruteforce algorithm, an implementation that uses
   the open-source sat-solver [PySAT](https://pysathq.github.io/), and an implementation using
   the [MiniSat](http://minisat.se/) solver.

@@ -221,11 +221,11 @@ def absolute_value(literal: Lit) -> Lit:
     This function is idempotent.
 
     Args:
-       literal: a Lit formed from a nonzero integer.
+       literal: a Lit formed from a nonzero integer or from a Bool.
 
     Return:
-       Check that ``literal`` is not of type Bool and then return the absolute value of
-          ``literal``. If it is of type Bool, then return ``literal`` as is.
+       The Lit of the absolute value of ``literal``. If ``literal`` is a Bool (``TRUE`` or
+          ``FALSE``), return ``TRUE``.
     """
     if isinstance(literal.value, Bool):
         return lit(Bool.TRUE)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3.8
-"""Functions for sat-checking Cnfs, Graphs, and MHGraphs.
+"""Functions for sat-checking Cnfs.
 
 Satisfiability of Cnfs
 ======================
