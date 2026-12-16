@@ -16,6 +16,7 @@ from normal_form.cnf import (
     Clause,
     Cnf,
     Lit,
+    assign,
     clause,
     cnf,
     lit,
@@ -38,6 +39,7 @@ from normal_form.prop import (
     neg_clause,
     neg_cnf,
 )
+from normal_form.sat import cnf_bruteforce_satcheck, generate_assignments
 
 
 @given(st.from_type(Lit), st.from_type(Lit))
@@ -244,16 +246,37 @@ def test_cnf_or_cnf(cnf1: Cnf, cnf2: Cnf) -> None:
     assert tauto_reduce(cnf_or_cnf(cnf1, FALSE_CNF)) == tauto_reduce(cnf1)
 
 
-@given(st.from_type(Cnf), st.from_type(Cnf), st.from_type(Cnf))
-@settings(max_examples=10)
+def equivalent(cnf1: Cnf, cnf2: Cnf) -> bool:
+    """Check that two Cnfs agree under every assignment of their Variables."""
+    both = cnf_and_cnf(cnf1, cnf2)
+    return all(
+        assign(cnf1, assignment) == assign(cnf2, assignment)
+        for assignment in generate_assignments(both)
+    )
+
+
+# Small Cnfs over a few Variables, so that every assignment can be checked.
+small_cnfs = st.frozensets(
+    st.frozensets(
+        st.integers(min_value=-4, max_value=4).filter(lambda x: x), min_size=1, max_size=3
+    ),
+    min_size=1,
+    max_size=3,
+).map(cnf)
+
+
+@given(small_cnfs, small_cnfs, small_cnfs)
+@settings(max_examples=max(10, settings().max_examples // 10))
 def test_distributivity(cnf1: Cnf, cnf2: Cnf, cnf3: Cnf) -> None:
     # Conjunction distributes over disjunction.
-    cnf_and_cnf(cnf1, cnf_or_cnf(cnf2, cnf3)) == cnf_or_cnf(
-        cnf_and_cnf(cnf1, cnf2), cnf_and_cnf(cnf1, cnf3)
+    assert equivalent(
+        cnf_and_cnf(cnf1, cnf_or_cnf(cnf2, cnf3)),
+        cnf_or_cnf(cnf_and_cnf(cnf1, cnf2), cnf_and_cnf(cnf1, cnf3)),
     )
     # Disjunction distributes over conjunction.
-    cnf_or_cnf(cnf1, cnf_or_cnf(cnf2, cnf3)) == cnf_and_cnf(
-        cnf_or_cnf(cnf1, cnf2), cnf_or_cnf(cnf1, cnf3)
+    assert equivalent(
+        cnf_or_cnf(cnf1, cnf_and_cnf(cnf2, cnf3)),
+        cnf_and_cnf(cnf_or_cnf(cnf1, cnf2), cnf_or_cnf(cnf1, cnf3)),
     )
 
 
@@ -266,8 +289,20 @@ def test_neg_clause(clause_instance: Clause) -> None:
     )
 
 
-@pytest.mark.skip(reason="hypothesis.errors.Flaky i.e. test fails on unexpected outputs.")
-@given(st.from_type(Cnf))
+@pytest.mark.parametrize(
+    "cnf_instance",
+    [
+        cnf([[1]]),
+        cnf([[1, -2]]),
+        cnf([[1], [-2]]),
+        cnf([[1, -2], [2, -3]]),
+        cnf([[1, 2, 3], [-1, 4]]),
+    ],
+)
 def test_neg_cnf(cnf_instance: Cnf) -> None:
-    # Check for the definition.
-    assert neg_cnf(cnf_instance) == ft.reduce(cnf_or_cnf, map(neg_clause, cnf_instance))
+    negation = neg_cnf(cnf_instance)
+    # Check the definition.
+    assert negation == ft.reduce(cnf_or_cnf, map(neg_clause, cnf_instance))
+    # A Cnf and its negation are never true together, and one of them is always true.
+    assert not cnf_bruteforce_satcheck(cnf_and_cnf(cnf_instance, negation))
+    assert not cnf_bruteforce_satcheck(neg_cnf(cnf_or_cnf(cnf_instance, negation)))

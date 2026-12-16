@@ -97,7 +97,8 @@ def neg_cnf(cnf1: Cnf) -> Cnf:
     Example:
         negation of (c₁ ∧ c₂) = ¬(c₁ ∧ c₂) = ¬c₁ ∨ ¬c₂ : Cnf.
 
-    This function is an involution.
+    Negating twice gives back a logically equivalent Cnf, but not always the same Cnf: the
+    result can contain extra, subsumed clauses that `tauto_reduce` may remove.
     """
     return ft.reduce(cnf_or_cnf, map(neg_clause, cnf1))
 

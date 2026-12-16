@@ -7,16 +7,14 @@ from __future__ import annotations
 
 import functools as ft
 import itertools as it
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Generator, Iterable, Iterator, Mapping
 from enum import Enum
 from typing import (
     Any,
     Final,
-    Generator,
-    Iterable,
-    Mapping,
     NewType,
     TypeAlias,
+    assert_never,
     final,
     overload,
 )
@@ -24,7 +22,6 @@ from typing import (
 import more_itertools as mit
 from attrs import define
 from loguru import logger
-from typing_extensions import assert_never
 
 # Classes and Types
 # =================
@@ -35,10 +32,13 @@ Variable.__doc__ = """`Variable` is a subtype of `int`."""
 @final
 @ft.total_ordering
 class Bool(Enum):
+    """The two Boolean constants, ordered before every integer."""
+
     FALSE = "F"
     TRUE = "T"
 
     def __lt__(self, other: Any) -> bool:
+        """Order Bools before every int, and FALSE before TRUE."""
         if isinstance(other, int):
             return True
         if isinstance(other, Bool):
@@ -46,6 +46,7 @@ class Bool(Enum):
         return NotImplemented
 
     def __eq__(self, other: Any) -> bool:
+        """Compare by identity with other Bools; a Bool never equals an int."""
         if isinstance(other, int):
             return False
         if isinstance(other, Bool):
@@ -53,14 +54,18 @@ class Bool(Enum):
         return NotImplemented
 
     def __hash__(self) -> int:
+        """Hash by the underlying value."""
         return hash(self.value)
 
 
 @define(eq=True, order=True, frozen=True)
 class Lit:  # pylint: disable=too-few-public-methods
+    """A literal: a nonzero integer (a Variable or its negation) or a Bool."""
+
     value: int | Bool
 
     def __repr__(self) -> str:
+        """Show the Lit's value."""
         return f"Lit({self.value})"
 
 
@@ -68,6 +73,7 @@ class Clause(frozenset[Lit]):  # pylint: disable=too-few-public-methods
     """`Clause` is a subclass of `frozenset[Lit]`."""
 
     def __repr__(self) -> str:
+        """Show the Clause's Lit values in sorted order."""
         sorted_lit_values: Generator[str, None, None] = (
             str(lit.value) for lit in sorted(self)
         )
@@ -95,7 +101,7 @@ def variable(positive_int: int | Variable) -> Variable:
     function is idempotent.
 
     Args:
-       positive_int (:obj:`int`):
+       positive_int: a positive integer.
 
     Return:
        If input is indeed positive, then return ``positive_int``
@@ -110,6 +116,20 @@ def variable(positive_int: int | Variable) -> Variable:
 
 
 def lit(int_or_bool: int | Bool | Lit) -> Lit:
+    """Constructor-function for Lit type.
+
+    This function is idempotent.
+
+    Args:
+       int_or_bool: a nonzero integer, a Bool, or a Lit.
+
+    Return:
+       ``int_or_bool`` wrapped as a Lit, or returned as is if it is already a Lit.
+
+    Raises:
+       ValueError: if ``int_or_bool`` is zero.
+       TypeError: if ``int_or_bool`` is neither an int nor a Bool.
+    """
     if not int_or_bool:
         raise ValueError("Lit must be a nonzero integer or Bool member.")
     if isinstance(int_or_bool, Lit):
@@ -125,7 +145,7 @@ def clause(lit_iterable: Iterable[int | Bool | Lit]) -> Clause:
     By definition, a `Clause` is a nonempty frozenset of Lits. This function is idempotent.
 
     Args:
-       lit_iterable (:obj:`Iterable[int]`): a nonempty iterable of ints, Bools, or Lits.
+       lit_iterable: a nonempty iterable of ints, Bools, or Lits.
 
     Return:
        Check that each element in the iterable satisfies axioms for being a Lit and then cast
@@ -147,7 +167,7 @@ def cnf(clause_collection: Iterable[Iterable[int | Bool | Lit]]) -> Cnf:
     By definition, a `Cnf` is a nonempty frozenset of Clauses. This function is idempotent.
 
     Args:
-       clause_collection (:obj:`Iterable[Iterable[int]]`): a nonempty iterable (list,
+       clause_collection: a nonempty iterable (list,
           tuple, set, frozenset) of nonempty collections of integers or Bools.
 
     Return:
@@ -179,7 +199,7 @@ def neg(literal: Lit) -> Lit:
     This function is an involution.
 
     Args:
-       literal (:obj:`Lit`): a Lit formed from a nonzero integer or from a Bool.
+       literal: a Lit formed from a nonzero integer or from a Bool.
 
     Return:
        Return the Lit cast from the negative of ``literal``. If ``literal`` is of type
@@ -198,17 +218,19 @@ def neg(literal: Lit) -> Lit:
 def absolute_value(literal: Lit) -> Lit:
     """Unnegated form of a Lit.
 
-    This function is idempotent.
+    Only defined for Lits formed from nonzero integers. This function is idempotent.
 
     Args:
-       literal (:obj:`Lit`): a Lit formed from a nonzero integer.
+       literal: a Lit formed from a nonzero integer.
 
     Return:
-       Check that ``literal`` is not of type Bool and then return the absolute value of
-          ``literal``. If it is of type Bool, then return ``literal`` as is.
+       The Lit of the absolute value of ``literal``.
+
+    Raises:
+       ValueError: if ``literal`` is formed from a Bool (``TRUE`` or ``FALSE``).
     """
     if isinstance(literal.value, Bool):
-        return lit(Bool.TRUE)
+        raise ValueError(f"absolute_value is not defined for Bool-valued {literal}.")
     return lit(abs(literal.value))
 
 
@@ -216,7 +238,7 @@ def lits(cnf_instance: Cnf) -> frozenset[Lit]:
     """Return frozenset of all Lits that appear in a Cnf.
 
     Args:
-       cnf_instance (:obj:`Cnf`)
+       cnf_instance: the Cnf to collect Lits from.
 
     Return:
        A frozenset of all lits that appear in a Cnf.
@@ -238,7 +260,7 @@ def tautologically_reduce_clause(clause_instance: Clause) -> Clause:
           disjunction.
 
     Args:
-       clause_instance (:obj:`set[Lit]`): an abstract set (a set or a frozenset) of Lits.
+       clause_instance: an abstract set (a set or a frozenset) of Lits.
 
     Return:
        The Clause formed by performing all the above-mentioned tautological reductions.
@@ -272,8 +294,8 @@ def tautologically_reduce_cnf(cnf_instance: Cnf) -> Cnf:
        is also present as a clause in `y`.
 
     Args:
-       cnf_instance (:obj:`set[set[Lit]]`): an abstract set (set or frozenset) of abstract sets
-       of Lits.
+       cnf_instance: an abstract set (set or frozenset) of abstract sets
+          of Lits.
 
     Return:
        The Cnf formed by first reducing all the clauses tautologically and then performing all
@@ -306,6 +328,16 @@ def tauto_reduce(cnf_instance: Cnf, /) -> Cnf: ...  # pragma: nocover
 
 
 def tauto_reduce(arg: Clause | Cnf, /) -> Clause | Cnf:
+    """Tautologically reduce a Clause or a Cnf.
+
+    Dispatches to `tautologically_reduce_clause` or `tautologically_reduce_cnf`.
+
+    Args:
+       arg: the Clause or Cnf to reduce.
+
+    Return:
+       The reduced Clause or Cnf, of the same type as ``arg``.
+    """
     match arg:
         case Clause():
             return tautologically_reduce_clause(arg)
@@ -324,9 +356,9 @@ def assign_variable_in_lit(literal: Lit, variable_instance: Variable, boolean: B
     negation respectively. Leave all else unchanged. This function is idempotent.
 
     Args:
-       literal (:obj:`Lit`)
-       variable_instance (:obj:`Variable`)
-       boolean (:obj:`Bool`): either ``TRUE`` or ``FALSE``.
+       literal: the Lit to assign in.
+       variable_instance: the Variable to replace.
+       boolean: either ``TRUE`` or ``FALSE``.
 
     Return:
        Lit formed by assigning ``variable_instance`` to ``boolean`` in ``literal``.
@@ -348,9 +380,9 @@ def assign_variable_in_clause(
     reductions on the Clause before returning results. This function is idempotent.
 
     Args:
-       clause_instance (:obj:`set[Lit]`): an abstract set (set or frozenset) of Lits.
-       variable_instance (:obj:`Variable`)
-       boolean (:obj:`Bool`): either ``TRUE`` or ``FALSE``.
+       clause_instance: an abstract set (set or frozenset) of Lits.
+       variable_instance: the Variable to replace.
+       boolean: either ``TRUE`` or ``FALSE``.
 
     Return:
        Tautologically-reduced Clause formed by assigning ``variable_instance`` to ``boolean``
@@ -376,10 +408,10 @@ def assign_variable_in_cnf(
     reductions on the Cnf before returning results. This function is idempotent.
 
     Args:
-       cnf_instance (:obj:`set[set[Lit]]`): an abstract set (set or frozenset) of abstract sets
+       cnf_instance: an abstract set (set or frozenset) of abstract sets
           of Lits.
-       variable_instance (:obj:`Variable`)
-       boolean (:obj:`Bool`): either ``TRUE`` or ``FALSE``.
+       variable_instance: the Variable to replace.
+       boolean: either ``TRUE`` or ``FALSE``.
 
     Return:
        Tautologically-reduced Cnf formed by assigning ``variable_instance`` to ``boolean`` in
@@ -404,8 +436,8 @@ def assign(cnf_instance: Cnf, assignment: Assignment) -> Cnf:
     tautologically reduced. This function is idempotent.
 
     Args:
-       cnf_instance (:obj:`Cnf`)
-       assignment (:obj:`Assignment`): a dict with keys being Variables to be replaced and
+       cnf_instance: the Cnf to assign in.
+       assignment: a dict with keys being Variables to be replaced and
           values being Bools that the Variables are to be assigned to.  The ``assignment``
           dict need not be complete and can be partial.
 
@@ -423,6 +455,14 @@ def assign(cnf_instance: Cnf, assignment: Assignment) -> Cnf:
 
 
 def int_repr(cnf_instance: Cnf) -> tuple[tuple[int | Bool, ...], ...]:
+    """Represent a Cnf as a tuple of tuples of Lit values.
+
+    Args:
+       cnf_instance: the Cnf to convert.
+
+    Return:
+       One tuple per Clause, holding the values (ints or Bools) of its Lits.
+    """
     return tuple(
         tuple(literal.value for literal in clause_instance) for clause_instance in cnf_instance
     )

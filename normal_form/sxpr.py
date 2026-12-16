@@ -6,8 +6,9 @@ s-expressions are inspired from Lisp.
 
 # Imports from standard library.
 import functools as ft
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable, Generic, Tuple, TypeVar
+from typing import Generic, TypeVar
 
 # Imports from third-party modules.
 from colorama import Fore, Style
@@ -23,7 +24,7 @@ class Sxpr(Generic[Src, Trgt]):
     """Define generic S-expression."""
 
     op: Callable[[Trgt, Src], Trgt]  # pylint: disable=invalid-name
-    terms: Tuple[Src, ...]
+    terms: tuple[Src, ...]
     init: Trgt
 
     def reduce(self) -> Trgt:
@@ -39,15 +40,16 @@ class SatSxpr(Sxpr[Src, bool]):  # pylint: disable=too-few-public-methods
     """A subclass of Sxpr[--, bool].
 
     Args:
-       op (:obj:`Callable[[bool, Src], bool]`): This can only be one of two options --
+       op: This can only be one of two options --
           either `sat_and` or `sat_or`.
-       terms (:obj:`Tuple[Src, ...]`): a tuple of terms.
+       terms: a tuple of terms.
 
-    Returns:
-       Computes `init` value based on `op`. Then calls the `__init__` method of `Sxpr`.
+    The `init` value is computed from `op`, and then the `__init__` method of `Sxpr` is
+    called.
     """
 
-    def __init__(self, op: Callable[[bool, Src], bool], terms: Tuple[Src, ...]):
+    def __init__(self, op: Callable[[bool, Src], bool], terms: tuple[Src, ...]):
+        """Set ``init`` from ``op``: ``True`` for and, ``False`` for or."""
         init: bool
         op_name: str = getattr(op, '__name__', '')
         if op_name in ('sat_and', 'and_'):
@@ -74,7 +76,7 @@ class SatSxpr(Sxpr[Src, bool]):  # pylint: disable=too-few-public-methods
 
         reset: str = Style.RESET_ALL
         colored_symbol: str = color + symb + reset
-        bracket: Tuple[str, str] = (color + "[" + reset, color + "]" + reset)
+        bracket: tuple[str, str] = (color + "[" + reset, color + "]" + reset)
 
         if not self.terms:
             return bracket[0] + colored_symbol.join(map(repr, [self.init])) + bracket[1]

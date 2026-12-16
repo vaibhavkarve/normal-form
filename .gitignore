@@ -1,6 +1,6 @@
 .coverage*
 .hypothesis*
-docs/
 site/
+dist/
 .venv/
 __pycache__/

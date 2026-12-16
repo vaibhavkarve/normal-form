@@ -1,5 +1,5 @@
 #!/usr/bin/env python3.8
-"""Functions for sat-checking Cnfs, Graphs, and MHGraphs.
+"""Functions for sat-checking Cnfs.
 
 Satisfiability of Cnfs
 ======================
@@ -25,7 +25,8 @@ TODO: Add a function for equisatisfiability of Cnfs
 # Imports from standard library
 import itertools as it
 import subprocess
-from typing import Iterator, cast
+from collections.abc import Iterator
+from typing import cast
 
 # Imports from third-party modules.
 import more_itertools as mit
@@ -72,7 +73,7 @@ def generate_assignments(cnf_instance: Cnf) -> Iterator[Assignment]:
        * This function cannot distinguish between sat/unsat Cnfs.
 
     Args:
-       cnf_instance (:obj:`Cnf`)
+       cnf_instance: the Cnf to work on.
 
     Return:
        First, tautologically reduce the Cnf. Then, return an Iterator of
@@ -96,7 +97,7 @@ def generate_assignments(cnf_instance: Cnf) -> Iterator[Assignment]:
     assignment_values = it.product([Bool.TRUE, Bool.FALSE], repeat=len(variable_set))
 
     for boolean_tuple in assignment_values:
-        yield dict(zip(variable_set, boolean_tuple))
+        yield dict(zip(variable_set, boolean_tuple, strict=False))
 
 
 def cnf_bruteforce_satcheck(cnf_instance: Cnf) -> bool:
@@ -107,7 +108,7 @@ def cnf_bruteforce_satcheck(cnf_instance: Cnf) -> bool:
        on large Cnfs. (Anything more than 6 Variables or 6 Clauses is large.)
 
     Args:
-       cnf_instance (:obj:`Cnf`)
+       cnf_instance: the Cnf to work on.
 
     Return:
        First, tautologically reduce the Cnf. Then. if the Cnf is Satisfiable return
@@ -140,7 +141,7 @@ def cnf_pysat_satcheck(cnf_instance: Cnf) -> bool:
     """Use the `pysat` library's Minisat22 solver to sat-check a Cnf.
 
     Args:
-       cnf_instance (:obj:`Cnf`)
+       cnf_instance: the Cnf to work on.
 
     Return:
        If the Cnf is Satisfiable return ``True`` else return ``False``.
@@ -170,8 +171,9 @@ def cnf_to_dimacs(cnf_instance: Cnf) -> str:
     """Convert a Cnf to DIMACS format.
 
     The Cnf is tautologically reduced first so as to not contain TRUE or FALSE lits.
+
     Args:
-       cnf_instance (:obj:`Cnf`)
+       cnf_instance: the Cnf to work on.
 
     Return:
        A string which consists of lines. Each line is a Clause of the Cnf ending with
@@ -204,7 +206,7 @@ def cnf_minisat_satcheck(cnf_instance: Cnf) -> bool:
     minisat.c should be correctly installed for this to work.
 
     Args:
-       cnf_instance (:obj:`Cnf`)
+       cnf_instance: the Cnf to work on.
 
     Return:
        If the Cnf is Satisfiable return ``True`` else return ``False``.

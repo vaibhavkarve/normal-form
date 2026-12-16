@@ -1,36 +1,24 @@
-#!/usr/bin/env just --justfile
-# We use this justfile to organize frequently-run commands and recipes
-# in one place.
-# To use this justfile, you must install "just" from
-# [[https://github.com/casey/just]]. After that, run the "just"
-# command from a terminal or command prompt to see a list of available recipes.
-# Use bash to execute backticked lines.
+# Run `just` to list the recipes. Install just with `uv tool install rust-just`.
 
 set shell := ["bash", "-uc"]
 
-# (Default) list all the just recipes.
+# List all recipes.
 list:
     @just --list
 
-# Check that uv is installed and the lockfile is up to date.
-check-py:
-    uv --version
-    uv lock --check
-    uv run python --version
-
 # Install the project and all dev dependencies into .venv.
 install:
+    uv python pin 3.11  # Minimal supported python version.
     uv sync
-    # Consider running "just test" for testing the project.
 
-# Update dependencies (for package devs only).
+# Update all packages and audit them for known vulnerabilities.
 update:
-    uv lock --upgrade
-    uv sync
+    uv sync --upgrade
+    uv audit --preview-features audit-command
 
-# Lint and check formatting with ruff.
-lint:
-    uv run ruff check .
+# Lint and check formatting with ruff (including docstring rules).
+lint flags="":
+    uv run ruff check {{ flags }} .
     uv run ruff format --check .
 
 # Auto-fix lint issues and reformat the code with ruff.
@@ -39,91 +27,62 @@ fmt:
     uv run ruff format .
 
 # Typecheck the code using ty.
-typecheck files="":
-    uv run ty check {{ files }}
-    # Consider running "just lint" for linting the code.
+typecheck:
+    uv run ty check
 
+# Run tests on the oldest and newest supported Python versions, as CI does. Each
+# version gets its own throwaway environment, so the project's .venv is untouched.
+# Needs the `minisat` executable. Debug with: just test "-x --ff -v -s --pdb --no-cov"
+test flags="-n auto":
+    uv run --isolated --python 3.11 pytest {{ flags }}
+    uv run --isolated --python 3.14 pytest {{ flags }}
 
-# Run all the tests.
-test flags="--cov-report term-missing --cov=normal_form -n auto":
-    # Helpful command for debugging: just test "-x --ff -v -s --pdb"
-    uv run pytest {{ flags }}
-    # Consider running "just typecheck" for statically checking types.
-
-# Run the "if __name__ == "__main__" block of all the scripts.
+# Run the `if __name__ == "__main__"` block of each module.
 mains:
     uv run python -m normal_form.cnf
+    uv run python -m normal_form.cnf_simplify
+    uv run python -m normal_form.prop
     uv run python -m normal_form.sat
+    uv run python -m normal_form.sxpr
 
-# Remove cache files.
+# Remove cache and build files.
 clean:
-    rm -rf **/__pycache__
-    rm -rf normal_form/__pycache__
-    rm -rf normal_form/test/__pycache__
-
-# Create etags for Emacs navigation.
-tags:
-    etags normal_form/*.py
-
-ORG_FILES := "benchmarking.org"
-TEX_FILES := "benchmarking.tex"
-PY_FILES := ""
-
-# Convert org file to tex file using emacs script `lisp_code.el`
-org2tex:
-    cd benchmarking && emacs -l lisp_code.el --batch {{ ORG_FILES }} -f org-latex-export-to-latex --kill
-
-# Convert tex file to pdf file using latexmk.
-tex2pdf:
-    cd benchmarking && latexmk -pdflatex=lualatex -pdf -shell-escape {{ TEX_FILES }}
-
-# Convert org file to python and compare with direct-python copy.
-org2py:
-    emacs --batch {{ ORG_FILES }} -f org-babel-tangle --kill
-    git diff {{ ORG_FILES }} {{ PY_FILES }}
+    rm -rf .hypothesis .coverage* site dist
+    find . -name __pycache__ -type d -prune -not -path "./.venv/*" -exec rm -rf {} +
 
 # Create website docs and serve on localhost.
 docs:
-    org-weave -E emacs README.org > README.md
     just _write_md
-    -uv run mkdocs serve
+    uv run mkdocs serve
 
-# Create website docs and push to github-pages.
+# Push the docs to GitHub Pages. The Release workflow does this on every
+# release; use this for manual redeploys.
 publish:
-    # Run `just docs` if you need to debug this command.
     just _write_md
     uv run mkdocs gh-deploy --force
 
-# Write the markdown files.
+# Write an API reference page for each module (add new ones to mkdocs.yml).
 _write_md:
     #!/usr/bin/env bash
-    for file in `ls normal_form/*.py`; do
-      base=$(basename -- $file .py)
+    for file in normal_form/*.py; do
+      base=$(basename -- "$file" .py)
       if [ "$base" = "__init__" ]; then
         continue
       fi
-      echo "## $base.py" > docs/$base".md"
-      echo "::: normal_form.$base" >> docs/$base".md"
+      echo "::: normal_form.$base" > "docs/$base.md"
     done
 
-# Bump package version, tag on git, and push package to PyPI.
-pypi type="patch":
-    # Check if pyroject.toml has already been modified.
-    git diff --exit-code pyproject.toml && exit
-    # Bump package version in pyproject.toml.
+# Every merge to main releases a new patch version automatically (see
+# .github/workflows/release.yml). For a minor or major release instead, run
+# this, open a PR from the new branch, and merge it: that version is
+# released as is, with no extra patch bump.
+bump type="minor":
+    # Refuse to run with uncommitted changes.
+    git diff --quiet && git diff --cached --quiet
+    git fetch origin main
+    git switch --detach origin/main
     uv version --bump {{ type }}
-    # Commit the pyproject.toml and uv.lock files.
+    git switch -c "release-`uv version --short`"
     git add pyproject.toml uv.lock
-    git commit -m "bump package version"
-    # Create lightweight git tag.
-    git tag `uv version --short`
-    git push origin `uv version --short`
-    # Build and publish to PyPI (reads UV_PUBLISH_TOKEN).
-    uv build
-    uv publish
-
-export_md:
-	emacsclient -e ''
-
-_badges:
-	uv run python -m make_badges
+    git commit -m "Bump version to `uv version --short`"
+    git push -u origin HEAD

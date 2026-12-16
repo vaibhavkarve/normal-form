@@ -1,17 +1,37 @@
 #!/usr/bin/env python3.8
 """Tests for cnf_simplify.py."""
 
+import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from normal_form.cnf import Clause, Cnf, clause, cnf, lit
+from normal_form.cnf import (
+    FALSE_CNF,
+    TRUE_CNF,
+    Bool,
+    Clause,
+    Cnf,
+    clause,
+    cnf,
+    lit,
+    tauto_reduce,
+)
 from normal_form.cnf_simplify import (
+    absolute_literals_of_clause,
     differing_lits,
     equivalent_smaller_clause,
     reduce_cnf,
+    reduce_distance_one_clauses,
     subclause_reduction,
 )
-from normal_form.sat import cnf_pysat_satcheck
+from normal_form.sat import cnf_bruteforce_satcheck, cnf_pysat_satcheck
+
+
+def test_absolute_literals_of_clause() -> None:
+    assert absolute_literals_of_clause(clause([1, -2, 3])) == {lit(1), lit(2), lit(3)}
+    assert absolute_literals_of_clause(clause([1, -1])) == {lit(1)}
+    with pytest.raises(ValueError, match="not defined for Bool"):
+        absolute_literals_of_clause(clause([1, Bool.TRUE]))
 
 
 def test_differing_lits() -> None:
@@ -33,6 +53,44 @@ def test_reduce_cnf() -> None:
     x: Cnf = cnf([[1, 2, -3], [1, 2, 3], [-1, -2, 3], [4, 5]])
     x_red: Cnf = cnf([[1, 2], [-1, -2, 3], [4, 5]])
     assert reduce_cnf(x) == x_red
+
+
+def test_reduce_distance_one_clauses() -> None:
+    # (1 ∨ 2 ∨ ¬3) ∧ (1 ∨ 2 ∨ 3) merge into (1 ∨ 2); the rest is untouched.
+    x: Cnf = cnf([[1, 2, -3], [1, 2, 3], [-1, -2, 3], [4, 5]])
+    assert reduce_distance_one_clauses(x) == cnf([[1, 2], [-1, -2, 3], [4, 5]])
+    # Merging repeats until no pair is left: four clauses collapse to (1).
+    y: Cnf = cnf([[1, 2, 3], [1, 2, -3], [1, -2, 3], [1, -2, -3]])
+    assert reduce_distance_one_clauses(y) == cnf([[1]])
+    # Clauses over different variables, or two signs apart, are left alone.
+    z: Cnf = cnf([[1, 2], [1, 3], [-1, -2]])
+    assert reduce_distance_one_clauses(z) == z
+    # (1) ∧ (¬1) merges into the empty clause, i.e. FALSE.
+    assert reduce_distance_one_clauses(cnf([[1], [-1], [2]])) == FALSE_CNF
+    with pytest.raises(ValueError, match="not defined for Bool"):
+        reduce_distance_one_clauses(cnf([[1, Bool.FALSE], [2]]))
+
+
+# Tautologically reduced Cnfs over a few Variables with no Bool literals, which is what
+# reduce_distance_one_clauses needs.
+int_cnfs = (
+    st.frozensets(
+        st.frozensets(
+            st.integers(min_value=-5, max_value=5).filter(lambda x: x), min_size=1, max_size=4
+        ),
+        min_size=1,
+        max_size=5,
+    )
+    .map(lambda clauses: tauto_reduce(cnf(clauses)))
+    .filter(lambda x: x not in (TRUE_CNF, FALSE_CNF))
+)
+
+
+@given(int_cnfs)
+def test_reduce_distance_one_clauses_is_equivalent(cnf_instance: Cnf) -> None:
+    reduced = reduce_distance_one_clauses(cnf_instance)
+    assert cnf_bruteforce_satcheck(reduced) == cnf_bruteforce_satcheck(cnf_instance)
+    assert len(reduced) <= len(cnf_instance)
 
 
 def test_subclause_reduction() -> None:

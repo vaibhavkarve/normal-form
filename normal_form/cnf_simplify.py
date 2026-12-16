@@ -14,10 +14,12 @@ from normal_form import cnf
 
 
 def absolute_literals_of_clause(clause: cnf.Clause) -> set[cnf.Lit]:
-    """Return the set of all absolute-values of all literals in a clause, .
+    """Return the set of the absolute values of all literals in a clause.
 
     absolute_literals_of_clause = set ∘ map(cnf.absolute_value, __)
 
+    Raises:
+       ValueError: if the clause contains ``TRUE`` or ``FALSE``.
     """
     return {cnf.absolute_value(literal) for literal in clause}
 
@@ -56,19 +58,28 @@ def equivalent_smaller_clause(clause1: cnf.Clause, clause2: cnf.Clause) -> cnf.C
 
 
 def reduce_distance_one_clauses(cnf_instance: cnf.Cnf) -> cnf.Cnf:
-    """Reduce all clauses in the the
+    """Merge clauses that differ only in the sign of one variable.
+
+    Repeatedly replace a pair of clauses like (a ∨ b ∨ c) and (a ∨ b ∨ ¬c) with (a ∨ b),
+    until no such pair is left. If a pair (x) and (¬x) is found, return ``FALSE``. The Cnf
+    must be tautologically reduced and must not contain ``TRUE`` or ``FALSE`` literals; apply
+    `cnf.tauto_reduce` first.
 
     The problem this function is trying to solve is known to be NP-hard. This is an
     inefficient solution to this problem. Do not apply it to Cnfs with more than 5
     variables.
 
-    reduce_cnf = ungroup_clauses_to_cnf ∘ reduce_all_groups ∘ group_clauses_by_edge
+    Raises:
+       ValueError: if the Cnf contains ``TRUE`` or ``FALSE`` literals.
     """
     for clause1, clause2 in it.combinations(cnf_instance, 2):
         var_set1: set[cnf.Lit] = absolute_literals_of_clause(clause1)
         var_set2: set[cnf.Lit] = absolute_literals_of_clause(clause2)
         if var_set1 == var_set2 and len(differing_lits(clause1, clause2)) == 2:
             # Hamming distance in clauses = 1
+            if len(clause1) == 1:
+                # (x) ∧ (¬x) merges into the empty clause, which is unsatisfiable.
+                return cnf.FALSE_CNF
             reduced_cnf = cnf_instance - {clause1, clause2}
             reduced_cnf = reduced_cnf | {equivalent_smaller_clause(clause1, clause2)}
             return reduce_distance_one_clauses(cnf.cnf(reduced_cnf))
@@ -91,7 +102,11 @@ def subclause_reduction(cnf_instance: cnf.Cnf) -> cnf.Cnf:
 
 
 def reduce_cnf(cnf_instance: cnf.Cnf) -> cnf.Cnf:
-    """Reduce distance=1 as well as subclauses."""
+    """Reduce distance=1 as well as subclauses.
+
+    Raises:
+       ValueError: if the Cnf contains ``TRUE`` or ``FALSE`` literals.
+    """
     return subclause_reduction(reduce_distance_one_clauses(cnf_instance))
 
 
