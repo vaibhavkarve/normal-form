@@ -218,17 +218,19 @@ def neg(literal: Lit) -> Lit:
 def absolute_value(literal: Lit) -> Lit:
     """Unnegated form of a Lit.
 
-    This function is idempotent.
+    Only defined for Lits formed from nonzero integers. This function is idempotent.
 
     Args:
-       literal: a Lit formed from a nonzero integer or from a Bool.
+       literal: a Lit formed from a nonzero integer.
 
     Return:
-       The Lit of the absolute value of ``literal``. If ``literal`` is a Bool (``TRUE`` or
-          ``FALSE``), return ``TRUE``.
+       The Lit of the absolute value of ``literal``.
+
+    Raises:
+       ValueError: if ``literal`` is formed from a Bool (``TRUE`` or ``FALSE``).
     """
     if isinstance(literal.value, Bool):
-        return lit(Bool.TRUE)
+        raise ValueError(f"absolute_value is not defined for Bool-valued {literal}.")
     return lit(abs(literal.value))
 
 

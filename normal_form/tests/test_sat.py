@@ -8,6 +8,7 @@ from normal_form.sat import (
     cnf_bruteforce_satcheck,
     cnf_minisat_satcheck,
     cnf_pysat_satcheck,
+    cnf_to_dimacs,
     generate_assignments,
 )
 
@@ -72,3 +73,17 @@ def test_cnf_minisat_satcheck() -> None:
     assert not satchecker(cnf([[1, 2], [1, -2], [-1, 2], [-1, -2]]))
     assert not satchecker(cnf([[1, 2], [-1, 2], [-2, 3], [-2, -3]]))
     assert not satchecker(cnf([[1, 2], [1, -2], [-1, 2], [-1, 3], [-2, -3]]))
+
+
+def test_cnf_to_dimacs() -> None:
+    # Each clause is one line of space-separated literals ending in 0.
+    assert sorted(cnf_to_dimacs(cnf([[1, -2]])).split()) == ["-2", "0", "1"]
+    lines = cnf_to_dimacs(cnf([[1, 2], [-3]])).split("\n")
+    assert sorted(sorted(line.split()) for line in lines) == [["-3", "0"], ["0", "1", "2"]]
+    # Bool literals are reduced away first.
+    assert cnf_to_dimacs(cnf([[1, Bool.FALSE]])) == "1 0"
+    # A Cnf that reduces to TRUE is empty; one that reduces to FALSE is the empty clause.
+    assert cnf_to_dimacs(cnf([[Bool.TRUE]])) == ""
+    assert cnf_to_dimacs(cnf([[1, -1]])) == ""
+    assert cnf_to_dimacs(cnf([[Bool.FALSE]])) == "0"
+    assert cnf_to_dimacs(cnf([[1], [Bool.FALSE]])) == "0"

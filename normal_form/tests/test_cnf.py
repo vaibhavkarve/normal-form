@@ -172,14 +172,17 @@ def test_neg(instance: Lit) -> None:
 
 @given(st.from_type(Lit))
 def test_absolute_value(instance: Lit) -> None:
+    if isinstance(instance.value, Bool):
+        # Not defined for Bool-valued Lits.
+        with pytest.raises(ValueError, match="not defined for Bool"):
+            absolute_value(instance)
+        return
+    # Check return value.
+    assert absolute_value(instance) == lit(abs(instance.value))
     # Check for idempotence.
     assert absolute_value(absolute_value(instance)) == absolute_value(instance)
-
-    # Check return value.
-    assert absolute_value(lit(Bool.TRUE)) == lit(Bool.TRUE)
-    assert absolute_value(lit(Bool.FALSE)) == lit(Bool.TRUE)
-    if isinstance(instance.value, int):
-        assert absolute_value(instance) == lit(abs(instance.value))
+    # A Lit and its negation have the same absolute value.
+    assert absolute_value(neg(instance)) == absolute_value(instance)
 
 
 @given(st.from_type(Cnf))
