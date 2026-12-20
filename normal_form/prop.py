@@ -12,32 +12,80 @@ from normal_form.cnf import Clause, Cnf, Lit, clause, cnf, neg, tauto_reduce
 
 
 def literal_and_literal(literal1: Lit, literal2: Lit) -> Cnf:
-    """Conjunction of a literal and a literal."""
+    """Conjunction of a literal and a literal.
+
+    Args:
+       literal1: the first literal.
+       literal2: the second literal.
+
+    Return:
+       The Cnf ``literal1 ∧ literal2``, with one unit clause per literal.
+    """
     return cnf([[literal1], [literal2]])
 
 
 def clause_and_literal(clause_: Clause, literal: Lit) -> Cnf:
-    """Conjunction of a clause and literal."""
+    """Conjunction of a clause and a literal.
+
+    Args:
+       clause_: a clause.
+       literal: a literal.
+
+    Return:
+       The Cnf ``clause_ ∧ literal``, with ``clause_`` and the unit clause of ``literal``.
+    """
     return cnf([clause_, [literal]])
 
 
 def clause_and_clause(clause1: Clause, clause2: Clause) -> Cnf:
-    """Conjunction of a clause and a clause."""
+    """Conjunction of a clause and a clause.
+
+    Args:
+       clause1: the first clause.
+       clause2: the second clause.
+
+    Return:
+       The Cnf ``clause1 ∧ clause2``, with the two clauses.
+    """
     return cnf([clause1, clause2])
 
 
 def cnf_and_literal(cnf1: Cnf, literal: Lit) -> Cnf:
-    """Conjuncton of a Cnf and a literal."""
+    """Conjunction of a Cnf and a literal.
+
+    Args:
+       cnf1: a Cnf.
+       literal: a literal.
+
+    Return:
+       The Cnf ``cnf1 ∧ literal``: the clauses of ``cnf1`` and the unit clause of ``literal``.
+    """
     return cnf(cnf1 | {(literal,)})
 
 
 def cnf_and_clause(cnf1: Cnf, clause_: Clause) -> Cnf:
-    """Conjunction of a Cnf and a clause."""
+    """Conjunction of a Cnf and a clause.
+
+    Args:
+       cnf1: a Cnf.
+       clause_: a clause.
+
+    Return:
+       The Cnf ``cnf1 ∧ clause_``: the clauses of ``cnf1`` and ``clause_``.
+    """
     return cnf(cnf1 | {clause_})
 
 
 def cnf_and_cnf(cnf1: Cnf, cnf2: Cnf) -> Cnf:
-    """Conjunction of a Cnf and a Cnf."""
+    """Conjunction of a Cnf and a Cnf.
+
+    Args:
+       cnf1: the first Cnf.
+       cnf2: the second Cnf.
+
+    Return:
+       The Cnf ``cnf1 ∧ cnf2``: the union of their clauses.
+    """
     return cnf(cnf1 | cnf2)
 
 
@@ -46,32 +94,82 @@ def cnf_and_cnf(cnf1: Cnf, cnf2: Cnf) -> Cnf:
 
 
 def literal_or_literal(literal1: Lit, literal2: Lit) -> Clause:
-    """Disjunction of a Cnf and a Cnf."""
+    """Disjunction of a literal and a literal.
+
+    Args:
+       literal1: the first literal.
+       literal2: the second literal.
+
+    Return:
+       The Clause ``literal1 ∨ literal2``.
+    """
     return clause([literal1, literal2])
 
 
 def clause_or_literal(clause_: Clause, literal: Lit) -> Clause:
-    """Disjunction of a Cnf and a Cnf."""
+    """Disjunction of a clause and a literal.
+
+    Args:
+       clause_: a clause.
+       literal: a literal.
+
+    Return:
+       The Clause ``clause_ ∨ literal``: the literals of ``clause_`` and ``literal``.
+    """
     return clause(clause_ | {literal})
 
 
 def clause_or_clause(clause1: Clause, clause2: Clause) -> Clause:
-    """Disjunction of a Cnf and a Cnf."""
+    """Disjunction of a clause and a clause.
+
+    Args:
+       clause1: the first clause.
+       clause2: the second clause.
+
+    Return:
+       The Clause ``clause1 ∨ clause2``: the union of their literals.
+    """
     return clause(clause1 | clause2)
 
 
 def cnf_or_literal(cnf1: Cnf, literal: Lit) -> Cnf:
-    """Disjunction of a Cnf and a Cnf."""
+    """Disjunction of a Cnf and a literal.
+
+    Args:
+       cnf1: a Cnf.
+       literal: a literal.
+
+    Return:
+       The Cnf ``cnf1 ∨ literal``, made by adding ``literal`` to every clause of ``cnf1``.
+    """
     return cnf([clause_or_literal(clause, literal) for clause in cnf1])
 
 
 def cnf_or_clause(cnf1: Cnf, clause_: Clause) -> Cnf:
-    """Disjunction of a Cnf and a Cnf."""
+    """Disjunction of a Cnf and a clause.
+
+    Args:
+       cnf1: a Cnf.
+       clause_: a clause.
+
+    Return:
+       The Cnf ``cnf1 ∨ clause_``, made by adding the literals of ``clause_`` to every
+          clause of ``cnf1``.
+    """
     return cnf([clause_or_clause(clause1, clause_) for clause1 in cnf1])
 
 
 def cnf_or_cnf(cnf1: Cnf, cnf2: Cnf) -> Cnf:
-    """Disjunction of a Cnf and a Cnf."""
+    """Disjunction of a Cnf and a Cnf.
+
+    Args:
+       cnf1: the first Cnf.
+       cnf2: the second Cnf.
+
+    Return:
+       The Cnf ``cnf1 ∨ cnf2``, made by distributing: one clause ``c₁ ∨ c₂`` for every
+          clause ``c₁`` of ``cnf1`` and every clause ``c₂`` of ``cnf2``.
+    """
     return ft.reduce(cnf_and_cnf, (cnf_or_clause(cnf1, clause) for clause in cnf2))
 
 
