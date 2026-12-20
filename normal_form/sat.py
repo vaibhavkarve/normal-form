@@ -14,9 +14,10 @@ the result always says whether the Cnf is satisfiable:
       understand and reason about. It does not have other external
       dependencies. However, it is quite slow.
 
-   2. cnf_pysat_satcheck: using the `pysat` library's Minisat22 solver.  This solver
-      calls Minisat v2.2 via the pysat library. It is the fast solver in this list
-      but has many external dependencies (because pysat has many dependencies).
+   2. cnf_pysat_satcheck: using a solver from the `pysat` library.  This defaults to
+      Minisat v2.2 but takes the name of any other PySAT solver, such as
+      ``"cadical195"`` or ``"glucose4"``. It is the fast solver in this list but has
+      many external dependencies (because pysat has many dependencies).
 
    3. cnf_minisat_satcheck: using Minisat v2.2 as a subprocess.  This calls minisat.c
       directly as a subprocess. minisat.c is easy to obtain and install. However,
@@ -37,7 +38,7 @@ from typing import cast
 # Imports from third-party modules.
 import more_itertools as mit
 from loguru import logger
-from pysat.solvers import Minisat22  # type: ignore[import]
+from pysat.solvers import Solver  # type: ignore[import]
 
 # Imports from local modules.
 from normal_form.cnf import (
@@ -166,17 +167,26 @@ def cnf_bruteforce_satcheck(cnf_instance: Cnf) -> Assignment | bool:
     return next(satisfying_assignments, False)
 
 
-def cnf_pysat_satcheck(cnf_instance: Cnf) -> Assignment | bool:
-    """Use the `pysat` library's Minisat22 solver to sat-check a Cnf.
+def cnf_pysat_satcheck(cnf_instance: Cnf, solver: str = "minisat22") -> Assignment | bool:
+    """Use a solver from the `pysat` library to sat-check a Cnf.
+
+    The solver is created in a ``with`` block, so its memory is freed on return.
 
     Args:
        cnf_instance: the Cnf to work on.
+       solver: the name of the PySAT solver to use, such as ``"minisat22"`` (the
+          default), ``"cadical195"`` or ``"glucose4"``. See
+          ``pysat.solvers.SolverNames`` for every name.
 
     Return:
        First, tautologically reduce the Cnf. Return ``True`` if it reduced to TRUE,
        ``False`` if it is unsatisfiable, and otherwise the satisfying Assignment that
-       Minisat22 found. The Assignment covers the Variables of the reduced Cnf; any
+       the solver found. The Assignment covers the Variables of the reduced Cnf; any
        Variable it leaves out can take either value.
+
+    Raises:
+       pysat.solvers.NoSuchSolverError: if ``solver`` is not the name of a PySAT
+          solver and the Cnf does not reduce to TRUE or FALSE.
 
     """
     cnf_reduced: Cnf = tauto_reduce(cnf_instance)
@@ -186,10 +196,10 @@ def cnf_pysat_satcheck(cnf_instance: Cnf) -> Assignment | bool:
     if cnf_reduced == FALSE_CNF:
         return False
 
-    with Minisat22(bootstrap_with=int_repr(cnf_reduced)) as solver:
-        if not solver.solve():
+    with Solver(name=solver, bootstrap_with=int_repr(cnf_reduced)) as sat_solver:
+        if not sat_solver.solve():
             return False
-        model: list[int] = solver.get_model()
+        model: list[int] = sat_solver.get_model()
     return model_to_assignment(model, cnf_variables(cnf_reduced))
 
 
