@@ -35,11 +35,13 @@ from pathlib import Path
 from typing import cast
 
 # Imports from third-party modules.
+import more_itertools as mit
 from loguru import logger
 from pysat.solvers import Minisat22  # type: ignore[import]
 
 # Imports from local modules.
 from normal_form.cnf import (
+    FALSE_CLAUSE,
     FALSE_CNF,
     TRUE_CNF,
     Assignment,
@@ -49,6 +51,7 @@ from normal_form.cnf import (
     Variable,
     absolute_value,
     assign,
+    clause,
     cnf,
     int_repr,
     lit,
@@ -199,28 +202,138 @@ def cnf_to_dimacs(cnf_instance: Cnf) -> str:
        cnf_instance: the Cnf to work on.
 
     Return:
-       A string which consists of lines. Each line is a Clause of the Cnf ending with
-       zero. Each lit in the Clause is written with a space delimiter.
+       A string which consists of lines. The first line is the header
+       ``p cnf <num_vars> <num_clauses>``, where ``num_vars`` is the largest Variable
+       in the reduced Cnf. Each following line is a Clause of the Cnf ending with zero.
+       Each lit in the Clause is written with a space delimiter.
 
-       After tautological reduction, if the Cnf reduced to TRUE or FALSE then return a
-       string that will be correctly interpreted as such.
+       After tautological reduction, if the Cnf reduced to TRUE then return just the
+       header ``p cnf 0 0`` (no Clauses), and if it reduced to FALSE then return the
+       header ``p cnf 0 1`` followed by the empty Clause ``0``.
 
     """
     cnf_reduced: Cnf
     cnf_reduced = tauto_reduce(cnf_instance)
 
     if cnf_reduced == TRUE_CNF:
-        return ''  # A Clause that is always satisfied
+        return 'p cnf 0 0'  # No Clauses, so always satisfied
     if cnf_reduced == FALSE_CNF:
-        return '0'  # A Clause that can never be satisfied
+        return 'p cnf 0 1\n0'  # The empty Clause, which can never be satisfied
+
+    num_vars: int = max(cnf_variables(cnf_reduced))
+    header: str = f'p cnf {num_vars} {len(cnf_reduced)}'
 
     clause_strs: map[map[str]]
-    clause_strs = map(lambda clause: map(str, clause), int_repr(cnf_reduced))
+    clause_strs = map(lambda clause_ints: map(str, clause_ints), int_repr(cnf_reduced))
 
     clause_strs_with_tails: map[str]
     clause_strs_with_tails = map(lambda clause_str: ' '.join(clause_str) + ' 0', clause_strs)
 
-    return '\n'.join(clause_strs_with_tails)
+    return '\n'.join(it.chain([header], clause_strs_with_tails))
+
+
+def parse_dimacs_header(header: str) -> tuple[int, int]:
+    """Parse the ``p cnf <num_vars> <num_clauses>`` header line of a DIMACS file.
+
+    Args:
+       header: the header line, with surrounding whitespace stripped.
+
+    Return:
+       The pair ``(num_vars, num_clauses)``.
+
+    Raises:
+       ValueError: if the line is not of the form ``p cnf <int> <int>`` with both
+          integers nonnegative.
+
+    """
+    fields: list[str] = header.split()
+    if len(fields) != 4 or fields[:2] != ['p', 'cnf']:
+        raise ValueError(
+            f'Expected a header line "p cnf <num_vars> <num_clauses>", got {header!r}.'
+        )
+    try:
+        num_vars, num_clauses = int(fields[2]), int(fields[3])
+    except ValueError as error:
+        raise ValueError(f'Header counts must be integers, got {header!r}.') from error
+    if num_vars < 0 or num_clauses < 0:
+        raise ValueError(f'Header counts must be nonnegative, got {header!r}.')
+    return num_vars, num_clauses
+
+
+def cnf_from_dimacs(text: str) -> Cnf:
+    """Read a Cnf from a string in DIMACS format.
+
+    The input starts with an optional block of comment lines (starting with ``c``),
+    then the header ``p cnf <num_vars> <num_clauses>``, then the Clauses. Each Clause
+    is a list of nonzero integers ending with ``0``; Clauses may span several lines or
+    share one line. Comment lines and blank lines are skipped anywhere. A line holding
+    just ``%`` ends the input, as in the SATLIB benchmark files.
+
+    The Cnf is not tautologically reduced. A file with no Clauses gives TRUE, and the
+    empty Clause (a lone ``0``) gives the FALSE Clause, so that
+    ``cnf_from_dimacs(cnf_to_dimacs(x)) == tauto_reduce(x)``.
+
+    Args:
+       text: the DIMACS text.
+
+    Return:
+       The Cnf that the text describes.
+
+    Raises:
+       ValueError: if the header is missing, repeated or malformed, if a token is not
+          an integer, if the last Clause does not end with ``0``, if a Variable exceeds
+          ``num_vars``, or if the number of Clauses differs from ``num_clauses``.
+
+    """
+    stripped: Iterator[str] = (line.strip() for line in text.splitlines())
+    lines: list[str] = [
+        line
+        for line in it.takewhile(lambda line: line != '%', stripped)
+        if line and not line.startswith('c')
+    ]
+    if not lines or not lines[0].startswith('p'):
+        raise ValueError('Expected a header line "p cnf <num_vars> <num_clauses>" first.')
+    header, *body = lines
+    num_vars, num_clauses = parse_dimacs_header(header)
+
+    if any(line.startswith('p') for line in body):
+        raise ValueError('Found more than one header line.')
+    tokens: list[str] = [token for line in body for token in line.split()]
+    try:
+        values: list[int] = list(map(int, tokens))
+    except ValueError as error:
+        raise ValueError(f'Clauses must hold only integers: {error}') from error
+    if values and values[-1] != 0:
+        raise ValueError('The last Clause does not end with 0.')
+
+    too_large: list[int] = [value for value in values if abs(value) > num_vars]
+    if too_large:
+        raise ValueError(f'Variable {abs(too_large[0])} exceeds num_vars = {num_vars}.')
+
+    # Splitting at each 0 leaves an empty list after the final 0, which we drop.
+    clause_lists: list[list[int]] = list(mit.split_at(values, lambda value: value == 0))[:-1]
+    if len(clause_lists) != num_clauses:
+        raise ValueError(f'Header says {num_clauses} Clauses but found {len(clause_lists)}.')
+
+    if not clause_lists:
+        return TRUE_CNF
+    return cnf(clause(ints) if ints else FALSE_CLAUSE for ints in clause_lists)
+
+
+def cnf_from_dimacs_file(path: str | Path) -> Cnf:
+    """Read a Cnf from a DIMACS file, such as a SATLIB benchmark.
+
+    Args:
+       path: the path to the file.
+
+    Return:
+       The Cnf that the file describes. See ``cnf_from_dimacs`` for the format.
+
+    Raises:
+       ValueError: if the file is not valid DIMACS.
+
+    """
+    return cnf_from_dimacs(Path(path).read_text())
 
 
 MINISAT_SAT_EXIT_CODE: int = 10
