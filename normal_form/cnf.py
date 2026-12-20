@@ -313,11 +313,27 @@ def tautologically_reduce_cnf(cnf_instance: Cnf) -> Cnf:
     # Visiting Clauses from smallest to largest means every Clause that could subsume
     # the current one has already been seen. Distinct Clauses of equal size are never
     # subsets of each other, so `<=` against a kept Clause means a proper subset.
-    kept: list[Clause] = []
-    for clause_instance in sorted(clause_set_reduced, key=len):
-        if not any(kept_clause <= clause_instance for kept_clause in kept):
-            kept.append(clause_instance)
-    return cnf(kept)
+    return cnf(ft.reduce(_keep_unless_subsumed, sorted(clause_set_reduced, key=len), ()))
+
+
+def _keep_unless_subsumed(
+    kept: tuple[Clause, ...], clause_instance: Clause
+) -> tuple[Clause, ...]:
+    """Add a Clause to the kept Clauses unless one of them is a subset of it.
+
+    This is the step function that `tautologically_reduce_cnf` folds over its Clauses.
+
+    Args:
+       kept: the Clauses kept so far.
+       clause_instance: the next Clause to consider.
+
+    Return:
+       ``kept`` unchanged if some kept Clause is a subset of ``clause_instance``,
+       otherwise ``kept`` with ``clause_instance`` appended.
+    """
+    if any(kept_clause <= clause_instance for kept_clause in kept):
+        return kept
+    return (*kept, clause_instance)
 
 
 @overload
