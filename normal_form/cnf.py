@@ -6,7 +6,6 @@
 from __future__ import annotations
 
 import functools as ft
-import itertools as it
 from collections.abc import Callable, Generator, Iterable, Iterator, Mapping
 from enum import Enum
 from typing import (
@@ -282,7 +281,7 @@ def tautologically_reduce_cnf(cnf_instance: Cnf) -> Cnf:
     r"""Reduce a Cnf using various tautologies.
 
     The order in which these reductions are performed is important. This function is
-    idempotent. This is a recursive function that is guaranteed to terminate.
+    idempotent. It makes a single pass over the Clauses, with no recursion.
 
     Tautologies affecting Cnfs:
        (x ∧ ⊥ = ⊥)  (⊤ = ⊤)  (⊤ ∧ x = x),
@@ -308,15 +307,17 @@ def tautologically_reduce_cnf(cnf_instance: Cnf) -> Cnf:
         return FALSE_CNF
     if clause_set_reduced == set(TRUE_CNF):
         return TRUE_CNF
-    if TRUE_CLAUSE in clause_set_reduced:
-        return tautologically_reduce_cnf(cnf(clause_set_reduced - TRUE_CNF))
+    clause_set_reduced.discard(TRUE_CLAUSE)
 
-    # Special reduction. x
-    for clause1, clause2 in it.permutations(clause_set_reduced, 2):
-        if clause1 < clause2:
-            return tautologically_reduce_cnf(cnf(clause_set_reduced - {clause2}))
-
-    return cnf(clause_set_reduced)
+    # Special reduction: keep only the Clauses that have no proper subset in the Cnf.
+    # Visiting Clauses from smallest to largest means every Clause that could subsume
+    # the current one has already been seen. Distinct Clauses of equal size are never
+    # subsets of each other, so `<=` against a kept Clause means a proper subset.
+    kept: list[Clause] = []
+    for clause_instance in sorted(clause_set_reduced, key=len):
+        if not any(kept_clause <= clause_instance for kept_clause in kept):
+            kept.append(clause_instance)
+    return cnf(kept)
 
 
 @overload

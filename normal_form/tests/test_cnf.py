@@ -1,4 +1,5 @@
 #!/usr/bin/env python3.10
+import itertools as it
 from collections.abc import Collection
 
 import attr
@@ -7,6 +8,10 @@ from hypothesis import assume, given
 from hypothesis import strategies as st
 
 from normal_form.cnf import (
+    FALSE_CLAUSE,
+    FALSE_CNF,
+    TRUE_CLAUSE,
+    TRUE_CNF,
     Assignment,
     Bool,
     Clause,
@@ -259,6 +264,12 @@ def test_tauto_reduce(arg: Clause | Cnf) -> None:
         ([[1], [Bool.FALSE]], [[Bool.FALSE]]),
         ([[Bool.TRUE]], [[Bool.TRUE]]),
         ([[1], [Bool.TRUE]], [[1]]),
+        # Cases where one Clause subsumes another
+        ([[1], [1, 2]], [[1]]),
+        ([[1], [1, 2], [1, 2, 3], [2, 3]], [[1], [2, 3]]),
+        ([[1, 2], [2, 3], [1, 2, 3]], [[1, 2], [2, 3]]),
+        ([[1, 2], [-1, 2], [3]], [[1, 2], [-1, 2], [3]]),
+        ([[1, Bool.FALSE], [1, 2, Bool.FALSE], [Bool.TRUE, 3]], [[1]]),
     ],
 )
 def test_tautologically_reduce_cnf_with_examples(
@@ -266,6 +277,40 @@ def test_tautologically_reduce_cnf_with_examples(
     output: Collection[Collection[Bool | int]],
 ) -> None:
     assert tautologically_reduce_cnf(cnf(clause_collection)) == cnf(output)
+
+
+def _recursive_reduce_cnf(cnf_instance: Cnf) -> Cnf:
+    """Reference copy of the old recursive `tautologically_reduce_cnf`, kept for comparison."""
+    clause_set_reduced = set(map(tautologically_reduce_clause, cnf_instance))
+    if FALSE_CLAUSE in clause_set_reduced:
+        return FALSE_CNF
+    if clause_set_reduced == set(TRUE_CNF):
+        return TRUE_CNF
+    if TRUE_CLAUSE in clause_set_reduced:
+        return _recursive_reduce_cnf(cnf(clause_set_reduced - TRUE_CNF))
+    for clause1, clause2 in it.permutations(clause_set_reduced, 2):
+        if clause1 < clause2:
+            return _recursive_reduce_cnf(cnf(clause_set_reduced - {clause2}))
+    return cnf(clause_set_reduced)
+
+
+@given(st.from_type(Cnf))
+def test_tautologically_reduce_cnf_matches_recursive_version(instance: Cnf) -> None:
+    assert tautologically_reduce_cnf(instance) == _recursive_reduce_cnf(instance)
+
+
+@given(st.from_type(Cnf))
+def test_tautologically_reduce_cnf_has_no_subsumed_clauses(instance: Cnf) -> None:
+    result = tautologically_reduce_cnf(instance)
+    assert not any(clause1 < clause2 for clause1, clause2 in it.permutations(result, 2))
+    assert result == FALSE_CNF or result == TRUE_CNF or TRUE_CLAUSE not in result
+
+
+def test_tautologically_reduce_cnf_long_subsumption_chain() -> None:
+    # Each clause subsumes every later one. The old recursive version made one recursive
+    # call per removed clause (1,498 here, past Python's default limit of 1,000).
+    chain = cnf([range(1, size + 1) for size in range(1, 1500)])
+    assert tautologically_reduce_cnf(chain) == cnf([[1]])
 
 
 @given(st.integers(min_value=1), st.from_type(Bool))
