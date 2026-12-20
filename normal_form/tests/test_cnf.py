@@ -1,4 +1,3 @@
-#!/usr/bin/env python3.10
 import itertools as it
 from collections.abc import Collection
 
@@ -80,11 +79,10 @@ def test_lit_class(instance: Bool | int, other: Bool | int) -> None:
     # Check that Lits are frozen once created.
     with pytest.raises(attr.exceptions.FrozenInstanceError):
         lit1: Lit = Lit(value=3)
-        lit1.value += 1  # type: ignore[misc,operator]
-        # Here we silence mypy for the sake of testing that `Lit.value` is frozen.
+        lit1.value += 1
 
 
-@given(st.from_type(Bool | int))  # type: ignore[arg-type]  # Mypy errors on union type.
+@given(st.from_type(Bool | int))
 def test_lit_on_int_and_bool_input(instance: Bool | int) -> None:
     pytest.raises(ValueError, lit, 0)
     pytest.raises(TypeError, lit, "T")
@@ -102,7 +100,7 @@ def test_lit_on_lit_input(instance: Lit) -> None:
 
 @given(
     st.lists(
-        st.from_type(Bool | int | Lit),  # type: ignore[arg-type] # Mypy errors on union type.
+        st.from_type(Bool | int | Lit),
         min_size=1,
     )
 )
@@ -124,7 +122,7 @@ def test_clause_on_clause_input(instance: Clause) -> None:
 @given(
     st.lists(
         st.lists(
-            st.from_type(Bool | int | Lit),  # type: ignore[arg-type] # Mypy errors on union type.
+            st.from_type(Bool | int | Lit),
             min_size=1,
         ),
         min_size=1,

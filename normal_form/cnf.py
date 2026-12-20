@@ -1,4 +1,3 @@
-#!/usr/bin/env python3.10
 """Constructors and functions for sentences in conjunctive normal form (Cnf)."""
 
 # Imports
@@ -58,7 +57,7 @@ class Bool(Enum):
 
 
 @define(eq=True, order=True, frozen=True)
-class Lit:  # pylint: disable=too-few-public-methods
+class Lit:
     """A literal: a nonzero integer (a Variable or its negation) or a Bool."""
 
     value: int | Bool
@@ -68,7 +67,7 @@ class Lit:  # pylint: disable=too-few-public-methods
         return f"Lit({self.value})"
 
 
-class Clause(frozenset[Lit]):  # pylint: disable=too-few-public-methods
+class Clause(frozenset[Lit]):
     """`Clause` is a subclass of `frozenset[Lit]`."""
 
     def __repr__(self) -> str:
@@ -79,7 +78,7 @@ class Clause(frozenset[Lit]):  # pylint: disable=too-few-public-methods
         return f"Clause({{{', '.join(sorted_lit_values)}}})"
 
 
-class Cnf(frozenset[Clause]):  # pylint: disable=too-few-public-methods
+class Cnf(frozenset[Clause]):
     """`Cnf` is a subclass of `frozenset[Clause]`."""
 
     def __str__(self) -> str:

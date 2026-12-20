@@ -1,5 +1,3 @@
-#! /usr/bin/env python3.8
-
 import operator as op
 
 import pytest
@@ -40,3 +38,10 @@ def test_SatSxpr_at_type_level() -> None:
 def test_SatSxpr_rejects_unknown_operation() -> None:
     with pytest.raises(ValueError, match="Unknown operation"):
         SatSxpr(op.xor, (True, False))
+
+
+def test_SatSxpr_repr() -> None:
+    assert repr(SatSxpr(op.and_, (True, False))) == '[True ∧ False]'
+    assert repr(SatSxpr(op.or_, (True, False))) == '[True ∨ False]'
+    assert repr(SatSxpr(op.and_, ())) == '[True]'
+    assert repr(SatSxpr(op.or_, ())) == '[False]'

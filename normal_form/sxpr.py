@@ -1,7 +1,11 @@
-#!/usr/bin/env python3.8
 """Functions for working with s-expressions.
 
-s-expressions are inspired from Lisp.
+s-expressions are inspired from Lisp. `Sxpr` is a generic, lazily evaluated
+fold of an operator over a tuple of terms. `SatSxpr` specialises it to
+satisfiability, where the operator is a conjunction or a disjunction. Nothing
+else in normal-form uses this module; it exists for
+[graphsat](https://github.com/vaibhavkarve/graphsat), which builds `SatSxpr`
+trees of graphs and evaluates their satisfiability.
 """
 
 # Imports from standard library.
@@ -11,7 +15,6 @@ from dataclasses import dataclass
 from typing import Generic, TypeVar
 
 # Imports from third-party modules.
-from colorama import Fore, Style
 from loguru import logger
 
 # Type variables and aliases
@@ -23,7 +26,7 @@ Trgt = TypeVar('Trgt', covariant=True)
 class Sxpr(Generic[Src, Trgt]):
     """Define generic S-expression."""
 
-    op: Callable[[Trgt, Src], Trgt]  # pylint: disable=invalid-name
+    op: Callable[[Trgt, Src], Trgt]
     terms: tuple[Src, ...]
     init: Trgt
 
@@ -36,7 +39,7 @@ class Sxpr(Generic[Src, Trgt]):
         return ft.reduce(self.op, self.terms, self.init)
 
 
-class SatSxpr(Sxpr[Src, bool]):  # pylint: disable=too-few-public-methods
+class SatSxpr(Sxpr[Src, bool]):
     """A subclass of Sxpr[--, bool].
 
     Args:
@@ -60,27 +63,15 @@ class SatSxpr(Sxpr[Src, bool]):  # pylint: disable=too-few-public-methods
             raise ValueError(f'Unknown operation {op_name = } encountered')
         super().__init__(op, terms, init)
 
-    def __repr__(self) -> str:  # pragma: no cover
-        """Use for pretty-printing an S-expression."""
+    def __repr__(self) -> str:
+        """Use for pretty-printing an S-expression.
+
+        Example:
+           `SatSxpr(op.and_, (True, False))` prints as `[True ∧ False]`.
+        """
         op_name: str = getattr(self.op, '__name__', '')
-        if op_name in ('sat_and', 'and'):
-            symb: str = ' ∧ '
-            color: str = Fore.RED
-        elif op_name in ('sat_or', 'or'):
-            symb = ' ∨ '
-            color = Fore.GREEN
-        else:
-            symb = ' ? '
-            color = ''
-            logger.warning(f'Unknown operation {op_name = } encountered')
-
-        reset: str = Style.RESET_ALL
-        colored_symbol: str = color + symb + reset
-        bracket: tuple[str, str] = (color + "[" + reset, color + "]" + reset)
-
-        if not self.terms:
-            return bracket[0] + colored_symbol.join(map(repr, [self.init])) + bracket[1]
-        return bracket[0] + colored_symbol.join(map(repr, self.terms)) + bracket[1]
+        symb: str = ' ∧ ' if op_name in ('sat_and', 'and_') else ' ∨ '
+        return '[' + symb.join(map(repr, self.terms or (self.init,))) + ']'
 
 
 AtomicSxpr = SatSxpr[bool]

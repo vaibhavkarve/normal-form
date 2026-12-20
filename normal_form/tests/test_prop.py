@@ -1,5 +1,3 @@
-#!/usr/bin/env python3.8
-
 import functools as ft
 import itertools as it
 
