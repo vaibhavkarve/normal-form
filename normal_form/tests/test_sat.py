@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
+from pysat.solvers import NoSuchSolverError  # type: ignore[import]
 
 from normal_form.cnf import (
     TRUE_CNF,
@@ -119,6 +120,30 @@ def test_pysat_and_minisat_agree(cnf_instance: Cnf) -> None:
     for result in (pysat_result, minisat_result):
         if not isinstance(result, bool):
             assert assign(cnf_instance, result) == TRUE_CNF
+
+
+PYSAT_SOLVERS = ["minisat22", "cadical195", "glucose4", "lingeling", "maplesat"]
+
+
+@pytest.mark.parametrize("solver", PYSAT_SOLVERS)
+@given(cnf_instance=small_cnfs)
+@settings(max_examples=max(10, settings().max_examples // 5))
+def test_pysat_solvers_agree(solver: str, cnf_instance: Cnf) -> None:
+    result = cnf_pysat_satcheck(cnf_instance, solver=solver)
+    default_result = cnf_pysat_satcheck(cnf_instance)
+    assert bool(result) == bool(default_result)
+    assert (result is True) == (default_result is True)
+    if not isinstance(result, bool):
+        assert assign(cnf_instance, result) == TRUE_CNF
+        assert set(result) <= cnf_variables(cnf_instance)
+
+
+def test_pysat_unknown_solver() -> None:
+    with pytest.raises(NoSuchSolverError):
+        cnf_pysat_satcheck(cnf([[1]]), solver="no-such-solver")
+    # A Cnf that reduces to TRUE or FALSE never reaches the solver.
+    assert cnf_pysat_satcheck(cnf([[Bool.TRUE]]), solver="no-such-solver") is True
+    assert cnf_pysat_satcheck(cnf([[Bool.FALSE]]), solver="no-such-solver") is False
 
 
 def test_model_to_assignment() -> None:
