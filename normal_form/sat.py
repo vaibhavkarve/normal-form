@@ -5,7 +5,10 @@ Satisfiability of Cnfs
 ======================
 A Cnf is satisfiable if there exists a truth assignment for each variable in the Cnf
 such that on applying the assignment, the Cnf evaluates to True.
-This module implements three different sat-solvers:
+This module implements three different sat-solvers. Each returns a satisfying
+Assignment if the Cnf is satisfiable, and ``False`` otherwise. A Cnf that reduces to
+TRUE is satisfied by the empty Assignment ``{}``, which is falsy, so test results with
+``is False``/``is not False`` rather than by their truth value:
 
    1. cnf_bruteforce_satcheck: a brute-force solver.  This solver is easy to
       understand and reason about. It does not have other external
@@ -25,11 +28,12 @@ TODO: Add a function for equisatisfiability of Cnfs
 # Imports from standard library
 import itertools as it
 import subprocess
-from collections.abc import Iterator
-from typing import cast
+import tempfile
+from collections.abc import Iterable, Iterator
+from pathlib import Path
+from typing import Literal, cast
 
 # Imports from third-party modules.
-import more_itertools as mit
 from loguru import logger
 from pysat.solvers import Minisat22  # type: ignore[import]
 
@@ -54,6 +58,21 @@ from normal_form.cnf import (
 
 # Functions for Checking Satisfiability of Cnfs
 # =============================================
+
+
+def cnf_variables(cnf_instance: Cnf) -> frozenset[Variable]:
+    """Return the Variables that appear in a Cnf, ignoring the TRUE/FALSE Lits.
+
+    Args:
+       cnf_instance: the Cnf to work on.
+
+    Return:
+       The set of Variables whose Lits (or their negations) occur in ``cnf_instance``.
+       The Cnf is not tautologically reduced first.
+
+    """
+    lit_set: frozenset[Lit] = lits(cnf_instance) - {lit(Bool.TRUE), lit(Bool.FALSE)}
+    return frozenset(variable(cast(int, absolute_value(literal).value)) for literal in lit_set)
 
 
 def generate_assignments(cnf_instance: Cnf) -> Iterator[Assignment]:
@@ -81,90 +100,100 @@ def generate_assignments(cnf_instance: Cnf) -> Iterator[Assignment]:
        Bools.
 
     """
-    cnf_reduced: Cnf
-    cnf_reduced = tauto_reduce(cnf_instance)
-
-    lit_set: frozenset[Lit]
-    lit_set = lits(cnf_reduced) - {lit(Bool.TRUE), lit(Bool.FALSE)}
-
-    lit_value_set: set[int | Bool] = {absolute_value(literal).value for literal in lit_set}
-    assert all(isinstance(value, int) for value in lit_value_set)
-
-    variable_set: set[Variable]
-    variable_set = {variable(cast(int, value)) for value in lit_value_set}
+    variable_set: frozenset[Variable] = cnf_variables(tauto_reduce(cnf_instance))
 
     assignment_values: Iterator[tuple[Bool, ...]]
     assignment_values = it.product([Bool.TRUE, Bool.FALSE], repeat=len(variable_set))
 
     for boolean_tuple in assignment_values:
-        yield dict(zip(variable_set, boolean_tuple, strict=False))
+        yield dict(zip(variable_set, boolean_tuple, strict=True))
 
 
-def cnf_bruteforce_satcheck(cnf_instance: Cnf) -> bool:
+def model_to_assignment(model: Iterable[int], variable_set: frozenset[Variable]) -> Assignment:
+    """Convert a SAT-solver model into an Assignment on the given Variables.
+
+    Args:
+       model: nonzero integers as returned by a solver, where ``v`` means Variable ``v``
+          is TRUE and ``-v`` means it is FALSE.
+       variable_set: the Variables to keep. Solvers report every Variable from 1 up to
+          the largest one, so this drops those that do not occur in the Cnf.
+
+    Return:
+       A dict mapping each Variable of ``variable_set`` found in ``model`` to its Bool.
+
+    """
+    return {
+        variable(abs(value)): Bool.TRUE if value > 0 else Bool.FALSE
+        for value in model
+        if abs(value) in variable_set
+    }
+
+
+def cnf_bruteforce_satcheck(cnf_instance: Cnf) -> Assignment | Literal[False]:
     """Use brute force to check satisfiability of Cnf.
 
     .. note::
        Brute-forcing is the most sub-optimal strategy possible. Do not use this function
        on large Cnfs. (Anything more than 6 Variables or 6 Clauses is large.)
 
+    .. warning::
+       A Cnf that reduces to TRUE is satisfied by the empty Assignment ``{}``, which is
+       falsy. Test the result with ``is not False``, not by its truth value.
+
     Args:
        cnf_instance: the Cnf to work on.
 
     Return:
-       First, tautologically reduce the Cnf. Then. if the Cnf is Satisfiable return
-       ``True`` else return ``False``.
+       First, tautologically reduce the Cnf. Then, if the Cnf is satisfiable return the
+       first satisfying Assignment found, else return ``False``. The Assignment covers
+       the Variables of the reduced Cnf; any Variable it leaves out can take either value.
 
     """
     cnf_reduced: Cnf = tauto_reduce(cnf_instance)
 
     if cnf_reduced == TRUE_CNF:
-        return True
+        return {}
     if cnf_reduced == FALSE_CNF:
         return False
 
     def assigns_cnf_to_true(assignment: Assignment) -> bool:
         return assign(cnf_reduced, assignment) == TRUE_CNF
 
-    # Note: cnf_reduced cannot be TRUE/FALSE, hence all_assignments != ({})
-    head: list[Assignment]
-    all_assignments: Iterator[Assignment] = generate_assignments(cnf_reduced)
-    head, all_assignments = mit.spy(all_assignments)
-    assert head != [{}], "Empty assignment generated."
-
     satisfying_assignments: Iterator[Assignment]
-    satisfying_assignments = filter(assigns_cnf_to_true, all_assignments)
+    satisfying_assignments = filter(assigns_cnf_to_true, generate_assignments(cnf_reduced))
 
-    return any(satisfying_assignments)
+    return next(satisfying_assignments, False)
 
 
-def cnf_pysat_satcheck(cnf_instance: Cnf) -> bool:
+def cnf_pysat_satcheck(cnf_instance: Cnf) -> Assignment | Literal[False]:
     """Use the `pysat` library's Minisat22 solver to sat-check a Cnf.
+
+    .. warning::
+       A Cnf that reduces to TRUE is satisfied by the empty Assignment ``{}``, which is
+       falsy. Test the result with ``is not False``, not by its truth value.
 
     Args:
        cnf_instance: the Cnf to work on.
 
     Return:
-       If the Cnf is Satisfiable return ``True`` else return ``False``.
+       First, tautologically reduce the Cnf. Then, if the Cnf is satisfiable return the
+       satisfying Assignment that Minisat22 found, else return ``False``. The Assignment
+       covers the Variables of the reduced Cnf; any Variable it leaves out can take
+       either value.
 
     """
-    if cnf_instance == TRUE_CNF:
-        return True
-    if cnf_instance == FALSE_CNF:
+    cnf_reduced: Cnf = tauto_reduce(cnf_instance)
+
+    if cnf_reduced == TRUE_CNF:
+        return {}
+    if cnf_reduced == FALSE_CNF:
         return False
 
-    try:
-        if (result := Minisat22(int_repr(cnf_instance)).solve()) is None:
-            raise RuntimeError("Minisat22 returned None as result.")  # pragma: nocover
-        assert isinstance(result, bool)
-        return result
-    except (TypeError, RuntimeError) as exc:
-        # The Cnf was probably not in reduced form. Reduce and try again
-        cnf_reduced: Cnf = tauto_reduce(cnf_instance)
-        if cnf_reduced == cnf_instance:
-            raise RuntimeError(
-                "Irreducible Cnf not getting solved by Minisat22"
-            ) from exc  # pragma: nocover
-        return cnf_pysat_satcheck(cnf_instance=cnf_reduced)
+    with Minisat22(bootstrap_with=int_repr(cnf_reduced)) as solver:
+        if not solver.solve():
+            return False
+        model: list[int] = solver.get_model()
+    return model_to_assignment(model, cnf_variables(cnf_reduced))
 
 
 def cnf_to_dimacs(cnf_instance: Cnf) -> str:
@@ -200,35 +229,46 @@ def cnf_to_dimacs(cnf_instance: Cnf) -> str:
     return '\n'.join(clause_strs_with_tails)
 
 
-def cnf_minisat_satcheck(cnf_instance: Cnf) -> bool:
+def cnf_minisat_satcheck(cnf_instance: Cnf) -> Assignment | Literal[False]:
     """Use the `subprocess` library to call minisat.c solver to sat-check a Cnf.
 
     minisat.c should be correctly installed for this to work.
+
+    .. warning::
+       A Cnf that reduces to TRUE is satisfied by the empty Assignment ``{}``, which is
+       falsy. Test the result with ``is not False``, not by its truth value.
 
     Args:
        cnf_instance: the Cnf to work on.
 
     Return:
-       If the Cnf is Satisfiable return ``True`` else return ``False``.
+       If the Cnf is satisfiable return the satisfying Assignment that minisat wrote
+       to its result file, else return ``False``. The Assignment covers the Variables
+       of the tautologically-reduced Cnf; any Variable it leaves out can take either
+       value.
 
     """
-    cnf_dimacs: str
-    cnf_dimacs = cnf_to_dimacs(cnf_instance)
+    cnf_reduced: Cnf = tauto_reduce(cnf_instance)
 
-    output: str = subprocess.run(
-        ['minisat', '-rnd-init', '-verb=0'],
-        input=cnf_dimacs,
-        text=True,
-        capture_output=True,
-        check=False,
-    ).stdout
-    assert output, "Empty output. Check if minisat is installed on your system."
-    result: str = output.split()[-1]
-    if result == 'SATISFIABLE':
-        return True
-    if result == 'UNSATISFIABLE':
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        input_path: Path = Path(tmp_dir) / 'input.cnf'
+        result_path: Path = Path(tmp_dir) / 'result.txt'
+        input_path.write_text(cnf_to_dimacs(cnf_reduced))
+        output: str = subprocess.run(
+            ['minisat', '-rnd-init', '-verb=0', str(input_path), str(result_path)],
+            text=True,
+            capture_output=True,
+            check=False,
+        ).stdout
+        assert output, "Empty output. Check if minisat is installed on your system."
+        result_lines: list[str] = result_path.read_text().split('\n')
+
+    if result_lines[0] == 'UNSAT':
         return False
-    raise RuntimeError('Unexpected output from minisat.', output)  # pragma: no cover
+    if result_lines[0] == 'SAT':
+        model: map[int] = map(int, result_lines[1].split())
+        return model_to_assignment(model, cnf_variables(cnf_reduced))
+    raise RuntimeError('Unexpected result from minisat.', result_lines)  # pragma: no cover
 
 
 if __name__ == '__main__':  # pragma: no cover

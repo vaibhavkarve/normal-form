@@ -89,7 +89,9 @@ int_cnfs = (
 @given(int_cnfs)
 def test_reduce_distance_one_clauses_is_equivalent(cnf_instance: Cnf) -> None:
     reduced = reduce_distance_one_clauses(cnf_instance)
-    assert cnf_bruteforce_satcheck(reduced) == cnf_bruteforce_satcheck(cnf_instance)
+    assert (cnf_bruteforce_satcheck(reduced) is False) == (
+        cnf_bruteforce_satcheck(cnf_instance) is False
+    )
     assert len(reduced) <= len(cnf_instance)
 
 
@@ -100,6 +102,6 @@ def test_subclause_reduction() -> None:
 
 @given(st.from_type(Cnf))
 def test_subclause_reduction_results_in_equisatisfiable_clauses(cnf_instance: Cnf) -> None:
-    assert cnf_pysat_satcheck(cnf_instance) == cnf_pysat_satcheck(
-        subclause_reduction(cnf_instance)
+    assert (cnf_pysat_satcheck(cnf_instance) is False) == (
+        cnf_pysat_satcheck(subclause_reduction(cnf_instance)) is False
     )

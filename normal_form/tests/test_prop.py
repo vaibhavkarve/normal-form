@@ -304,5 +304,5 @@ def test_neg_cnf(cnf_instance: Cnf) -> None:
     # Check the definition.
     assert negation == ft.reduce(cnf_or_cnf, map(neg_clause, cnf_instance))
     # A Cnf and its negation are never true together, and one of them is always true.
-    assert not cnf_bruteforce_satcheck(cnf_and_cnf(cnf_instance, negation))
-    assert not cnf_bruteforce_satcheck(neg_cnf(cnf_or_cnf(cnf_instance, negation)))
+    assert cnf_bruteforce_satcheck(cnf_and_cnf(cnf_instance, negation)) is False
+    assert cnf_bruteforce_satcheck(neg_cnf(cnf_or_cnf(cnf_instance, negation))) is False

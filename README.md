@@ -64,8 +64,12 @@ To get started on using this package,
    # This is the CNF (a ∨ b ∨ ¬c) ∧ (¬b ∨ c ∨ ¬d) ∧ (¬a ∨ d).
    x1: cnf.Cnf = cnf.cnf([[1, 2, -3], [-2, 3, -4], [-1, 4]])
 
-   sat_x1: bool = sat.cnf_bruteforce_satcheck(x1)
-   print(sat_x1)  # prints: True because x1 is satisfiable.
+   sat_x1 = sat.cnf_bruteforce_satcheck(x1)
+   print(sat_x1)  # prints a satisfying assignment, such as {1: <Bool.TRUE: 'T'>, ...}
+
+   # An unsatisfiable Cnf gives False. Test with `is False`, because a Cnf that
+   # reduces to TRUE is satisfied by the empty assignment {}, which is falsy.
+   print(sat.cnf_bruteforce_satcheck(cnf.cnf([[1], [-1]])) is False)  # prints: True
    ```
 
 `sat.cnf_minisat_satcheck` also needs the `minisat` executable on your `PATH` (for example,

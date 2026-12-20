@@ -1,16 +1,43 @@
 #! /usr/bin/env python3.8
 
 
-import pytest
+from collections.abc import Callable
+from typing import Literal
 
-from normal_form.cnf import Bool, cnf
+import pytest
+from hypothesis import given, settings
+from hypothesis import strategies as st
+
+from normal_form.cnf import TRUE_CNF, Assignment, Bool, Cnf, assign, clause, cnf, lit
 from normal_form.sat import (
     cnf_bruteforce_satcheck,
     cnf_minisat_satcheck,
     cnf_pysat_satcheck,
     cnf_to_dimacs,
+    cnf_variables,
     generate_assignments,
+    model_to_assignment,
 )
+
+Satchecker = Callable[[Cnf], Assignment | Literal[False]]
+SATCHECKERS: list[Satchecker] = [
+    cnf_bruteforce_satcheck,
+    cnf_pysat_satcheck,
+    cnf_minisat_satcheck,
+]
+
+# Cnfs on at most 5 Variables, small enough for the brute-force solver.
+small_cnfs = st.frozensets(
+    st.frozensets(
+        st.one_of(
+            st.integers(min_value=-5, max_value=5).filter(lambda x: x), st.sampled_from(Bool)
+        ).map(lit),
+        min_size=1,
+        max_size=4,
+    ).map(clause),
+    min_size=1,
+    max_size=8,
+).map(cnf)
 
 
 def test_generate_assignments() -> None:
@@ -30,49 +57,60 @@ def test_generate_assignments() -> None:
         list(generate_assignments(cnf([[]])))
 
 
-def test_cnf_bruteforce_satcheck() -> None:
-    satchecker = cnf_bruteforce_satcheck
-    assert satchecker(cnf([[Bool.TRUE]]))
-    assert not satchecker(cnf([[Bool.FALSE]]))
-    assert satchecker(cnf([[1]]))
-    assert satchecker(cnf([[-1]]))
-    assert satchecker(cnf([[1], [Bool.TRUE]]))
-    assert not satchecker(cnf([[1], [Bool.FALSE]]))
-    assert satchecker(cnf([[1, Bool.FALSE]]))
-    assert not satchecker(cnf([[1], [-1]]))
-    assert not satchecker(cnf([[1, 2], [1, -2], [-1, 2], [-1, -2]]))
-    assert not satchecker(cnf([[1, 2], [-1, 2], [-2, 3], [-2, -3]]))
-    assert not satchecker(cnf([[1, 2], [1, -2], [-1, 2], [-1, 3], [-2, -3]]))
+@pytest.mark.parametrize("satchecker", SATCHECKERS)
+def test_satcheck_examples(satchecker: Satchecker) -> None:
+    # A Cnf that reduces to TRUE is satisfied by the empty Assignment.
+    assert satchecker(cnf([[Bool.TRUE]])) == {}
+    assert satchecker(cnf([[1, -1]])) == {}
+    assert satchecker(cnf([[Bool.FALSE]])) is False
+    assert satchecker(cnf([[1]])) == {1: Bool.TRUE}
+    assert satchecker(cnf([[-1]])) == {1: Bool.FALSE}
+    assert satchecker(cnf([[1], [Bool.TRUE]])) == {1: Bool.TRUE}
+    assert satchecker(cnf([[1], [Bool.FALSE]])) is False
+    assert satchecker(cnf([[1, Bool.FALSE]])) == {1: Bool.TRUE}
+    assert satchecker(cnf([[1, -2], [2]])) == {1: Bool.TRUE, 2: Bool.TRUE}
+    # Variables that only occur in tautological Clauses are left out.
+    assert satchecker(cnf([[1, -1], [-2]])) == {2: Bool.FALSE}
+    # Solvers report every Variable up to the largest; only those in the Cnf are kept.
+    assert satchecker(cnf([[5]])) == {5: Bool.TRUE}
+    assert satchecker(cnf([[1], [-1]])) is False
+    assert satchecker(cnf([[1, 2], [1, -2], [-1, 2], [-1, -2]])) is False
+    assert satchecker(cnf([[1, 2], [-1, 2], [-2, 3], [-2, -3]])) is False
+    assert satchecker(cnf([[1, 2], [1, -2], [-1, 2], [-1, 3], [-2, -3]])) is False
 
 
-def test_cnf_pysat_satcheck() -> None:
-    satchecker = cnf_pysat_satcheck
-    assert satchecker(cnf([[Bool.TRUE]]))
-    assert not satchecker(cnf([[Bool.FALSE]]))
-    assert satchecker(cnf([[1]]))
-    assert satchecker(cnf([[-1]]))
-    assert satchecker(cnf([[1], [Bool.TRUE]]))
-    assert not satchecker(cnf([[1], [Bool.FALSE]]))
-    assert satchecker(cnf([[1, Bool.FALSE]]))
-    assert not satchecker(cnf([[1], [-1]]))
-    assert not satchecker(cnf([[1, 2], [1, -2], [-1, 2], [-1, -2]]))
-    assert not satchecker(cnf([[1, 2], [-1, 2], [-2, 3], [-2, -3]]))
-    assert not satchecker(cnf([[1, 2], [1, -2], [-1, 2], [-1, 3], [-2, -3]]))
+@pytest.mark.parametrize("satchecker", SATCHECKERS)
+@given(cnf_instance=small_cnfs)
+@settings(max_examples=max(10, settings().max_examples // 2))
+def test_satcheck_returns_satisfying_assignment(
+    satchecker: Satchecker, cnf_instance: Cnf
+) -> None:
+    result = satchecker(cnf_instance)
+    # All solvers agree on satisfiability.
+    assert (result is False) == (cnf_bruteforce_satcheck(cnf_instance) is False)
+    if result is not False:
+        assert assign(cnf_instance, result) == TRUE_CNF
+        assert set(result) <= cnf_variables(cnf_instance)
 
 
-def test_cnf_minisat_satcheck() -> None:
-    satchecker = cnf_minisat_satcheck
-    assert satchecker(cnf([[Bool.TRUE]]))
-    assert not satchecker(cnf([[Bool.FALSE]]))
-    assert satchecker(cnf([[1]]))
-    assert satchecker(cnf([[-1]]))
-    assert satchecker(cnf([[1], [Bool.TRUE]]))
-    assert not satchecker(cnf([[1], [Bool.FALSE]]))
-    assert satchecker(cnf([[1, Bool.FALSE]]))
-    assert not satchecker(cnf([[1], [-1]]))
-    assert not satchecker(cnf([[1, 2], [1, -2], [-1, 2], [-1, -2]]))
-    assert not satchecker(cnf([[1, 2], [-1, 2], [-2, 3], [-2, -3]]))
-    assert not satchecker(cnf([[1, 2], [1, -2], [-1, 2], [-1, 3], [-2, -3]]))
+@given(st.from_type(Cnf))
+def test_pysat_and_minisat_agree(cnf_instance: Cnf) -> None:
+    pysat_result = cnf_pysat_satcheck(cnf_instance)
+    minisat_result = cnf_minisat_satcheck(cnf_instance)
+    assert (pysat_result is False) == (minisat_result is False)
+    for result in (pysat_result, minisat_result):
+        if result is not False:
+            assert assign(cnf_instance, result) == TRUE_CNF
+
+
+def test_model_to_assignment() -> None:
+    assert model_to_assignment([1, -2, 3], frozenset({1, 2})) == {1: Bool.TRUE, 2: Bool.FALSE}
+    assert model_to_assignment([], frozenset({1})) == {}
+
+
+def test_cnf_variables() -> None:
+    assert cnf_variables(cnf([[1, -2], [Bool.TRUE, 3]])) == {1, 2, 3}
+    assert cnf_variables(cnf([[Bool.FALSE]])) == frozenset()
 
 
 def test_cnf_to_dimacs() -> None:
