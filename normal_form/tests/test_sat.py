@@ -2,6 +2,7 @@
 
 
 from collections.abc import Callable
+from pathlib import Path
 
 import pytest
 from hypothesis import given, settings
@@ -25,6 +26,7 @@ from normal_form.sat import (
     cnf_to_dimacs,
     cnf_variables,
     generate_assignments,
+    minisat_executable,
     model_to_assignment,
 )
 
@@ -139,3 +141,27 @@ def test_cnf_to_dimacs() -> None:
     assert cnf_to_dimacs(cnf([[1, -1]])) == ""
     assert cnf_to_dimacs(cnf([[Bool.FALSE]])) == "0"
     assert cnf_to_dimacs(cnf([[1], [Bool.FALSE]])) == "0"
+
+
+def test_minisat_executable() -> None:
+    assert Path(minisat_executable()).name == "minisat"
+
+
+def test_minisat_missing(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("normal_form.sat.shutil.which", lambda _: None)
+    with pytest.raises(FileNotFoundError, match="apt-get install minisat"):
+        minisat_executable()
+    with pytest.raises(FileNotFoundError):
+        cnf_minisat_satcheck(cnf([[1, 2]]))
+    # minisat is not needed for a Cnf that reduces to TRUE or FALSE.
+    assert cnf_minisat_satcheck(cnf([[1, -1]])) is True
+    assert cnf_minisat_satcheck(cnf([[Bool.FALSE]])) is False
+
+
+def test_minisat_unexpected_exit_code(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    fake_minisat = tmp_path / "minisat"
+    fake_minisat.write_text("#!/bin/sh\necho 'ERROR! something broke' >&2\nexit 1\n")
+    fake_minisat.chmod(0o755)
+    monkeypatch.setattr("normal_form.sat.shutil.which", lambda _: str(fake_minisat))
+    with pytest.raises(RuntimeError, match="exited with code 1.*something broke"):
+        cnf_minisat_satcheck(cnf([[1, 2]]))
