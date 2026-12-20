@@ -27,6 +27,7 @@ TODO: Add a function for equisatisfiability of Cnfs
 
 # Imports from standard library
 import itertools as it
+import shutil
 import subprocess
 import tempfile
 from collections.abc import Iterable, Iterator
@@ -222,6 +223,34 @@ def cnf_to_dimacs(cnf_instance: Cnf) -> str:
     return '\n'.join(clause_strs_with_tails)
 
 
+MINISAT_SAT_EXIT_CODE: int = 10
+"""The exit code with which minisat reports a satisfiable Cnf."""
+
+MINISAT_UNSAT_EXIT_CODE: int = 20
+"""The exit code with which minisat reports an unsatisfiable Cnf."""
+
+
+def minisat_executable() -> str:
+    """Find the minisat executable on the PATH.
+
+    Return:
+       The path to the minisat executable.
+
+    Raises:
+       FileNotFoundError: if there is no minisat executable on the PATH. The message
+          says how to install it.
+
+    """
+    executable: str | None = shutil.which('minisat')
+    if executable is None:
+        raise FileNotFoundError(
+            'Could not find the minisat executable on the PATH. Install it with '
+            '`sudo apt-get install minisat` (Debian/Ubuntu) or `brew install minisat` '
+            '(macOS), or build it from https://github.com/niklasso/minisat.'
+        )
+    return executable
+
+
 def cnf_minisat_satcheck(cnf_instance: Cnf) -> Assignment | bool:
     """Use the `subprocess` library to call minisat.c solver to sat-check a Cnf.
 
@@ -235,7 +264,12 @@ def cnf_minisat_satcheck(cnf_instance: Cnf) -> Assignment | bool:
        ``False`` if it is unsatisfiable, and otherwise the satisfying Assignment that
        minisat wrote to its result file. The Assignment covers the Variables of the
        reduced Cnf; any Variable it leaves out can take either value. minisat is only
-       called when the reduced Cnf is neither TRUE nor FALSE.
+       called when the reduced Cnf is neither TRUE nor FALSE. Its exit code says whether
+       the Cnf is satisfiable.
+
+    Raises:
+       FileNotFoundError: if minisat is needed but is not on the PATH.
+       RuntimeError: if minisat exits with a code other than 10 (SAT) or 20 (UNSAT).
 
     """
     cnf_reduced: Cnf = tauto_reduce(cnf_instance)
@@ -245,25 +279,31 @@ def cnf_minisat_satcheck(cnf_instance: Cnf) -> Assignment | bool:
     if cnf_reduced == FALSE_CNF:
         return False
 
+    executable: str = minisat_executable()
     with tempfile.TemporaryDirectory() as tmp_dir:
         input_path: Path = Path(tmp_dir) / 'input.cnf'
         result_path: Path = Path(tmp_dir) / 'result.txt'
         input_path.write_text(cnf_to_dimacs(cnf_reduced))
-        output: str = subprocess.run(
-            ['minisat', '-rnd-init', '-verb=0', str(input_path), str(result_path)],
+        completed: subprocess.CompletedProcess[str] = subprocess.run(
+            [executable, '-rnd-init', '-verb=0', str(input_path), str(result_path)],
             text=True,
-            capture_output=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
             check=False,
-        ).stdout
-        assert output, "Empty output. Check if minisat is installed on your system."
-        result_lines: list[str] = result_path.read_text().split('\n')
+        )
+        if completed.returncode == MINISAT_UNSAT_EXIT_CODE:
+            return False
+        if completed.returncode != MINISAT_SAT_EXIT_CODE:
+            raise RuntimeError(
+                f'minisat exited with code {completed.returncode}, expected '
+                f'{MINISAT_SAT_EXIT_CODE} (SAT) or {MINISAT_UNSAT_EXIT_CODE} (UNSAT). '
+                f'stderr: {completed.stderr.strip()}'
+            )
+        # The result file holds 'SAT' on the first line and the model on the second.
+        model_line: str = result_path.read_text().split('\n')[1]
 
-    if result_lines[0] == 'UNSAT':
-        return False
-    if result_lines[0] == 'SAT':
-        model: map[int] = map(int, result_lines[1].split())
-        return model_to_assignment(model, cnf_variables(cnf_reduced))
-    raise RuntimeError('Unexpected result from minisat.', result_lines)  # pragma: no cover
+    model: map[int] = map(int, model_line.split())
+    return model_to_assignment(model, cnf_variables(cnf_reduced))
 
 
 if __name__ == '__main__':  # pragma: no cover
