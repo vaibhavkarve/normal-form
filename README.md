@@ -97,7 +97,7 @@ Currently, `normal-form` implements the following algorithms.
 
 - For formulae in conjunctive normal forms (CNFs), it implements variables, literals, clauses,
   Boolean formulae, and truth-assignments. It includes constructors for defining new
-  instances, functions for assigning truth values, and export to the DIMACS format.
+  instances, functions for assigning truth values, and reading and writing the DIMACS format.
 - For satisfiability of CNFs, it contains a bruteforce algorithm, an implementation that uses
   the open-source sat-solver [PySAT](https://pysathq.github.io/), and an implementation using
   the [MiniSat](http://minisat.se/) solver.
