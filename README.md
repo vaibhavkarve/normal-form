@@ -67,9 +67,9 @@ To get started on using this package,
    sat_x1 = sat.cnf_bruteforce_satcheck(x1)
    print(sat_x1)  # prints a satisfying assignment, such as {1: <Bool.TRUE: 'T'>, ...}
 
-   # An unsatisfiable Cnf gives False. Test with `is False`, because a Cnf that
-   # reduces to TRUE is satisfied by the empty assignment {}, which is falsy.
-   print(sat.cnf_bruteforce_satcheck(cnf.cnf([[1], [-1]])) is False)  # prints: True
+   # An unsatisfiable Cnf gives False; one that reduces to TRUE gives True.
+   print(sat.cnf_bruteforce_satcheck(cnf.cnf([[1], [-1]])))  # prints: False
+   print(sat.cnf_bruteforce_satcheck(cnf.cnf([[1, -1]])))  # prints: True
    ```
 
 `sat.cnf_minisat_satcheck` also needs the `minisat` executable on your `PATH` (for example,

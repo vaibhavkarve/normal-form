@@ -5,10 +5,10 @@ Satisfiability of Cnfs
 ======================
 A Cnf is satisfiable if there exists a truth assignment for each variable in the Cnf
 such that on applying the assignment, the Cnf evaluates to True.
-This module implements three different sat-solvers. Each returns a satisfying
-Assignment if the Cnf is satisfiable, and ``False`` otherwise. A Cnf that reduces to
-TRUE is satisfied by the empty Assignment ``{}``, which is falsy, so test results with
-``is False``/``is not False`` rather than by their truth value:
+This module implements three different sat-solvers. Each one first tautologically
+reduces the Cnf, then returns ``True`` if and only if it reduced to TRUE, ``False`` if it
+is unsatisfiable, and a satisfying (nonempty) Assignment otherwise. So the truth value of
+the result always says whether the Cnf is satisfiable:
 
    1. cnf_bruteforce_satcheck: a brute-force solver.  This solver is easy to
       understand and reason about. It does not have other external
@@ -31,7 +31,7 @@ import subprocess
 import tempfile
 from collections.abc import Iterable, Iterator
 from pathlib import Path
-from typing import Literal, cast
+from typing import cast
 
 # Imports from third-party modules.
 from loguru import logger
@@ -129,30 +129,27 @@ def model_to_assignment(model: Iterable[int], variable_set: frozenset[Variable])
     }
 
 
-def cnf_bruteforce_satcheck(cnf_instance: Cnf) -> Assignment | Literal[False]:
+def cnf_bruteforce_satcheck(cnf_instance: Cnf) -> Assignment | bool:
     """Use brute force to check satisfiability of Cnf.
 
     .. note::
        Brute-forcing is the most sub-optimal strategy possible. Do not use this function
        on large Cnfs. (Anything more than 6 Variables or 6 Clauses is large.)
 
-    .. warning::
-       A Cnf that reduces to TRUE is satisfied by the empty Assignment ``{}``, which is
-       falsy. Test the result with ``is not False``, not by its truth value.
-
     Args:
        cnf_instance: the Cnf to work on.
 
     Return:
-       First, tautologically reduce the Cnf. Then, if the Cnf is satisfiable return the
-       first satisfying Assignment found, else return ``False``. The Assignment covers
-       the Variables of the reduced Cnf; any Variable it leaves out can take either value.
+       First, tautologically reduce the Cnf. Return ``True`` if it reduced to TRUE,
+       ``False`` if it is unsatisfiable, and otherwise the first satisfying Assignment
+       found. The Assignment covers the Variables of the reduced Cnf; any Variable it
+       leaves out can take either value.
 
     """
     cnf_reduced: Cnf = tauto_reduce(cnf_instance)
 
     if cnf_reduced == TRUE_CNF:
-        return {}
+        return True
     if cnf_reduced == FALSE_CNF:
         return False
 
@@ -165,27 +162,23 @@ def cnf_bruteforce_satcheck(cnf_instance: Cnf) -> Assignment | Literal[False]:
     return next(satisfying_assignments, False)
 
 
-def cnf_pysat_satcheck(cnf_instance: Cnf) -> Assignment | Literal[False]:
+def cnf_pysat_satcheck(cnf_instance: Cnf) -> Assignment | bool:
     """Use the `pysat` library's Minisat22 solver to sat-check a Cnf.
-
-    .. warning::
-       A Cnf that reduces to TRUE is satisfied by the empty Assignment ``{}``, which is
-       falsy. Test the result with ``is not False``, not by its truth value.
 
     Args:
        cnf_instance: the Cnf to work on.
 
     Return:
-       First, tautologically reduce the Cnf. Then, if the Cnf is satisfiable return the
-       satisfying Assignment that Minisat22 found, else return ``False``. The Assignment
-       covers the Variables of the reduced Cnf; any Variable it leaves out can take
-       either value.
+       First, tautologically reduce the Cnf. Return ``True`` if it reduced to TRUE,
+       ``False`` if it is unsatisfiable, and otherwise the satisfying Assignment that
+       Minisat22 found. The Assignment covers the Variables of the reduced Cnf; any
+       Variable it leaves out can take either value.
 
     """
     cnf_reduced: Cnf = tauto_reduce(cnf_instance)
 
     if cnf_reduced == TRUE_CNF:
-        return {}
+        return True
     if cnf_reduced == FALSE_CNF:
         return False
 
@@ -229,26 +222,28 @@ def cnf_to_dimacs(cnf_instance: Cnf) -> str:
     return '\n'.join(clause_strs_with_tails)
 
 
-def cnf_minisat_satcheck(cnf_instance: Cnf) -> Assignment | Literal[False]:
+def cnf_minisat_satcheck(cnf_instance: Cnf) -> Assignment | bool:
     """Use the `subprocess` library to call minisat.c solver to sat-check a Cnf.
 
     minisat.c should be correctly installed for this to work.
-
-    .. warning::
-       A Cnf that reduces to TRUE is satisfied by the empty Assignment ``{}``, which is
-       falsy. Test the result with ``is not False``, not by its truth value.
 
     Args:
        cnf_instance: the Cnf to work on.
 
     Return:
-       If the Cnf is satisfiable return the satisfying Assignment that minisat wrote
-       to its result file, else return ``False``. The Assignment covers the Variables
-       of the tautologically-reduced Cnf; any Variable it leaves out can take either
-       value.
+       First, tautologically reduce the Cnf. Return ``True`` if it reduced to TRUE,
+       ``False`` if it is unsatisfiable, and otherwise the satisfying Assignment that
+       minisat wrote to its result file. The Assignment covers the Variables of the
+       reduced Cnf; any Variable it leaves out can take either value. minisat is only
+       called when the reduced Cnf is neither TRUE nor FALSE.
 
     """
     cnf_reduced: Cnf = tauto_reduce(cnf_instance)
+
+    if cnf_reduced == TRUE_CNF:
+        return True
+    if cnf_reduced == FALSE_CNF:
+        return False
 
     with tempfile.TemporaryDirectory() as tmp_dir:
         input_path: Path = Path(tmp_dir) / 'input.cnf'

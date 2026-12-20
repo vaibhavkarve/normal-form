@@ -2,13 +2,22 @@
 
 
 from collections.abc import Callable
-from typing import Literal
 
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from normal_form.cnf import TRUE_CNF, Assignment, Bool, Cnf, assign, clause, cnf, lit
+from normal_form.cnf import (
+    TRUE_CNF,
+    Assignment,
+    Bool,
+    Cnf,
+    assign,
+    clause,
+    cnf,
+    lit,
+    tauto_reduce,
+)
 from normal_form.sat import (
     cnf_bruteforce_satcheck,
     cnf_minisat_satcheck,
@@ -19,7 +28,7 @@ from normal_form.sat import (
     model_to_assignment,
 )
 
-Satchecker = Callable[[Cnf], Assignment | Literal[False]]
+Satchecker = Callable[[Cnf], Assignment | bool]
 SATCHECKERS: list[Satchecker] = [
     cnf_bruteforce_satcheck,
     cnf_pysat_satcheck,
@@ -59,9 +68,10 @@ def test_generate_assignments() -> None:
 
 @pytest.mark.parametrize("satchecker", SATCHECKERS)
 def test_satcheck_examples(satchecker: Satchecker) -> None:
-    # A Cnf that reduces to TRUE is satisfied by the empty Assignment.
-    assert satchecker(cnf([[Bool.TRUE]])) == {}
-    assert satchecker(cnf([[1, -1]])) == {}
+    # True only for a Cnf that reduces to TRUE.
+    assert satchecker(cnf([[Bool.TRUE]])) is True
+    assert satchecker(cnf([[1, -1]])) is True
+    assert satchecker(cnf([[1, -1], [2, Bool.TRUE]])) is True
     assert satchecker(cnf([[Bool.FALSE]])) is False
     assert satchecker(cnf([[1]])) == {1: Bool.TRUE}
     assert satchecker(cnf([[-1]])) == {1: Bool.FALSE}
@@ -86,9 +96,12 @@ def test_satcheck_returns_satisfying_assignment(
     satchecker: Satchecker, cnf_instance: Cnf
 ) -> None:
     result = satchecker(cnf_instance)
-    # All solvers agree on satisfiability.
-    assert (result is False) == (cnf_bruteforce_satcheck(cnf_instance) is False)
-    if result is not False:
+    # All solvers agree on satisfiability, and the truth value of the result says it.
+    assert bool(result) == bool(cnf_bruteforce_satcheck(cnf_instance))
+    # True if and only if the Cnf reduces to TRUE.
+    assert (result is True) == (tauto_reduce(cnf_instance) == TRUE_CNF)
+    if not isinstance(result, bool):
+        assert result
         assert assign(cnf_instance, result) == TRUE_CNF
         assert set(result) <= cnf_variables(cnf_instance)
 
@@ -97,9 +110,10 @@ def test_satcheck_returns_satisfying_assignment(
 def test_pysat_and_minisat_agree(cnf_instance: Cnf) -> None:
     pysat_result = cnf_pysat_satcheck(cnf_instance)
     minisat_result = cnf_minisat_satcheck(cnf_instance)
-    assert (pysat_result is False) == (minisat_result is False)
+    assert bool(pysat_result) == bool(minisat_result)
+    assert (pysat_result is True) == (minisat_result is True)
     for result in (pysat_result, minisat_result):
-        if result is not False:
+        if not isinstance(result, bool):
             assert assign(cnf_instance, result) == TRUE_CNF
 
 
