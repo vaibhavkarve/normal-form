@@ -49,6 +49,31 @@ def test_equivalent_smaller_clause() -> None:
     assert equivalent_smaller_clause(c1, c2) == clause([1, 2])
 
 
+@given(st.sets(st.integers(1, 20), min_size=1, max_size=5), st.integers(21, 30), st.booleans())
+def test_equivalent_smaller_clause_drops_the_differing_variable(
+    variables: set[int], variable: int, negate_rest: bool
+) -> None:
+    rest: list[int] = [-v if negate_rest else v for v in variables]
+    smaller: Clause = equivalent_smaller_clause(
+        clause([*rest, variable]), clause([*rest, -variable])
+    )
+    assert smaller == clause(rest)
+
+
+@pytest.mark.parametrize(
+    ("clause1", "clause2"),
+    [
+        ([1, 2], [1, 2]),  # Identical clauses.
+        ([1, 2], [1, 3]),  # Differ in two variables, not in a sign.
+        ([1, 2, 3], [1]),  # One clause contains the other.
+        ([1, 2], [-1, -2]),  # Differ in the signs of two variables.
+    ],
+)
+def test_equivalent_smaller_clause_raises(clause1: list[int], clause2: list[int]) -> None:
+    with pytest.raises(ValueError, match="sign of one variable"):
+        equivalent_smaller_clause(clause(clause1), clause(clause2))
+
+
 def test_reduce_cnf() -> None:
     x: Cnf = cnf([[1, 2, -3], [1, 2, 3], [-1, -2, 3], [4, 5]])
     x_red: Cnf = cnf([[1, 2], [-1, -2, 3], [4, 5]])

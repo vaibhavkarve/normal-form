@@ -28,8 +28,7 @@ def differing_lits(clause1: cnf.Clause, clause2: cnf.Clause) -> frozenset[cnf.Li
     """Give a set of literals that two clauses differ on.
 
     This returns a set that can give us twice the Hamming distance between
-    clauses. Assume that the clauses have the same image under `hedge_of_clause`. If
-    not, raise an AssertionError.
+    clauses when both clauses contain the same variables.
 
     Quick way to compute set of distinct lits is to calculate the symmetric
     difference between them (using the ^ operator).
@@ -46,15 +45,22 @@ def differing_lits(clause1: cnf.Clause, clause2: cnf.Clause) -> frozenset[cnf.Li
 def equivalent_smaller_clause(clause1: cnf.Clause, clause2: cnf.Clause) -> cnf.Clause:
     """Given clauses that are distance 1 apart, return smaller equiv. clause.
 
-    The smaller equivalent clause is given by the intersection of the two clauses.
+    The clauses must differ only in the sign of one variable, like (a ∨ b ∨ c) and
+    (a ∨ b ∨ ¬c). The smaller equivalent clause is then their intersection, (a ∨ b).
     This is computed using the `&` operator.
 
+    Raises:
+       ValueError: if the clauses do not differ only in the sign of one variable, or
+          if they are (x) and (¬x), whose intersection is empty.
     """
-    assert len(differing_lits(clause1, clause2)) == 2, 'Hamming distance should be 1.'
-
-    equiv_clause: cnf.Clause = cnf.clause(clause1 & clause2)
-    assert len(equiv_clause) == len(clause1) - 1
-    return equiv_clause
+    match tuple(differing_lits(clause1, clause2)):
+        case (literal, other) if other == cnf.neg(literal):
+            return cnf.clause(clause1 & clause2)
+        case _:
+            raise ValueError(
+                f"Clauses {set(clause1)} and {set(clause2)} must differ only in the sign "
+                "of one variable."
+            )
 
 
 def reduce_distance_one_clauses(cnf_instance: cnf.Cnf) -> cnf.Cnf:
