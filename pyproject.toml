@@ -25,9 +25,7 @@ dependencies = [
   "colorama>=0.4.5,<0.5",
   "loguru>=0.7,<0.9",
   "more-itertools>=10.0,<12",
-  "python-sat[aiger,pblib]>=1.8.dev0,<2",
-  "tqdm>=4.64.0,<5",
-  "typing-extensions>=4.3.0,<5",
+  "python-sat>=1.8.dev0,<2",
 ]
 
 [project.urls]
@@ -78,7 +76,6 @@ exclude_also = ['if __name__ == "__main__":']
 [tool.ruff]
 line-length = 95
 target-version = "py311"
-extend-exclude = ["stubs"]
 
 [tool.ruff.format]
 quote-style = "preserve"
@@ -96,7 +93,6 @@ convention = "google"
 
 [tool.ty.environment]
 python-version = "3.11"
-extra-paths = ["stubs"]
 
 [tool.ty.src]
 include = ["normal_form"]
