@@ -4,7 +4,7 @@ Satisfiability of Cnfs
 ======================
 A Cnf is satisfiable if there exists a truth assignment for each variable in the Cnf
 such that on applying the assignment, the Cnf evaluates to True.
-This module implements three different sat-solvers. Each one first tautologically
+This module implements four different sat-solvers. Each one first tautologically
 reduces the Cnf, then returns ``True`` if and only if it reduced to TRUE, ``False`` if it
 is unsatisfiable, and a satisfying (nonempty) Assignment otherwise. So the truth value of
 the result always says whether the Cnf is satisfiable:
@@ -22,6 +22,10 @@ the result always says whether the Cnf is satisfiable:
    3. cnf_minisat_satcheck: using Minisat v2.2 as a subprocess.  This calls minisat.c
       directly as a subprocess. minisat.c is easy to obtain and install. However,
       creating subprocesses is not a very fast process.
+
+   4. cnf_z3_satcheck: using the `z3 <https://github.com/Z3Prover/z3>`_ SMT solver.
+      This is an independent solver for cross-checking the others. It is optional:
+      install it with ``pip install "normal-form[z3]"``.
 
 TODO: Add a function for equisatisfiability of Cnfs
 """
@@ -461,6 +465,76 @@ def cnf_minisat_satcheck(cnf_instance: Cnf) -> Assignment | bool:
 
     model: map[int] = map(int, model_line.split())
     return model_to_assignment(model, cnf_variables(cnf_reduced))
+
+
+Z3_MISSING_MESSAGE: str = (
+    'cnf_z3_satcheck needs the z3 solver, which is optional. Install it with '
+    '`pip install "normal-form[z3]"` (or `pip install z3-solver`).'
+)
+"""The error message when the optional z3 dependency is not installed."""
+
+
+def cnf_z3_satcheck(cnf_instance: Cnf) -> Assignment | bool:
+    """Use the z3 SMT solver to sat-check a Cnf.
+
+    Each Variable ``v`` becomes the z3 Boolean ``x<v>``, each Clause a ``z3.Or`` of these
+    (with ``z3.Not`` for negative Lits), and the Clauses are added to a fresh
+    ``z3.Solver``. z3 is imported only when it is needed, so the rest of the module works
+    without it.
+
+    Args:
+       cnf_instance: the Cnf to work on.
+
+    Return:
+       First, tautologically reduce the Cnf. Return ``True`` if it reduced to TRUE,
+       ``False`` if it is unsatisfiable, and otherwise the satisfying Assignment that z3
+       found. The Assignment covers every Variable of the reduced Cnf. z3 is only called
+       when the reduced Cnf is neither TRUE nor FALSE.
+
+    Raises:
+       ImportError: if z3 is needed but is not installed. The message says how to
+          install it.
+       RuntimeError: if z3 answers ``unknown`` instead of ``sat`` or ``unsat``.
+
+    """
+    cnf_reduced: Cnf = tauto_reduce(cnf_instance)
+
+    if cnf_reduced == TRUE_CNF:
+        return True
+    if cnf_reduced == FALSE_CNF:
+        return False
+
+    try:
+        import z3
+    except ImportError as error:
+        raise ImportError(Z3_MISSING_MESSAGE) from error
+
+    variables: list[Variable] = sorted(cnf_variables(cnf_reduced))
+    z3_bools: dict[int, z3.BoolRef] = {var: z3.Bool(f'x{var}') for var in variables}
+    solver: z3.Solver = z3.Solver()
+    # A reduced Cnf other than TRUE/FALSE has only integer Lits.
+    for clause_values in cast(tuple[tuple[int, ...], ...], int_repr(cnf_reduced)):
+        solver.add(
+            z3.Or(
+                [
+                    z3_bools[value] if value > 0 else z3.Not(z3_bools[-value])
+                    for value in clause_values
+                ]
+            )
+        )
+
+    result: z3.CheckSatResult = solver.check()
+    if result == z3.unsat:
+        return False
+    if result != z3.sat:
+        raise RuntimeError(f'z3 could not decide the Cnf: {solver.reason_unknown()}')
+    model: z3.ModelRef = solver.model()
+    return {
+        var: Bool.TRUE
+        if z3.is_true(model.eval(z3_bools[var], model_completion=True))
+        else Bool.FALSE
+        for var in variables
+    }
 
 
 if __name__ == '__main__':  # pragma: no cover

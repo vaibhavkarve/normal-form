@@ -32,6 +32,10 @@ Homepage = "https://vaibhavkarve.github.io/normal-form/"
 Repository = "https://github.com/vaibhavkarve/normal-form"
 Documentation = "https://vaibhavkarve.github.io/normal-form/"
 
+[project.optional-dependencies]
+# `pip install "normal-form[z3]"` adds the z3 SMT solver for `sat.cnf_z3_satcheck`.
+z3 = ["z3-solver>=4.13,<6"]
+
 [dependency-groups]
 dev = [
   "hypothesis[cli]>=6.168.5,<7",
@@ -41,6 +45,7 @@ dev = [
   "pytest-xdist>=3.6,<4",
   "ruff",
   "ty",
+  "z3-solver>=4.13,<6",
 ]
 docs = [
   "mkdocs-git-revision-date-localized-plugin>=1.6.2,<2",
