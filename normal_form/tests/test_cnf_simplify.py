@@ -13,6 +13,8 @@ from normal_form.cnf import (
     Bool,
     Clause,
     Cnf,
+    Lit,
+    Variable,
     assign,
     clause,
     cnf,
@@ -103,7 +105,7 @@ def test_reduce_distance_one_clauses() -> None:
 
 # Tautologically reduced Cnfs over a few Variables with no Bool literals, which is what
 # reduce_distance_one_clauses needs.
-int_cnfs = (
+int_cnfs: st.SearchStrategy[Cnf] = (
     st.frozensets(
         st.frozensets(
             st.integers(min_value=-5, max_value=5).filter(lambda x: x), min_size=1, max_size=4
@@ -118,7 +120,7 @@ int_cnfs = (
 
 # Many clauses over few Variables, so that most examples have clauses to merge, often in
 # chains where a merged clause merges again.
-dense_int_cnfs = (
+dense_int_cnfs: st.SearchStrategy[Cnf] = (
     st.frozensets(
         st.frozensets(
             st.integers(min_value=-4, max_value=4).filter(lambda x: x), min_size=1, max_size=4
@@ -133,7 +135,7 @@ dense_int_cnfs = (
 
 def is_logically_equivalent(cnf1: Cnf, cnf2: Cnf) -> bool:
     """Check that two Cnfs over Variables 1 to 5 agree on every assignment."""
-    variables = [variable(v) for v in range(1, 6)]
+    variables: list[Variable] = [variable(v) for v in range(1, 6)]
     return all(
         assign(cnf1, dict(zip(variables, values, strict=True)))
         == assign(cnf2, dict(zip(variables, values, strict=True)))
@@ -152,14 +154,14 @@ def has_distance_one_pair(cnf_instance: Cnf) -> bool:
 
 @given(st.one_of(int_cnfs, dense_int_cnfs))
 def test_reduce_distance_one_clauses_is_equivalent(cnf_instance: Cnf) -> None:
-    reduced = reduce_distance_one_clauses(cnf_instance)
+    reduced: Cnf = reduce_distance_one_clauses(cnf_instance)
     assert is_logically_equivalent(reduced, cnf_instance)
     assert len(reduced) <= len(cnf_instance)
 
 
 @given(st.one_of(int_cnfs, dense_int_cnfs))
 def test_reduce_distance_one_clauses_leaves_no_pair(cnf_instance: Cnf) -> None:
-    reduced = reduce_distance_one_clauses(cnf_instance)
+    reduced: Cnf = reduce_distance_one_clauses(cnf_instance)
     if reduced != FALSE_CNF:
         assert not has_distance_one_pair(reduced)
         assert reduce_distance_one_clauses(reduced) == reduced
@@ -187,10 +189,10 @@ def test_reduce_distance_one_clauses_long_merge_chain() -> None:
 def test_reduce_distance_one_clauses_merge_order() -> None:
     # Longest clauses go first, ties in order of their sorted Lits: (1 ∨ 2 ∨ ¬3) comes
     # before (1 ∨ ¬2 ∨ 3), so it merges with (1 ∨ 2 ∨ 3) and leaves (1 ∨ ¬2 ∨ 3) alone.
-    x = cnf([[1, 2, 3], [1, 2, -3], [1, -2, 3]])
+    x: Cnf = cnf([[1, 2, 3], [1, 2, -3], [1, -2, 3]])
     assert reduce_distance_one_clauses(x) == cnf([[1, 2], [1, -2, 3]])
     # (1 ∨ 2 ∨ 3) has partners on Variables 1 and 2; it merges on the higher one, 2.
-    y = cnf([[1, 2, 3], [-1, 2, 3], [1, -2, 3]])
+    y: Cnf = cnf([[1, 2, 3], [-1, 2, 3], [1, -2, 3]])
     assert reduce_distance_one_clauses(y) == cnf([[-1, 2, 3], [1, 3]])
 
 
@@ -198,7 +200,7 @@ def test_reduce_distance_one_clauses_merge_order() -> None:
 def test_reduce_distance_one_clauses_every_clause_collapses(num_vars: int) -> None:
     # All 2ⁿ clauses over n Variables are unsatisfiable. Eliminating the highest Variable
     # first halves them each round, down to (1) ∧ (¬1), i.e. FALSE.
-    every_clause = cnf(
+    every_clause: Cnf = cnf(
         [sign * v for sign, v in zip(signs, range(1, num_vars + 1), strict=True)]
         for signs in it.product([1, -1], repeat=num_vars)
     )
@@ -209,7 +211,7 @@ def test_reduce_distance_one_clauses_every_clause_collapses(num_vars: int) -> No
 def test_reduce_distance_one_clauses_ignores_iteration_order(
     cnf_instance: Cnf, random: Random
 ) -> None:
-    clauses = sorted(cnf_instance, key=sorted)
+    clauses: list[Clause] = sorted(cnf_instance, key=sorted)
     random.shuffle(clauses)
     assert reduce_distance_one_clauses(cnf(clauses)) == reduce_distance_one_clauses(
         cnf_instance
@@ -217,7 +219,8 @@ def test_reduce_distance_one_clauses_ignores_iteration_order(
 
 
 def test_group_clauses_by_variables() -> None:
-    groups = group_clauses_by_variables(cnf([[1, 2], [-1, 2], [1, 3]]))
+    instance: Cnf = cnf([[1, 2], [-1, 2], [1, 3]])
+    groups: dict[frozenset[Lit], set[Clause]] = group_clauses_by_variables(instance)
     assert groups == {
         frozenset({lit(1), lit(2)}): {clause([1, 2]), clause([-1, 2])},
         frozenset({lit(1), lit(3)}): {clause([1, 3])},

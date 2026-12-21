@@ -10,7 +10,8 @@ Instead we implement our own functions for making this simplification.
 import heapq
 import itertools as it
 from collections import defaultdict
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
+from typing import TypeAlias
 
 from normal_form import cnf
 
@@ -122,18 +123,18 @@ def distance_one_partner(
         # A small group is cheaper to scan than building every one-sign flip of a long
         # clause. Clauses over the same variables are distance 1 apart iff their symmetric
         # difference has two literals.
-        partners = [
+        partners: list[tuple[cnf.Lit, cnf.Clause]] = [
             (next(iter(clause - other)), other) for other in group if len(clause ^ other) == 2
         ]
         return max(partners, key=lambda pair: cnf.absolute_value(pair[0]), default=None)
-    candidates = (
+    candidates: Iterator[tuple[cnf.Lit, cnf.Clause]] = (
         (literal, flip_lit(clause, literal))
         for literal in sorted(clause, key=cnf.absolute_value, reverse=True)
     )
     return next(((lit, other) for lit, other in candidates if other in group), None)
 
 
-_MergeOrder = tuple[int, tuple[int | cnf.Bool, ...]]
+_MergeOrder: TypeAlias = tuple[int, tuple[int | cnf.Bool, ...]]
 
 
 def _merge_order(clause: cnf.Clause) -> _MergeOrder:
@@ -175,7 +176,9 @@ def reduce_distance_one_clauses(cnf_instance: cnf.Cnf) -> cnf.Cnf:
     Raises:
        ValueError: if the Cnf contains ``TRUE`` or ``FALSE`` literals.
     """
-    groups = group_clauses_by_variables(cnf_instance)
+    groups: defaultdict[frozenset[cnf.Lit], set[cnf.Clause]] = group_clauses_by_variables(
+        cnf_instance
+    )
     # Each entry holds the clause's merge order, the clause, and its variables (the key of
     # its group). The merge order is unique to the clause, so ties never compare clauses.
     queue: list[tuple[_MergeOrder, cnf.Clause, frozenset[cnf.Lit]]] = [
@@ -184,9 +187,13 @@ def reduce_distance_one_clauses(cnf_instance: cnf.Cnf) -> cnf.Cnf:
         for clause in group
     ]
     heapq.heapify(queue)
+    clause: cnf.Clause
+    variables: frozenset[cnf.Lit]
+    literal: cnf.Lit
+    partner: cnf.Clause
     while queue:
         _, clause, variables = heapq.heappop(queue)
-        group = groups[variables]
+        group: set[cnf.Clause] = groups[variables]
         if clause not in group or (found := distance_one_partner(clause, group)) is None:
             continue
         literal, partner = found
@@ -194,8 +201,8 @@ def reduce_distance_one_clauses(cnf_instance: cnf.Cnf) -> cnf.Cnf:
             # (x) ∧ (¬x) merges into the empty clause, which is unsatisfiable.
             return cnf.FALSE_CNF
         group -= {clause, partner}
-        merged = cnf.Clause(clause - {literal})
-        merged_variables = variables - {cnf.absolute_value(literal)}
+        merged: cnf.Clause = cnf.Clause(clause - {literal})
+        merged_variables: frozenset[cnf.Lit] = variables - {cnf.absolute_value(literal)}
         groups[merged_variables].add(merged)
         heapq.heappush(queue, (_merge_order(merged), merged, merged_variables))
     return cnf.Cnf(it.chain.from_iterable(groups.values()))
