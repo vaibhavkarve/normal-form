@@ -1,37 +1,35 @@
-<svg viewBox="0 0 450 284" width="450" role="img" aria-label="The negation of m clauses of 2 literals has 2 to the power m clauses: 64 for 6 clauses, 256 for 8 and 1,024 for 10." xmlns="http://www.w3.org/2000/svg">
-<text x="4" y="14" text-anchor="start" class="small">Clauses in the negation</text>
-<path d="M54 234 L440 234" class="grid"/>
-<text x="46" y="238" text-anchor="end" class="small">0</text>
-<path d="M54 184 L440 184" class="grid"/>
-<text x="46" y="188" text-anchor="end" class="small">250</text>
-<path d="M54 134 L440 134" class="grid"/>
-<text x="46" y="138" text-anchor="end" class="small">500</text>
-<path d="M54 84 L440 84" class="grid"/>
-<text x="46" y="88" text-anchor="end" class="small">750</text>
-<path d="M54 34 L440 34" class="grid"/>
-<text x="46" y="38" text-anchor="end" class="small">1,000</text>
-<path d="M63 234 v-0 q0 -0.4 0.4 -0.4 h21.2 q0.4 0 0.4 0.4 v0 z" class="f1"><title>1 clauses: 2</title></path>
-<text x="74" y="254" text-anchor="middle" class="small">1</text>
-<path d="M101 234 v-0 q0 -0.8 0.8 -0.8 h20.4 q0.8 0 0.8 0.8 v0 z" class="f1"><title>2 clauses: 4</title></path>
-<text x="112" y="254" text-anchor="middle" class="small">2</text>
-<path d="M139 234 v-0 q0 -1.6 1.6 -1.6 h18.8 q1.6 0 1.6 1.6 v0 z" class="f1"><title>3 clauses: 8</title></path>
-<text x="150" y="254" text-anchor="middle" class="small">3</text>
-<path d="M177 234 v-0 q0 -3.2 3.2 -3.2 h15.6 q3.2 0 3.2 3.2 v0 z" class="f1"><title>4 clauses: 16</title></path>
-<text x="188" y="254" text-anchor="middle" class="small">4</text>
-<path d="M215 234 v-2.4 q0 -4 4 -4 h14 q4 0 4 4 v2.4 z" class="f1"><title>5 clauses: 32</title></path>
-<text x="226" y="254" text-anchor="middle" class="small">5</text>
-<path d="M253 234 v-8.8 q0 -4 4 -4 h14 q4 0 4 4 v8.8 z" class="f1"><title>6 clauses: 64</title></path>
-<text x="264" y="254" text-anchor="middle" class="small">6</text>
-<text x="264" y="215.2" text-anchor="middle" class="small">64</text>
-<path d="M291 234 v-21.6 q0 -4 4 -4 h14 q4 0 4 4 v21.6 z" class="f1"><title>7 clauses: 128</title></path>
-<text x="302" y="254" text-anchor="middle" class="small">7</text>
-<path d="M329 234 v-47.2 q0 -4 4 -4 h14 q4 0 4 4 v47.2 z" class="f1"><title>8 clauses: 256</title></path>
-<text x="340" y="254" text-anchor="middle" class="small">8</text>
-<text x="340" y="176.8" text-anchor="middle" class="small">256</text>
-<path d="M367 234 v-98.4 q0 -4 4 -4 h14 q4 0 4 4 v98.4 z" class="f1"><title>9 clauses: 512</title></path>
-<text x="378" y="254" text-anchor="middle" class="small">9</text>
-<path d="M405 234 v-200.8 q0 -4 4 -4 h14 q4 0 4 4 v200.8 z" class="f1"><title>10 clauses: 1,024</title></path>
-<text x="416" y="254" text-anchor="middle" class="small">10</text>
-<text x="416" y="23.2" text-anchor="middle" class="small">1,024</text>
-<text x="247" y="276" text-anchor="middle" class="small">Clauses in the CNF</text>
+<svg viewBox="0 0 400 316" role="img" aria-label="Bar chart. The negation of m clauses of 2 literals has 2 to the power m clauses, from 2 for one clause to 1,024 for ten." xmlns="http://www.w3.org/2000/svg">
+<text x="2" y="17" text-anchor="start" class="small bold">Clauses in the negation</text>
+<path d="M12.5 262 v-0 q0 -0.4 0.4 -0.4 h23.2 q0.4 0 0.4 0.4 v0 z" class="blue"/>
+<text x="24.5" y="253.6" text-anchor="middle" class="small">2</text>
+<text x="24.5" y="284" text-anchor="middle" class="small muted">1</text>
+<path d="M51.5 262 v-0 q0 -0.8 0.8 -0.8 h22.4 q0.8 0 0.8 0.8 v0 z" class="blue"/>
+<text x="63.5" y="253.2" text-anchor="middle" class="small">4</text>
+<text x="63.5" y="284" text-anchor="middle" class="small muted">2</text>
+<path d="M90.5 262 v-0 q0 -1.6 1.6 -1.6 h20.8 q1.6 0 1.6 1.6 v0 z" class="blue"/>
+<text x="102.5" y="252.4" text-anchor="middle" class="small">8</text>
+<text x="102.5" y="284" text-anchor="middle" class="small muted">3</text>
+<path d="M129.5 262 v-0 q0 -3.2 3.2 -3.2 h17.6 q3.2 0 3.2 3.2 v0 z" class="blue"/>
+<text x="141.5" y="250.8" text-anchor="middle" class="small">16</text>
+<text x="141.5" y="284" text-anchor="middle" class="small muted">4</text>
+<path d="M168.5 262 v-2.4 q0 -4 4 -4 h16 q4 0 4 4 v2.4 z" class="blue"/>
+<text x="180.5" y="247.6" text-anchor="middle" class="small">32</text>
+<text x="180.5" y="284" text-anchor="middle" class="small muted">5</text>
+<path d="M207.5 262 v-8.8 q0 -4 4 -4 h16 q4 0 4 4 v8.8 z" class="blue"/>
+<text x="219.5" y="241.2" text-anchor="middle" class="small">64</text>
+<text x="219.5" y="284" text-anchor="middle" class="small muted">6</text>
+<path d="M246.5 262 v-21.6 q0 -4 4 -4 h16 q4 0 4 4 v21.6 z" class="blue"/>
+<text x="258.5" y="228.4" text-anchor="middle" class="small">128</text>
+<text x="258.5" y="284" text-anchor="middle" class="small muted">7</text>
+<path d="M285.5 262 v-47.2 q0 -4 4 -4 h16 q4 0 4 4 v47.2 z" class="blue"/>
+<text x="297.5" y="202.8" text-anchor="middle" class="small">256</text>
+<text x="297.5" y="284" text-anchor="middle" class="small muted">8</text>
+<path d="M324.5 262 v-98.4 q0 -4 4 -4 h16 q4 0 4 4 v98.4 z" class="blue"/>
+<text x="336.5" y="151.6" text-anchor="middle" class="small">512</text>
+<text x="336.5" y="284" text-anchor="middle" class="small muted">9</text>
+<path d="M363.5 262 v-200.8 q0 -4 4 -4 h16 q4 0 4 4 v200.8 z" class="blue"/>
+<text x="375.5" y="49.2" text-anchor="middle" class="small">1,024</text>
+<text x="375.5" y="284" text-anchor="middle" class="small muted">10</text>
+<path d="M2 262 L398 262" class="edge"/>
+<text x="200" y="309" text-anchor="middle" class="small bold">Clauses in the CNF</text>
 </svg>

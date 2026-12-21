@@ -93,6 +93,49 @@ def test_figures_are_up_to_date() -> None:
         assert (folder / f"{name}.svg").read_text() == draw(), "run `just figures`"
 
 
+def luminance(colour: str) -> float:
+    """The relative luminance of a ``#rrggbb`` colour, as WCAG defines it."""
+    channels: list[float] = [int(colour[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+    red: float
+    green: float
+    blue: float
+    red, green, blue = (
+        c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels
+    )
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+
+def contrast(colour1: str, colour2: str) -> float:
+    """The WCAG contrast ratio of two colours, from 1 to 21."""
+    dark: float
+    light: float
+    dark, light = sorted([luminance(colour1), luminance(colour2)])
+    return (light + 0.05) / (dark + 0.05)
+
+
+@pytest.mark.parametrize("selector", [":root", '[data-md-color-scheme="slate"]'])
+def test_figure_colours_have_enough_contrast(selector: str) -> None:
+    css: str = (DOCS / "stylesheets" / "figures.css").read_text()
+    block: str = css[css.index(f"{selector} {{") :].split("}")[0]
+    colour: dict[str, str] = dict(re.findall(r"--fig-([\w-]+): (#\w{6});", block))
+    fills: list[str] = ["blue", "orange", "teal", "bad"]
+    text_pairs: list[tuple[str, str]] = [
+        *[(ink, under) for ink in ("ink", "muted") for under in ("surface", "node")],
+        *[("on", fill) for fill in fills],
+        ("ink", "bad-tint"),
+        ("blue", "node"),  # The 0s of the DIMACS figure.
+    ]
+    shape_pairs: list[tuple[str, str]] = [
+        *[(mark, "surface") for mark in [*fills, "muted", "edge"]],
+        ("edge", "node"),
+        ("blue", "node"),
+        ("bad", "bad-tint"),
+    ]
+    for pairs, minimum in ((text_pairs, 4.5), (shape_pairs, 3.0)):
+        for front, back in pairs:
+            assert contrast(colour[front], colour[back]) >= minimum, (front, back)
+
+
 def test_doctest_failures_are_reported() -> None:
     with pytest.raises(AssertionError, match="Expected"):
         run_doctest(">>> 1 + 1\n3\n", {}, "<wrong output>")

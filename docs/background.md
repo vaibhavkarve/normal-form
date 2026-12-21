@@ -14,7 +14,7 @@ GraphSAT asks whether *every* CNF on a given graph is satisfiable.
 
 <figure class="fig">
 --8<-- "docs/assets/figures/cnf-to-graph.svg"
-<figcaption>Each variable becomes a vertex and each clause becomes an edge. The negations are ignored, so both CNFs give the same triangle.</figcaption>
+<figcaption><strong>Figure 1. Two CNFs, one graph.</strong> Each variable becomes a vertex and each clause becomes an edge. The negations are ignored, so both CNFs give the same triangle.</figcaption>
 </figure>
 
 The theory soon led me to computer searches for small unsatisfiable CNFs. I wanted to do those

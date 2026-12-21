@@ -52,7 +52,7 @@ Here are both steps in one picture:
 
 <figure class="fig">
 --8<-- "docs/assets/figures/simplify-steps.svg"
-<figcaption>Six clauses become two. Clauses joined by a line merge, and crossed-out clauses are removed.</figcaption>
+<figcaption><strong>Figure 1. From six clauses to two.</strong> Clauses joined by a line merge into one. A dashed box marks a clause that is removed because it adds nothing.</figcaption>
 </figure>
 
 **Step 3: solve.** What is left is easy to read: make 1 true, and make at least one of 4 and 5
@@ -86,7 +86,7 @@ contradict each other, so the CNF is unsatisfiable.
 
 <figure class="fig">
 --8<-- "docs/assets/figures/refutation.svg"
-<figcaption>Merging twice gives (1) and (¬1), which can’t both be true.</figcaption>
+<figcaption><strong>Figure 2. A proof by merging.</strong> The four clauses merge into <span class="arithmatex">\(1\)</span> and <span class="arithmatex">\(\neg 1\)</span>, which can’t both be true.</figcaption>
 </figure>
 
 The simplifier alone proves it:
@@ -176,7 +176,7 @@ Cnf({Clause({-5}), Clause({5})})
 
 <figure class="fig">
 --8<-- "docs/assets/figures/pigeons.svg"
-<figcaption>Wherever pigeon 0 sits, pigeons 1 and 2 must share the other hole.</figcaption>
+<figcaption><strong>Figure 3. The two cases.</strong> Wherever pigeon 0 sits, pigeons 1 and 2 must share the other hole (outlined in red).</figcaption>
 </figure>
 
 Both cases fail, so there is no way to put the pigeons in the holes:
@@ -239,7 +239,7 @@ own colour.
 
 <figure class="fig">
 --8<-- "docs/assets/figures/triangle.svg"
-<figcaption>The numbers are colours. With two colours, some edge always joins two corners of the same colour.</figcaption>
+<figcaption><strong>Figure 4. Colouring a triangle.</strong> The number in each corner is its colour. With only two colours, some edge always joins two corners of the same colour.</figcaption>
 </figure>
 
 ## 5. Check that an argument is valid

@@ -28,7 +28,7 @@ p cnf 3 2
 
 <figure class="fig">
 --8<-- "docs/assets/figures/dimacs.svg"
-<figcaption>The same file, line by line.</figcaption>
+<figcaption><strong>Figure 1. A DIMACS file, line by line.</strong> The 0 at the end of a line is not a literal. It marks the end of a clause.</figcaption>
 </figure>
 
 - **Comments** start with `c`. Programs ignore them.

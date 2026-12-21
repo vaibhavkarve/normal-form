@@ -24,7 +24,7 @@ to some CNF, and CNFs are what SAT solvers take as input.
 
 <figure class="fig">
 --8<-- "docs/assets/figures/anatomy.svg"
-<figcaption>The parts of a CNF.</figcaption>
+<figcaption><strong>Figure 1. The parts of a CNF.</strong> A CNF is true when every clause is true. A clause is true when at least one of its literals is true.</figcaption>
 </figure>
 
 The order of clauses, the order of literals in a clause, and repeats of either don't change
@@ -87,7 +87,7 @@ False
 
 <figure class="fig">
 --8<-- "docs/assets/figures/agreement.svg"
-<figcaption>A tick means that the assignment in that column makes the CNF true. The first two rows match in every column. The last two rows don’t, but each has a tick.</figcaption>
+<figcaption><strong>Figure 2. Equivalent and equisatisfiable CNFs.</strong> Each column is one truth assignment. T means that the CNF is true there, and F that it is false.</figcaption>
 </figure>
 
 ## The constants TRUE and FALSE
@@ -149,7 +149,7 @@ You can also see it by looking at the assignments that each clause rules out:
 
 <figure class="fig">
 --8<-- "docs/assets/figures/merging.svg"
-<figcaption>Each square is one assignment of variables 1 and 2. A cross means that the clause is false there. Together, the two clauses on the left rule out the same assignments as (1).</figcaption>
+<figcaption><strong>Figure 3. Why merging is safe.</strong> Each cell is one assignment of variables 1 and 2. T means that the clause is true there, and F that it is false. The two clauses on the left are false in the same two cells as the merged clause 1.</figcaption>
 </figure>
 
 This is one step of **resolution**: from $C \vee x$ and $C \vee \neg x$, conclude $C$. After
@@ -238,7 +238,7 @@ $k = 2$:
 
 <figure class="fig">
 --8<-- "docs/assets/figures/blow-up.svg"
-<figcaption>Each clause that you add to the CNF doubles the size of its negation.</figcaption>
+<figcaption><strong>Figure 4. How negation grows.</strong> Each clause of two literals that you add doubles the number of clauses in the negation.</figcaption>
 </figure>
 
 A better algorithm would not help with this example, because every CNF equivalent to that

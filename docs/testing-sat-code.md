@@ -19,15 +19,10 @@ So you get a counterexample of a few clauses instead of a few hundred.
 
 This is how the pieces fit together:
 
-```mermaid
-flowchart TD
-    strategies["<b>strategies</b><br>make a random formula"] --> solver["<b>your solver</b><br>gives an answer"]
-    solver --> oracle{"<b>oracle</b><br>is the answer right?"}
-    oracle -->|yes| next["Hypothesis tries<br>another formula"]
-    next --> strategies
-    oracle -->|no| shrink["Hypothesis shrinks<br>the formula"]
-    shrink --> report["You get a small<br>counterexample"]
-```
+<figure class="fig">
+--8<-- "docs/assets/figures/test-loop.svg"
+<figcaption><strong>Figure 1. How a test runs.</strong> Hypothesis repeats the loop until an answer is wrong or it has tried enough formulas.</figcaption>
+</figure>
 
 No other package on PyPI ships these. Generators like CNFgen make benchmark families, and
 solvers like PySAT solve formulas. But neither gives you random inputs with a known answer

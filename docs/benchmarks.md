@@ -40,7 +40,7 @@ The last row calls PySAT's MiniSat 2.2 on lists of integers, without normal-form
 
 <figure class="fig">
 --8<-- "docs/assets/figures/solver-times.svg"
-<figcaption>The same numbers as the table. Lower is faster.</figcaption>
+<figcaption><strong>Figure 1. Time to solve one formula.</strong> Further left is faster. Each line on the time axis is ten times more than the one before. The numbers are those in the table above, in milliseconds.</figcaption>
 </figure>
 
 `cnf_pysat_satcheck` and the last row run the same solver. The difference is the work that
@@ -75,7 +75,7 @@ limit of 20 variables:
 
 <figure class="fig">
 --8<-- "docs/assets/figures/brute-force-times.svg"
-<figcaption>The same numbers as the two tables. Lower is faster.</figcaption>
+<figcaption><strong>Figure 2. Time for brute force.</strong> Lower is faster. Each step on the time axis is ten times more. The numbers are those in the two tables above.</figcaption>
 </figure>
 
 That is fast enough to run hundreds of times inside a property-based test. See [Testing SAT
