@@ -97,7 +97,7 @@ def test_reduce_distance_one_clauses() -> None:
 
 # Tautologically reduced Cnfs over a few Variables with no Bool literals, which is what
 # reduce_distance_one_clauses needs.
-int_cnfs = (
+int_cnfs: st.SearchStrategy[Cnf] = (
     st.frozensets(
         st.frozensets(
             st.integers(min_value=-5, max_value=5).filter(lambda x: x), min_size=1, max_size=4
@@ -112,7 +112,7 @@ int_cnfs = (
 
 @given(int_cnfs)
 def test_reduce_distance_one_clauses_is_equivalent(cnf_instance: Cnf) -> None:
-    reduced = reduce_distance_one_clauses(cnf_instance)
+    reduced: Cnf = reduce_distance_one_clauses(cnf_instance)
     assert bool(cnf_bruteforce_satcheck(reduced)) == bool(
         cnf_bruteforce_satcheck(cnf_instance)
     )

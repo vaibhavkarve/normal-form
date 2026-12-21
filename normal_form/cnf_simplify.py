@@ -85,7 +85,7 @@ def reduce_distance_one_clauses(cnf_instance: cnf.Cnf) -> cnf.Cnf:
             if len(clause1) == 1:
                 # (x) ∧ (¬x) merges into the empty clause, which is unsatisfiable.
                 return cnf.FALSE_CNF
-            reduced_cnf = cnf_instance - {clause1, clause2}
+            reduced_cnf: frozenset[cnf.Clause] = cnf_instance - {clause1, clause2}
             reduced_cnf = reduced_cnf | {equivalent_smaller_clause(clause1, clause2)}
             return reduce_distance_one_clauses(cnf.cnf(reduced_cnf))
     return cnf_instance

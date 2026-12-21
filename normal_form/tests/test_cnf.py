@@ -285,7 +285,7 @@ def test_tautologically_reduce_cnf_with_examples(
 
 def _recursive_reduce_cnf(cnf_instance: Cnf) -> Cnf:
     """Reference copy of the old recursive `tautologically_reduce_cnf`, kept for comparison."""
-    clause_set_reduced = set(map(tautologically_reduce_clause, cnf_instance))
+    clause_set_reduced: set[Clause] = set(map(tautologically_reduce_clause, cnf_instance))
     if FALSE_CLAUSE in clause_set_reduced:
         return FALSE_CNF
     if clause_set_reduced == set(TRUE_CNF):
@@ -305,7 +305,7 @@ def test_tautologically_reduce_cnf_matches_recursive_version(instance: Cnf) -> N
 
 @given(st.from_type(Cnf))
 def test_tautologically_reduce_cnf_has_no_subsumed_clauses(instance: Cnf) -> None:
-    result = tautologically_reduce_cnf(instance)
+    result: Cnf = tautologically_reduce_cnf(instance)
     assert not any(clause1 < clause2 for clause1, clause2 in it.permutations(result, 2))
     assert result == FALSE_CNF or result == TRUE_CNF or TRUE_CLAUSE not in result
 
@@ -313,7 +313,7 @@ def test_tautologically_reduce_cnf_has_no_subsumed_clauses(instance: Cnf) -> Non
 def test_tautologically_reduce_cnf_long_subsumption_chain() -> None:
     # Each clause subsumes every later one. The old recursive version made one recursive
     # call per removed clause (1,498 here, past Python's default limit of 1,000).
-    chain = cnf([range(1, size + 1) for size in range(1, 1500)])
+    chain: Cnf = cnf([range(1, size + 1) for size in range(1, 1500)])
     assert tautologically_reduce_cnf(chain) == cnf([[1]])
 
 

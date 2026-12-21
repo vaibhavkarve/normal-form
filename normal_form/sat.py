@@ -289,6 +289,8 @@ def parse_dimacs_header(header: str) -> tuple[int, int]:
         raise ValueError(
             f'Expected a header line "p cnf <num_vars> <num_clauses>", got {header!r}.'
         )
+    num_vars: int
+    num_clauses: int
     try:
         num_vars, num_clauses = int(fields[2]), int(fields[3])
     except ValueError as error:
@@ -331,7 +333,11 @@ def cnf_from_dimacs(text: str) -> Cnf:
     ]
     if not lines or not lines[0].startswith('p'):
         raise ValueError('Expected a header line "p cnf <num_vars> <num_clauses>" first.')
+    header: str
+    body: list[str]
     header, *body = lines
+    num_vars: int
+    num_clauses: int
     num_vars, num_clauses = parse_dimacs_header(header)
 
     if any(line.startswith('p') for line in body):

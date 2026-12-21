@@ -1,6 +1,6 @@
 [project]
 name = "normal-form"
-version = "0.2.2"
+version = "0.2.3"
 description = "A Python package for working with Conjunctive Normal Form (CNFs) and Boolean Satisfiability"
 authors = [{ name = "Vaibhav Karve", email = "vkarve@protonmail.com" }]
 readme = "README.md"
@@ -80,8 +80,8 @@ target-version = "py311"
 quote-style = "preserve"
 
 [tool.ruff.lint]
-# pycodestyle, pyflakes, isort, bugbear, pyupgrade, pydocstyle.
-select = ["E", "F", "W", "I", "B", "UP", "D"]
+# pycodestyle, pyflakes, isort, bugbear, pyupgrade, pydocstyle, annotations.
+select = ["E", "F", "W", "I", "B", "UP", "D", "ANN"]
 
 [tool.ruff.lint.per-file-ignores]
 # Tests and benchmarks are the only code that does not need docstrings.
