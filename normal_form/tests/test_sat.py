@@ -1,3 +1,4 @@
+import itertools as it
 from collections.abc import Callable
 from pathlib import Path
 from typing import TypeAlias
@@ -64,7 +65,11 @@ def test_generate_assignments() -> None:
     assert {1: Bool.FALSE, 2: Bool.TRUE} in list(generate_assignments(cnf([[1, -2]])))
     assert {1: Bool.FALSE, 2: Bool.FALSE} in list(generate_assignments(cnf([[1, -2]])))
     assert list(generate_assignments(cnf([[1, -1]]))) == [{}]
-    assert list(generate_assignments(cnf([[1, -1]]))) == [{}]
+    # Variables in increasing order, assignments in it.product order.
+    assert [list(a.items()) for a in generate_assignments(cnf([[3, -1], [2]]))] == [
+        [(1, b1), (2, b2), (3, b3)]
+        for b1, b2, b3 in it.product([Bool.TRUE, Bool.FALSE], repeat=3)
+    ]
     with pytest.raises(ValueError):
         list(generate_assignments(cnf([[]])))
 

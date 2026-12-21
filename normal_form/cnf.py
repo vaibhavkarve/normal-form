@@ -81,8 +81,8 @@ class Cnf(frozenset[Clause]):
     """`Cnf` is a subclass of `frozenset[Clause]`."""
 
     def __str__(self) -> str:
-        """Pretty print a Cnf after sorting its sorted clause tuples."""
-        sorted_clause_values: Iterator[str] = map(str, sorted(self))
+        """Pretty print a Cnf, with its Clauses in the order of `sorted_values`."""
+        sorted_clause_values: Iterator[str] = map(str, sorted(self, key=sorted_values))
         return f"Cnf({{{', '.join(sorted_clause_values)}}})"
 
 
@@ -471,18 +471,37 @@ def assign(cnf_instance: Cnf, assignment: Assignment) -> Cnf:
     return tauto_reduce(cnf_instance)
 
 
+def sorted_values(clause_instance: Clause) -> tuple[int | Bool, ...]:
+    """Return the values of a Clause's Lits in sorted order (Bools first, then ints).
+
+    Sets iterate in an order that can change from run to run, because the hashes of Lits
+    and Bools depend on Python's hash seed. Comparing these tuples gives a total order
+    on Clauses that does not, so use it as a sort key wherever the order of Clauses is
+    visible. (Clauses' own ``<`` means "is a proper subset of", which is not a total
+    order.)
+
+    Args:
+       clause_instance: the Clause to convert.
+
+    Return:
+       The values (ints or Bools) of the Clause's Lits, sorted.
+    """
+    return tuple(sorted(literal.value for literal in clause_instance))
+
+
 def int_repr(cnf_instance: Cnf) -> tuple[tuple[int | Bool, ...], ...]:
-    """Represent a Cnf as a tuple of tuples of Lit values.
+    """Represent a Cnf as a tuple of tuples of Lit values, in a fixed order.
+
+    Each Clause's values are sorted, and the Clauses are sorted by those tuples, so the
+    result depends only on the Cnf, not on the order its sets iterate in.
 
     Args:
        cnf_instance: the Cnf to convert.
 
     Return:
-       One tuple per Clause, holding the values (ints or Bools) of its Lits.
+       One tuple per Clause, holding the sorted values (ints or Bools) of its Lits.
     """
-    return tuple(
-        tuple(literal.value for literal in clause_instance) for clause_instance in cnf_instance
-    )
+    return tuple(sorted(map(sorted_values, cnf_instance)))
 
 
 if __name__ == "__main__":  # pragma: no cover
