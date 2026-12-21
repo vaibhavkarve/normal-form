@@ -8,6 +8,8 @@ Instead we implement our own functions for making this simplification.
 """
 
 import itertools as it
+from collections import defaultdict
+from collections.abc import Iterable
 
 from normal_form import cnf
 
@@ -62,6 +64,72 @@ def equivalent_smaller_clause(clause1: cnf.Clause, clause2: cnf.Clause) -> cnf.C
             )
 
 
+def group_clauses_by_variables(
+    clauses: Iterable[cnf.Clause],
+) -> defaultdict[frozenset[cnf.Lit], set[cnf.Clause]]:
+    """Group clauses by the set of variables they contain.
+
+    Only clauses over the same variables can be distance 1 apart, so each group can be
+    reduced on its own.
+
+    Args:
+       clauses: clauses without ``TRUE`` or ``FALSE`` literals.
+
+    Return:
+       A defaultdict from each set of absolute literals to the clauses over exactly those
+          variables.
+
+    Raises:
+       ValueError: if a clause contains ``TRUE`` or ``FALSE``.
+    """
+    groups: dict[frozenset[cnf.Lit], set[cnf.Clause]] = defaultdict(set)
+    for clause in clauses:
+        groups[frozenset(absolute_literals_of_clause(clause))].add(clause)
+    return groups
+
+
+def flip_lit(clause: cnf.Clause, literal: cnf.Lit) -> cnf.Clause:
+    """Return the clause with ``literal`` replaced by its negation.
+
+    Args:
+       clause: a clause containing ``literal``.
+       literal: the literal to negate.
+
+    Return:
+       The clause that is distance 1 from ``clause`` on the variable of ``literal``.
+    """
+    return cnf.Clause(clause - {literal} | {cnf.neg(literal)})
+
+
+def distance_one_partner(
+    clause: cnf.Clause, group: set[cnf.Clause]
+) -> tuple[cnf.Lit, cnf.Clause] | None:
+    """Find a clause in ``group`` that differs from ``clause`` in the sign of one variable.
+
+    Args:
+       clause: the clause to find a partner for.
+       group: clauses over the same variables as ``clause``.
+
+    Return:
+       A pair of the literal of ``clause`` whose sign differs and the partner clause, or
+          ``None`` if ``group`` holds no such clause.
+    """
+    if len(group) <= len(clause):
+        # A small group is cheaper to scan than building every one-sign flip of a long
+        # clause. Clauses over the same variables are distance 1 apart iff their symmetric
+        # difference has two literals.
+        return next(
+            (
+                (next(iter(clause - other)), other)
+                for other in group
+                if len(clause ^ other) == 2
+            ),
+            None,
+        )
+    candidates = ((literal, flip_lit(clause, literal)) for literal in clause)
+    return next(((lit, other) for lit, other in candidates if other in group), None)
+
+
 def reduce_distance_one_clauses(cnf_instance: cnf.Cnf) -> cnf.Cnf:
     """Merge clauses that differ only in the sign of one variable.
 
@@ -70,25 +138,41 @@ def reduce_distance_one_clauses(cnf_instance: cnf.Cnf) -> cnf.Cnf:
     must be tautologically reduced and must not contain ``TRUE`` or ``FALSE`` literals; apply
     `cnf.tauto_reduce` first.
 
-    The problem this function is trying to solve is known to be NP-hard. This is an
-    inefficient solution to this problem. Do not apply it to Cnfs with more than 5
-    variables.
+    Clauses are grouped by their variables (`group_clauses_by_variables`), since only
+    clauses in the same group can merge. A worklist holds the clauses that may still have
+    a partner. Each merged clause goes into the group for its own, smaller set of variables
+    and back onto the worklist. Finding a partner looks up each one-sign flip of a clause in
+    its group, so each step costs time proportional to the clause's length, not to the
+    number of clauses (or to the size of the group, when that is smaller).
+
+    When a clause has partners on several variables, which merge happens first can change
+    the result, and an early merge can leave clauses over different variables that no longer
+    merge. Every result is logically equivalent to the input and has no pair of clauses left
+    to merge, but it need not be the smallest such Cnf.
 
     Raises:
        ValueError: if the Cnf contains ``TRUE`` or ``FALSE`` literals.
     """
-    for clause1, clause2 in it.combinations(cnf_instance, 2):
-        var_set1: set[cnf.Lit] = absolute_literals_of_clause(clause1)
-        var_set2: set[cnf.Lit] = absolute_literals_of_clause(clause2)
-        if var_set1 == var_set2 and len(differing_lits(clause1, clause2)) == 2:
-            # Hamming distance in clauses = 1
-            if len(clause1) == 1:
-                # (x) ∧ (¬x) merges into the empty clause, which is unsatisfiable.
-                return cnf.FALSE_CNF
-            reduced_cnf = cnf_instance - {clause1, clause2}
-            reduced_cnf = reduced_cnf | {equivalent_smaller_clause(clause1, clause2)}
-            return reduce_distance_one_clauses(cnf.cnf(reduced_cnf))
-    return cnf_instance
+    groups = group_clauses_by_variables(cnf_instance)
+    # Each entry holds a clause and its variables, the key of its group.
+    worklist: list[tuple[frozenset[cnf.Lit], cnf.Clause]] = [
+        (variables, clause) for variables, group in groups.items() for clause in group
+    ]
+    while worklist:
+        variables, clause = worklist.pop()
+        group = groups[variables]
+        if clause not in group or (found := distance_one_partner(clause, group)) is None:
+            continue
+        literal, partner = found
+        if len(clause) == 1:
+            # (x) ∧ (¬x) merges into the empty clause, which is unsatisfiable.
+            return cnf.FALSE_CNF
+        group -= {clause, partner}
+        merged = cnf.Clause(clause - {literal})
+        merged_variables = variables - {cnf.absolute_value(literal)}
+        groups[merged_variables].add(merged)
+        worklist.append((merged_variables, merged))
+    return cnf.Cnf(it.chain.from_iterable(groups.values()))
 
 
 def subclause_reduction(cnf_instance: cnf.Cnf) -> cnf.Cnf:
