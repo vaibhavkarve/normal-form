@@ -40,7 +40,8 @@ University of Illinois at Urbana-Champaign.
 
 `normal-form` recognizes variables, literals, clauses, and CNFs. The package implements an
 interface to easily construct CNFs and SAT-check them via third-party libraries
-[MiniSat](http://minisat.se/) and [PySAT](https://pysathq.github.io/).
+[MiniSat](http://minisat.se/), [PySAT](https://pysathq.github.io/) and, optionally,
+[z3](https://github.com/Z3Prover/z3).
 
 This package supports Python 3.11 and newer, and is publicly available under the
 [GNU General Public License, version 3 or (at your option) any later version](https://github.com/vaibhavkarve/normal-form/blob/main/LICENSE)
@@ -74,6 +75,8 @@ To get started on using this package,
 
 `sat.cnf_minisat_satcheck` also needs the `minisat` executable on your `PATH` (for example,
 `sudo apt-get install minisat` or `brew install minisat`).
+`sat.cnf_z3_satcheck` needs the optional z3 solver:
+`python3 -m pip install "normal-form[z3]"`.
 
 ## Overview of modules
 
@@ -100,7 +103,8 @@ Currently, `normal-form` implements the following algorithms.
   instances, functions for assigning truth values, and reading and writing the DIMACS format.
 - For satisfiability of CNFs, it contains a bruteforce algorithm, an implementation that uses
   the open-source sat-solver [PySAT](https://pysathq.github.io/), and an implementation using
-  the [MiniSat](http://minisat.se/) solver.
+  the [MiniSat](http://minisat.se/) solver, and an optional implementation using the
+  [z3](https://github.com/Z3Prover/z3) SMT solver.
 
 ## Principles
 

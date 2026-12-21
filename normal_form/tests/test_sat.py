@@ -1,9 +1,11 @@
 import itertools as it
+import sys
 from collections.abc import Callable
 from pathlib import Path
 from typing import TypeAlias
 
 import pytest
+import z3
 from hypothesis import given, settings
 from hypothesis import strategies as st
 from pysat.solvers import NoSuchSolverError
@@ -27,6 +29,7 @@ from normal_form.sat import (
     cnf_pysat_satcheck,
     cnf_to_dimacs,
     cnf_variables,
+    cnf_z3_satcheck,
     generate_assignments,
     minisat_executable,
     model_to_assignment,
@@ -37,6 +40,7 @@ SATCHECKERS: list[Satchecker] = [
     cnf_bruteforce_satcheck,
     cnf_pysat_satcheck,
     cnf_minisat_satcheck,
+    cnf_z3_satcheck,
 ]
 
 # Cnfs on at most 5 Variables, small enough for the brute-force solver.
@@ -276,3 +280,31 @@ def test_minisat_unexpected_exit_code(monkeypatch: pytest.MonkeyPatch, tmp_path:
     monkeypatch.setattr("normal_form.sat.shutil.which", lambda _: str(fake_minisat))
     with pytest.raises(RuntimeError, match="exited with code 1.*something broke"):
         cnf_minisat_satcheck(cnf([[1, 2]]))
+
+
+@given(st.from_type(Cnf))
+def test_z3_agrees_with_pysat(cnf_instance: Cnf) -> None:
+    z3_result: Assignment | bool = cnf_z3_satcheck(cnf_instance)
+    pysat_result: Assignment | bool = cnf_pysat_satcheck(cnf_instance)
+    assert bool(z3_result) == bool(pysat_result)
+    assert (z3_result is True) == (pysat_result is True)
+    if not isinstance(z3_result, bool):
+        assert assign(cnf_instance, z3_result) == TRUE_CNF
+        assert set(z3_result) <= cnf_variables(cnf_instance)
+
+
+def test_z3_missing(monkeypatch: pytest.MonkeyPatch) -> None:
+    # A None entry in sys.modules makes `import z3` raise ImportError.
+    monkeypatch.setitem(sys.modules, "z3", None)
+    with pytest.raises(ImportError, match=r'normal-form\[z3\]'):
+        cnf_z3_satcheck(cnf([[1, 2]]))
+    # z3 is not needed for a Cnf that reduces to TRUE or FALSE.
+    assert cnf_z3_satcheck(cnf([[1, -1]])) is True
+    assert cnf_z3_satcheck(cnf([[Bool.FALSE]])) is False
+
+
+def test_z3_unknown(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(z3.Solver, "check", lambda self, *assumptions: z3.unknown)
+    monkeypatch.setattr(z3.Solver, "reason_unknown", lambda self: "timeout")
+    with pytest.raises(RuntimeError, match="could not decide the Cnf: timeout"):
+        cnf_z3_satcheck(cnf([[1, 2]]))

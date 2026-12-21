@@ -14,6 +14,7 @@ from normal_form.sat import (
     cnf_minisat_satcheck,
     cnf_pysat_satcheck,
     cnf_to_dimacs,
+    cnf_z3_satcheck,
 )
 
 Satchecker: TypeAlias = Callable[[Cnf], Assignment | bool]
@@ -25,6 +26,7 @@ SOLVER_SIZES: list[int] = [20, 50, 100]
 SOLVERS: dict[str, Satchecker] = {
     "pysat": cnf_pysat_satcheck,
     "minisat": cnf_minisat_satcheck,
+    "z3": cnf_z3_satcheck,
 }
 
 
