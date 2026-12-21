@@ -85,6 +85,19 @@ To get started on using this package,
 `sat.cnf_z3_satcheck` needs the optional z3 solver:
 `python3 -m pip install "normal-form[z3]"`.
 
+## Documentation
+
+- [User guide](https://vaibhavkarve.github.io/normal-form/user-guide/): install, build, simplify
+  and solve CNFs.
+- [Solved examples](https://vaibhavkarve.github.io/normal-form/examples/): five small problems
+  worked from start to finish.
+- [Testing SAT code](https://vaibhavkarve.github.io/normal-form/testing-sat-code/): random
+  formulas with known answers, and exact checks.
+- [Theory](https://vaibhavkarve.github.io/normal-form/theory/): what the simplifications do, why
+  they are safe, and the terminology.
+- [Why normal-form?](https://vaibhavkarve.github.io/normal-form/why/): when to use it, and when to
+  use something else.
+
 ## Test your SAT code
 
 Code that solves, encodes or calls SAT needs test inputs with a known answer. Hand-written

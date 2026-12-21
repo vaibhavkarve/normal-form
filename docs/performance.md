@@ -1,5 +1,8 @@
 # Performance
 
+This page is for people changing normal-form. For how fast it is, see
+[Benchmarks](benchmarks.md).
+
 The `benchmarks/` folder holds [pytest-benchmark](https://pytest-benchmark.readthedocs.io/)
 benchmarks. They exist to answer one question: **did this change make anything faster or
 slower?** Nothing is stored between runs and there is no history of results; each comparison
@@ -43,7 +46,7 @@ request; treat a warning as a prompt to rerun locally.
 | `test_bench_cnf.py` | `lit`, `clause`, `cnf`, `tauto_reduce` (also on an already reduced Cnf), `assign` and `cnf_variables` on growing random 3-SAT Cnfs |
 | `test_bench_simplify.py` | `tautologically_reduce_cnf`, `reduce_distance_one_clauses` and `reduce_cnf` |
 | `test_bench_prop.py` | growth of `cnf_and_cnf`, `cnf_or_cnf` and `neg_cnf` |
-| `test_bench_sat.py` | the brute-force solver as the number of variables grows, PySAT and MiniSat side by side, and DIMACS conversion |
+| `test_bench_sat.py` | the brute-force solver as the number of variables grows, PySAT, MiniSat and z3 side by side (and PySAT without normal-form), and DIMACS conversion |
 
 Instances are random 3-SAT at the phase transition (about 4.26 clauses per variable), made by
 a seeded generator in `benchmarks/instances.py`, so every run times the same formulas.

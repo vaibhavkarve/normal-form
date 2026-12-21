@@ -47,6 +47,7 @@ watch:
 - README.md
 
 markdown_extensions:
+  - admonition
   - attr_list
   - pymdownx.arithmatex:
       generic: true
@@ -62,8 +63,18 @@ markdown_extensions:
 
 nav:
     - Home: index.md
-    - Testing SAT code: testing-sat-code.md
-    - Performance: performance.md
+    - Guides:
+        - User guide: user-guide.md
+        - Solved examples: examples.md
+        - Testing SAT code: testing-sat-code.md
+    - Explanation:
+        - Theory: theory.md
+        - The DIMACS format: dimacs.md
+        - Why normal-form?: why.md
+        - Background: background.md
+    - Benchmarks:
+        - Results: benchmarks.md
+        - Performance (for developers): performance.md
     - API Reference:
         - cnf: cnf.md
         - cnf_simplify: cnf_simplify.md

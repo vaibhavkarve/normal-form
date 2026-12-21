@@ -130,9 +130,162 @@ def test_simplifier_keeps_the_meaning(f: nfst.Formula) -> None:
     assert oracle.equivalent(f.cnf, tauto_reduce(f.cnf))
 ```
 
-This kind of test found a bug in normal-form's own `reduce_cnf`: on clauses that hold both a
-literal and its negation, it returned a formula that wasn't equivalent to its input
-([#156](https://github.com/vaibhavkarve/normal-form/issues/156)).
+This kind of test found a bug in normal-form's own `reduce_cnf`. The next section replays it.
+
+## Reading a shrunk counterexample
+
+`reduce_cnf` merges pairs of clauses that differ in the sign of one variable, such as
+$(1 \vee 2)$ and $(1 \vee \neg 2)$, into the part they share, $(1)$. Before
+[#156](https://github.com/vaibhavkarve/normal-form/issues/156) was fixed, its test for such a pair
+came down to this: the clauses have the same variables, and exactly two literals are in one but
+not the other.
+
+```python
+from normal_form.cnf import Clause, cnf
+
+
+def variables(row: Clause) -> set[int]:
+    return {abs(literal) for literal in row}
+
+
+def merge_a_pair(x: Cnf) -> Cnf:
+    for first in x:
+        for second in x:
+            same_variables: bool = variables(first) == variables(second)
+            if same_variables and len(first ^ second) == 2 and first & second:
+                return cnf([*(x - {first, second}), first & second])
+    return x
+```
+
+That looks right, and it passes when the formulas come from `strategies.cnfs`, which never puts a
+variable in a clause twice. So also test the inputs that your generator leaves out. Here is a
+strategy whose clauses may hold both a literal and its negation. `find` returns the simplest input
+that breaks a property, which is what a failing `@given` test would show you:
+
+```pycon
+>>> from hypothesis import find
+>>> literals: st.SearchStrategy[int] = st.integers(1, 3).flatmap(
+...     lambda v: st.sampled_from([v, -v])
+... )
+>>> clauses: st.SearchStrategy[frozenset[int]] = st.frozensets(literals, min_size=1, max_size=3)
+>>> any_cnfs: st.SearchStrategy[Cnf] = st.lists(clauses, min_size=1, max_size=4).map(cnf)
+>>> bad: Cnf = find(any_cnfs, lambda x: not oracle.equivalent(x, merge_a_pair(x)))
+>>> print(bad)
+Cnf({Clause({-2, 1, 2}), Clause({-1, 1, 2})})
+>>> print(merge_a_pair(bad))
+Cnf({Clause({1, 2})})
+
+```
+
+Read a counterexample by asking what is left once everything unneeded is gone. There are two
+clauses and two variables, and each clause holds a variable *and* its negation. So each clause is
+always true, and so is the CNF. But the merged clause $(1 \vee 2)$ is false when both variables
+are. The two literals that differ, $\neg 2$ and $\neg 1$, belong to different variables, so the
+clauses never were such a pair.
+
+The fix was to drop clauses that are always true before merging:
+
+```pycon
+>>> from normal_form.cnf_simplify import reduce_cnf
+>>> oracle.equivalent(bad, reduce_cnf(bad))
+True
+
+```
+
+Once you have a counterexample, keep it. Add it to the test with Hypothesis's `@example`, so that
+it is tried on every run.
+
+## Testing a solver that reads DIMACS files
+
+Many solvers are programs that read a file in the [DIMACS format](dimacs.md). Write the formula
+with `cnf_to_dimacs`, run the program, and read the answer from its exit code, which by
+convention is 10 for satisfiable and 20 for unsatisfiable. This tests the `minisat` program:
+
+```python
+import subprocess
+import tempfile
+from pathlib import Path
+
+from hypothesis import settings
+
+from normal_form.sat import cnf_to_dimacs
+
+
+def solver_says_sat(x: Cnf) -> bool:
+    with tempfile.TemporaryDirectory() as folder:
+        path: Path = Path(folder) / "input.cnf"
+        path.write_text(cnf_to_dimacs(x))
+        code: int = subprocess.run(["minisat", str(path)], capture_output=True).returncode
+    assert code in (10, 20), f"the solver stopped with exit code {code}"
+    return code == 10
+
+
+@settings(max_examples=50, deadline=None)
+@given(nfst.satisfiable_cnfs())
+def test_program_says_sat(f: nfst.Formula) -> None:
+    assert solver_says_sat(f.cnf)
+
+
+@settings(max_examples=50, deadline=None)
+@given(nfst.unsatisfiable_cnfs())
+def test_program_says_unsat(f: nfst.Formula) -> None:
+    assert not solver_says_sat(f.cnf)
+```
+
+Starting a program takes much longer than calling a function, so this runs fewer examples and
+turns off Hypothesis's time limit per example. `cnf_to_dimacs` drops redundant clauses, so your
+program won't see them. To test it on the formula exactly as drawn, write the file from
+`f.clauses` yourself.
+
+## Using it with pytest
+
+Hypothesis tests are ordinary pytest tests, so fixtures work as usual. Two things are worth
+setting up.
+
+**Share the solver, not its state.** A fixture runs once per test function, while `@given` calls
+that function many times. Give the fixture the whole session, and have it return something that is
+safe to reuse, such as a function. Hypothesis reports an error if you mix `@given` with a fixture
+that is meant to be fresh for each test.
+
+**Run more examples when you have time.** A Hypothesis profile is a named group of settings.
+
+```python title="conftest.py"
+from collections.abc import Callable, Iterable, Sequence
+
+import pytest
+from hypothesis import settings
+
+from my_package import solve
+
+settings.register_profile("thorough", max_examples=5000, deadline=None)
+
+
+@pytest.fixture(scope="session")
+def solver() -> Callable[[Iterable[Sequence[int]]], list[int] | None]:
+    return solve
+```
+
+```python title="test_solver.py"
+from collections.abc import Callable, Iterable, Sequence
+
+from hypothesis import given
+
+from normal_form import strategies as nfst
+
+
+@given(f=nfst.unsatisfiable_cnfs())
+def test_unsat(
+    solver: Callable[[Iterable[Sequence[int]]], list[int] | None], f: nfst.Formula
+) -> None:
+    assert solver(f.clauses) is None
+```
+
+Then run the quick version while you work, and the thorough one overnight or before a release:
+
+```shell
+pytest
+pytest --hypothesis-profile=thorough
+```
 
 ## What's available
 
@@ -149,5 +302,6 @@ literal and its negation, it returned a formula that wasn't equivalent to its in
 | `oracle.rename_variables`, `flip_polarities`, `shuffle_clauses`, `add_clause` | Changes with a known effect on the answer |
 
 The size limits of every strategy (`min_vars`, `max_vars`, `max_clauses`, `max_clause_size`
-and so on) are on the [strategies](strategies.md) API page. The examples on this page are run
-as tests, so they stay correct.
+and so on) are on the [strategies](strategies.md) API page. The examples on this page, except
+the two files under [Using it with pytest](#using-it-with-pytest), are run as tests, so they stay
+correct.
