@@ -687,6 +687,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#normal_form.cnf.sorted_values" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sorted_values
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#normal_form.cnf.tauto_reduce" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1114,6 +1125,17 @@
     <span class="md-ellipsis">
       
         neg
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#normal_form.cnf.sorted_values" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sorted_values
       
     </span>
   </a>
@@ -1564,8 +1586,8 @@
 <a id="normal_form.cnf.Cnf--source--__codelineno-0-81" name="normal_form.cnf.Cnf--source--__codelineno-0-81"></a><span class="w">    </span><span class="sd">"""`Cnf` is a subclass of `frozenset[Clause]`."""</span>
 <a id="normal_form.cnf.Cnf--source--__codelineno-0-82" name="normal_form.cnf.Cnf--source--__codelineno-0-82"></a>
 <a id="normal_form.cnf.Cnf--source--__codelineno-0-83" name="normal_form.cnf.Cnf--source--__codelineno-0-83"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<a id="normal_form.cnf.Cnf--source--__codelineno-0-84" name="normal_form.cnf.Cnf--source--__codelineno-0-84"></a><span class="w">        </span><span class="sd">"""Pretty print a Cnf after sorting its sorted clause tuples."""</span>
-<a id="normal_form.cnf.Cnf--source--__codelineno-0-85" name="normal_form.cnf.Cnf--source--__codelineno-0-85"></a>        <span class="n">sorted_clause_values</span><span class="p">:</span> <span class="n">Iterator</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="nb">sorted</span><span class="p">(</span><span class="bp">self</span><span class="p">))</span>
+<a id="normal_form.cnf.Cnf--source--__codelineno-0-84" name="normal_form.cnf.Cnf--source--__codelineno-0-84"></a><span class="w">        </span><span class="sd">"""Pretty print a Cnf, with its Clauses in the order of `sorted_values`."""</span>
+<a id="normal_form.cnf.Cnf--source--__codelineno-0-85" name="normal_form.cnf.Cnf--source--__codelineno-0-85"></a>        <span class="n">sorted_clause_values</span><span class="p">:</span> <span class="n">Iterator</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="nb">sorted</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">sorted_values</span><span class="p">))</span>
 <a id="normal_form.cnf.Cnf--source--__codelineno-0-86" name="normal_form.cnf.Cnf--source--__codelineno-0-86"></a>        <span class="k">return</span> <span class="sa">f</span><span class="s2">"Cnf(</span><span class="se">{{</span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">sorted_clause_values</span><span class="p">)</span><span class="si">}</span><span class="se">}}</span><span class="s2">)"</span>
 </code></pre></div></td></tr></table></div>
               </details>
@@ -1596,7 +1618,7 @@
 
     <div class="doc doc-contents ">
 
-        <p>Pretty print a Cnf after sorting its sorted clause tuples.</p>
+        <p>Pretty print a Cnf, with its Clauses in the order of <code>sorted_values</code>.</p>
 
 
             <details class="mkdocstrings-source">
@@ -1605,8 +1627,8 @@
 <span class="normal"><a href="#normal_form.cnf.Cnf.__str__--source--__codelineno-0-84">84</a></span>
 <span class="normal"><a href="#normal_form.cnf.Cnf.__str__--source--__codelineno-0-85">85</a></span>
 <span class="normal"><a href="#normal_form.cnf.Cnf.__str__--source--__codelineno-0-86">86</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.cnf.Cnf.__str__--source--__codelineno-0-83" name="normal_form.cnf.Cnf.__str__--source--__codelineno-0-83"></a><span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<a id="normal_form.cnf.Cnf.__str__--source--__codelineno-0-84" name="normal_form.cnf.Cnf.__str__--source--__codelineno-0-84"></a><span class="w">    </span><span class="sd">"""Pretty print a Cnf after sorting its sorted clause tuples."""</span>
-<a id="normal_form.cnf.Cnf.__str__--source--__codelineno-0-85" name="normal_form.cnf.Cnf.__str__--source--__codelineno-0-85"></a>    <span class="n">sorted_clause_values</span><span class="p">:</span> <span class="n">Iterator</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="nb">sorted</span><span class="p">(</span><span class="bp">self</span><span class="p">))</span>
+<a id="normal_form.cnf.Cnf.__str__--source--__codelineno-0-84" name="normal_form.cnf.Cnf.__str__--source--__codelineno-0-84"></a><span class="w">    </span><span class="sd">"""Pretty print a Cnf, with its Clauses in the order of `sorted_values`."""</span>
+<a id="normal_form.cnf.Cnf.__str__--source--__codelineno-0-85" name="normal_form.cnf.Cnf.__str__--source--__codelineno-0-85"></a>    <span class="n">sorted_clause_values</span><span class="p">:</span> <span class="n">Iterator</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="nb">sorted</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">sorted_values</span><span class="p">))</span>
 <a id="normal_form.cnf.Cnf.__str__--source--__codelineno-0-86" name="normal_form.cnf.Cnf.__str__--source--__codelineno-0-86"></a>    <span class="k">return</span> <span class="sa">f</span><span class="s2">"Cnf(</span><span class="se">{{</span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">sorted_clause_values</span><span class="p">)</span><span class="si">}</span><span class="se">}}</span><span class="s2">)"</span>
 </code></pre></div></td></tr></table></div>
             </details>
@@ -2681,7 +2703,9 @@ tuple, set, frozenset) of nonempty collections of integers or Bools.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Represent a Cnf as a tuple of tuples of Lit values.</p>
+        <p>Represent a Cnf as a tuple of tuples of Lit values, in a fixed order.</p>
+<p>Each Clause's values are sorted, and the Clauses are sorted by those tuples, so the
+result depends only on the Cnf, not on the order its sets iterate in.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -2717,34 +2741,36 @@ tuple, set, frozenset) of nonempty collections of integers or Bools.</p>
 
 <details class="return" open>
   <summary>Return</summary>
-  <p>One tuple per Clause, holding the values (ints or Bools) of its Lits.</p>
+  <p>One tuple per Clause, holding the sorted values (ints or Bools) of its Lits.</p>
 </details>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>normal_form/cnf.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-474">474</a></span>
-<span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-475">475</a></span>
-<span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-476">476</a></span>
-<span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-477">477</a></span>
-<span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-478">478</a></span>
-<span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-479">479</a></span>
-<span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-480">480</a></span>
-<span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-481">481</a></span>
-<span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-482">482</a></span>
-<span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-483">483</a></span>
-<span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-484">484</a></span>
-<span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-485">485</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.cnf.int_repr--source--__codelineno-0-474" name="normal_form.cnf.int_repr--source--__codelineno-0-474"></a><span class="k">def</span><span class="w"> </span><span class="nf">int_repr</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span> <span class="o">|</span> <span class="n">Bool</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="o">...</span><span class="p">]:</span>
-<a id="normal_form.cnf.int_repr--source--__codelineno-0-475" name="normal_form.cnf.int_repr--source--__codelineno-0-475"></a><span class="w">    </span><span class="sd">"""Represent a Cnf as a tuple of tuples of Lit values.</span>
-<a id="normal_form.cnf.int_repr--source--__codelineno-0-476" name="normal_form.cnf.int_repr--source--__codelineno-0-476"></a>
-<a id="normal_form.cnf.int_repr--source--__codelineno-0-477" name="normal_form.cnf.int_repr--source--__codelineno-0-477"></a><span class="sd">    Args:</span>
-<a id="normal_form.cnf.int_repr--source--__codelineno-0-478" name="normal_form.cnf.int_repr--source--__codelineno-0-478"></a><span class="sd">       cnf_instance: the Cnf to convert.</span>
-<a id="normal_form.cnf.int_repr--source--__codelineno-0-479" name="normal_form.cnf.int_repr--source--__codelineno-0-479"></a>
-<a id="normal_form.cnf.int_repr--source--__codelineno-0-480" name="normal_form.cnf.int_repr--source--__codelineno-0-480"></a><span class="sd">    Return:</span>
-<a id="normal_form.cnf.int_repr--source--__codelineno-0-481" name="normal_form.cnf.int_repr--source--__codelineno-0-481"></a><span class="sd">       One tuple per Clause, holding the values (ints or Bools) of its Lits.</span>
-<a id="normal_form.cnf.int_repr--source--__codelineno-0-482" name="normal_form.cnf.int_repr--source--__codelineno-0-482"></a><span class="sd">    """</span>
-<a id="normal_form.cnf.int_repr--source--__codelineno-0-483" name="normal_form.cnf.int_repr--source--__codelineno-0-483"></a>    <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span>
-<a id="normal_form.cnf.int_repr--source--__codelineno-0-484" name="normal_form.cnf.int_repr--source--__codelineno-0-484"></a>        <span class="nb">tuple</span><span class="p">(</span><span class="n">literal</span><span class="o">.</span><span class="n">value</span> <span class="k">for</span> <span class="n">literal</span> <span class="ow">in</span> <span class="n">clause_instance</span><span class="p">)</span> <span class="k">for</span> <span class="n">clause_instance</span> <span class="ow">in</span> <span class="n">cnf_instance</span>
-<a id="normal_form.cnf.int_repr--source--__codelineno-0-485" name="normal_form.cnf.int_repr--source--__codelineno-0-485"></a>    <span class="p">)</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-492">492</a></span>
+<span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-493">493</a></span>
+<span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-494">494</a></span>
+<span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-495">495</a></span>
+<span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-496">496</a></span>
+<span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-497">497</a></span>
+<span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-498">498</a></span>
+<span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-499">499</a></span>
+<span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-500">500</a></span>
+<span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-501">501</a></span>
+<span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-502">502</a></span>
+<span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-503">503</a></span>
+<span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-504">504</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.cnf.int_repr--source--__codelineno-0-492" name="normal_form.cnf.int_repr--source--__codelineno-0-492"></a><span class="k">def</span><span class="w"> </span><span class="nf">int_repr</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span> <span class="o">|</span> <span class="n">Bool</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="o">...</span><span class="p">]:</span>
+<a id="normal_form.cnf.int_repr--source--__codelineno-0-493" name="normal_form.cnf.int_repr--source--__codelineno-0-493"></a><span class="w">    </span><span class="sd">"""Represent a Cnf as a tuple of tuples of Lit values, in a fixed order.</span>
+<a id="normal_form.cnf.int_repr--source--__codelineno-0-494" name="normal_form.cnf.int_repr--source--__codelineno-0-494"></a>
+<a id="normal_form.cnf.int_repr--source--__codelineno-0-495" name="normal_form.cnf.int_repr--source--__codelineno-0-495"></a><span class="sd">    Each Clause's values are sorted, and the Clauses are sorted by those tuples, so the</span>
+<a id="normal_form.cnf.int_repr--source--__codelineno-0-496" name="normal_form.cnf.int_repr--source--__codelineno-0-496"></a><span class="sd">    result depends only on the Cnf, not on the order its sets iterate in.</span>
+<a id="normal_form.cnf.int_repr--source--__codelineno-0-497" name="normal_form.cnf.int_repr--source--__codelineno-0-497"></a>
+<a id="normal_form.cnf.int_repr--source--__codelineno-0-498" name="normal_form.cnf.int_repr--source--__codelineno-0-498"></a><span class="sd">    Args:</span>
+<a id="normal_form.cnf.int_repr--source--__codelineno-0-499" name="normal_form.cnf.int_repr--source--__codelineno-0-499"></a><span class="sd">       cnf_instance: the Cnf to convert.</span>
+<a id="normal_form.cnf.int_repr--source--__codelineno-0-500" name="normal_form.cnf.int_repr--source--__codelineno-0-500"></a>
+<a id="normal_form.cnf.int_repr--source--__codelineno-0-501" name="normal_form.cnf.int_repr--source--__codelineno-0-501"></a><span class="sd">    Return:</span>
+<a id="normal_form.cnf.int_repr--source--__codelineno-0-502" name="normal_form.cnf.int_repr--source--__codelineno-0-502"></a><span class="sd">       One tuple per Clause, holding the sorted values (ints or Bools) of its Lits.</span>
+<a id="normal_form.cnf.int_repr--source--__codelineno-0-503" name="normal_form.cnf.int_repr--source--__codelineno-0-503"></a><span class="sd">    """</span>
+<a id="normal_form.cnf.int_repr--source--__codelineno-0-504" name="normal_form.cnf.int_repr--source--__codelineno-0-504"></a>    <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="n">sorted_values</span><span class="p">,</span> <span class="n">cnf_instance</span><span class="p">)))</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -3062,6 +3088,104 @@ tuple, set, frozenset) of nonempty collections of integers or Bools.</p>
 <a id="normal_form.cnf.neg--source--__codelineno-0-212" name="normal_form.cnf.neg--source--__codelineno-0-212"></a>            <span class="k">return</span> <span class="n">lit</span><span class="p">(</span><span class="o">-</span><span class="n">literal</span><span class="o">.</span><span class="n">value</span><span class="p">)</span>
 <a id="normal_form.cnf.neg--source--__codelineno-0-213" name="normal_form.cnf.neg--source--__codelineno-0-213"></a>        <span class="k">case</span><span class="w"> </span><span class="k">_</span> <span class="k">as</span> <span class="n">unreachable</span><span class="p">:</span>  <span class="c1"># pragma: nocover</span>
 <a id="normal_form.cnf.neg--source--__codelineno-0-214" name="normal_form.cnf.neg--source--__codelineno-0-214"></a>            <span class="n">assert_never</span><span class="p">(</span><span class="n">unreachable</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="normal_form.cnf.sorted_values" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">sorted_values</span>
+
+
+</h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">sorted_values</span><span class="p">(</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">clause_instance</span><span class="p">:</span> <span class="n">Clause</span><span class="p">,</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span> <span class="o">|</span> <span class="n">Bool</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Return the values of a Clause's Lits in sorted order (Bools first, then ints).</p>
+<p>Sets iterate in an order that can change from run to run, because the hashes of Lits
+and Bools depend on Python's hash seed. Comparing these tuples gives a total order
+on Clauses that does not, so use it as a sort key wherever the order of Clauses is
+visible. (Clauses' own <code>&lt;</code> means "is a proper subset of", which is not a total
+order.)</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>clause_instance</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Clause (normal_form.cnf.Clause)" href="#normal_form.cnf.Clause">Clause</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>the Clause to convert.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<details class="return" open>
+  <summary>Return</summary>
+  <p>The values (ints or Bools) of the Clause's Lits, sorted.</p>
+</details>
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>normal_form/cnf.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-474">474</a></span>
+<span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-475">475</a></span>
+<span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-476">476</a></span>
+<span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-477">477</a></span>
+<span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-478">478</a></span>
+<span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-479">479</a></span>
+<span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-480">480</a></span>
+<span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-481">481</a></span>
+<span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-482">482</a></span>
+<span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-483">483</a></span>
+<span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-484">484</a></span>
+<span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-485">485</a></span>
+<span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-486">486</a></span>
+<span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-487">487</a></span>
+<span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-488">488</a></span>
+<span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-489">489</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.cnf.sorted_values--source--__codelineno-0-474" name="normal_form.cnf.sorted_values--source--__codelineno-0-474"></a><span class="k">def</span><span class="w"> </span><span class="nf">sorted_values</span><span class="p">(</span><span class="n">clause_instance</span><span class="p">:</span> <span class="n">Clause</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span> <span class="o">|</span> <span class="n">Bool</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+<a id="normal_form.cnf.sorted_values--source--__codelineno-0-475" name="normal_form.cnf.sorted_values--source--__codelineno-0-475"></a><span class="w">    </span><span class="sd">"""Return the values of a Clause's Lits in sorted order (Bools first, then ints).</span>
+<a id="normal_form.cnf.sorted_values--source--__codelineno-0-476" name="normal_form.cnf.sorted_values--source--__codelineno-0-476"></a>
+<a id="normal_form.cnf.sorted_values--source--__codelineno-0-477" name="normal_form.cnf.sorted_values--source--__codelineno-0-477"></a><span class="sd">    Sets iterate in an order that can change from run to run, because the hashes of Lits</span>
+<a id="normal_form.cnf.sorted_values--source--__codelineno-0-478" name="normal_form.cnf.sorted_values--source--__codelineno-0-478"></a><span class="sd">    and Bools depend on Python's hash seed. Comparing these tuples gives a total order</span>
+<a id="normal_form.cnf.sorted_values--source--__codelineno-0-479" name="normal_form.cnf.sorted_values--source--__codelineno-0-479"></a><span class="sd">    on Clauses that does not, so use it as a sort key wherever the order of Clauses is</span>
+<a id="normal_form.cnf.sorted_values--source--__codelineno-0-480" name="normal_form.cnf.sorted_values--source--__codelineno-0-480"></a><span class="sd">    visible. (Clauses' own ``&lt;`` means "is a proper subset of", which is not a total</span>
+<a id="normal_form.cnf.sorted_values--source--__codelineno-0-481" name="normal_form.cnf.sorted_values--source--__codelineno-0-481"></a><span class="sd">    order.)</span>
+<a id="normal_form.cnf.sorted_values--source--__codelineno-0-482" name="normal_form.cnf.sorted_values--source--__codelineno-0-482"></a>
+<a id="normal_form.cnf.sorted_values--source--__codelineno-0-483" name="normal_form.cnf.sorted_values--source--__codelineno-0-483"></a><span class="sd">    Args:</span>
+<a id="normal_form.cnf.sorted_values--source--__codelineno-0-484" name="normal_form.cnf.sorted_values--source--__codelineno-0-484"></a><span class="sd">       clause_instance: the Clause to convert.</span>
+<a id="normal_form.cnf.sorted_values--source--__codelineno-0-485" name="normal_form.cnf.sorted_values--source--__codelineno-0-485"></a>
+<a id="normal_form.cnf.sorted_values--source--__codelineno-0-486" name="normal_form.cnf.sorted_values--source--__codelineno-0-486"></a><span class="sd">    Return:</span>
+<a id="normal_form.cnf.sorted_values--source--__codelineno-0-487" name="normal_form.cnf.sorted_values--source--__codelineno-0-487"></a><span class="sd">       The values (ints or Bools) of the Clause's Lits, sorted.</span>
+<a id="normal_form.cnf.sorted_values--source--__codelineno-0-488" name="normal_form.cnf.sorted_values--source--__codelineno-0-488"></a><span class="sd">    """</span>
+<a id="normal_form.cnf.sorted_values--source--__codelineno-0-489" name="normal_form.cnf.sorted_values--source--__codelineno-0-489"></a>    <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">literal</span><span class="o">.</span><span class="n">value</span> <span class="k">for</span> <span class="n">literal</span> <span class="ow">in</span> <span class="n">clause_instance</span><span class="p">))</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
