@@ -73,7 +73,7 @@ def test_variable(instance: int) -> None:
 
 
 @given(st.from_type(Bool | int))
-def test_lit_on_int_and_bool_input(instance: Bool | int) -> None:
+def test_lit_on_int_and_bool_input(instance: Lit) -> None:
     pytest.raises(ValueError, lit, 0)
     pytest.raises(TypeError, lit, "T")
     assume(instance)
@@ -95,7 +95,7 @@ def test_lit_on_lit_input(instance: Lit) -> None:
         min_size=1,
     )
 )
-def test_clause(instance: list[Bool | int]) -> None:
+def test_clause(instance: list[Lit]) -> None:
     pytest.raises(ValueError, clause, [])
     # Invalid input: zero value in collection.
     assume(all(instance))
@@ -137,7 +137,7 @@ def test_clause_on_clause_input(instance: Clause) -> None:
         min_size=1,
     )
 )
-def test_cnf_on_collection_input(instance: Collection[Collection[Bool | int]]) -> None:
+def test_cnf_on_collection_input(instance: Collection[Collection[Lit]]) -> None:
     pytest.raises(ValueError, cnf, [])
     # Invalid input: empty collection.
     assume(instance)
@@ -226,7 +226,7 @@ def test_tautologically_reduce_clause(instance: Clause) -> None:
     ],
 )
 def test_tautologically_reduce_clause_with_examples(
-    lit_collection: Collection[Bool | int], output: Collection[Bool | int]
+    lit_collection: Collection[Lit], output: Collection[Lit]
 ) -> None:
     assert tautologically_reduce_clause(clause(lit_collection)) == clause(output)
 
@@ -282,8 +282,8 @@ def test_tauto_reduce(arg: Clause | Cnf) -> None:
     ],
 )
 def test_tautologically_reduce_cnf_with_examples(
-    clause_collection: Collection[Collection[Bool | int]],
-    output: Collection[Collection[Bool | int]],
+    clause_collection: Collection[Collection[Lit]],
+    output: Collection[Collection[Lit]],
 ) -> None:
     assert tautologically_reduce_cnf(cnf(clause_collection)) == cnf(output)
 
@@ -373,7 +373,7 @@ def test_assign_variable_in_lit_idempotence(
     ],
 )
 def test_assign_variable_in_clause_with_example_cases(
-    lit_collection: Collection[Bool | int],
+    lit_collection: Collection[Lit],
     positive_integer: int,
     boolean: Bool,
     output: set[Bool],
@@ -401,10 +401,10 @@ def test_assign_variable_in_clause(
     ],
 )
 def test_assign_variable_in_cnf(
-    clause_collection: Collection[Collection[Bool | int]],
+    clause_collection: Collection[Collection[Lit]],
     positive_int: int,
     boolean: Bool,
-    output: Collection[Collection[Bool | int]],
+    output: Collection[Collection[Lit]],
 ) -> None:
     assert assign_variable_in_cnf(
         cnf(clause_collection), variable(positive_int), boolean
@@ -439,9 +439,9 @@ def test_assign(cnf_instance: Cnf, assignment: Assignment) -> None:
     ],
 )
 def test_assign_with_examples(
-    clause_collection: Collection[Collection[Bool | int]],
+    clause_collection: Collection[Collection[Lit]],
     assignment_dict: dict[int, Bool],
-    output: Collection[Collection[Bool | int]],
+    output: Collection[Collection[Lit]],
 ) -> None:
     assert assign(
         cnf(clause_collection), {variable(k): v for k, v in assignment_dict.items()}

@@ -107,7 +107,7 @@ def variable(positive_int: int | Variable) -> Variable:
     return Variable(positive_int)
 
 
-def lit(int_or_bool: int | Bool) -> Lit:
+def lit(int_or_bool: Lit) -> Lit:
     """Constructor-function for Lit type.
 
     A Lit is the nonzero int or the Bool itself, so this only checks its input. This
@@ -130,7 +130,7 @@ def lit(int_or_bool: int | Bool) -> Lit:
     raise TypeError("Lit must be either Bool or int.")
 
 
-def clause(lit_iterable: Iterable[int | Bool]) -> Clause:
+def clause(lit_iterable: Iterable[Lit]) -> Clause:
     """Constructor-function for Clause type.
 
     By definition, a `Clause` is a nonempty frozenset of Lits. This function is idempotent.
@@ -149,7 +149,7 @@ def clause(lit_iterable: Iterable[int | Bool]) -> Clause:
     """
     if isinstance(lit_iterable, Clause):
         return lit_iterable
-    lit_set: frozenset[int | Bool] = frozenset(lit_iterable)
+    lit_set: frozenset[Lit] = frozenset(lit_iterable)
     if not lit_set:
         raise ValueError(f"Encountered empty input {list(lit_set)}.")
     for value in lit_set:
@@ -158,7 +158,7 @@ def clause(lit_iterable: Iterable[int | Bool]) -> Clause:
     return Clause(lit_set)
 
 
-def cnf(clause_collection: Iterable[Iterable[int | Bool]]) -> Cnf:
+def cnf(clause_collection: Iterable[Iterable[Lit]]) -> Cnf:
     """Constructor-function for Cnf type.
 
     By definition, a `Cnf` is a nonempty frozenset of Clauses. This function is idempotent.
@@ -519,7 +519,7 @@ def assign(cnf_instance: Cnf, assignment: Assignment) -> Cnf:
     return tauto_reduce(cnf_instance)
 
 
-def sorted_values(clause_instance: Clause) -> tuple[int | Bool, ...]:
+def sorted_values(clause_instance: Clause) -> tuple[Lit, ...]:
     """Return the values of a Clause's Lits in sorted order (Bools first, then ints).
 
     Sets iterate in an order that can change from run to run, because the hashes of Lits
@@ -537,7 +537,7 @@ def sorted_values(clause_instance: Clause) -> tuple[int | Bool, ...]:
     return tuple(sorted(clause_instance))
 
 
-def int_repr(cnf_instance: Cnf) -> tuple[tuple[int | Bool, ...], ...]:
+def int_repr(cnf_instance: Cnf) -> tuple[tuple[Lit, ...], ...]:
     """Represent a Cnf as a tuple of tuples of Lit values, in a fixed order.
 
     Each Clause's values are sorted, and the Clauses are sorted by those tuples, so the
