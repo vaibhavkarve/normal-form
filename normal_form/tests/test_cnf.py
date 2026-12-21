@@ -4,6 +4,7 @@ import subprocess
 import sys
 from collections.abc import Collection
 from random import Random
+from typing import cast
 
 import attr
 import pytest
@@ -301,6 +302,22 @@ def _recursive_reduce_cnf(cnf_instance: Cnf) -> Cnf:
 @given(st.from_type(Cnf))
 def test_tautologically_reduce_cnf_matches_recursive_version(instance: Cnf) -> None:
     assert tautologically_reduce_cnf(instance) == _recursive_reduce_cnf(instance)
+
+
+def test_tautologically_reduce_returns_clauses_for_plain_frozensets() -> None:
+    # Clauses that are plain frozensets of Lits still come back as Clauses.
+    plain: Clause = cast(Clause, frozenset({lit(1), lit(2)}))
+    assert type(tautologically_reduce_clause(plain)) is Clause
+    result: Cnf = tautologically_reduce_cnf(cast(Cnf, frozenset({plain})))
+    assert all(type(clause_instance) is Clause for clause_instance in result)
+    assert result == cnf([[1, 2]])
+
+
+@given(st.from_type(Cnf))
+def test_tautologically_reduce_cnf_keeps_reduced_cnf(instance: Cnf) -> None:
+    # Reducing an already reduced Cnf gives back the same Clauses.
+    reduced: Cnf = tautologically_reduce_cnf(instance)
+    assert tautologically_reduce_cnf(reduced) == reduced
 
 
 @given(st.from_type(Cnf))

@@ -40,7 +40,7 @@ request; treat a warning as a prompt to rerun locally.
 
 | File | Benchmarks |
 | --- | --- |
-| `test_bench_cnf.py` | `lit`, `clause`, `cnf`, `tauto_reduce`, `assign` and `cnf_variables` on growing random 3-SAT Cnfs |
+| `test_bench_cnf.py` | `lit`, `clause`, `cnf`, `tauto_reduce` (also on an already reduced Cnf), `assign` and `cnf_variables` on growing random 3-SAT Cnfs |
 | `test_bench_simplify.py` | `tautologically_reduce_cnf`, `reduce_distance_one_clauses` and `reduce_cnf` |
 | `test_bench_prop.py` | growth of `cnf_and_cnf`, `cnf_or_cnf` and `neg_cnf` |
 | `test_bench_sat.py` | the brute-force solver as the number of variables grows, PySAT and MiniSat side by side, and DIMACS conversion |

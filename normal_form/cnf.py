@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import functools as ft
+import itertools as it
 from collections.abc import Callable, Generator, Iterable, Iterator, Mapping
 from enum import Enum
 from typing import (
@@ -12,6 +13,7 @@ from typing import (
     NewType,
     TypeAlias,
     assert_never,
+    cast,
     final,
     overload,
 )
@@ -188,6 +190,8 @@ TRUE_CLAUSE: Final[Clause] = clause([Bool.TRUE])
 FALSE_CLAUSE: Final[Clause] = clause([Bool.FALSE])
 TRUE_CNF: Final[Cnf] = cnf([TRUE_CLAUSE])
 FALSE_CNF: Final[Cnf] = cnf([FALSE_CLAUSE])  # not documented, for internal use only
+TRUE_LIT: Final[Lit] = lit(Bool.TRUE)
+FALSE_LIT: Final[Lit] = lit(Bool.FALSE)
 
 
 # Basic Functions
@@ -264,17 +268,15 @@ def tautologically_reduce_clause(clause_instance: Clause) -> Clause:
     Return:
        The Clause formed by performing all the above-mentioned tautological reductions.
     """
-    if lit(Bool.TRUE) in clause_instance:
+    if TRUE_LIT in clause_instance:
         return TRUE_CLAUSE
-    if set(clause_instance) == {lit(Bool.FALSE)}:
-        return FALSE_CLAUSE
-    if lit(Bool.FALSE) in clause_instance:
-        clause_instance = clause(
-            [literal for literal in clause_instance if literal != lit(Bool.FALSE)]
-        )
-    if not set(map(neg, clause_instance)).isdisjoint(clause_instance):
+    if FALSE_LIT in clause_instance:
+        if len(clause_instance) == 1:
+            return FALSE_CLAUSE
+        clause_instance = clause(clause_instance - {FALSE_LIT})
+    if _has_complementary_lits(clause_instance):
         return TRUE_CLAUSE
-    return clause(clause_instance)
+    return _as_clause(clause_instance)
 
 
 def tautologically_reduce_cnf(cnf_instance: Cnf) -> Cnf:
@@ -301,7 +303,14 @@ def tautologically_reduce_cnf(cnf_instance: Cnf) -> Cnf:
        the above-mentioned tautological reductions on the Cnf itself.
     """
     clause_set_reduced: set[Clause]
-    clause_set_reduced = set(map(tautologically_reduce_clause, cnf_instance))
+    if lits(cnf_instance).isdisjoint((TRUE_LIT, FALSE_LIT)):
+        # The common case: no TRUE/FALSE Lits, so a Clause only reduces if it is `c ∨ ¬c`.
+        clause_set_reduced = {
+            TRUE_CLAUSE if _has_complementary_lits(clause_instance) else clause_instance
+            for clause_instance in map(_as_clause, cnf_instance)
+        }
+    else:
+        clause_set_reduced = set(map(tautologically_reduce_clause, cnf_instance))
 
     if FALSE_CLAUSE in clause_set_reduced:
         return FALSE_CNF
@@ -310,30 +319,72 @@ def tautologically_reduce_cnf(cnf_instance: Cnf) -> Cnf:
     clause_set_reduced.discard(TRUE_CLAUSE)
 
     # Special reduction: keep only the Clauses that have no proper subset in the Cnf.
-    # Visiting Clauses from smallest to largest means every Clause that could subsume
-    # the current one has already been seen. Distinct Clauses of equal size are never
-    # subsets of each other, so `<=` against a kept Clause means a proper subset.
-    return cnf(ft.reduce(_keep_unless_subsumed, sorted(clause_set_reduced, key=len), ()))
+    # Only a smaller Clause can be a proper subset, so visit the Clauses one size at a
+    # time, from smallest to largest, testing each against the Clauses kept from
+    # smaller sizes. While no Clause has been kept yet (for the smallest size, and so for
+    # every Clause of a k-SAT instance) there is nothing to test against.
+    #
+    # Each kept Clause is filed under one of its Lits (its "watch"). A kept Clause that
+    # is a subset of the current Clause has its watch in the current Clause, so only the
+    # kept Clauses filed under the current Clause's Lits need checking, not all of them.
+    kept_by_watch: dict[Lit, list[Clause]] = {}
+    kept: list[Clause] = []
+    for _, same_size in it.groupby(sorted(clause_set_reduced, key=len), key=len):
+        new: list[Clause] = [
+            clause_instance
+            for clause_instance in same_size
+            if not (kept_by_watch and _is_subsumed(clause_instance, kept_by_watch))
+        ]
+        for clause_instance in new:
+            kept_by_watch.setdefault(next(iter(clause_instance)), []).append(clause_instance)
+        kept.extend(new)
+    # Every kept Clause is already a valid, reduced Clause, so skip `cnf`'s checks.
+    return Cnf(kept)
 
 
-def _keep_unless_subsumed(
-    kept: tuple[Clause, ...], clause_instance: Clause
-) -> tuple[Clause, ...]:
-    """Add a Clause to the kept Clauses unless one of them is a subset of it.
-
-    This is the step function that `tautologically_reduce_cnf` folds over its Clauses.
+def _as_clause(lit_set: frozenset[Lit]) -> Clause:
+    """Return a set of Lits as a Clause, without copying it if it already is one.
 
     Args:
-       kept: the Clauses kept so far.
-       clause_instance: the next Clause to consider.
+       lit_set: a Clause, or another nonempty frozenset of Lits.
 
     Return:
-       ``kept`` unchanged if some kept Clause is a subset of ``clause_instance``,
-       otherwise ``kept`` with ``clause_instance`` appended.
+       ``lit_set`` itself if it is a Clause, otherwise ``clause(lit_set)``.
     """
-    if any(kept_clause <= clause_instance for kept_clause in kept):
-        return kept
-    return (*kept, clause_instance)
+    return lit_set if isinstance(lit_set, Clause) else clause(lit_set)
+
+
+def _has_complementary_lits(clause_instance: Clause) -> bool:
+    """Say whether a Clause with only integer Lits holds a Lit and its negation.
+
+    Args:
+       clause_instance: a Clause with no TRUE or FALSE Lits.
+
+    Return:
+       ``True`` if the Clause is of the form `c ∨ ¬c ∨ ...`, so reduces to TRUE.
+    """
+    values: set[int] = {cast(int, literal.value) for literal in clause_instance}
+    return any(-value in values for value in values)
+
+
+def _is_subsumed(clause_instance: Clause, kept_by_watch: Mapping[Lit, list[Clause]]) -> bool:
+    """Say whether a kept Clause is a subset of a Clause.
+
+    This is the subsumption test of `tautologically_reduce_cnf`.
+
+    Args:
+       clause_instance: the Clause to test.
+       kept_by_watch: the Clauses kept so far, each filed under one of its own Lits.
+
+    Return:
+       ``True`` if some kept Clause, filed under a Lit of ``clause_instance``, is a
+       subset of ``clause_instance``.
+    """
+    return any(
+        kept_clause <= clause_instance
+        for literal in clause_instance
+        for kept_clause in kept_by_watch.get(literal, ())
+    )
 
 
 @overload
