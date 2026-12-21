@@ -477,9 +477,8 @@ Z3_MISSING_MESSAGE: str = (
 def cnf_z3_satcheck(cnf_instance: Cnf) -> Assignment | bool:
     """Use the z3 SMT solver to sat-check a Cnf.
 
-    Each Variable ``v`` becomes the z3 Boolean ``x<v>``, each Clause a ``z3.Or`` of these
-    (with ``z3.Not`` for negative Lits), and the Clauses are added to a fresh
-    ``z3.Solver``. z3 is imported only when it is needed, so the rest of the module works
+    The reduced Cnf is passed to a fresh ``z3.Solver`` as DIMACS text, which z3 parses
+    natively. z3 is imported only when it is needed, so the rest of the module works
     without it.
 
     Args:
@@ -488,7 +487,8 @@ def cnf_z3_satcheck(cnf_instance: Cnf) -> Assignment | bool:
     Return:
        First, tautologically reduce the Cnf. Return ``True`` if it reduced to TRUE,
        ``False`` if it is unsatisfiable, and otherwise the satisfying Assignment that z3
-       found. The Assignment covers every Variable of the reduced Cnf. z3 is only called
+       found. The Assignment covers the Variables of the reduced Cnf; any Variable it
+       leaves out can take either value. z3 is only called
        when the reduced Cnf is neither TRUE nor FALSE.
 
     Raises:
@@ -509,32 +509,21 @@ def cnf_z3_satcheck(cnf_instance: Cnf) -> Assignment | bool:
     except ImportError as error:
         raise ImportError(Z3_MISSING_MESSAGE) from error
 
-    variables: list[Variable] = sorted(cnf_variables(cnf_reduced))
-    z3_bools: dict[int, z3.BoolRef] = {var: z3.Bool(f'x{var}') for var in variables}
     solver: z3.Solver = z3.Solver()
-    # A reduced Cnf other than TRUE/FALSE has only integer Lits.
-    for clause_values in cast(tuple[tuple[int, ...], ...], int_repr(cnf_reduced)):
-        solver.add(
-            z3.Or(
-                [
-                    z3_bools[value] if value > 0 else z3.Not(z3_bools[-value])
-                    for value in clause_values
-                ]
-            )
-        )
-
+    # z3 parses DIMACS in C++, which is much faster than building each Clause as a
+    # Python z3 expression. Its parser names Variable ``v`` ``k!v`` in the model.
+    solver.from_string(cnf_to_dimacs(cnf_reduced))
     result: z3.CheckSatResult = solver.check()
     if result == z3.unsat:
         return False
     if result != z3.sat:
         raise RuntimeError(f'z3 could not decide the Cnf: {solver.reason_unknown()}')
     model: z3.ModelRef = solver.model()
-    return {
-        var: Bool.TRUE
-        if z3.is_true(model.eval(z3_bools[var], model_completion=True))
-        else Bool.FALSE
-        for var in variables
+    # z3 leaves out Variables whose value does not matter, so they are left out here too.
+    values: dict[int, bool] = {
+        int(decl.name().removeprefix('k!')): z3.is_true(model[decl]) for decl in model.decls()
     }
+    return {variable(var): Bool.TRUE if values[var] else Bool.FALSE for var in sorted(values)}
 
 
 if __name__ == '__main__':  # pragma: no cover

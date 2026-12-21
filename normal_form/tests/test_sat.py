@@ -290,8 +290,7 @@ def test_z3_agrees_with_pysat(cnf_instance: Cnf) -> None:
     assert (z3_result is True) == (pysat_result is True)
     if not isinstance(z3_result, bool):
         assert assign(cnf_instance, z3_result) == TRUE_CNF
-        # z3 assigns every Variable of the reduced Cnf.
-        assert set(z3_result) == cnf_variables(tauto_reduce(cnf_instance))
+        assert set(z3_result) <= cnf_variables(cnf_instance)
 
 
 def test_z3_missing(monkeypatch: pytest.MonkeyPatch) -> None:
