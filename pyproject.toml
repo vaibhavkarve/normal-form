@@ -1,12 +1,12 @@
 [project]
 name = "normal-form"
-version = "0.4.0"
-description = "A Python package for working with Conjunctive Normal Form (CNFs) and Boolean Satisfiability"
+version = "0.5.0"
+description = "A Python package for working with Conjunctive Normal Form (CNFs) and Boolean Satisfiability, with Hypothesis strategies and an exact oracle for testing SAT code"
 authors = [{ name = "Vaibhav Karve", email = "vkarve@protonmail.com" }]
 readme = "README.md"
 license = "GPL-3.0-or-later"
 requires-python = ">=3.11"
-keywords = ["cnf", "typed", "logic", "python3", "sat-solver", "sat", "clause"]
+keywords = ["cnf", "typed", "logic", "python3", "sat-solver", "sat", "clause", "hypothesis", "testing"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Intended Audience :: Science/Research",
@@ -17,7 +17,9 @@ classifiers = [
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: 3.14",
+  "Framework :: Hypothesis",
   "Topic :: Scientific/Engineering :: Mathematics",
+  "Topic :: Software Development :: Testing",
   "Typing :: Typed",
 ]
 dependencies = [
@@ -33,6 +35,8 @@ Documentation = "https://vaibhavkarve.github.io/normal-form/"
 [project.optional-dependencies]
 # `pip install "normal-form[z3]"` adds the z3 SMT solver for `sat.cnf_z3_satcheck`.
 z3 = ["z3-solver>=4.13,<6"]
+# `pip install "normal-form[hypothesis]"` adds Hypothesis for `normal_form.strategies`.
+hypothesis = ["hypothesis>=6.100,<7"]
 
 [dependency-groups]
 dev = [

@@ -62,12 +62,15 @@ markdown_extensions:
 
 nav:
     - Home: index.md
+    - Testing SAT code: testing-sat-code.md
     - Performance: performance.md
     - API Reference:
         - cnf: cnf.md
         - cnf_simplify: cnf_simplify.md
+        - oracle: oracle.md
         - prop: prop.md
         - sat: sat.md
+        - strategies: strategies.md
 
 extra_javascript:
   - javascripts/mathjax.js
