@@ -7,6 +7,7 @@ Instead we implement our own functions for making this simplification.
 
 """
 
+import heapq
 import itertools as it
 from collections import defaultdict
 from collections.abc import Iterable
@@ -106,6 +107,9 @@ def distance_one_partner(
 ) -> tuple[cnf.Lit, cnf.Clause] | None:
     """Find a clause in ``group`` that differs from ``clause`` in the sign of one variable.
 
+    If there are several, pick the one that differs on the highest variable, so that the
+    choice does not depend on the iteration order of ``clause`` or ``group``.
+
     Args:
        clause: the clause to find a partner for.
        group: clauses over the same variables as ``clause``.
@@ -118,16 +122,26 @@ def distance_one_partner(
         # A small group is cheaper to scan than building every one-sign flip of a long
         # clause. Clauses over the same variables are distance 1 apart iff their symmetric
         # difference has two literals.
-        return next(
-            (
-                (next(iter(clause - other)), other)
-                for other in group
-                if len(clause ^ other) == 2
-            ),
-            None,
-        )
-    candidates = ((literal, flip_lit(clause, literal)) for literal in clause)
+        partners = [
+            (next(iter(clause - other)), other) for other in group if len(clause ^ other) == 2
+        ]
+        return max(partners, key=lambda pair: cnf.absolute_value(pair[0]), default=None)
+    candidates = (
+        (literal, flip_lit(clause, literal))
+        for literal in sorted(clause, key=cnf.absolute_value, reverse=True)
+    )
     return next(((lit, other) for lit, other in candidates if other in group), None)
+
+
+_MergeOrder = tuple[int, tuple[int | cnf.Bool, ...]]
+
+
+def _merge_order(clause: cnf.Clause) -> _MergeOrder:
+    """Sort key for the queue: longest clauses first, then by sorted Lit values.
+
+    Sorting the values rather than the Lits themselves is several times faster.
+    """
+    return -len(clause), tuple(sorted(literal.value for literal in clause))
 
 
 def reduce_distance_one_clauses(cnf_instance: cnf.Cnf) -> cnf.Cnf:
@@ -139,27 +153,39 @@ def reduce_distance_one_clauses(cnf_instance: cnf.Cnf) -> cnf.Cnf:
     `cnf.tauto_reduce` first.
 
     Clauses are grouped by their variables (`group_clauses_by_variables`), since only
-    clauses in the same group can merge. A worklist holds the clauses that may still have
-    a partner. Each merged clause goes into the group for its own, smaller set of variables
-    and back onto the worklist. Finding a partner looks up each one-sign flip of a clause in
-    its group, so each step costs time proportional to the clause's length, not to the
-    number of clauses (or to the size of the group, when that is smaller).
+    clauses in the same group can merge. A priority queue holds the clauses that may still
+    have a partner. Each merged clause goes into the group for its own, smaller set of
+    variables and back onto the queue. Finding a partner looks up each one-sign flip of a
+    clause in its group, so each step costs time proportional to the clause's length (or to
+    the size of the group, when that is smaller), not to the number of clauses.
 
-    When a clause has partners on several variables, which merge happens first can change
-    the result, and an early merge can leave clauses over different variables that no longer
-    merge. Every result is logically equivalent to the input and has no pair of clauses left
-    to merge, but it need not be the smallest such Cnf.
+    Which merges happen can change the result, so the order is fixed, and the result
+    depends only on the Cnf, not on how its sets happen to iterate:
+
+    - Longer clauses are merged first, and clauses of equal length in order of their
+      sorted Lit values. So every clause of one length is in place before any clause of
+      that length looks for a partner.
+    - A clause with partners on several variables merges on the highest variable.
+
+    Together these eliminate variables from the highest down, so for example all 2ⁿ
+    clauses over n variables collapse to ``FALSE``. Every result is logically equivalent
+    to the input and has no pair of clauses left to merge, but it need not be the smallest
+    such Cnf.
 
     Raises:
        ValueError: if the Cnf contains ``TRUE`` or ``FALSE`` literals.
     """
     groups = group_clauses_by_variables(cnf_instance)
-    # Each entry holds a clause and its variables, the key of its group.
-    worklist: list[tuple[frozenset[cnf.Lit], cnf.Clause]] = [
-        (variables, clause) for variables, group in groups.items() for clause in group
+    # Each entry holds the clause's merge order, the clause, and its variables (the key of
+    # its group). The merge order is unique to the clause, so ties never compare clauses.
+    queue: list[tuple[_MergeOrder, cnf.Clause, frozenset[cnf.Lit]]] = [
+        (_merge_order(clause), clause, variables)
+        for variables, group in groups.items()
+        for clause in group
     ]
-    while worklist:
-        variables, clause = worklist.pop()
+    heapq.heapify(queue)
+    while queue:
+        _, clause, variables = heapq.heappop(queue)
         group = groups[variables]
         if clause not in group or (found := distance_one_partner(clause, group)) is None:
             continue
@@ -171,7 +197,7 @@ def reduce_distance_one_clauses(cnf_instance: cnf.Cnf) -> cnf.Cnf:
         merged = cnf.Clause(clause - {literal})
         merged_variables = variables - {cnf.absolute_value(literal)}
         groups[merged_variables].add(merged)
-        worklist.append((merged_variables, merged))
+        heapq.heappush(queue, (_merge_order(merged), merged, merged_variables))
     return cnf.Cnf(it.chain.from_iterable(groups.values()))
 
 

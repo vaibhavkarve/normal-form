@@ -1,6 +1,7 @@
 """Tests for cnf_simplify.py."""
 
 import itertools as it
+from random import Random
 
 import pytest
 from hypothesis import given
@@ -181,6 +182,38 @@ def test_reduce_distance_one_clauses_long_merge_chain() -> None:
     assert reduce_distance_one_clauses(merge_chain(1100)) == FALSE_CNF
     # Without (¬1), the merges stop at (1).
     assert reduce_distance_one_clauses(cnf(merge_chain(20) - {clause([-1])})) == cnf([[1]])
+
+
+def test_reduce_distance_one_clauses_merge_order() -> None:
+    # Longest clauses go first, ties in order of their sorted Lits: (1 ∨ 2 ∨ ¬3) comes
+    # before (1 ∨ ¬2 ∨ 3), so it merges with (1 ∨ 2 ∨ 3) and leaves (1 ∨ ¬2 ∨ 3) alone.
+    x = cnf([[1, 2, 3], [1, 2, -3], [1, -2, 3]])
+    assert reduce_distance_one_clauses(x) == cnf([[1, 2], [1, -2, 3]])
+    # (1 ∨ 2 ∨ 3) has partners on Variables 1 and 2; it merges on the higher one, 2.
+    y = cnf([[1, 2, 3], [-1, 2, 3], [1, -2, 3]])
+    assert reduce_distance_one_clauses(y) == cnf([[-1, 2, 3], [1, 3]])
+
+
+@pytest.mark.parametrize("num_vars", [1, 2, 5, 10])
+def test_reduce_distance_one_clauses_every_clause_collapses(num_vars: int) -> None:
+    # All 2ⁿ clauses over n Variables are unsatisfiable. Eliminating the highest Variable
+    # first halves them each round, down to (1) ∧ (¬1), i.e. FALSE.
+    every_clause = cnf(
+        [sign * v for sign, v in zip(signs, range(1, num_vars + 1), strict=True)]
+        for signs in it.product([1, -1], repeat=num_vars)
+    )
+    assert reduce_distance_one_clauses(every_clause) == FALSE_CNF
+
+
+@given(dense_int_cnfs, st.randoms(use_true_random=False))
+def test_reduce_distance_one_clauses_ignores_iteration_order(
+    cnf_instance: Cnf, random: Random
+) -> None:
+    clauses = sorted(cnf_instance, key=sorted)
+    random.shuffle(clauses)
+    assert reduce_distance_one_clauses(cnf(clauses)) == reduce_distance_one_clauses(
+        cnf_instance
+    )
 
 
 def test_group_clauses_by_variables() -> None:
