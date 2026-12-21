@@ -36,6 +36,7 @@ Documentation = "https://vaibhavkarve.github.io/normal-form/"
 dev = [
   "hypothesis[cli]>=6.168.5,<7",
   "pytest>=7.1.2,<10.0.0",
+  "pytest-benchmark>=5.3.1",
   "pytest-cov",
   "pytest-xdist>=3.6,<4",
   "ruff",
@@ -83,8 +84,9 @@ quote-style = "preserve"
 select = ["E", "F", "W", "I", "B", "UP", "D"]
 
 [tool.ruff.lint.per-file-ignores]
-# Tests are the only code that does not need docstrings.
+# Tests and benchmarks are the only code that does not need docstrings.
 "normal_form/tests/**" = ["D"]
+"benchmarks/test_*.py" = ["D"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
@@ -93,7 +95,7 @@ convention = "google"
 python-version = "3.11"
 
 [tool.ty.src]
-include = ["normal_form"]
+include = ["normal_form", "benchmarks"]
 
 # Tests deliberately pass ill-typed values to check runtime validation, and
 # hypothesis' `from_type` stubs reject NewTypes and unions.
