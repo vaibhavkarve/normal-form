@@ -28,6 +28,10 @@ def test_my_solver_says_unsat(f: nfst.Formula) -> None:
     assert my_solver.solve(f.clauses) is None
 ```
 
+The planted-solution idea, and the push to ship it as a library, come from David
+MacIver's post on
+[testing SAT solvers](https://drmaciver.com/2026/06/do-you-wanna-test-a-sat-solver-it-doesnt-have-to-be-a-sat-solver/#fnref-9).
+
 Hypothesis is an optional dependency: install it with
 ``pip install "normal-form[hypothesis]"``.
 """

@@ -100,6 +100,9 @@ examples run out fast, and random formulas come with no answer. `normal-form` gi
 
 When a test fails, Hypothesis shrinks the formula to a few clauses that still fail.
 
+The toolkit was inspired by David MacIver's post on [testing SAT solvers](https://drmaciver.com/2026/06/do-you-wanna-test-a-sat-solver-it-doesnt-have-to-be-a-sat-solver/#fnref-9), which
+describes planting a solution to generate satisfiable formulas.
+
 ```shell
 python3 -m pip install "normal-form[hypothesis]"
 ```

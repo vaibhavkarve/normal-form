@@ -16,8 +16,10 @@ def test_guide_examples_run(page: str) -> None:
     blocks: list[str] = PYTHON_BLOCK.findall((DOCS / page).read_text())
     assert blocks
     namespace: dict[str, object] = {"__name__": f"docs.{page}"}
-    for block in blocks:
-        exec(compile(block, str(DOCS / page), "exec"), namespace)
+    for number, block in enumerate(blocks, start=1):
+        # A pseudo-filename: the block's line numbers don't match the page's, so tools
+        # that read source (Hypothesis does) must not look in the page itself.
+        exec(compile(block, f"<{page}, example {number}>", "exec"), namespace)
     tests: list[Callable[[], object]] = [
         value
         for name, value in namespace.items()

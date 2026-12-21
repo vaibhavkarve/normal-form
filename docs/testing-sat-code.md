@@ -18,6 +18,10 @@ No other package on PyPI ships these. Generators like CNFgen make benchmark fami
 solvers like PySAT solve, but neither gives you random inputs with a known answer plus a
 trusted way to check results.
 
+The idea for this toolkit comes from David MacIver's June 2026 post on
+[testing SAT solvers](https://drmaciver.com/2026/06/do-you-wanna-test-a-sat-solver-it-doesnt-have-to-be-a-sat-solver/#fnref-9), which describes the planted-solution technique for generating
+satisfiable formulas and notes that, until now, it took hand-written generators.
+
 ## Install
 
 ```shell
