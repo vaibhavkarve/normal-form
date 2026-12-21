@@ -1,7 +1,7 @@
 [project]
 name = "normal-form"
 version = "0.5.0"
-description = "A Python package for working with Conjunctive Normal Form (CNFs) and Boolean Satisfiability"
+description = "A Python package for working with Conjunctive Normal Form (CNFs) and Boolean Satisfiability, with Hypothesis strategies and an exact oracle for testing SAT code"
 authors = [{ name = "Vaibhav Karve", email = "vkarve@protonmail.com" }]
 readme = "README.md"
 license = "GPL-3.0-or-later"

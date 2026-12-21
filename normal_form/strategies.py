@@ -44,7 +44,7 @@ except ImportError as error:
         'normal_form.strategies needs Hypothesis: pip install "normal-form[hypothesis]"'
     ) from error
 
-from normal_form.cnf import Cnf, cnf
+from normal_form.cnf import Bool, Cnf, cnf, int_repr
 
 DimacsClauses: TypeAlias = tuple[tuple[int, ...], ...]
 """Clauses as tuples of nonzero integers: ``v`` for Variable ``v``, ``-v`` for its negation."""
@@ -96,6 +96,32 @@ class Formula(NamedTuple):
     model: tuple[int, ...] | None = None
 
 
+def dimacs_clauses(cnf_instance: Cnf) -> DimacsClauses:
+    """Return a Cnf's Clauses as tuples of integers, for passing to a solver.
+
+    Args:
+       cnf_instance: a Cnf with no TRUE or FALSE Lits.
+
+    Return:
+       The Clauses in the fixed order of `cnf.int_repr`: each Clause's integers sorted,
+       and the Clauses sorted.
+
+    Raises:
+       ValueError: if the Cnf holds TRUE or FALSE, which DIMACS can't express.
+    """
+    rows: list[tuple[int, ...]] = []
+    for row in int_repr(cnf_instance):
+        ints: list[int] = []
+        for literal in row:
+            if isinstance(literal, Bool):
+                raise ValueError(
+                    "DIMACS Clauses can't hold TRUE or FALSE; tauto_reduce first."
+                )
+            ints.append(literal)
+        rows.append(tuple(ints))
+    return tuple(rows)
+
+
 def _formula(
     clauses: Collection[Sequence[int]],
     num_vars: int,
@@ -114,9 +140,7 @@ def _formula(
        The Formula.
     """
     cnf_instance: Cnf = cnf(clauses)
-    # The same order as `int_repr`, which is typed for Lits that may be TRUE or FALSE.
-    dimacs: DimacsClauses = tuple(sorted({tuple(sorted(row)) for row in clauses}))
-    return Formula(cnf_instance, dimacs, num_vars, satisfiable, model)
+    return Formula(cnf_instance, dimacs_clauses(cnf_instance), num_vars, satisfiable, model)
 
 
 # Checking Arguments

@@ -9,7 +9,7 @@ from hypothesis.errors import InvalidArgument
 
 from normal_form import oracle
 from normal_form import strategies as nfst
-from normal_form.cnf import Cnf, cnf, int_repr
+from normal_form.cnf import Bool, Cnf, cnf, int_repr
 from normal_form.sat import cnf_pysat_satcheck, cnf_variables
 
 few: settings = settings(max_examples=max(10, settings().max_examples // 4))
@@ -150,3 +150,9 @@ def test_import_without_hypothesis_says_how_to_install(
     monkeypatch.delitem(sys.modules, "normal_form.strategies")
     with pytest.raises(ImportError, match=r"normal-form\[hypothesis\]"):
         importlib.import_module("normal_form.strategies")
+
+
+def test_dimacs_clauses() -> None:
+    assert nfst.dimacs_clauses(cnf([[2, -1], [3]])) == ((-1, 2), (3,))
+    with pytest.raises(ValueError, match="TRUE or FALSE"):
+        nfst.dimacs_clauses(cnf([[1, Bool.TRUE]]))

@@ -43,6 +43,13 @@ interface to easily construct CNFs and SAT-check them via third-party libraries
 [MiniSat](http://minisat.se/), [PySAT](https://pysathq.github.io/) and, optionally,
 [z3](https://github.com/Z3Prover/z3).
 
+**Test your SAT code with it.** If you write a SAT solver, a CNF encoding or a feature built
+on a SAT solver, `normal-form` generates random test formulas whose answer is known in
+advance, as [Hypothesis](https://hypothesis.readthedocs.io) strategies, and checks your
+results exactly. No other package on PyPI ships this. See
+[Test your SAT code](#test-your-sat-code) below and the
+[Testing SAT code guide](https://vaibhavkarve.github.io/normal-form/testing-sat-code/).
+
 This package supports Python 3.11 and newer, and is publicly available under the
 [GNU General Public License, version 3 or (at your option) any later version](https://github.com/vaibhavkarve/normal-form/blob/main/LICENSE)
 (GPL-3.0-or-later). It is
@@ -78,12 +85,24 @@ To get started on using this package,
 `sat.cnf_z3_satcheck` needs the optional z3 solver:
 `python3 -m pip install "normal-form[z3]"`.
 
-### Testing SAT code
+## Test your SAT code
 
-`normal_form.strategies` generates random Cnfs whose answer is known, for testing a SAT
-solver, a Cnf encoding or a SAT-backed feature with
-[Hypothesis](https://hypothesis.readthedocs.io), and `normal_form.oracle` checks the
-results exactly. Install Hypothesis with `python3 -m pip install "normal-form[hypothesis]"`.
+Code that solves, encodes or calls SAT needs test inputs with a known answer. Hand-written
+examples run out fast, and random formulas come with no answer. `normal-form` gives you both:
+
+- `normal_form.strategies`: Hypothesis strategies for formulas that are **satisfiable by
+  construction** (with the planted model), **unsatisfiable by construction** (pigeonhole and
+  other known families, randomly renamed and padded), or plain random.
+- `normal_form.oracle`: exact checks with no solver inside, such as `is_model`, brute-force
+  `equivalent` and `equisatisfiable` (up to 20 variables, in milliseconds), and metamorphic
+  helpers (`rename_variables`, `flip_polarities`, `shuffle_clauses`, `add_clause`) whose
+  effect on the answer is known.
+
+When a test fails, Hypothesis shrinks the formula to a few clauses that still fail.
+
+```shell
+python3 -m pip install "normal-form[hypothesis]"
+```
 
 ```python
 from hypothesis import given
@@ -101,10 +120,11 @@ def test_my_solver_says_unsat(f: nfst.Formula) -> None:
     assert my_solver.solve(f.clauses) is None
 ```
 
-`oracle.equivalent` and `oracle.equisatisfiable` decide by brute force, for up to 20
-Variables. `oracle.rename_variables`, `flip_polarities`, `shuffle_clauses` and
-`add_clause` change a Cnf in ways with a known effect on the answer, for metamorphic
-tests.
+The [Testing SAT code guide](https://vaibhavkarve.github.io/normal-form/testing-sat-code/)
+walks through testing a real solver (PySAT's MiniSat): known answers, differential testing
+against the brute-force oracle, metamorphic tests, and checking that a simplifier or encoding
+keeps a formula's meaning. Tests like these found a bug in `normal-form`'s own `reduce_cnf`
+([#156](https://github.com/vaibhavkarve/normal-form/issues/156)).
 
 ## Overview of modules
 
@@ -136,6 +156,9 @@ Currently, `normal-form` implements the following algorithms.
   the open-source sat-solver [PySAT](https://pysathq.github.io/), and an implementation using
   the [MiniSat](http://minisat.se/) solver, and an optional implementation using the
   [z3](https://github.com/Z3Prover/z3) SMT solver.
+- For testing SAT code, it generates satisfiable formulas by planting a solution,
+  unsatisfiable ones from known families (complementary units, pigeonhole, full trees), and
+  checks results by brute force over truth tables stored as big integers.
 
 ## Principles
 
