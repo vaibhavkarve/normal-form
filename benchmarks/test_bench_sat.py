@@ -16,9 +16,9 @@ from normal_form.sat import (
 
 Satchecker = Callable[[Cnf], Assignment | bool]
 
-# Brute force is exponential in the number of Variables (#115), so it gets its own
-# small sizes. The other solvers are compared on the same, larger instances.
-BRUTEFORCE_SIZES = [6, 8, 10]
+# Brute force is exponential in the number of Variables, so it gets its own small
+# sizes. The other solvers are compared on the same, larger instances.
+BRUTEFORCE_SIZES = [6, 8, 10, 14]
 SOLVER_SIZES = [20, 50, 100]
 SOLVERS: dict[str, Satchecker] = {
     "pysat": cnf_pysat_satcheck,

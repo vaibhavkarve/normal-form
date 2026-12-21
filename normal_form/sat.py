@@ -11,7 +11,8 @@ the result always says whether the Cnf is satisfiable:
 
    1. cnf_bruteforce_satcheck: a brute-force solver.  This solver is easy to
       understand and reason about. It does not have other external
-      dependencies. However, it is quite slow.
+      dependencies. However, it takes time exponential in the number of
+      Variables.
 
    2. cnf_pysat_satcheck: using a solver from the `pysat` library.  This defaults to
       Minisat v2.2 but takes the name of any other PySAT solver, such as
@@ -50,7 +51,6 @@ from normal_form.cnf import (
     Lit,
     Variable,
     absolute_value,
-    assign,
     clause,
     cnf,
     int_repr,
@@ -136,9 +136,14 @@ def model_to_assignment(model: Iterable[int], variable_set: frozenset[Variable])
 def cnf_bruteforce_satcheck(cnf_instance: Cnf) -> Assignment | bool:
     """Use brute force to check satisfiability of Cnf.
 
+    The reduced Cnf is converted once into Clauses of ``(index, polarity)`` pairs,
+    one index per Variable. Each of the :math:`2^n` truth-assignments is then a
+    tuple of Python bools, and is checked against the Clauses with short-circuiting
+    ``all``/``any``. The search stops at the first satisfying assignment.
+
     .. note::
-       Brute-forcing is the most sub-optimal strategy possible. Do not use this function
-       on large Cnfs. (Anything more than 6 Variables or 6 Clauses is large.)
+       Brute-forcing is the most sub-optimal strategy possible. Its running time
+       doubles with each Variable, so keep to Cnfs with about 20 Variables or fewer.
 
     Args:
        cnf_instance: the Cnf to work on.
@@ -157,13 +162,29 @@ def cnf_bruteforce_satcheck(cnf_instance: Cnf) -> Assignment | bool:
     if cnf_reduced == FALSE_CNF:
         return False
 
-    def assigns_cnf_to_true(assignment: Assignment) -> bool:
-        return assign(cnf_reduced, assignment) == TRUE_CNF
+    variables: list[Variable] = sorted(cnf_variables(cnf_reduced))
+    index: dict[int, int] = {var: position for position, var in enumerate(variables)}
+    # A reduced Cnf other than TRUE/FALSE has only integer Lits.
+    clauses: tuple[tuple[tuple[int, bool], ...], ...] = tuple(
+        tuple((index[abs(value)], value > 0) for value in cast(tuple[int, ...], clause_values))
+        for clause_values in int_repr(cnf_reduced)
+    )
 
-    satisfying_assignments: Iterator[Assignment]
-    satisfying_assignments = filter(assigns_cnf_to_true, generate_assignments(cnf_reduced))
+    def satisfies(values: tuple[bool, ...]) -> bool:
+        return all(
+            any(values[position] is polarity for position, polarity in clause_pairs)
+            for clause_pairs in clauses
+        )
 
-    return next(satisfying_assignments, False)
+    satisfying: Iterator[tuple[bool, ...]]
+    satisfying = filter(satisfies, it.product((True, False), repeat=len(variables)))
+    values: tuple[bool, ...] | None = next(satisfying, None)
+    if values is None:
+        return False
+    return {
+        var: Bool.TRUE if value else Bool.FALSE
+        for var, value in zip(variables, values, strict=True)
+    }
 
 
 def cnf_pysat_satcheck(cnf_instance: Cnf, solver: str = "minisat22") -> Assignment | bool:
