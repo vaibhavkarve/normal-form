@@ -23,62 +23,13 @@ from normal_form.cnf import (
     variable,
 )
 from normal_form.cnf_simplify import (
-    absolute_literals_of_clause,
-    differing_lits,
-    equivalent_smaller_clause,
     group_clauses_by_variables,
     reduce_cnf,
     reduce_distance_one_clauses,
     subclause_reduction,
 )
 from normal_form.sat import cnf_pysat_satcheck
-
-
-def test_absolute_literals_of_clause() -> None:
-    assert absolute_literals_of_clause(clause([1, -2, 3])) == {lit(1), lit(2), lit(3)}
-    assert absolute_literals_of_clause(clause([1, -1])) == {lit(1)}
-    with pytest.raises(ValueError, match="not defined for Bool"):
-        absolute_literals_of_clause(clause([1, Bool.TRUE]))
-
-
-def test_differing_lits() -> None:
-    c1: Clause = clause([1, 2, -3])
-    c2: Clause = clause([-1, -2, -3])
-    assert not differing_lits(c1, c1)
-    assert not differing_lits(c2, c2)
-    assert differing_lits(c1, c2) == {lit(1), lit(2), lit(-1), lit(-2)}
-    assert differing_lits(c1, c2) == differing_lits(c2, c1)
-
-
-def test_equivalent_smaller_clause() -> None:
-    c1: Clause = clause([1, 2, -3])
-    c2: Clause = clause([1, 2, 3])
-    assert equivalent_smaller_clause(c1, c2) == clause([1, 2])
-
-
-@given(st.sets(st.integers(1, 20), min_size=1, max_size=5), st.integers(21, 30), st.booleans())
-def test_equivalent_smaller_clause_drops_the_differing_variable(
-    variables: set[int], variable: int, negate_rest: bool
-) -> None:
-    rest: list[int] = [-v if negate_rest else v for v in variables]
-    smaller: Clause = equivalent_smaller_clause(
-        clause([*rest, variable]), clause([*rest, -variable])
-    )
-    assert smaller == clause(rest)
-
-
-@pytest.mark.parametrize(
-    ("clause1", "clause2"),
-    [
-        ([1, 2], [1, 2]),  # Identical clauses.
-        ([1, 2], [1, 3]),  # Differ in two variables, not in a sign.
-        ([1, 2, 3], [1]),  # One clause contains the other.
-        ([1, 2], [-1, -2]),  # Differ in the signs of two variables.
-    ],
-)
-def test_equivalent_smaller_clause_raises(clause1: list[int], clause2: list[int]) -> None:
-    with pytest.raises(ValueError, match="sign of one variable"):
-        equivalent_smaller_clause(clause(clause1), clause(clause2))
+from normal_form.tests.conftest import cnfs, lits_up_to
 
 
 def test_reduce_cnf() -> None:
@@ -103,34 +54,19 @@ def test_reduce_distance_one_clauses() -> None:
         reduce_distance_one_clauses(cnf([[1, Bool.FALSE], [2]]))
 
 
-# Tautologically reduced Cnfs over a few Variables with no Bool literals, which is what
-# reduce_distance_one_clauses needs.
-int_cnfs: st.SearchStrategy[Cnf] = (
-    st.frozensets(
-        st.frozensets(
-            st.integers(min_value=-5, max_value=5).filter(lambda x: x), min_size=1, max_size=4
-        ),
-        min_size=1,
-        max_size=5,
+def reduced_int_cnfs(max_variable: int, max_clauses: int) -> st.SearchStrategy[Cnf]:
+    """Tautologically reduced Cnfs with no Bool Lits, as reduce_distance_one_clauses needs."""
+    return (
+        cnfs(lits_up_to(max_variable, bools=False), max_clause_size=4, max_clauses=max_clauses)
+        .map(tauto_reduce)
+        .filter(lambda x: x not in (TRUE_CNF, FALSE_CNF))
     )
-    .map(lambda clauses: tauto_reduce(cnf(clauses)))
-    .filter(lambda x: x not in (TRUE_CNF, FALSE_CNF))
-)
 
 
+int_cnfs: st.SearchStrategy[Cnf] = reduced_int_cnfs(max_variable=5, max_clauses=5)
 # Many clauses over few Variables, so that most examples have clauses to merge, often in
 # chains where a merged clause merges again.
-dense_int_cnfs: st.SearchStrategy[Cnf] = (
-    st.frozensets(
-        st.frozensets(
-            st.integers(min_value=-4, max_value=4).filter(lambda x: x), min_size=1, max_size=4
-        ),
-        min_size=1,
-        max_size=16,
-    )
-    .map(lambda clauses: tauto_reduce(cnf(clauses)))
-    .filter(lambda x: x not in (TRUE_CNF, FALSE_CNF))
-)
+dense_int_cnfs: st.SearchStrategy[Cnf] = reduced_int_cnfs(max_variable=4, max_clauses=16)
 
 
 def is_logically_equivalent(cnf1: Cnf, cnf2: Cnf) -> bool:
@@ -146,8 +82,7 @@ def is_logically_equivalent(cnf1: Cnf, cnf2: Cnf) -> bool:
 def has_distance_one_pair(cnf_instance: Cnf) -> bool:
     """Check whether two clauses differ only in the sign of one variable."""
     return any(
-        len(differing_lits(clause1, clause2)) == 2
-        and absolute_literals_of_clause(clause1) == absolute_literals_of_clause(clause2)
+        len(clause1 ^ clause2) == 2 and set(map(abs, clause1)) == set(map(abs, clause2))
         for clause1, clause2 in it.combinations(cnf_instance, 2)
     )
 
@@ -230,6 +165,26 @@ def test_group_clauses_by_variables() -> None:
 def test_subclause_reduction() -> None:
     x: Cnf = cnf([[1, 2, 3], [1, 2, 3, -4], [1, 3], [1, 2]])
     assert subclause_reduction(x) == cnf([[1, 2], [1, 3]])
+
+
+def test_subclause_reduction_long_subsumption_chain() -> None:
+    # Each clause subsumes every later one. The old recursive version made one recursive
+    # call per removed clause (1,498 here, past Python's default limit of 1,000).
+    chain: Cnf = cnf([range(1, size + 1) for size in range(1, 1500)])
+    assert subclause_reduction(chain) == cnf([[1]])
+
+
+@given(st.from_type(Cnf))
+def test_subclause_reduction_keeps_only_unsubsumed_clauses(cnf_instance: Cnf) -> None:
+    reduced: Cnf = subclause_reduction(cnf_instance)
+    assert reduced <= cnf_instance
+    assert all(
+        not any(other < clause_instance for other in cnf_instance)
+        for clause_instance in reduced
+    )
+    assert all(
+        any(kept <= clause_instance for kept in reduced) for clause_instance in cnf_instance
+    )
 
 
 @given(st.from_type(Cnf))

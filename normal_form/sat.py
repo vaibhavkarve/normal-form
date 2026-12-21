@@ -40,7 +40,6 @@ from pathlib import Path
 from typing import cast
 
 # Imports from third-party modules.
-import more_itertools as mit
 from loguru import logger
 from pysat.solvers import Solver
 
@@ -52,13 +51,10 @@ from normal_form.cnf import (
     Assignment,
     Bool,
     Cnf,
-    Lit,
     Variable,
-    absolute_value,
     clause,
     cnf,
     int_repr,
-    lit,
     lits,
     tauto_reduce,
     variable,
@@ -79,8 +75,9 @@ def cnf_variables(cnf_instance: Cnf) -> frozenset[Variable]:
        The Cnf is not tautologically reduced first.
 
     """
-    lit_set: frozenset[Lit] = lits(cnf_instance) - {lit(Bool.TRUE), lit(Bool.FALSE)}
-    return frozenset(variable(cast(int, absolute_value(literal))) for literal in lit_set)
+    return frozenset(
+        Variable(abs(literal)) for literal in lits(cnf_instance) if isinstance(literal, int)
+    )
 
 
 def generate_assignments(cnf_instance: Cnf) -> Iterator[Assignment]:
@@ -138,6 +135,25 @@ def model_to_assignment(model: Iterable[int], variable_set: frozenset[Variable])
     }
 
 
+def _reduce_or_decide(cnf_instance: Cnf) -> Cnf | bool:
+    """Tautologically reduce a Cnf, as every solver does first.
+
+    Args:
+       cnf_instance: the Cnf to work on.
+
+    Return:
+       ``True`` if the Cnf reduced to TRUE, ``False`` if it reduced to FALSE, and
+       otherwise the reduced Cnf, which then holds only integer Lits.
+
+    """
+    cnf_reduced: Cnf = tauto_reduce(cnf_instance)
+    if cnf_reduced == TRUE_CNF:
+        return True
+    if cnf_reduced == FALSE_CNF:
+        return False
+    return cnf_reduced
+
+
 def cnf_bruteforce_satcheck(cnf_instance: Cnf) -> Assignment | bool:
     """Use brute force to check satisfiability of Cnf.
 
@@ -160,26 +176,23 @@ def cnf_bruteforce_satcheck(cnf_instance: Cnf) -> Assignment | bool:
        leaves out can take either value.
 
     """
-    cnf_reduced: Cnf = tauto_reduce(cnf_instance)
-
-    if cnf_reduced == TRUE_CNF:
-        return True
-    if cnf_reduced == FALSE_CNF:
-        return False
+    cnf_reduced: Cnf | bool = _reduce_or_decide(cnf_instance)
+    if isinstance(cnf_reduced, bool):
+        return cnf_reduced
 
     variables: list[Variable] = sorted(cnf_variables(cnf_reduced))
     index: dict[int, int] = {var: position for position, var in enumerate(variables)}
     # A reduced Cnf other than TRUE/FALSE has only integer Lits. `it.product` changes
     # the last Variable fastest, so a new assignment most often breaks a Clause over the
     # highest Variables. Checking those Clauses first rejects assignments sooner.
-    clause_values_list: list[tuple[int, ...]] = sorted(
-        cast(list[tuple[int, ...]], list(int_repr(cnf_reduced))),
-        key=lambda clause_values: sorted(map(abs, clause_values), reverse=True),
+    sorted_clauses: list[frozenset[int]] = sorted(
+        cast(frozenset[frozenset[int]], cnf_reduced),
+        key=lambda clause_instance: sorted(map(abs, clause_instance), reverse=True),
         reverse=True,
     )
     clauses: tuple[tuple[tuple[int, bool], ...], ...] = tuple(
-        tuple((index[abs(value)], value > 0) for value in clause_values)
-        for clause_values in clause_values_list
+        tuple((index[abs(value)], value > 0) for value in clause_instance)
+        for clause_instance in sorted_clauses
     )
 
     def satisfies(values: tuple[bool, ...]) -> bool:
@@ -221,12 +234,9 @@ def cnf_pysat_satcheck(cnf_instance: Cnf, solver: str = "minisat22") -> Assignme
           solver and the Cnf does not reduce to TRUE or FALSE.
 
     """
-    cnf_reduced: Cnf = tauto_reduce(cnf_instance)
-
-    if cnf_reduced == TRUE_CNF:
-        return True
-    if cnf_reduced == FALSE_CNF:
-        return False
+    cnf_reduced: Cnf | bool = _reduce_or_decide(cnf_instance)
+    if isinstance(cnf_reduced, bool):
+        return cnf_reduced
 
     with Solver(name=solver, bootstrap_with=int_repr(cnf_reduced)) as sat_solver:
         if not sat_solver.solve():
@@ -371,7 +381,10 @@ def cnf_from_dimacs(text: str) -> Cnf:
         raise ValueError(f'Variable {abs(too_large[0])} exceeds num_vars = {num_vars}.')
 
     # Splitting at each 0 leaves an empty list after the final 0, which we drop.
-    clause_lists: list[list[int]] = list(mit.split_at(values, lambda value: value == 0))[:-1]
+    ends: list[int] = [position for position, value in enumerate(values) if value == 0]
+    clause_lists: list[list[int]] = [
+        values[start + 1 : end] for start, end in zip([-1, *ends], ends, strict=False)
+    ]
     if len(clause_lists) != num_clauses:
         raise ValueError(f'Header says {num_clauses} Clauses but found {len(clause_lists)}.')
 
@@ -445,12 +458,9 @@ def cnf_minisat_satcheck(cnf_instance: Cnf) -> Assignment | bool:
        RuntimeError: if minisat exits with a code other than 10 (SAT) or 20 (UNSAT).
 
     """
-    cnf_reduced: Cnf = tauto_reduce(cnf_instance)
-
-    if cnf_reduced == TRUE_CNF:
-        return True
-    if cnf_reduced == FALSE_CNF:
-        return False
+    cnf_reduced: Cnf | bool = _reduce_or_decide(cnf_instance)
+    if isinstance(cnf_reduced, bool):
+        return cnf_reduced
 
     executable: str = minisat_executable()
     with tempfile.TemporaryDirectory() as tmp_dir:
@@ -509,12 +519,9 @@ def cnf_z3_satcheck(cnf_instance: Cnf) -> Assignment | bool:
        RuntimeError: if z3 answers ``unknown`` instead of ``sat`` or ``unsat``.
 
     """
-    cnf_reduced: Cnf = tauto_reduce(cnf_instance)
-
-    if cnf_reduced == TRUE_CNF:
-        return True
-    if cnf_reduced == FALSE_CNF:
-        return False
+    cnf_reduced: Cnf | bool = _reduce_or_decide(cnf_instance)
+    if isinstance(cnf_reduced, bool):
+        return cnf_reduced
 
     try:
         import z3

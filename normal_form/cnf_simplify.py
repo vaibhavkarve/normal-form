@@ -16,56 +16,6 @@ from typing import TypeAlias
 from normal_form import cnf
 
 
-def absolute_literals_of_clause(clause: cnf.Clause) -> set[cnf.Lit]:
-    """Return the set of the absolute values of all literals in a clause.
-
-    absolute_literals_of_clause = set ∘ map(cnf.absolute_value, __)
-
-    Raises:
-       ValueError: if the clause contains ``TRUE`` or ``FALSE``.
-    """
-    return {cnf.absolute_value(literal) for literal in clause}
-
-
-def differing_lits(clause1: cnf.Clause, clause2: cnf.Clause) -> frozenset[cnf.Lit]:
-    """Give a set of literals that two clauses differ on.
-
-    This returns a set that can give us twice the Hamming distance between
-    clauses when both clauses contain the same variables.
-
-    Quick way to compute set of distinct lits is to calculate the symmetric
-    difference between them (using the ^ operator).
-
-    ∀ c : cnf.Clause,
-       differing_lits(c, c) = ∅
-    ∀ c d : cnf.Clause,
-       differing_lits(c, d) = differing_lits(d, c)
-
-    """
-    return clause1 ^ clause2
-
-
-def equivalent_smaller_clause(clause1: cnf.Clause, clause2: cnf.Clause) -> cnf.Clause:
-    """Given clauses that are distance 1 apart, return smaller equiv. clause.
-
-    The clauses must differ only in the sign of one variable, like (a ∨ b ∨ c) and
-    (a ∨ b ∨ ¬c). The smaller equivalent clause is then their intersection, (a ∨ b).
-    This is computed using the `&` operator.
-
-    Raises:
-       ValueError: if the clauses do not differ only in the sign of one variable, or
-          if they are (x) and (¬x), whose intersection is empty.
-    """
-    match tuple(differing_lits(clause1, clause2)):
-        case (literal, other) if other == cnf.neg(literal):
-            return cnf.clause(clause1 & clause2)
-        case _:
-            raise ValueError(
-                f"Clauses {set(clause1)} and {set(clause2)} must differ only in the sign "
-                "of one variable."
-            )
-
-
 def group_clauses_by_variables(
     clauses: Iterable[cnf.Clause],
 ) -> defaultdict[frozenset[cnf.Lit], set[cnf.Clause]]:
@@ -86,7 +36,7 @@ def group_clauses_by_variables(
     """
     groups: dict[frozenset[cnf.Lit], set[cnf.Clause]] = defaultdict(set)
     for clause in clauses:
-        groups[frozenset(absolute_literals_of_clause(clause))].add(clause)
+        groups[frozenset(map(cnf.absolute_value, clause))].add(clause)
     return groups
 
 
@@ -216,11 +166,7 @@ def subclause_reduction(cnf_instance: cnf.Cnf) -> cnf.Cnf:
     Replace c₁ ∧ c₂ with c₁ whenever c₁ ≪ c₂.
     Perform action recursively.
     """
-    for clause1, clause2 in it.permutations(cnf_instance, 2):
-        if clause1 <= clause2:
-            new_cnf: cnf.Cnf = cnf.cnf(cnf_instance - {clause2})
-            return subclause_reduction(new_cnf)
-    return cnf_instance
+    return cnf.Cnf(cnf.drop_subsumed_clauses(cnf_instance))
 
 
 def reduce_cnf(cnf_instance: cnf.Cnf) -> cnf.Cnf:
