@@ -2,7 +2,7 @@ import itertools as it
 import random
 
 import pytest
-from hypothesis import given
+from hypothesis import example, given
 from hypothesis import strategies as st
 
 from normal_form import oracle
@@ -133,11 +133,37 @@ def test_tauto_reduce_is_equivalent(cnf_instance: Cnf) -> None:
     assert oracle.equivalent(cnf_instance, tauto_reduce(cnf_instance))
 
 
-# reduce_cnf rejects TRUE and FALSE Lits, and gets Clauses like `-v ∨ v ∨ w` wrong (#156),
-# so test it on Cnfs whose Clauses hold distinct Variables.
+# reduce_cnf rejects TRUE and FALSE Lits, so test it on Cnfs without them.
 @given(nfst.cnfs(max_vars=6, max_clauses=8))
 def test_reduce_cnf_is_equivalent(formula: nfst.Formula) -> None:
     assert oracle.equivalent(formula.cnf, reduce_cnf(formula.cnf))
+
+
+# `nfst.cnfs` never puts a Variable twice in a Clause, so add Clauses `v ∨ ¬v ∨ ...` to its
+# Cnfs. They are always true, so they must not change the result (#156).
+@given(
+    nfst.cnfs(max_vars=4, max_clauses=8),
+    st.lists(
+        st.tuples(st.integers(1, 4), st.frozensets(lits_up_to(4, bools=False), max_size=2)),
+        min_size=1,
+        max_size=4,
+    ),
+)
+def test_reduce_cnf_ignores_clauses_with_a_lit_and_its_negation(
+    formula: nfst.Formula, extra: list[tuple[int, frozenset[Lit]]]
+) -> None:
+    tautologies: Cnf = cnf([{v, -v} | rest for v, rest in extra])
+    assert reduce_cnf(tautologies) == TRUE_CNF
+    padded: Cnf = cnf([*formula.cnf, *tautologies])
+    reduced: Cnf = reduce_cnf(padded)
+    assert oracle.equivalent(padded, reduced)
+    assert reduced == reduce_cnf(formula.cnf)
+
+
+@given(pure_cnfs)
+@example(cnf([[-5, 5, 6], [-6, 5, 6]]))  # The Cnf reported in #156.
+def test_reduce_cnf_is_equivalent_on_any_clauses(cnf_instance: Cnf) -> None:
+    assert oracle.equivalent(cnf_instance, reduce_cnf(cnf_instance))
 
 
 @given(small_cnfs, small_cnfs)

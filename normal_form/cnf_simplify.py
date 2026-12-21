@@ -22,21 +22,25 @@ def group_clauses_by_variables(
     """Group clauses by the set of variables they contain.
 
     Only clauses over the same variables can be distance 1 apart, so each group can be
-    reduced on its own.
+    reduced on its own. A clause that holds a literal and its negation is always true, so
+    it is left out.
 
     Args:
        clauses: clauses without ``TRUE`` or ``FALSE`` literals.
 
     Return:
        A defaultdict from each set of absolute literals to the clauses over exactly those
-          variables.
+          variables, without the clauses that are always true.
 
     Raises:
        ValueError: if a clause contains ``TRUE`` or ``FALSE``.
     """
     groups: dict[frozenset[cnf.Lit], set[cnf.Clause]] = defaultdict(set)
     for clause in clauses:
-        groups[frozenset(map(cnf.absolute_value, clause))].add(clause)
+        variables: frozenset[cnf.Lit] = frozenset(map(cnf.absolute_value, clause))
+        # Fewer variables than literals means that some literal's negation is there too.
+        if len(variables) == len(clause):
+            groups[variables].add(clause)
     return groups
 
 
@@ -99,9 +103,11 @@ def reduce_distance_one_clauses(cnf_instance: cnf.Cnf) -> cnf.Cnf:
     """Merge clauses that differ only in the sign of one variable.
 
     Repeatedly replace a pair of clauses like (a ∨ b ∨ c) and (a ∨ b ∨ ¬c) with (a ∨ b),
-    until no such pair is left. If a pair (x) and (¬x) is found, return ``FALSE``. The Cnf
-    must be tautologically reduced and must not contain ``TRUE`` or ``FALSE`` literals; apply
-    `cnf.tauto_reduce` first.
+    until no such pair is left. If a pair (x) and (¬x) is found, return ``FALSE``.
+
+    Clauses that hold a literal and its negation are always true, so they are dropped before
+    merging. If no other clause is left, return ``TRUE``. The Cnf must not contain ``TRUE``
+    or ``FALSE`` literals; apply `cnf.tauto_reduce` first if it might.
 
     Clauses are grouped by their variables (`group_clauses_by_variables`), since only
     clauses in the same group can merge. A priority queue holds the clauses that may still
@@ -129,6 +135,8 @@ def reduce_distance_one_clauses(cnf_instance: cnf.Cnf) -> cnf.Cnf:
     groups: defaultdict[frozenset[cnf.Lit], set[cnf.Clause]] = group_clauses_by_variables(
         cnf_instance
     )
+    if not groups:
+        return cnf.TRUE_CNF
     # Each entry holds the clause's merge order, the clause, and its variables (the key of
     # its group). The merge order is unique to the clause, so ties never compare clauses.
     queue: list[tuple[_MergeOrder, cnf.Clause, frozenset[cnf.Lit]]] = [
@@ -171,6 +179,10 @@ def subclause_reduction(cnf_instance: cnf.Cnf) -> cnf.Cnf:
 
 def reduce_cnf(cnf_instance: cnf.Cnf) -> cnf.Cnf:
     """Reduce distance=1 as well as subclauses.
+
+    The result is logically equivalent to the input. Clauses that hold a literal and its
+    negation are always true, so they are dropped; if no other clause is left, the result
+    is ``TRUE``.
 
     Raises:
        ValueError: if the Cnf contains ``TRUE`` or ``FALSE`` literals.
