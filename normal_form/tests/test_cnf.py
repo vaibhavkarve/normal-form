@@ -1,3 +1,4 @@
+import functools as ft
 import itertools as it
 import os
 import subprocess
@@ -426,6 +427,23 @@ def test_assign(cnf_instance: Cnf, assignment: Assignment) -> None:
     assert assign(cnf_instance, {}) == tautologically_reduce_cnf(cnf_instance)
 
 
+@given(st.from_type(Cnf), st.dictionaries(st.from_type(Variable), st.from_type(Bool)))
+def test_assign_matches_substitution(cnf_instance: Cnf, assignment: Assignment) -> None:
+    """`assign` equals substituting every Lit, then reducing the whole Cnf once."""
+    substituted: list[list[Lit]] = [
+        [
+            ft.reduce(
+                lambda literal, item: assign_variable_in_lit(literal, *item),
+                assignment.items(),
+                literal,
+            )
+            for literal in clause_instance
+        ]
+        for clause_instance in cnf_instance
+    ]
+    assert assign(cnf_instance, assignment) == tautologically_reduce_cnf(cnf(substituted))
+
+
 @pytest.mark.parametrize(
     "clause_collection,assignment_dict,output",
     [
@@ -435,6 +453,8 @@ def test_assign(cnf_instance: Cnf, assignment: Assignment) -> None:
         ([[Bool.TRUE]], {1: Bool.TRUE}, [[Bool.TRUE]]),
         ([[Bool.TRUE]], {}, [[Bool.TRUE]]),
         ([[Bool.FALSE]], {}, [[Bool.FALSE]]),
+        ([[Bool.FALSE, 1], [2, -1]], {1: Bool.TRUE}, [[2]]),
+        ([[Bool.FALSE, 1], [2]], {1: Bool.FALSE}, [[Bool.FALSE]]),
         ([[1]], {}, [[1]]),
     ],
 )

@@ -1,5 +1,7 @@
 """Benchmarks of the constructors and reductions in `normal_form.cnf`."""
 
+from collections.abc import Mapping
+
 import pytest
 from instances import random_3sat, random_ksat_ints
 from pytest_benchmark.fixture import BenchmarkFixture
@@ -15,7 +17,7 @@ from normal_form.cnf import (
     tauto_reduce,
     variable,
 )
-from normal_form.sat import cnf_variables
+from normal_form.sat import cnf_pysat_satcheck, cnf_variables
 
 SIZES: list[int] = [10, 50, 200]
 
@@ -57,6 +59,24 @@ def test_assign_half(benchmark: BenchmarkFixture, n: int) -> None:
     instance: Cnf = random_3sat(n)
     assignment: Assignment = {
         variable(v): Bool.TRUE if v % 2 else Bool.FALSE for v in range(1, n // 2 + 1)
+    }
+    benchmark(assign, instance, assignment)
+
+
+@pytest.mark.benchmark(group="assign")
+@pytest.mark.parametrize("n", SIZES)
+def test_assign_half_of_model(benchmark: BenchmarkFixture, n: int) -> None:
+    """Assign half of a satisfying assignment, so that no Clause becomes FALSE.
+
+    `test_assign_half` usually makes some Clause FALSE, and `assign` can stop there.
+    Here every Clause is visited and the result is reduced.
+    """
+    instance: Cnf = random_3sat(n)
+    model: Assignment | bool = cnf_pysat_satcheck(instance)
+    assert isinstance(model, Mapping)
+    assignment: Assignment = {
+        variable_instance: model[variable_instance]
+        for variable_instance in sorted(model)[: n // 2]
     }
     benchmark(assign, instance, assignment)
 
