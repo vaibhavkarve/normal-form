@@ -1,19 +1,36 @@
 # Background: graph satisfiability and graphsat
 
-normal-form came out of [Vaibhav Karve](https://vaibhavkarve.github.io)'s PhD research on graph
-satisfiability with [Anil N. Hirani](https://faculty.math.illinois.edu/~hirani/), in the
-Department of Mathematics at the University of Illinois at Urbana-Champaign.
+normal-form began as part of [Vaibhav Karve](https://vaibhavkarve.github.io)'s PhD research, in
+the Department of Mathematics at the University of Illinois at Urbana-Champaign.
 
-!!! warning "Placeholder: research narrative"
+## How it started
 
-    To be written by the author: what question the research asked, what it found, and how the
-    code came to be a separate package.
+Working under the supervision of [Anil N. Hirani](https://faculty.math.illinois.edu/~hirani/),
+Vaibhav developed a new decision problem called **GraphSAT**. Take a CNF, make a vertex of each
+variable and an edge of each clause, and forget which literals were negated. What is left is a
+graph, and many CNFs share the same one. GraphSAT asks whether *every* CNF on a given graph is
+satisfiable.
+
+The theory soon led to computer searches for small unsatisfiable CNFs. Vaibhav wanted to do those
+in Python, with a clear view of everything inside: the CNFs, their literals, their assignments,
+their satisfiability, and every intermediate step of a calculation. The result was
+[graphsat](https://github.com/vaibhavkarve/graphsat), a GPL-licensed library written in a
+functional and literate programming style. It computed the results, and its code was published
+alongside the [thesis and papers](#thesis-papers-and-software).
+
+## Why normal-form is separate
+
+Later, it became clear that graphsat was doing too many jobs. It dealt with CNFs, with graphs and
+multi-hypergraphs, and with the GraphSAT problem itself, which goes against the
+single-responsibility principle: one piece of software, one job. So Vaibhav split it into several
+libraries, and the part about CNFs became normal-form.
+
+Since then, normal-form has found uses of its own.
+[Why normal-form?](why.md) describes the gaps it fills today, starting with testing SAT code.
 
 ## normal-form and graphsat
 
-[graphsat](https://github.com/vaibhavkarve/graphsat) is the Python package for that research. It
-works with graphs, hypergraphs and multi-hypergraphs, and asks questions about the CNFs that live
-on them. The two packages divide the work:
+Today the two packages divide the work like this:
 
 | normal-form | graphsat |
 | --- | --- |
