@@ -142,7 +142,7 @@ def _merge_order(clause: cnf.Clause) -> _MergeOrder:
 
     Sorting the values rather than the Lits themselves is several times faster.
     """
-    return -len(clause), tuple(sorted(literal.value for literal in clause))
+    return -len(clause), tuple(sorted(clause))
 
 
 def reduce_distance_one_clauses(cnf_instance: cnf.Cnf) -> cnf.Cnf:

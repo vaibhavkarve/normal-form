@@ -38,9 +38,10 @@ from normal_form.prop import (
     neg_cnf,
 )
 from normal_form.sat import cnf_bruteforce_satcheck, generate_assignments
+from normal_form.tests.conftest import lit_strategy
 
 
-@given(st.from_type(Lit), st.from_type(Lit))
+@given(lit_strategy, lit_strategy)
 def test_literal_and_literal(lit1: Lit, lit2: Lit) -> None:
     # Check the definition.
     assert literal_and_literal(lit1, lit2) == cnf([[lit1], [lit2]])
@@ -54,7 +55,7 @@ def test_literal_and_literal(lit1: Lit, lit2: Lit) -> None:
     assert tauto_reduce(literal_and_literal(lit1, lit(Bool.FALSE))) == FALSE_CNF
 
 
-@given(st.from_type(Clause), st.from_type(Lit))
+@given(st.from_type(Clause), lit_strategy)
 def test_clause_and_literal(clause_instance: Clause, literal: Lit) -> None:
     # Check the definition.
     assert clause_and_literal(clause_instance, literal) == cnf([clause_instance, [literal]])
@@ -86,7 +87,7 @@ def test_clause_and_clause(cl1: Clause, cl2: Clause) -> None:
     assert tauto_reduce(clause_and_clause(cl1, FALSE_CLAUSE)) == FALSE_CNF
 
 
-@given(st.from_type(Cnf), st.from_type(Lit))
+@given(st.from_type(Cnf), lit_strategy)
 def test_cnf_and_literal(cnf_instance: Cnf, literal: Lit) -> None:
     # Check the definition.
     assert cnf_and_literal(cnf_instance, literal) == cnf(cnf_instance | cnf([[literal]]))
@@ -140,7 +141,7 @@ def test_cnf_and_cnf(cnf1: Cnf, cnf2: Cnf) -> None:
     assert tauto_reduce(cnf_and_cnf(cnf1, FALSE_CNF)) == FALSE_CNF
 
 
-@given(st.from_type(Lit), st.from_type(Lit))
+@given(lit_strategy, lit_strategy)
 def test_literal_or_literal(lit1: Lit, lit2: Lit) -> None:
     # Check the definition.
     assert literal_or_literal(lit1, lit2) == clause([lit1, lit2])
@@ -154,7 +155,7 @@ def test_literal_or_literal(lit1: Lit, lit2: Lit) -> None:
     assert tauto_reduce(literal_or_literal(lit1, lit(Bool.FALSE))) == clause([lit1])
 
 
-@given(st.from_type(Clause), st.from_type(Lit))
+@given(st.from_type(Clause), lit_strategy)
 def test_clause_or_literal(clause_instance: Clause, literal: Lit) -> None:
     # Check the definition.
     assert clause_or_literal(clause_instance, literal) == clause(clause_instance | {literal})
@@ -186,7 +187,7 @@ def test_clause_or_clause(cl1: Clause, cl2: Clause) -> None:
     assert tauto_reduce(clause_or_clause(cl1, FALSE_CLAUSE)) == tauto_reduce(cl1)
 
 
-@given(st.from_type(Cnf), st.from_type(Lit))
+@given(st.from_type(Cnf), lit_strategy)
 def test_cnf_or_literal(cnf_instance: Cnf, literal: Lit) -> None:
     # Check the definition.
     assert cnf_or_literal(cnf_instance, literal) == cnf(

@@ -1,6 +1,6 @@
 [project]
 name = "normal-form"
-version = "0.2.7"
+version = "0.3.0"
 description = "A Python package for working with Conjunctive Normal Form (CNFs) and Boolean Satisfiability"
 authors = [{ name = "Vaibhav Karve", email = "vkarve@protonmail.com" }]
 readme = "README.md"
@@ -21,7 +21,6 @@ classifiers = [
   "Typing :: Typed",
 ]
 dependencies = [
-  "attrs>=22.1",
   "loguru>=0.7,<0.9",
   "more-itertools>=10.0,<12",
   "python-sat>=1.8.dev0,<2",
