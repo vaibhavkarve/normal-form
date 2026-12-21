@@ -60,9 +60,9 @@ The 1993 document is a suggestion, and practice has drifted from it. This is wha
 | --- | --- | --- |
 | Where can comments go? | Before the problem line | Anywhere, on a line of their own |
 | Can a clause span lines? | Yes | Yes. The [SAT Competition](https://satcompetition.github.io/2026/benchmarks.html) wants each clause on one line, which is how `cnf_to_dimacs` writes them |
-| Does the last clause need its `0`? | Its own example leaves it out | Yes, or it raises a `ValueError` |
-| Must the clause count be right? | Doesn't say | Yes, or it raises a `ValueError` |
-| Can a clause be empty? | Doesn't say | Yes. A lone `0` is the clause that is always false |
+| Does the last clause need its `0`? | Yes, but its own example leaves it out | Yes, or it raises a `ValueError` |
+| Must the clause count be right? | Yes, by definition | Yes, or it raises a `ValueError` |
+| Can a clause be empty? | Not mentioned | Yes. A lone `0` is the clause that is always false |
 | What does a line with just `%` mean? | Not mentioned | The end of the clauses, as in [SATLIB](https://www.cs.ubc.ca/~hoos/SATLIB/benchm.html) files |
 
 ```pycon

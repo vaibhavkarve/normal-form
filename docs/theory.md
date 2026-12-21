@@ -20,7 +20,7 @@ A formula in **conjunctive normal form**, or a **CNF**, is a conjunction ("and")
 $$(1 \vee 2 \vee \neg 3) \wedge (\neg 2 \vee 3 \vee \neg 4) \wedge (\neg 1 \vee 4)$$
 
 It is true when every one of its clauses is true. Every formula of propositional logic is
-equivalent to some CNF, which is why SAT solvers take CNFs as input.
+equivalent to some CNF, and CNFs are what SAT solvers take as input.
 
 The order of clauses, the order of literals in a clause, and repeats of either don't change
 what a CNF means. So normal-form stores a clause as a frozen set of literals and a CNF as a
