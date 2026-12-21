@@ -1,0 +1,16 @@
+<svg viewBox="0 0 460 154" width="460" role="img" aria-label="A DIMACS file has comments, a problem line, and clauses that end in 0." xmlns="http://www.w3.org/2000/svg">
+<rect x="2" y="2" width="166" height="134" rx="4" class="box"/>
+<text x="14" y="32" text-anchor="start" class="code">c A small example</text>
+<path d="M176 27 L206 27" class="grid"/>
+<text x="214" y="32" text-anchor="start" class="">comment: ignored</text>
+<text x="14" y="62" text-anchor="start" class="code">p cnf 3 2</text>
+<path d="M176 57 L206 57" class="grid"/>
+<text x="214" y="62" text-anchor="start" class="">problem line: 3 variables, 2 clauses</text>
+<text x="14" y="92" text-anchor="start" class="code">1 -3 <tspan class="bold">0</tspan></text>
+<path d="M176 87 L206 87" class="grid"/>
+<text x="214" y="92" text-anchor="start" class="">clause (1 ∨ ¬3)</text>
+<text x="14" y="122" text-anchor="start" class="code">-1 2 3 <tspan class="bold">0</tspan></text>
+<path d="M176 117 L206 117" class="grid"/>
+<text x="214" y="122" text-anchor="start" class="">clause (¬1 ∨ 2 ∨ 3)</text>
+<text x="214" y="146" text-anchor="start" class="small">The 0 ends each clause.</text>
+</svg>

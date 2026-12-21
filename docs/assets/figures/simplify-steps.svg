@@ -1,0 +1,21 @@
+<svg viewBox="0 0 460 286" width="460" role="img" aria-label="Six clauses become two. Two pairs merge, one clause is subsumed and one is always true." xmlns="http://www.w3.org/2000/svg">
+<text x="66" y="20" text-anchor="middle" class="bold">Start</text>
+<text x="238" y="20" text-anchor="middle" class="bold">Merge</text>
+<text x="404" y="20" text-anchor="middle" class="bold">Result</text>
+<rect x="10" y="38" width="112" height="28" rx="4" class="box"/><text x="66" y="57" text-anchor="middle" class="">(1 ∨ 2 ∨ 3)</text>
+<rect x="10" y="80" width="112" height="28" rx="4" class="box"/><text x="66" y="99" text-anchor="middle" class="">(1 ∨ 2 ∨ ¬3)</text>
+<rect x="10" y="122" width="112" height="28" rx="4" class="box"/><text x="66" y="141" text-anchor="middle" class="">(1 ∨ ¬2)</text>
+<rect x="10" y="164" width="112" height="28" rx="4" class="box"/><text x="66" y="183" text-anchor="middle" class="">(4 ∨ 5)</text>
+<g class="gone"><rect x="10" y="206" width="112" height="28" rx="4" class="box"/><text x="66" y="225" text-anchor="middle" class="">(4 ∨ 5 ∨ ¬6)</text></g><path d="M18 220 L114 220" class="series sbad"/>
+<g class="gone"><rect x="10" y="248" width="112" height="28" rx="4" class="box"/><text x="66" y="267" text-anchor="middle" class="">(6 ∨ ¬6)</text></g><path d="M18 262 L114 262" class="series sbad"/>
+<path d="M122 52 L150 52 L150 94 L122 94" class="line"/>
+<path d="M150 73 L194 73" class="line"/><path d="M186.979 69.1646 L194 73 L186.979 76.8354" class="line"/>
+<rect x="198" y="59" width="80" height="28" rx="4" class="box"/><text x="238" y="78" text-anchor="middle" class="">(1 ∨ 2)</text>
+<path d="M278 73 L310 73 L310 136 L122 136" class="line"/>
+<path d="M310 104 L366 104" class="line"/><path d="M358.979 100.165 L366 104 L358.979 107.835" class="line"/>
+<rect x="370" y="90" width="68" height="28" rx="4" class="box"/><text x="404" y="109" text-anchor="middle" class="">(1)</text>
+<path d="M122 178 L366 178" class="line"/><path d="M358.979 174.165 L366 178 L358.979 181.835" class="line"/>
+<rect x="370" y="164" width="68" height="28" rx="4" class="box"/><text x="404" y="183" text-anchor="middle" class="">(4 ∨ 5)</text>
+<text x="134" y="225" text-anchor="start" class="small">subsumed by (4 ∨ 5)</text>
+<text x="134" y="267" text-anchor="start" class="small">always true</text>
+</svg>

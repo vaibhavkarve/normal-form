@@ -22,6 +22,11 @@ $$(1 \vee 2 \vee \neg 3) \wedge (\neg 2 \vee 3 \vee \neg 4) \wedge (\neg 1 \vee 
 It is true when all of its clauses are true. Every formula of propositional logic is equivalent
 to some CNF, and CNFs are what SAT solvers take as input.
 
+<figure class="fig">
+--8<-- "docs/assets/figures/anatomy.svg"
+<figcaption>The parts of a CNF.</figcaption>
+</figure>
+
 The order of clauses, the order of literals in a clause, and repeats of either don't change
 what a CNF means. So normal-form stores a clause as a frozen set of literals, and a CNF as a
 frozen set of clauses. Two CNFs that differ only in order are therefore equal:
@@ -80,6 +85,11 @@ False
 
 ```
 
+<figure class="fig">
+--8<-- "docs/assets/figures/agreement.svg"
+<figcaption>A tick means that the assignment in that column makes the CNF true. The first two rows match in every column. The last two rows don’t, but each has a tick.</figcaption>
+</figure>
+
 ## The constants TRUE and FALSE
 
 normal-form lets the constants true ($\top$, `Bool.TRUE`) and false ($\bot$, `Bool.FALSE`)
@@ -134,6 +144,13 @@ $$(C \vee x) \wedge (C \vee \neg x) \equiv C$$
 
 To see why, take any assignment. If $C$ is true, both sides are true. If $C$ is false, the left
 side needs both $x$ and $\neg x$ to be true, which is impossible, so both sides are false.
+
+You can also see it by looking at the assignments that each clause rules out:
+
+<figure class="fig">
+--8<-- "docs/assets/figures/merging.svg"
+<figcaption>Each square is one assignment of variables 1 and 2. A cross means that the clause is false there. Together, the two clauses on the left rule out the same assignments as (1).</figcaption>
+</figure>
 
 This is one step of **resolution**: from $C \vee x$ and $C \vee \neg x$, conclude $C$. After
 that step, $C$ subsumes the two clauses it came from.
@@ -218,6 +235,11 @@ $k = 2$:
 6 64
 
 ```
+
+<figure class="fig">
+--8<-- "docs/assets/figures/blow-up.svg"
+<figcaption>Each clause that you add to the CNF doubles the size of its negation.</figcaption>
+</figure>
 
 A better algorithm would not help with this example, because every CNF equivalent to that
 negation has at least $2^m$ clauses. The usual solution is the *Tseitin transformation*. It

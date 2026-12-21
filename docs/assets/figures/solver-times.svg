@@ -1,0 +1,44 @@
+<svg viewBox="0 0 480 304" width="480" role="img" aria-label="Time to solve formulas with 20, 50 and 100 variables. The table has the numbers." xmlns="http://www.w3.org/2000/svg">
+<text x="4" y="14" text-anchor="start" class="small">Time in ms, 10 times more at each line</text>
+<path d="M50 254 L306 254" class="grid"/>
+<text x="42" y="258" text-anchor="end" class="small">0.01</text>
+<path d="M50 180.667 L306 180.667" class="grid"/>
+<text x="42" y="184.667" text-anchor="end" class="small">0.1</text>
+<path d="M50 107.333 L306 107.333" class="grid"/>
+<text x="42" y="111.333" text-anchor="end" class="small">1</text>
+<path d="M50 34 L306 34" class="grid"/>
+<text x="42" y="38" text-anchor="end" class="small">10</text>
+<text x="50" y="274" text-anchor="middle" class="small">0</text>
+<text x="101.2" y="274" text-anchor="middle" class="small">20</text>
+<text x="178" y="274" text-anchor="middle" class="small">50</text>
+<text x="306" y="274" text-anchor="middle" class="small">100</text>
+<text x="178" y="296" text-anchor="middle" class="small">Variables</text>
+<path d="M312 61.6284 L324 61.6284" class="grid"/>
+<circle cx="331" cy="61.6284" r="4" class="f2"></circle>
+<text x="339" y="65.6284" text-anchor="start" class="small">cnf_z3_satcheck</text>
+<path d="M101.2 98.9775 L178 82.2223 L306 61.6284" class="series s2"/>
+<circle cx="101.2" cy="98.9775" r="5" class="f2 ring"><title>cnf_z3_satcheck: 1.3 ms at 20 variables</title></circle>
+<circle cx="178" cy="82.2223" r="5" class="f2 ring"><title>cnf_z3_satcheck: 2.2 ms at 50 variables</title></circle>
+<circle cx="306" cy="61.6284" r="5" class="f2 ring"><title>cnf_z3_satcheck: 4.2 ms at 100 variables</title></circle>
+<path d="M312 64.8159 L324 80.6284" class="grid"/>
+<circle cx="331" cy="80.6284" r="4" class="f3"></circle>
+<text x="339" y="84.6284" text-anchor="start" class="small">cnf_minisat_satcheck</text>
+<path d="M101.2 82.2223 L178 76.902 L306 64.8159" class="series s3"/>
+<circle cx="101.2" cy="82.2223" r="5" class="f3 ring"><title>cnf_minisat_satcheck: 2.2 ms at 20 variables</title></circle>
+<circle cx="178" cy="76.902" r="5" class="f3 ring"><title>cnf_minisat_satcheck: 2.6 ms at 50 variables</title></circle>
+<circle cx="306" cy="64.8159" r="5" class="f3 ring"><title>cnf_minisat_satcheck: 3.8 ms at 100 variables</title></circle>
+<path d="M312 86.8914 L324 99.6284" class="grid"/>
+<circle cx="331" cy="99.6284" r="4" class="f1"></circle>
+<text x="339" y="103.628" text-anchor="start" class="small">cnf_pysat_satcheck</text>
+<path d="M101.2 177.631 L178 138.149 L306 86.8914" class="series s1"/>
+<circle cx="101.2" cy="177.631" r="5" class="f1 ring"><title>cnf_pysat_satcheck: 0.11 ms at 20 variables</title></circle>
+<circle cx="178" cy="138.149" r="5" class="f1 ring"><title>cnf_pysat_satcheck: 0.38 ms at 50 variables</title></circle>
+<circle cx="306" cy="86.8914" r="5" class="f1 ring"><title>cnf_pysat_satcheck: 1.9 ms at 100 variables</title></circle>
+<path d="M312 98.9775 L324 118.628" class="grid"/>
+<circle cx="331" cy="118.628" r="4" class="f4"></circle>
+<text x="339" y="122.628" text-anchor="start" class="small">PySAT directly</text>
+<path d="M101.2 231.924 L178 184.022 L306 98.9775" class="series s4"/>
+<circle cx="101.2" cy="231.924" r="5" class="f4 ring"><title>PySAT directly: 0.02 ms at 20 variables</title></circle>
+<circle cx="178" cy="184.022" r="5" class="f4 ring"><title>PySAT directly: 0.09 ms at 50 variables</title></circle>
+<circle cx="306" cy="98.9775" r="5" class="f4 ring"><title>PySAT directly: 1.3 ms at 100 variables</title></circle>
+</svg>

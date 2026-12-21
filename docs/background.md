@@ -12,6 +12,11 @@ in conjunctive normal form. Make a vertex of each variable and an edge of each c
 ignore which literals were negated. The result is a graph, and many CNFs share the same graph.
 GraphSAT asks whether *every* CNF on a given graph is satisfiable.
 
+<figure class="fig">
+--8<-- "docs/assets/figures/cnf-to-graph.svg"
+<figcaption>Each variable becomes a vertex and each clause becomes an edge. The negations are ignored, so both CNFs give the same triangle.</figcaption>
+</figure>
+
 The theory soon led me to computer searches for small unsatisfiable CNFs. I wanted to do those
 searches in Python, with a clear view of everything inside: the CNFs, their literals, their
 assignments, their satisfiability, and every intermediate step of a calculation. The result was

@@ -5,6 +5,20 @@ CNF is a Boolean formula in conjunctive normal form: an "and" of clauses, where 
 an "or" of variables and negated variables. For the ideas behind it, see [Theory](theory.md).
 For complete worked problems, see [Solved examples](examples.md).
 
+This is the usual path through the package. Each step has a section below:
+
+```mermaid
+flowchart TD
+    lists["Lists of integers"] --> cnf["Cnf"]
+    file["DIMACS file"] --> cnf
+    cnf -.->|optional| simple["Simplified Cnf"]
+    cnf --> check["SAT check"]
+    simple --> check
+    check --> yes["Satisfying assignment, or True"]
+    check --> no["False: unsatisfiable"]
+    yes --> oracle["Check it with the oracle"]
+```
+
 ## Install
 
 normal-form needs Python 3.11 or newer.

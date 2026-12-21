@@ -1,0 +1,15 @@
+<svg viewBox="0 0 450 182" width="450" role="img" aria-label="The first two clauses merge into 1, the last two into not 1, and those two contradict each other." xmlns="http://www.w3.org/2000/svg">
+<rect x="10" y="10" width="92" height="28" rx="4" class="box"/><text x="56" y="29" text-anchor="middle" class="">(1 ∨ 2)</text>
+<rect x="10" y="52" width="92" height="28" rx="4" class="box"/><text x="56" y="71" text-anchor="middle" class="">(1 ∨ ¬2)</text>
+<rect x="10" y="102" width="92" height="28" rx="4" class="box"/><text x="56" y="121" text-anchor="middle" class="">(¬1 ∨ 2)</text>
+<rect x="10" y="144" width="92" height="28" rx="4" class="box"/><text x="56" y="163" text-anchor="middle" class="">(¬1 ∨ ¬2)</text>
+<path d="M102 24 L130 24 L130 66 L102 66" class="line"/>
+<path d="M130 45 L180 45" class="line"/><path d="M172.979 41.1646 L180 45 L172.979 48.8354" class="line"/>
+<rect x="182" y="31" width="56" height="28" rx="4" class="box"/><text x="210" y="50" text-anchor="middle" class="">(1)</text>
+<path d="M102 116 L130 116 L130 158 L102 158" class="line"/>
+<path d="M130 137 L180 137" class="line"/><path d="M172.979 133.165 L180 137 L172.979 140.835" class="line"/>
+<rect x="182" y="123" width="56" height="28" rx="4" class="box"/><text x="210" y="142" text-anchor="middle" class="">(¬1)</text>
+<path d="M238 45 L268 45 L268 137 L238 137" class="line"/>
+<path d="M268 91 L318 91" class="line"/><path d="M310.979 87.1646 L318 91 L310.979 94.8354" class="line"/>
+<rect x="322" y="75" width="116" height="32" rx="4" class="bad wash"/><text x="380" y="96" text-anchor="middle" class="bold">FALSE</text>
+</svg>

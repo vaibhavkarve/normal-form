@@ -1,0 +1,75 @@
+/* Colours and text of the figures in docs/assets/figures, which are drawn by
+   docs/assets/figures/generate.py and placed inline, so they follow the site's theme. */
+:root {
+  --fig-1: #257de0;
+  --fig-2: #f47230;
+  --fig-3: #00b894;
+  --fig-4: #f2a600;
+  --fig-bad: #d03b3b;
+  --fig-line: #c9cdd2;
+}
+
+[data-md-color-scheme="slate"] {
+  --fig-1: #338ced;
+  --fig-2: #e76624;
+  --fig-3: #00a888;
+  --fig-4: #d28e05;
+  --fig-bad: #eb6263;
+  --fig-line: #4b505c;
+}
+
+.md-typeset figure.fig {
+  display: block;
+  margin: 1.5em auto;
+  max-width: 100%;
+  text-align: center;
+  width: 100%;
+}
+
+.md-typeset figure.fig figcaption {
+  color: var(--md-default-fg-color--light);
+  font-size: 0.7rem;
+  font-style: normal;
+  margin: 0.6em auto 0;
+  max-width: 26rem;
+}
+
+.md-typeset .mermaid {
+  text-align: center;
+}
+
+.fig svg {
+  display: block;
+  height: auto;
+  margin: 0 auto;
+  max-width: 100%;
+}
+
+.fig text {
+  fill: var(--md-default-fg-color);
+  font-family: var(--md-text-font-family);
+  font-size: 14px;
+}
+
+.fig .small { fill: var(--md-default-fg-color--light); font-size: 12.5px; }
+.fig .bold { font-weight: 700; }
+.fig .code { font-family: var(--md-code-font-family); }
+.fig .box { fill: var(--md-code-bg-color); stroke: var(--fig-line); }
+.fig .line { fill: none; stroke: var(--md-default-fg-color--light); stroke-width: 1.5; }
+.fig .grid { fill: none; stroke: var(--fig-line); stroke-width: 1; }
+.fig .gone { opacity: 0.75; }
+.fig .ring { stroke: var(--md-default-bg-color); stroke-width: 2; }
+.fig .f1 { fill: var(--fig-1); }
+.fig .f2 { fill: var(--fig-2); }
+.fig .f3 { fill: var(--fig-3); }
+.fig .f4 { fill: var(--fig-4); }
+.fig .bad { fill: var(--fig-bad); }
+.fig .s1 { stroke: var(--fig-1); }
+.fig .s2 { stroke: var(--fig-2); }
+.fig .s3 { stroke: var(--fig-3); }
+.fig .s4 { stroke: var(--fig-4); }
+.fig .sbad { stroke: var(--fig-bad); }
+.fig .series { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; }
+.fig .wash { fill-opacity: 0.16; }
+.fig .on { fill: #fff; }
+.fig .ink { fill: #191919; }

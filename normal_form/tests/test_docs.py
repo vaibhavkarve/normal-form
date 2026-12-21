@@ -6,6 +6,7 @@ checked too. The blocks of one page share a namespace and run in order.
 
 import doctest
 import re
+import runpy
 from collections.abc import Callable
 from pathlib import Path
 
@@ -80,6 +81,16 @@ def test_guide_variables_are_annotated(page: str) -> None:
         for language, block in code_blocks(page)
     )
     assert not unannotated_variables(source)
+
+
+def test_figures_are_up_to_date() -> None:
+    folder: Path = DOCS / "assets" / "figures"
+    figures: dict[str, Callable[[], str]] = runpy.run_path(str(folder / "generate.py"))[
+        "FIGURES"
+    ]
+    assert {path.stem for path in folder.glob("*.svg")} == set(figures)
+    for name, draw in figures.items():
+        assert (folder / f"{name}.svg").read_text() == draw(), "run `just figures`"
 
 
 def test_doctest_failures_are_reported() -> None:

@@ -26,6 +26,11 @@ p cnf 3 2
 -1 2 3 0
 ```
 
+<figure class="fig">
+--8<-- "docs/assets/figures/dimacs.svg"
+<figcaption>The same file, line by line.</figcaption>
+</figure>
+
 - **Comments** start with `c`. Programs ignore them.
 - **The problem line**, `p cnf 3 2`, says that this is a CNF with 3 variables and 2 clauses. It
   comes before every clause.

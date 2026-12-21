@@ -28,8 +28,8 @@ just bench
 
 ## Solving
 
-These functions take a `Cnf` and return a satisfying assignment, or `False` if there is none. The last row calls
-PySAT's MiniSat 2.2 on lists of integers, without normal-form.
+These functions take a `Cnf` and return a satisfying assignment, or `False` if there is none.
+The last row calls PySAT's MiniSat 2.2 on lists of integers, without normal-form.
 
 | Time in ms | 20 variables | 50 variables | 100 variables |
 | --- | ---: | ---: | ---: |
@@ -37,6 +37,11 @@ PySAT's MiniSat 2.2 on lists of integers, without normal-form.
 | `cnf_z3_satcheck` | 1.3 | 2.2 | 4.2 |
 | `cnf_minisat_satcheck` | 2.2 | 2.6 | 3.8 |
 | *PySAT directly* | 0.02 | 0.09 | 1.3 |
+
+<figure class="fig">
+--8<-- "docs/assets/figures/solver-times.svg"
+<figcaption>The same numbers as the table. Lower is faster.</figcaption>
+</figure>
 
 `cnf_pysat_satcheck` and the last row run the same solver. The difference is the work that
 normal-form adds: reducing the CNF, putting it in a fixed order, and turning the answer into an
@@ -67,6 +72,11 @@ limit of 20 variables:
 | --- | ---: | ---: | ---: |
 | `oracle.is_satisfiable` | 0.04 | 0.15 | 4.1 |
 | `oracle.equivalent` | 0.07 | 0.29 | 8.7 |
+
+<figure class="fig">
+--8<-- "docs/assets/figures/brute-force-times.svg"
+<figcaption>The same numbers as the two tables. Lower is faster.</figcaption>
+</figure>
 
 That is fast enough to run hundreds of times inside a property-based test. See [Testing SAT
 code](testing-sat-code.md).

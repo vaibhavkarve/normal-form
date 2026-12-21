@@ -80,6 +80,10 @@ clean:
     rm -rf .hypothesis .coverage* site dist
     find . -name __pycache__ -type d -prune -not -path "./.venv/*" -exec rm -rf {} +
 
+# Redraw the figures of the docs' guide pages.
+figures:
+    uv run python docs/assets/figures/generate.py
+
 # Create website docs and serve on localhost.
 docs:
     just _write_md

@@ -102,7 +102,7 @@ convention = "google"
 python-version = "3.11"
 
 [tool.ty.src]
-include = ["normal_form", "benchmarks"]
+include = ["normal_form", "benchmarks", "docs"]
 
 # Tests deliberately pass ill-typed values to check runtime validation, and
 # hypothesis' `from_type` stubs reject NewTypes and unions.

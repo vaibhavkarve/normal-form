@@ -1,0 +1,19 @@
+<svg viewBox="0 0 460 178" width="460" role="img" aria-label="A CNF is an and of clauses. Each clause is an or of literals." xmlns="http://www.w3.org/2000/svg">
+<text x="235" y="18" text-anchor="middle" class="bold">CNF: every clause must be true</text>
+<path d="M34 40 L34 30 L430 30 L430 40" class="line"/>
+<rect x="34" y="50" width="116" height="34" rx="4" class="box"/><text x="92" y="72" text-anchor="middle" class="">(1 ∨ 2 ∨ ¬3)</text>
+<rect x="178" y="50" width="124" height="34" rx="4" class="box"/><text x="240" y="72" text-anchor="middle" class="">(¬2 ∨ 3 ∨ ¬4)</text>
+<rect x="338" y="50" width="92" height="34" rx="4" class="box"/><text x="384" y="72" text-anchor="middle" class="">(¬1 ∨ 4)</text>
+<text x="164" y="72" text-anchor="middle" class="">∧</text>
+<text x="320" y="72" text-anchor="middle" class="">∧</text>
+<path d="M92 84 L92 112" class="line"/>
+<text x="92" y="130" text-anchor="middle" class="bold">Clause</text>
+<text x="92" y="148" text-anchor="middle" class="small">at least one literal</text>
+<text x="92" y="164" text-anchor="middle" class="small">must be true</text>
+<path d="M358 78 L330 112" class="line"/>
+<path d="M401 78 L420 112" class="line"/>
+<text x="318" y="130" text-anchor="middle" class="bold">Literal</text>
+<text x="318" y="148" text-anchor="middle" class="small">variable 1, negated</text>
+<text x="424" y="130" text-anchor="middle" class="bold">Literal</text>
+<text x="424" y="148" text-anchor="middle" class="small">variable 4</text>
+</svg>

@@ -48,6 +48,13 @@ Cnf({Clause({1}), Clause({4, 5})})
 
 ```
 
+Here are both steps in one picture:
+
+<figure class="fig">
+--8<-- "docs/assets/figures/simplify-steps.svg"
+<figcaption>Six clauses become two. Clauses joined by a line merge, and crossed-out clauses are removed.</figcaption>
+</figure>
+
 **Step 3: solve.** What is left is easy to read: make 1 true, and make at least one of 4 and 5
 true.
 
@@ -75,7 +82,14 @@ These are the four clauses that hold each of two variables once:
 $$(1 \vee 2) \wedge (1 \vee \neg 2) \wedge (\neg 1 \vee 2) \wedge (\neg 1 \vee \neg 2)$$
 
 The first two merge into $(1)$, and the last two merge into $(\neg 1)$. These two results
-contradict each other, so the CNF is unsatisfiable. The simplifier alone proves it:
+contradict each other, so the CNF is unsatisfiable.
+
+<figure class="fig">
+--8<-- "docs/assets/figures/refutation.svg"
+<figcaption>Merging twice gives (1) and (¬1), which can’t both be true.</figcaption>
+</figure>
+
+The simplifier alone proves it:
 
 ```pycon
 >>> y: Cnf = cnf([[1, 2], [1, -2], [-1, 2], [-1, -2]])
@@ -160,6 +174,11 @@ Cnf({Clause({-5}), Clause({5})})
 
 ```
 
+<figure class="fig">
+--8<-- "docs/assets/figures/pigeons.svg"
+<figcaption>Wherever pigeon 0 sits, pigeons 1 and 2 must share the other hole.</figcaption>
+</figure>
+
 Both cases fail, so there is no way to put the pigeons in the holes:
 
 ```pycon
@@ -217,6 +236,11 @@ Three colours are enough:
 
 Variables 1, 5 and 9 are `colour(1, 1)`, `colour(2, 2)` and `colour(3, 3)`: each corner gets its
 own colour.
+
+<figure class="fig">
+--8<-- "docs/assets/figures/triangle.svg"
+<figcaption>The numbers are colours. With two colours, some edge always joins two corners of the same colour.</figcaption>
+</figure>
 
 ## 5. Check that an argument is valid
 

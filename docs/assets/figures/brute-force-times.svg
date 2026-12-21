@@ -1,0 +1,39 @@
+<svg viewBox="0 0 480 304" width="480" role="img" aria-label="Brute-force times against the number of variables. The tables have the numbers." xmlns="http://www.w3.org/2000/svg">
+<text x="4" y="14" text-anchor="start" class="small">Time in ms, 10 times more at each line</text>
+<path d="M50 254 L306 254" class="grid"/>
+<text x="42" y="258" text-anchor="end" class="small">0.01</text>
+<path d="M50 180.667 L306 180.667" class="grid"/>
+<text x="42" y="184.667" text-anchor="end" class="small">0.1</text>
+<path d="M50 107.333 L306 107.333" class="grid"/>
+<text x="42" y="111.333" text-anchor="end" class="small">1</text>
+<path d="M50 34 L306 34" class="grid"/>
+<text x="42" y="38" text-anchor="end" class="small">10</text>
+<text x="50" y="274" text-anchor="middle" class="small">0</text>
+<text x="114" y="274" text-anchor="middle" class="small">5</text>
+<text x="178" y="274" text-anchor="middle" class="small">10</text>
+<text x="242" y="274" text-anchor="middle" class="small">15</text>
+<text x="306" y="274" text-anchor="middle" class="small">20</text>
+<text x="178" y="296" text-anchor="middle" class="small">Variables</text>
+<path d="M235.2 34 L324 34" class="grid"/>
+<circle cx="331" cy="34" r="4" class="f1"></circle>
+<text x="339" y="38" text-anchor="start" class="small">cnf_bruteforce_satcheck</text>
+<path d="M126.8 163.767 L152.4 134.962 L178 109.645 L229.2 34" class="series s1"/>
+<circle cx="126.8" cy="163.767" r="5" class="f1 ring"><title>cnf_bruteforce_satcheck: 0.17 ms at 6 variables</title></circle>
+<circle cx="152.4" cy="134.962" r="5" class="f1 ring"><title>cnf_bruteforce_satcheck: 0.42 ms at 8 variables</title></circle>
+<circle cx="178" cy="109.645" r="5" class="f1 ring"><title>cnf_bruteforce_satcheck: 0.93 ms at 10 variables</title></circle>
+<circle cx="229.2" cy="34" r="5" class="f1 ring"><title>cnf_bruteforce_satcheck: 10 ms at 14 variables</title></circle>
+<path d="M312 38.4353 L324 53" class="grid"/>
+<circle cx="331" cy="53" r="4" class="f3"></circle>
+<text x="339" y="57" text-anchor="start" class="small">oracle.equivalent</text>
+<path d="M178 192.026 L242 146.757 L306 38.4353" class="series s3"/>
+<circle cx="178" cy="192.026" r="5" class="f3 ring"><title>oracle.equivalent: 0.07 ms at 10 variables</title></circle>
+<circle cx="242" cy="146.757" r="5" class="f3 ring"><title>oracle.equivalent: 0.29 ms at 15 variables</title></circle>
+<circle cx="306" cy="38.4353" r="5" class="f3 ring"><title>oracle.equivalent: 8.7 ms at 20 variables</title></circle>
+<path d="M312 62.3959 L324 72" class="grid"/>
+<circle cx="331" cy="72" r="4" class="f2"></circle>
+<text x="339" y="76" text-anchor="start" class="small">oracle.is_satisfiable</text>
+<path d="M178 209.849 L242 167.753 L306 62.3959" class="series s2"/>
+<circle cx="178" cy="209.849" r="5" class="f2 ring"><title>oracle.is_satisfiable: 0.04 ms at 10 variables</title></circle>
+<circle cx="242" cy="167.753" r="5" class="f2 ring"><title>oracle.is_satisfiable: 0.15 ms at 15 variables</title></circle>
+<circle cx="306" cy="62.3959" r="5" class="f2 ring"><title>oracle.is_satisfiable: 4.1 ms at 20 variables</title></circle>
+</svg>
