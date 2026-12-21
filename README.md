@@ -46,8 +46,7 @@ interface to easily construct CNFs and SAT-check them via third-party libraries
 **Test your SAT code with it.** If you write a SAT solver, a CNF encoding or a feature built
 on a SAT solver, `normal-form` generates random test formulas whose answer is known in
 advance, as [Hypothesis](https://hypothesis.readthedocs.io) strategies, and checks your
-results exactly. No other package on PyPI ships this. See
-[Test your SAT code](#test-your-sat-code) below and the
+results exactly. See [Test your SAT code](#test-your-sat-code) below and the
 [Testing SAT code guide](https://vaibhavkarve.github.io/normal-form/testing-sat-code/).
 
 This package supports Python 3.11 and newer, and is publicly available under the

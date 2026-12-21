@@ -7,10 +7,9 @@ formulas whose answer is already known.
 
 ## Testing SAT code
 
-This is the main reason to install normal-form. If you write a solver, an encoding or a feature
+If you write a solver, an encoding or a feature
 that calls a solver, you need two things: test formulas with known answers, and a trusted way
-to check results. [`strategies`](strategies.md) and [`oracle`](oracle.md) provide both. When we
-looked in December 2026, we found no other package on PyPI that does.
+to check results. [`strategies`](strategies.md) and [`oracle`](oracle.md) provide both.
 
 [Testing SAT code](testing-sat-code.md) shows how to use them on a real solver.
 
@@ -47,7 +46,7 @@ False
 | Encode cardinality constraints, or convert big formulas to CNF | [PySAT](https://pysathq.github.io/) |
 | Reason about integers, arrays or other theories | [z3](https://github.com/Z3Prover/z3) |
 | Simplify Boolean expressions next to other algebra | [SymPy](https://docs.sympy.org/latest/modules/logic.html) |
-| Work with truth tables, BDDs or two-level minimisation | [pyeda](https://pypi.org/project/pyeda/) (last released in November 2023) |
+| Work with truth tables, BDDs or two-level minimisation | [pyeda](https://pypi.org/project/pyeda/) |
 | Generate known hard families of formulas | [CNFgen](https://cnfgen.readthedocs.io/) |
 | Read how a modern solver works, in Python | [cdclkit](https://pypi.org/project/cdclkit/) |
 
@@ -80,7 +79,7 @@ Open, with no dates promised:
 - Moving formulas to and from SymPy
   ([#128](https://github.com/vaibhavkarve/normal-form/issues/128)) and SageMath
   ([#129](https://github.com/vaibhavkarve/normal-form/issues/129))
-- Finding out whether pyeda's users need a pure-Python successor
+- Finding out what pyeda's users would like from a pure-Python package
   ([#140](https://github.com/vaibhavkarve/normal-form/issues/140))
 
 If one of these matters to you, please say so on its issue.

@@ -24,9 +24,8 @@ This is how the pieces fit together:
 <figcaption><strong>Figure 1. How a test runs.</strong> Hypothesis repeats the loop until an answer is wrong or it has tried enough formulas.</figcaption>
 </figure>
 
-No other package on PyPI ships these. Generators like CNFgen make benchmark families, and
-solvers like PySAT solve formulas. But neither gives you random inputs with a known answer
-together with a trusted way to check results.
+The two modules work well next to other tools. For example, you can test a solver from PySAT with
+them, as this page does, and add benchmark families from CNFgen as further inputs.
 
 The idea for this toolkit comes from David MacIver's June 2026 post on [testing SAT
 solvers](https://drmaciver.com/2026/06/do-you-wanna-test-a-sat-solver-it-doesnt-have-to-be-a-sat-solver/#fnref-9).

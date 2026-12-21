@@ -31,8 +31,8 @@ multi-hypergraphs, and with the GraphSAT problem itself. This goes against the
 single-responsibility principle, which says that one piece of software should do one job. So I
 split graphsat into several libraries, and the part about CNFs became normal-form.
 
-Since then, I have found gaps in the existing tools that normal-form is a good fit for.
-[Why normal-form?](why.md) describes them, starting with testing SAT code.
+Since then, I have found more uses for normal-form. [Why normal-form?](why.md) describes them,
+starting with testing SAT code.
 
 ## normal-form and graphsat
 
