@@ -2,4 +2,4 @@
 
 import importlib.metadata
 
-__version__ = importlib.metadata.version("normal-form")
+__version__: str = importlib.metadata.version("normal-form")

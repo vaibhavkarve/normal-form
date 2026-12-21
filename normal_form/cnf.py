@@ -8,7 +8,6 @@ import functools as ft
 from collections.abc import Callable, Generator, Iterable, Iterator, Mapping
 from enum import Enum
 from typing import (
-    Any,
     Final,
     NewType,
     TypeAlias,
@@ -35,7 +34,7 @@ class Bool(Enum):
     FALSE = "F"
     TRUE = "T"
 
-    def __lt__(self, other: Any) -> bool:
+    def __lt__(self, other: object) -> bool:
         """Order Bools before every int, and FALSE before TRUE."""
         if isinstance(other, int):
             return True
@@ -43,7 +42,7 @@ class Bool(Enum):
             return self.value < other.value
         return NotImplemented
 
-    def __eq__(self, other: Any) -> bool:
+    def __eq__(self, other: object) -> bool:
         """Compare by identity with other Bools; a Bool never equals an int."""
         if isinstance(other, int):
             return False
@@ -153,6 +152,7 @@ def clause(lit_iterable: Iterable[int | Bool | Lit]) -> Clause:
        ValueError: if ``lit_iterable`` is an empty iterable.
 
     """
+    head: list[int | Bool | Lit]
     head, lit_iterable = mit.spy(lit_iterable)
     if not head:
         raise ValueError(f"Encountered empty input {list(lit_iterable)}.")
@@ -175,6 +175,7 @@ def cnf(clause_collection: Iterable[Iterable[int | Bool | Lit]]) -> Cnf:
     Raises:
        ValueError: if ``clause_collection`` is an empty iterable.
     """
+    head: list[Iterable[int | Bool | Lit]]
     head, clause_collection = mit.spy(clause_collection)
     if not head:
         raise ValueError(f"Encountered empty input {list(clause_collection)}.")

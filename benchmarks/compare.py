@@ -17,6 +17,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+from typing import Any
 
 
 def load_minimums(path: Path) -> dict[str, float]:
@@ -29,7 +30,7 @@ def load_minimums(path: Path) -> dict[str, float]:
        A dict from each benchmark's full name to its fastest time in seconds.
 
     """
-    data = json.loads(path.read_text())
+    data: dict[str, Any] = json.loads(path.read_text())
     return {bench["fullname"]: bench["stats"]["min"] for bench in data["benchmarks"]}
 
 
@@ -82,6 +83,12 @@ def compare(base: dict[str, float], head: dict[str, float], threshold: float) ->
     rows: list[str] = []
     slower: list[str] = []
     faster: list[str] = []
+    mark: dict[str, str] = {
+        "slower": ":red_circle: slower",
+        "faster": ":green_circle: faster",
+    }
+    short: str
+    ratio: float
     for name in sorted(base.keys() | head.keys()):
         short = name.split("::", 1)[-1]
         if name not in head:
@@ -91,8 +98,7 @@ def compare(base: dict[str, float], head: dict[str, float], threshold: float) ->
             rows.append(f"| `{short}` | new | {format_seconds(head[name])} | | |")
             continue
         ratio = head[name] / base[name]
-        change = verdict(ratio, threshold)
-        mark = {"slower": ":red_circle: slower", "faster": ":green_circle: faster"}
+        change: str = verdict(ratio, threshold)
         if change == "slower":
             slower.append(short)
         elif change == "faster":
@@ -102,14 +108,14 @@ def compare(base: dict[str, float], head: dict[str, float], threshold: float) ->
             f"| {ratio:.2f}x | {mark.get(change, '')} |"
         )
 
-    summary = [
+    summary: list[str] = [
         "## Benchmarks",
         "",
         f"{len(slower)} slower and {len(faster)} faster by more than "
         f"{threshold:.0%}, comparing the fastest round of each benchmark.",
         "",
     ]
-    table = [
+    table: list[str] = [
         "| Benchmark | Base | Head | Head / base | |",
         "| --- | ---: | ---: | ---: | --- |",
         *rows,
@@ -119,7 +125,9 @@ def compare(base: dict[str, float], head: dict[str, float], threshold: float) ->
 
 def main() -> None:
     """Parse the command line and print the report."""
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser: argparse.ArgumentParser = argparse.ArgumentParser(
+        description=__doc__.splitlines()[0]
+    )
     parser.add_argument("base", type=Path, help="pytest-benchmark JSON of the base branch")
     parser.add_argument("head", type=Path, help="pytest-benchmark JSON of the change")
     parser.add_argument(
@@ -134,14 +142,17 @@ def main() -> None:
         help="in GitHub Actions: append the report to the job summary and print a "
         "warning for every regression",
     )
-    args = parser.parse_args()
+    args: argparse.Namespace = parser.parse_args()
 
-    base, head = load_minimums(args.base), load_minimums(args.head)
-    report = "\n".join(compare(base, head, args.threshold)) + "\n"
+    base: dict[str, float] = load_minimums(args.base)
+    head: dict[str, float] = load_minimums(args.head)
+    report: str = "\n".join(compare(base, head, args.threshold)) + "\n"
     print(report)
     if args.github:
-        with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a") as summary:
-            summary.write(report)
+        with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a") as summary_file:
+            summary_file.write(report)
+        ratio: float
+        short: str
         for name in sorted(base.keys() & head.keys()):
             ratio = head[name] / base[name]
             if verdict(ratio, args.threshold) == "slower":
