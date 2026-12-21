@@ -717,7 +717,8 @@
 University of Illinois at Urbana-Champaign.</p>
 <p><code>normal-form</code> recognizes variables, literals, clauses, and CNFs. The package implements an
 interface to easily construct CNFs and SAT-check them via third-party libraries
-<a href="http://minisat.se/">MiniSat</a> and <a href="https://pysathq.github.io/">PySAT</a>.</p>
+<a href="http://minisat.se/">MiniSat</a>, <a href="https://pysathq.github.io/">PySAT</a> and, optionally,
+<a href="https://github.com/Z3Prover/z3">z3</a>.</p>
 <p>This package supports Python 3.11 and newer, and is publicly available under the
 <a href="https://github.com/vaibhavkarve/normal-form/blob/main/LICENSE">GNU General Public License, version 3 or (at your option) any later version</a>
 (GPL-3.0-or-later). It is
@@ -745,7 +746,9 @@ property-based tests, with the goal of reproducible computational research.</p>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="nb">print</span><span class="p">(</span><span class="n">sat</span><span class="o">.</span><span class="n">cnf_bruteforce_satcheck</span><span class="p">(</span><span class="n">cnf</span><span class="o">.</span><span class="n">cnf</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]])))</span>  <span class="c1"># prints: True</span>
 </code></pre></div>
 <p><code>sat.cnf_minisat_satcheck</code> also needs the <code>minisat</code> executable on your <code>PATH</code> (for example,
-<code>sudo apt-get install minisat</code> or <code>brew install minisat</code>).</p>
+<code>sudo apt-get install minisat</code> or <code>brew install minisat</code>).
+<code>sat.cnf_z3_satcheck</code> needs the optional z3 solver:
+<code>python3 -m pip install "normal-form[z3]"</code>.</p>
 <h2 id="overview-of-modules">Overview of modules</h2>
 <p>The package consists of the following modules.</p>
 <table>
@@ -802,7 +805,8 @@ property-based tests, with the goal of reproducible computational research.</p>
   instances, functions for assigning truth values, and reading and writing the DIMACS format.</li>
 <li>For satisfiability of CNFs, it contains a bruteforce algorithm, an implementation that uses
   the open-source sat-solver <a href="https://pysathq.github.io/">PySAT</a>, and an implementation using
-  the <a href="http://minisat.se/">MiniSat</a> solver.</li>
+  the <a href="http://minisat.se/">MiniSat</a> solver, and an optional implementation using the
+  <a href="https://github.com/Z3Prover/z3">z3</a> SMT solver.</li>
 </ul>
 <h2 id="principles">Principles</h2>
 <p><code>normal-form</code> has been written in the functional-programming style with the following
