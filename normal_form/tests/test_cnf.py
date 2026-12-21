@@ -1,5 +1,9 @@
 import itertools as it
+import os
+import subprocess
+import sys
 from collections.abc import Collection
+from random import Random
 
 import attr
 import pytest
@@ -152,9 +156,11 @@ def test_cnf_on_cnf_input(instance: Cnf) -> None:
 
 
 def test_cnf_string_on_example() -> None:
-    assert str(cnf([[1, -2], [3, Bool.TRUE]])) in (
-        "Cnf({Clause({Bool.TRUE, 3}), Clause({-2, 1})})",
-        "Cnf({Clause({-2, 1}), Clause({Bool.TRUE, 3})})",
+    x = cnf([[1, -2], [3, Bool.TRUE]])
+    assert str(x) == "Cnf({Clause({Bool.TRUE, 3}), Clause({-2, 1})})"
+    # Clauses are ordered by their sorted values, not by `<` (which means proper subset).
+    assert str(cnf([[3], [1, 2], [-1, 4], [2, -5, 6], [7]])) == (
+        "Cnf({Clause({-5, 2, 6}), Clause({-1, 4}), Clause({1, 2}), Clause({3}), Clause({7})})"
     )
 
 
@@ -422,4 +428,34 @@ def test_assign_with_examples(
 
 
 def test_int_repr() -> None:
-    assert int_repr(cnf([[1], [Bool.TRUE]])) in [((Bool.TRUE,), (1,)), ((1,), (Bool.TRUE,))]
+    assert int_repr(cnf([[1], [Bool.TRUE]])) == ((Bool.TRUE,), (1,))
+    assert int_repr(cnf([[3, 1], [-2], [1, 2]])) == ((-2,), (1, 2), (1, 3))
+
+
+@given(st.lists(st.from_type(Clause), min_size=1, max_size=6), st.randoms())
+def test_int_repr_ignores_iteration_order(clauses: list[Clause], random: Random) -> None:
+    shuffled = random.sample(clauses, len(clauses))
+    assert int_repr(cnf(shuffled)) == int_repr(cnf(clauses))
+    assert list(int_repr(cnf(clauses))) == sorted(int_repr(cnf(clauses)))
+
+
+def test_output_does_not_depend_on_hash_seed() -> None:
+    # Lit and Bool hashes depend on Python's hash seed, so sets iterate in a different
+    # order in each run. The printed and DIMACS forms must not.
+    script = (
+        "from normal_form.cnf import Bool, cnf, int_repr\n"
+        "from normal_form.sat import cnf_to_dimacs\n"
+        "x = cnf([[3, 1], [1, 2], [-1, 4], [2, -5, 6], [7], [-8, 9, 10], [1, Bool.TRUE]])\n"
+        "print(str(x), int_repr(x), cnf_to_dimacs(x))\n"
+    )
+    outputs = {
+        subprocess.run(
+            [sys.executable, "-c", script],
+            env={**os.environ, "PYTHONHASHSEED": str(seed)},
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+        for seed in range(4)
+    }
+    assert len(outputs) == 1

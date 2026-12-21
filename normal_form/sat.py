@@ -101,16 +101,17 @@ def generate_assignments(cnf_instance: Cnf) -> Iterator[Assignment]:
     Return:
        First, tautologically reduce the Cnf. Then, return an Iterator of
        truth-assignment dictionaries with keys being Variables and values being
-       Bools.
+       Bools. The order is fixed: Variables in increasing order, and assignments in
+       the order of ``it.product([TRUE, FALSE], ...)`` over them.
 
     """
-    variable_set: frozenset[Variable] = cnf_variables(tauto_reduce(cnf_instance))
+    variables: list[Variable] = sorted(cnf_variables(tauto_reduce(cnf_instance)))
 
     assignment_values: Iterator[tuple[Bool, ...]]
-    assignment_values = it.product([Bool.TRUE, Bool.FALSE], repeat=len(variable_set))
+    assignment_values = it.product([Bool.TRUE, Bool.FALSE], repeat=len(variables))
 
     for boolean_tuple in assignment_values:
-        yield dict(zip(variable_set, boolean_tuple, strict=True))
+        yield dict(zip(variables, boolean_tuple, strict=True))
 
 
 def model_to_assignment(model: Iterable[int], variable_set: frozenset[Variable]) -> Assignment:
@@ -164,10 +165,17 @@ def cnf_bruteforce_satcheck(cnf_instance: Cnf) -> Assignment | bool:
 
     variables: list[Variable] = sorted(cnf_variables(cnf_reduced))
     index: dict[int, int] = {var: position for position, var in enumerate(variables)}
-    # A reduced Cnf other than TRUE/FALSE has only integer Lits.
+    # A reduced Cnf other than TRUE/FALSE has only integer Lits. `it.product` changes
+    # the last Variable fastest, so a new assignment most often breaks a Clause over the
+    # highest Variables. Checking those Clauses first rejects assignments sooner.
+    clause_values_list: list[tuple[int, ...]] = sorted(
+        cast(list[tuple[int, ...]], list(int_repr(cnf_reduced))),
+        key=lambda clause_values: sorted(map(abs, clause_values), reverse=True),
+        reverse=True,
+    )
     clauses: tuple[tuple[tuple[int, bool], ...], ...] = tuple(
-        tuple((index[abs(value)], value > 0) for value in cast(tuple[int, ...], clause_values))
-        for clause_values in int_repr(cnf_reduced)
+        tuple((index[abs(value)], value > 0) for value in clause_values)
+        for clause_values in clause_values_list
     )
 
     def satisfies(values: tuple[bool, ...]) -> bool:
