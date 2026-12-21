@@ -1,8 +1,8 @@
 # Background: graph satisfiability and graphsat
 
-I'm [Vaibhav Karve](https://vaibhavkarve.github.io), the author of normal-form. It began as part
-of my PhD research in the Department of Mathematics at the University of Illinois at
-Urbana-Champaign.
+normal-form began as part of the PhD research that I
+([Vaibhav Karve](https://vaibhavkarve.github.io)) did in the Department of Mathematics at the
+University of Illinois at Urbana-Champaign.
 
 ## How it started
 
