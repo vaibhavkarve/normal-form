@@ -21,6 +21,9 @@ whatever makes it.
   locally and in CI.
 - To run a subset of tests, pass `--no-cov`, for example
   `uv run pytest normal_form/tests/test_cnf.py --no-cov`.
+- For a change that may affect speed, run `just bench-compare` and put its table in
+  the pull request. Add a benchmark to `benchmarks/` for new code that is likely
+  to be slow. See `docs/performance.md`.
 - Every merge to `main` releases a new patch version automatically. For a minor
   or major release, run `just bump minor` (or `major`) and merge that PR.
 

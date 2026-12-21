@@ -89,6 +89,7 @@ The package consists of the following modules.
 | [`sat.py`](https://vaibhavkarve.github.io/normal-form/sat/) | Functions for sat-checking Cnfs |
 | **Test suite** | |
 | `normal_form/tests/` | Unit- and property-based tests for each module |
+| `benchmarks/` | Benchmarks for comparing a change against `main` (see [Performance](https://vaibhavkarve.github.io/normal-form/performance/)) |
 
 ## Algorithms
 

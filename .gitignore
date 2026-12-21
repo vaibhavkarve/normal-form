@@ -4,3 +4,4 @@ site/
 dist/
 .venv/
 __pycache__/
+.benchmarks/
