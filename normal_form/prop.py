@@ -169,7 +169,7 @@ def cnf_or_cnf(cnf1: Cnf, cnf2: Cnf) -> Cnf:
        The Cnf ``cnf1 ∨ cnf2``, made by distributing: one clause ``c₁ ∨ c₂`` for every
           clause ``c₁`` of ``cnf1`` and every clause ``c₂`` of ``cnf2``.
     """
-    return ft.reduce(cnf_and_cnf, (cnf_or_clause(cnf1, clause) for clause in cnf2))
+    return cnf(clause1 | clause2 for clause1 in cnf1 for clause2 in cnf2)
 
 
 # Negation

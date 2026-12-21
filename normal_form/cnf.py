@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import functools as ft
 import itertools as it
-from collections.abc import Callable, Iterable, Iterator, Mapping
+from collections.abc import Iterable, Iterator, Mapping
 from enum import Enum
 from typing import (
     Final,
@@ -41,18 +41,6 @@ class Bool(Enum):
         if isinstance(other, Bool):
             return self.value < other.value
         return NotImplemented
-
-    def __eq__(self, other: object) -> bool:
-        """Compare by identity with other Bools; a Bool never equals an int."""
-        if isinstance(other, int):
-            return False
-        if isinstance(other, Bool):
-            return self is other
-        return NotImplemented
-
-    def __hash__(self) -> int:
-        """Hash by the underlying value."""
-        return hash(self.value)
 
 
 Lit: TypeAlias = int | Bool
@@ -188,8 +176,8 @@ TRUE_CLAUSE: Final[Clause] = clause([Bool.TRUE])
 FALSE_CLAUSE: Final[Clause] = clause([Bool.FALSE])
 TRUE_CNF: Final[Cnf] = cnf([TRUE_CLAUSE])
 FALSE_CNF: Final[Cnf] = cnf([FALSE_CLAUSE])  # not documented, for internal use only
-TRUE_LIT: Final[Lit] = lit(Bool.TRUE)
-FALSE_LIT: Final[Lit] = lit(Bool.FALSE)
+TRUE_LIT: Final[Lit] = Bool.TRUE
+FALSE_LIT: Final[Lit] = Bool.FALSE
 
 
 # Basic Functions
@@ -207,13 +195,9 @@ def neg(literal: Lit) -> Lit:
           Bool, then return ``TRUE`` for ``FALSE``, ``FALSE`` for ``TRUE``.
 
     """
-    match literal:
-        case Bool():
-            return Bool.FALSE if literal is Bool.TRUE else Bool.TRUE
-        case int():
-            return -literal
-        case _ as unreachable:  # pragma: nocover
-            assert_never(unreachable)
+    if isinstance(literal, Bool):
+        return Bool.FALSE if literal is Bool.TRUE else Bool.TRUE
+    return -literal
 
 
 def absolute_value(literal: Lit) -> Lit:
@@ -316,18 +300,28 @@ def tautologically_reduce_cnf(cnf_instance: Cnf) -> Cnf:
         return TRUE_CNF
     clause_set_reduced.discard(TRUE_CLAUSE)
 
-    # Special reduction: keep only the Clauses that have no proper subset in the Cnf.
-    # Only a smaller Clause can be a proper subset, so visit the Clauses one size at a
-    # time, from smallest to largest, testing each against the Clauses kept from
-    # smaller sizes. While no Clause has been kept yet (for the smallest size, and so for
-    # every Clause of a k-SAT instance) there is nothing to test against.
-    #
-    # Each kept Clause is filed under one of its Lits (its "watch"). A kept Clause that
-    # is a subset of the current Clause has its watch in the current Clause, so only the
-    # kept Clauses filed under the current Clause's Lits need checking, not all of them.
+    # Every kept Clause is already a valid, reduced Clause, so skip `cnf`'s checks.
+    return Cnf(drop_subsumed_clauses(clause_set_reduced))
+
+
+def drop_subsumed_clauses(clauses: Iterable[Clause]) -> list[Clause]:
+    """Keep only the Clauses that have no proper subset among ``clauses``.
+
+    Only a smaller Clause can be a proper subset, so visit the Clauses one size at a
+    time, from smallest to largest, testing each against the Clauses kept from smaller
+    sizes. Each kept Clause is filed under one of its Lits (its "watch"). A kept Clause
+    that is a subset of the current Clause has its watch in the current Clause, so only
+    the kept Clauses filed under the current Clause's Lits need checking.
+
+    Args:
+       clauses: distinct Clauses.
+
+    Return:
+       The Clauses of ``clauses`` that no other Clause of ``clauses`` subsumes.
+    """
     kept_by_watch: dict[Lit, list[Clause]] = {}
     kept: list[Clause] = []
-    for _, same_size in it.groupby(sorted(clause_set_reduced, key=len), key=len):
+    for _, same_size in it.groupby(sorted(clauses, key=len), key=len):
         new: list[Clause] = [
             clause_instance
             for clause_instance in same_size
@@ -336,8 +330,7 @@ def tautologically_reduce_cnf(cnf_instance: Cnf) -> Cnf:
         for clause_instance in new:
             kept_by_watch.setdefault(next(iter(clause_instance)), []).append(clause_instance)
         kept.extend(new)
-    # Every kept Clause is already a valid, reduced Clause, so skip `cnf`'s checks.
-    return Cnf(kept)
+    return kept
 
 
 def _as_clause(lit_set: frozenset[Lit]) -> Clause:
@@ -453,14 +446,12 @@ def assign_variable_in_clause(
        Tautologically-reduced Clause formed by assigning ``variable_instance`` to ``boolean``
           in ``clause_instance``.
     """
-    assign_variable: Callable[[Lit], Lit]
-    assign_variable = ft.partial(
-        assign_variable_in_lit, variable_instance=variable_instance, boolean=boolean
+    return tautologically_reduce_clause(
+        clause(
+            assign_variable_in_lit(literal, variable_instance, boolean)
+            for literal in clause_instance
+        )
     )
-    mapped_lits: set[Lit]
-    mapped_lits = set(map(assign_variable, clause_instance))
-
-    return tauto_reduce(clause(mapped_lits))
 
 
 def assign_variable_in_cnf(

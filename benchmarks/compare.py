@@ -68,7 +68,9 @@ def verdict(ratio: float, threshold: float) -> str:
     return ""
 
 
-def compare(base: dict[str, float], head: dict[str, float], threshold: float) -> list[str]:
+def compare(
+    base: dict[str, float], head: dict[str, float], threshold: float
+) -> tuple[list[str], list[str]]:
     """Build the Markdown report.
 
     Args:
@@ -77,12 +79,14 @@ def compare(base: dict[str, float], head: dict[str, float], threshold: float) ->
        threshold: the relative change below which a difference is noise.
 
     Return:
-       The lines of a Markdown report: a summary, then a table of every benchmark.
+       The lines of a Markdown report (a summary, then a table of every benchmark), and
+       one warning line per benchmark that got slower.
 
     """
     rows: list[str] = []
     slower: list[str] = []
     faster: list[str] = []
+    warnings: list[str] = []
     mark: dict[str, str] = {
         "slower": ":red_circle: slower",
         "faster": ":green_circle: faster",
@@ -101,6 +105,9 @@ def compare(base: dict[str, float], head: dict[str, float], threshold: float) ->
         change: str = verdict(ratio, threshold)
         if change == "slower":
             slower.append(short)
+            warnings.append(
+                f"::warning title=Benchmark regression::{short} is {ratio:.2f}x slower"
+            )
         elif change == "faster":
             faster.append(short)
         rows.append(
@@ -120,7 +127,7 @@ def compare(base: dict[str, float], head: dict[str, float], threshold: float) ->
         "| --- | ---: | ---: | ---: | --- |",
         *rows,
     ]
-    return summary + table
+    return summary + table, warnings
 
 
 def main() -> None:
@@ -146,18 +153,16 @@ def main() -> None:
 
     base: dict[str, float] = load_minimums(args.base)
     head: dict[str, float] = load_minimums(args.head)
-    report: str = "\n".join(compare(base, head, args.threshold)) + "\n"
+    lines: list[str]
+    warnings: list[str]
+    lines, warnings = compare(base, head, args.threshold)
+    report: str = "\n".join(lines) + "\n"
     print(report)
     if args.github:
         with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a") as summary_file:
             summary_file.write(report)
-        ratio: float
-        short: str
-        for name in sorted(base.keys() & head.keys()):
-            ratio = head[name] / base[name]
-            if verdict(ratio, args.threshold) == "slower":
-                short = name.split("::", 1)[-1]
-                print(f"::warning title=Benchmark regression::{short} is {ratio:.2f}x slower")
+        for warning in warnings:
+            print(warning)
 
 
 if __name__ == "__main__":

@@ -16,9 +16,7 @@ from normal_form.cnf import (
     Bool,
     Cnf,
     assign,
-    clause,
     cnf,
-    lit,
     tauto_reduce,
 )
 from normal_form.sat import (
@@ -35,6 +33,7 @@ from normal_form.sat import (
     minisat_executable,
     model_to_assignment,
 )
+from normal_form.tests.conftest import cnfs, lits_up_to
 
 Satchecker: TypeAlias = Callable[[Cnf], Assignment | bool]
 SATCHECKERS: list[Satchecker] = [
@@ -45,17 +44,7 @@ SATCHECKERS: list[Satchecker] = [
 ]
 
 # Cnfs on at most 5 Variables, small enough for the brute-force solver.
-small_cnfs: st.SearchStrategy[Cnf] = st.frozensets(
-    st.frozensets(
-        st.one_of(
-            st.integers(min_value=-5, max_value=5).filter(lambda x: x), st.sampled_from(Bool)
-        ).map(lit),
-        min_size=1,
-        max_size=4,
-    ).map(clause),
-    min_size=1,
-    max_size=8,
-).map(cnf)
+small_cnfs: st.SearchStrategy[Cnf] = cnfs(lits_up_to(5), max_clause_size=4, max_clauses=8)
 
 
 def test_generate_assignments() -> None:
