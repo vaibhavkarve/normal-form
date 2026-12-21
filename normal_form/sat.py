@@ -1,4 +1,3 @@
-#!/usr/bin/env python3.8
 """Functions for sat-checking Cnfs.
 
 Satisfiability of Cnfs
@@ -38,7 +37,7 @@ from typing import cast
 # Imports from third-party modules.
 import more_itertools as mit
 from loguru import logger
-from pysat.solvers import Solver  # type: ignore[import]
+from pysat.solvers import Solver
 
 # Imports from local modules.
 from normal_form.cnf import (

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3.8
 """Tests for cnf_simplify.py."""
 
 import pytest

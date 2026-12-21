@@ -1,13 +1,10 @@
-#! /usr/bin/env python3.8
-
-
 from collections.abc import Callable
 from pathlib import Path
 
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
-from pysat.solvers import NoSuchSolverError  # type: ignore[import]
+from pysat.solvers import NoSuchSolverError
 
 from normal_form.cnf import (
     TRUE_CNF,
