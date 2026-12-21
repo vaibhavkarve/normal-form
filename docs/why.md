@@ -15,7 +15,8 @@ to check results. [`strategies`](strategies.md) and [`oracle`](oracle.md) provid
 
 ## Formulas as values
 
-A `Cnf` is a formula in conjunctive normal form, stored as an immutable set of clauses. Two
+A [`Cnf`](cnf.md#normal_form.cnf.Cnf) is a formula in
+[conjunctive normal form](theory.md#variables-literals-clauses-and-cnfs), stored as an immutable set of clauses. Two
 CNFs with the same clauses are equal, whatever order you wrote them in. So you can compare
 them, put them in a set or use them as dictionary keys.
 
@@ -40,8 +41,8 @@ False
 
 | You want to | Use |
 | --- | --- |
-| Test a solver, an encoding or a simplifier | **normal-form** |
-| Compare, simplify or combine small CNFs exactly | **normal-form** |
+| Test a solver, an encoding or a simplifier | **normal-form** ([guide](testing-sat-code.md)) |
+| Compare, simplify or combine small CNFs exactly | **normal-form** ([guide](user-guide.md)) |
 | Solve large formulas, or solve step by step | [PySAT](https://pysathq.github.io/) |
 | Encode cardinality constraints, or convert big formulas to CNF | [PySAT](https://pysathq.github.io/) |
 | Reason about integers, arrays or other theories | [z3](https://github.com/Z3Prover/z3) |
@@ -50,13 +51,15 @@ False
 | Generate known hard families of formulas | [CNFgen](https://cnfgen.readthedocs.io/) |
 | Read how a modern solver works, in Python | [cdclkit](https://pypi.org/project/cdclkit/) |
 
-These tools work well together. normal-form already calls PySAT and z3 to solve formulas, and
+These tools work well together. normal-form already
+[calls PySAT and z3](user-guide.md#check-satisfiability) to solve formulas, and
 any program that writes [DIMACS](dimacs.md) can pass formulas to normal-form.
 
 ## When not to use it
 
-- **Large formulas.** The exact checks stop at 20 variables, and "or" and "not" can grow
-  exponentially.
+- **Large formulas.** The exact checks stop at 20 variables, and "or" and "not" can
+  [grow exponentially](theory.md#combining-cnfs-and-why-it-can-blow-up). The
+  [benchmarks](benchmarks.md) show what to expect.
 - **General Boolean expressions.** There is no type for expressions such as
   $a \rightarrow (b \wedge c)$, only for literals, clauses and CNFs.
 - **Projects that can't use the GPL.** normal-form is licensed under GPL-3.0-or-later. PySAT, for

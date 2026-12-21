@@ -75,6 +75,8 @@ whatever makes it.
   (`docs/index.md` includes it).
 - A new module needs a page: run `just _write_md` and add it to the API
   Reference in `mkdocs.yml`. CI builds the docs with `mkdocs build --strict`.
+  Link the page to the guides that use the module. The build fails on a link to a heading
+  or a function that doesn't exist.
 - Examples in the guide pages are tested by `normal_form/tests/test_docs.py`: `python`
   blocks are run, and `pycon` blocks (with `>>>`) also have their output checked. Add a
   new guide page with examples to `GUIDES` there. Annotate variables in them too.

@@ -5,7 +5,7 @@ and what normal-form costs compared with calling a solver directly. To time a ch
 making to normal-form, see [Performance](performance.md) instead.
 
 **In short:** brute force is practical up to about 20 variables. Simplifying takes well under a
-millisecond for a few hundred clauses. `cnf_pysat_satcheck` is the fastest way to solve from
+millisecond for a few hundred clauses. [`cnf_pysat_satcheck`](sat.md#normal_form.sat.cnf_pysat_satcheck) is the fastest way to solve from
 normal-form.
 
 ## How these were measured
@@ -28,7 +28,8 @@ just bench
 
 ## Solving
 
-These functions take a `Cnf` and return a satisfying assignment, or `False` if there is none.
+These functions take a [`Cnf`](cnf.md#normal_form.cnf.Cnf) and return a satisfying assignment, or `False` if there is none.
+The [User guide](user-guide.md#check-satisfiability) says what each one is good for.
 The last row calls PySAT's MiniSat 2.2 on lists of integers, without normal-form.
 
 | Time in ms | 20 variables | 50 variables | 100 variables |
@@ -44,7 +45,7 @@ The last row calls PySAT's MiniSat 2.2 on lists of integers, without normal-form
 </figure>
 
 `cnf_pysat_satcheck` and the last row run the same solver. The difference is the work that
-normal-form adds: reducing the CNF, putting it in a fixed order, and turning the answer into an
+normal-form adds: [reducing the CNF](theory.md#tautological-reduction), putting it in a fixed order, and turning the answer into an
 assignment. This work takes most of the time on small formulas, and matters less as the solving
 gets harder. If you solve many formulas that are already lists of integers, call PySAT
 directly.
@@ -54,17 +55,17 @@ these sizes.
 
 ## Brute force
 
-Brute force tries every assignment, so the worst case doubles with each extra variable.
+[Brute force](https://en.wikipedia.org/wiki/Brute-force_search) tries every assignment, so the worst case doubles with each extra variable.
 normal-form has two versions.
 
-`sat.cnf_bruteforce_satcheck` tries assignments one at a time and stops at the first one that
+[`sat.cnf_bruteforce_satcheck`](sat.md#normal_form.sat.cnf_bruteforce_satcheck) tries assignments one at a time and stops at the first one that
 works:
 
 | Variables | 6 | 8 | 10 | 14 |
 | --- | ---: | ---: | ---: | ---: |
 | Time in ms | 0.17 | 0.42 | 0.93 | 10 |
 
-The checks in [`oracle`](oracle.md) work on all assignments at once, by storing a truth table
+The checks in [`oracle`](oracle.md) work on all assignments at once, by storing a [truth table](https://mathworld.wolfram.com/TruthTable.html)
 as one big integer. They only say yes or no, but they take only milliseconds even at their
 limit of 20 variables:
 
@@ -91,11 +92,13 @@ code](testing-sat-code.md).
 | `cnf_to_dimacs` | not measured | 0.27 | 1.2 |
 | `cnf_from_dimacs` | not measured | 0.22 | 1.1 |
 
-These times grow roughly in line with the number of clauses.
+These times grow roughly in line with the number of clauses. The
+[User guide](user-guide.md#simplify) shows how to use these functions, and
+[Theory](theory.md#simplification) explains what they do.
 
 ## Negation
 
-Each clause that you add to a CNF can multiply the number of clauses in its negation
+Each clause that you add to a CNF can multiply the number of clauses in its negation ([`neg_cnf`](prop.md#normal_form.prop.neg_cnf))
 ([why](theory.md#combining-cnfs-and-why-it-can-blow-up)), so the time grows quickly too. The
 CNFs in this table have random clauses of 3 literals over 8 variables:
 

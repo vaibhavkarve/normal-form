@@ -1,7 +1,7 @@
 # The DIMACS format
 
 DIMACS CNF is the plain-text format that nearly every SAT solver reads. It stores a Boolean
-formula in conjunctive normal form (CNF): an "and" of clauses, where each clause is an "or" of
+formula in [conjunctive normal form](theory.md#variables-literals-clauses-and-cnfs) (CNF): an "and" of clauses, where each clause is an "or" of
 variables and negated variables. Benchmark collections use this format too, usually in files
 ending in `.cnf`.
 
@@ -63,7 +63,7 @@ p cnf 3 2
 ## Where files differ
 
 The 1993 document is only a suggestion, and many files and tools now differ from it. This table
-shows what `cnf_from_dimacs` does in those cases:
+shows what [`cnf_from_dimacs`](sat.md#normal_form.sat.cnf_from_dimacs) does in those cases:
 
 | Question | 1993 document | `cnf_from_dimacs` |
 | --- | --- | --- |
@@ -88,8 +88,8 @@ A `Cnf` doesn't remember everything in a file. Comments, the order of clauses, r
 and unused variables are lost. So if you read a file and write it out again, its problem line
 can change.
 
-`cnf_to_dimacs` simplifies the CNF with `tauto_reduce` first, because DIMACS has no way to
-write the constants `TRUE` and `FALSE` inside a clause. A CNF that is always true becomes a
+[`cnf_to_dimacs`](sat.md#normal_form.sat.cnf_to_dimacs) simplifies the CNF with [`tauto_reduce`](cnf.md#normal_form.cnf.tauto_reduce) first, because DIMACS has no way to
+write the [constants `TRUE` and `FALSE`](theory.md#the-constants-true-and-false) inside a clause. A CNF that is always true becomes a
 file with no clauses. A CNF that reduces to false becomes a file with one empty clause:
 
 ```pycon
@@ -103,4 +103,5 @@ p cnf 0 1
 ```
 
 For reading and writing files on disk, see the
-[User guide](user-guide.md#read-and-write-dimacs).
+[User guide](user-guide.md#read-and-write-dimacs). To test a solver that reads this format, see
+[Testing SAT code](testing-sat-code.md#testing-a-solver-that-reads-dimacs-files).

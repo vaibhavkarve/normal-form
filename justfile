@@ -95,12 +95,12 @@ publish:
     just _write_md
     uv run mkdocs gh-deploy --force
 
-# Write an API reference page for each module (add new ones to mkdocs.yml).
+# Write an API reference page for each module that lacks one (add new ones to mkdocs.yml).
 _write_md:
     #!/usr/bin/env bash
     for file in normal_form/*.py; do
       base=$(basename -- "$file" .py)
-      if [ "$base" = "__init__" ]; then
+      if [ "$base" = "__init__" ] || [ -e "docs/$base.md" ]; then
         continue
       fi
       echo "::: normal_form.$base" > "docs/$base.md"

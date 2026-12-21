@@ -26,8 +26,8 @@ $$(1 \vee 2 \vee 3) \wedge (1 \vee 2 \vee \neg 3) \wedge (1 \vee \neg 2) \wedge
 
 ```
 
-**Step 1: tautological reduction.** The clause $(6 \vee \neg 6)$ is always true, so it is
-removed. The clause $(4 \vee 5)$ subsumes $(4 \vee 5 \vee \neg 6)$: every literal of the first
+**Step 1: [tautological reduction](theory.md#tautological-reduction).** The clause $(6 \vee \neg 6)$ is always true, so it is
+removed. The clause $(4 \vee 5)$ [subsumes](theory.md#subsumption) $(4 \vee 5 \vee \neg 6)$: every literal of the first
 is also in the second. This makes the second clause redundant, so it is removed too.
 
 ```pycon
@@ -37,7 +37,7 @@ Cnf({Clause({-3, 1, 2}), Clause({-2, 1}), Clause({1, 2, 3}), Clause({4, 5})})
 
 ```
 
-**Step 2: distance-one merging.** Two clauses that differ only in the sign of one variable
+**Step 2: [distance-one merging](theory.md#distance-one-merging).** Two clauses that differ only in the sign of one variable
 merge into the part they share. So $(1 \vee 2 \vee 3)$ and $(1 \vee 2 \vee \neg 3)$ merge into
 $(1 \vee 2)$. This new clause then merges with $(1 \vee \neg 2)$ into $(1)$.
 
@@ -64,7 +64,8 @@ true.
 
 ```
 
-**Check.** Each step kept the formula equivalent, so this assignment also satisfies the
+**Check.** Each step kept the formula
+[equivalent](theory.md#truth-assignments-and-satisfiability), so this assignment also satisfies the
 original CNF. Variables 2, 3 and 6 can take either value.
 
 ```pycon
@@ -89,7 +90,7 @@ contradict each other, so the CNF is unsatisfiable.
 <figcaption><strong>Figure 2. A proof by merging.</strong> The four clauses merge into <span class="arithmatex">\(1\)</span> and <span class="arithmatex">\(\neg 1\)</span>, which can’t both be true.</figcaption>
 </figure>
 
-The simplifier alone proves it:
+The simplifier [`reduce_distance_one_clauses`](cnf_simplify.md#normal_form.cnf_simplify.reduce_distance_one_clauses) alone proves it:
 
 ```pycon
 >>> y: Cnf = cnf([[1, 2], [1, -2], [-1, 2], [-1, -2]])
@@ -102,7 +103,8 @@ False
 
 ## 3. Prove a CNF unsatisfiable by cases
 
-Can three pigeons sit in two holes if no two pigeons share a hole? Let variable $2p + h$ mean
+Can three pigeons sit in two holes if no two pigeons share a hole? The
+[pigeonhole principle](https://mathworld.wolfram.com/DirichletsBoxPrinciple.html) says no, and this example proves it for this case. Let variable $2p + h$ mean
 "pigeon $p$ is in hole $h$", for $p = 0, 1, 2$ and $h = 1, 2$. The first three clauses say that
 each pigeon sits somewhere. The other six say that no two pigeons share a hole.
 
@@ -131,7 +133,8 @@ True
 
 ```
 
-So split the problem into two cases: variable 1 is true, or it is false. **Suppose 1 is true**:
+So split the problem into two cases: variable 1 is true, or it is false. In each case, [`assign`](cnf.md#normal_form.cnf.assign)
+[puts the value in](theory.md#assigning-variables) and gives back what remains. **Suppose 1 is true**:
 pigeon 0 is in hole 1.
 
 ```pycon
@@ -179,7 +182,8 @@ Cnf({Clause({-5}), Clause({5})})
 <figcaption><strong>Figure 3. The two cases.</strong> Wherever pigeon 0 sits, pigeons 1 and 2 must share the other hole (outlined in red).</figcaption>
 </figure>
 
-Both cases fail, so there is no way to put the pigeons in the holes:
+Both cases fail, so there is no way to put the pigeons in the holes. [Testing SAT code](testing-sat-code.md#known-answers)
+uses larger formulas of this kind to test solvers:
 
 ```pycon
 >>> cnf_bruteforce_satcheck(pigeons)
@@ -189,7 +193,7 @@ False
 
 ## 4. Colour a graph
 
-Can you colour the corners of a triangle so that no two neighbours have the same colour? Number
+This is a small case of [graph colouring](https://mathworld.wolfram.com/VertexColoring.html). Can you colour the corners of a triangle so that no two neighbours have the same colour? Number
 the variables so that `colour(v, c)` means "corner $v$ has colour $c$". Each corner needs a
 colour, and the two ends of an edge can't both have colour $c$.
 
@@ -214,7 +218,8 @@ def colouring(edges: list[tuple[int, int]], corners: int, colours: int) -> Cnf:
     return cnf(some_colour + no_clash)
 ```
 
-Two colours aren't enough. In fact, the CNF is the same as the pigeonhole formula of example 3,
+Two colours aren't enough. In fact, the CNF is the same as the pigeonhole formula of
+[example 3](#3-prove-a-cnf-unsatisfiable-by-cases),
 with corners instead of pigeons and colours instead of holes:
 
 ```pycon
@@ -246,10 +251,10 @@ own colour.
 
 Take this argument: "If it rains, the grass is wet. If the grass is wet, my shoes get muddy. So
 if it rains, my shoes get muddy." Let variable 1 stand for rain, 2 for wet grass and 3 for
-muddy shoes. Then "if $a$ then $b$" is the clause $\neg a \vee b$.
+muddy shoes. Then "[if $a$ then $b$](https://en.wikipedia.org/wiki/Material_conditional)" is the clause $\neg a \vee b$.
 
-An argument is valid when the premises can't all be true while the conclusion is false. So add
-the *negation* of the conclusion to the premises, and check that the result is unsatisfiable:
+An argument is [valid](https://en.wikipedia.org/wiki/Validity_(logic)) when the premises can't all be true while the conclusion is false. So add
+the *negation* of the conclusion ([`neg_cnf`](prop.md#normal_form.prop.neg_cnf)) to the premises, and check that the result is unsatisfiable:
 
 ```pycon
 >>> premises: Cnf = cnf([[-1, 2], [-2, 3]])
@@ -261,7 +266,7 @@ False
 
 ```
 
-The result is `False`, so the argument is valid. The converse, "if my shoes get muddy, it
+The result is `False`, so the argument is valid. The [converse](https://en.wikipedia.org/wiki/Converse_(logic)), "if my shoes get muddy, it
 rains", does not follow from the premises. The satisfying assignment below is a counterexample:
 muddy shoes without rain. Variable 2 is missing from it, so it makes no difference whether the
 grass is wet.

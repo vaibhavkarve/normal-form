@@ -9,9 +9,9 @@ fast, and random formulas don't come with an answer. normal-form has two modules
   many random inputs. The CNFs can be satisfiable by construction, unsatisfiable by
   construction, or plain random. A satisfiable one comes with its *planted model*: a satisfying
   assignment that was chosen first, before the formula was built around it.
-- [`normal_form.oracle`](oracle.md) has exact checks that don't use a solver. `is_model` checks
-  an assignment, and `equivalent` and `equisatisfiable` compare two formulas by brute force.
-  There are also metamorphic helpers, which change a formula in a way whose effect on the
+- [`normal_form.oracle`](oracle.md) has exact checks that don't use a solver. [`is_model`](oracle.md#normal_form.oracle.is_model) checks
+  an assignment, and [`equivalent`](oracle.md#normal_form.oracle.equivalent) and [`equisatisfiable`](oracle.md#normal_form.oracle.equisatisfiable) compare two formulas by brute force.
+  There are also [metamorphic helpers](#metamorphic-testing), which change a formula in a way whose effect on the
   answer is known.
 
 When a test fails, Hypothesis *shrinks* the formula: it looks for a small one that still fails.
@@ -24,8 +24,8 @@ This is how the pieces fit together:
 <figcaption><strong>Figure 1. How a test runs.</strong> Hypothesis repeats the loop until an answer is wrong or it has tried enough formulas.</figcaption>
 </figure>
 
-The two modules work well next to other tools. For example, you can test a solver from PySAT with
-them, as this page does, and add benchmark families from CNFgen as further inputs.
+The two modules work well next to other tools. For example, you can test a solver from [PySAT](https://pysathq.github.io/) with
+them, as this page does, and add benchmark families from [CNFgen](https://cnfgen.readthedocs.io/) as further inputs.
 
 The idea for this toolkit comes from David MacIver's June 2026 post on [testing SAT
 solvers](https://drmaciver.com/2026/06/do-you-wanna-test-a-sat-solver-it-doesnt-have-to-be-a-sat-solver/#fnref-9).
@@ -45,7 +45,7 @@ pip install "normal-form[hypothesis]"
 ## A solver to test
 
 The examples on this page test a small wrapper around [PySAT](https://pysathq.github.io/)'s
-MiniSat. It takes clauses as lists of DIMACS-style integers and returns a model as a list of
+MiniSat. It takes clauses as lists of [DIMACS-style](dimacs.md) integers and returns a model as a list of
 integers, or `None` if the formula is unsatisfiable. Replace it with your own solver.
 
 ```python
@@ -61,7 +61,7 @@ def solve(clauses: Iterable[Sequence[int]]) -> list[int] | None:
 
 ## Known answers
 
-Each strategy draws a `Formula`, called `f` in these tests. Pass `f.clauses` (tuples of
+Each strategy draws a [`Formula`](strategies.md#normal_form.strategies.Formula), called `f` in these tests. Pass `f.clauses` (tuples of
 integers) to your solver, and use the oracle to check its answer against `f.cnf` (the
 normal-form `Cnf`).
 
@@ -84,11 +84,11 @@ def test_solver_says_unsat(f: nfst.Formula) -> None:
     assert solve(f.clauses) is None
 ```
 
-`satisfiable_cnfs` draws a random assignment first, and then builds every clause so that the
+[`satisfiable_cnfs`](strategies.md#normal_form.strategies.satisfiable_cnfs) draws a random assignment first, and then builds every clause so that the
 assignment satisfies it. The assignment is in `f.model`.
 
-`unsatisfiable_cnfs` draws from small families that are known to be unsatisfiable:
-complementary unit clauses, the pigeonhole principle, and all 2<sup>k</sup> clauses
+[`unsatisfiable_cnfs`](strategies.md#normal_form.strategies.unsatisfiable_cnfs) draws from small families that are known to be unsatisfiable:
+complementary unit clauses, the [pigeonhole principle](examples.md#3-prove-a-cnf-unsatisfiable-by-cases), and all 2<sup>k</sup> clauses
 that hold each of k variables once. ([Theory](theory.md#terms-that-are-not-standard-everywhere) explains these names.)
 It then renames and negates the variables at random, and adds extra clauses.
 
@@ -96,8 +96,9 @@ With both strategies, the known answer stays correct as Hypothesis shrinks the f
 
 ## Differential testing
 
-For formulas without a known answer, compare your solver with the brute-force oracle. It is
-exact for up to 20 variables and takes a few milliseconds even at 20.
+For formulas without a known answer, compare your solver with the brute-force oracle. This is called
+[differential testing](https://en.wikipedia.org/wiki/Differential_testing). The oracle is exact for up to 20 variables and takes
+[a few milliseconds](benchmarks.md#brute-force) even at 20.
 
 ```python
 @given(nfst.cnfs(max_vars=10, max_clauses=45))
@@ -107,7 +108,7 @@ def test_solver_agrees_with_brute_force(f: nfst.Formula) -> None:
 
 ## Metamorphic testing
 
-Some changes to a formula have a known effect on the answer. Shuffling the clauses changes
+[Metamorphic testing](https://en.wikipedia.org/wiki/Metamorphic_testing) uses changes that have a known effect on the answer. Shuffling the clauses changes
 nothing. If you rename variables or flip their signs, a satisfiable formula stays satisfiable
 and an unsatisfiable one stays unsatisfiable. These tests need no oracle at all, so they also
 work on formulas that are too large for brute force.
@@ -134,9 +135,9 @@ def test_renaming_does_not_matter(f: nfst.Formula, names: list[int]) -> None:
 
 ## Testing a simplifier or an encoding
 
-A function that rewrites a formula must keep its meaning. `oracle.equivalent` checks that two
-formulas agree on every assignment. `oracle.equisatisfiable` checks only that they are both
-satisfiable or both unsatisfiable. That is the right check for an encoding that adds auxiliary
+A function that rewrites a formula must keep its meaning. [`oracle.equivalent`](oracle.md#normal_form.oracle.equivalent) checks that two
+formulas agree on every assignment. [`oracle.equisatisfiable`](oracle.md#normal_form.oracle.equisatisfiable) checks only that they are both
+satisfiable or both unsatisfiable. [Theory](theory.md#truth-assignments-and-satisfiability) explains the difference. That is the right check for an encoding that adds auxiliary
 variables.
 
 ```python
@@ -152,7 +153,7 @@ This kind of test found a bug in normal-form's own `reduce_cnf`. The next sectio
 
 ## Reading a shrunk counterexample
 
-`reduce_cnf` merges pairs of clauses that differ in the sign of one variable. For example, it
+[`reduce_cnf`](cnf_simplify.md#normal_form.cnf_simplify.reduce_cnf) [merges pairs of clauses](theory.md#distance-one-merging) that differ in the sign of one variable. For example, it
 merges $(1 \vee 2)$ and $(1 \vee \neg 2)$ into the part they share, $(1)$. To find such a pair,
 it used to check that the clauses have the same variables, and that exactly two literals are in
 one clause but not the other. That was a bug
@@ -218,7 +219,7 @@ it is tried on every run.
 ## Testing a solver that reads DIMACS files
 
 Many solvers are programs that read a file in the [DIMACS format](dimacs.md). To test one,
-write the formula with `cnf_to_dimacs`, run the program, and read the answer from its exit
+write the formula with [`cnf_to_dimacs`](sat.md#normal_form.sat.cnf_to_dimacs), run the program, and read the answer from its exit
 code. By convention, the exit code is 10 for satisfiable and 20 for unsatisfiable. This code
 tests the `minisat` program:
 
@@ -313,15 +314,15 @@ pytest --hypothesis-profile=thorough
 
 | Name | What it does |
 | --- | --- |
-| `strategies.satisfiable_cnfs` | Random CNFs satisfied by a planted model (`f.model`) |
-| `strategies.unsatisfiable_cnfs` | CNFs from unsatisfiable families, with variables renamed and negated, and extra clauses added |
-| `strategies.cnfs` | Plain random k-CNFs, without a known answer |
-| `strategies.pigeonhole`, `full_tree`, `complementary_units` | The unsatisfiable families as integer clauses |
-| `strategies.dimacs_clauses` | A `Cnf` as tuples of integers, for passing to a solver |
-| `oracle.is_model` | Does a model (dict or list of signed integers, possibly partial) satisfy the formula? |
-| `oracle.is_satisfiable` | Brute-force satisfiability, up to 20 variables |
-| `oracle.equivalent`, `oracle.equisatisfiable` | Brute-force comparison of two formulas, up to 20 variables in all |
-| `oracle.rename_variables`, `flip_polarities`, `shuffle_clauses`, `add_clause` | Changes with a known effect on the answer |
+| [`strategies.satisfiable_cnfs`](strategies.md#normal_form.strategies.satisfiable_cnfs) | Random CNFs satisfied by a planted model (`f.model`) |
+| [`strategies.unsatisfiable_cnfs`](strategies.md#normal_form.strategies.unsatisfiable_cnfs) | CNFs from unsatisfiable families, with variables renamed and negated, and extra clauses added |
+| [`strategies.cnfs`](strategies.md#normal_form.strategies.cnfs) | Plain random k-CNFs, without a known answer |
+| [`strategies.pigeonhole`](strategies.md#normal_form.strategies.pigeonhole), [`full_tree`](strategies.md#normal_form.strategies.full_tree), [`complementary_units`](strategies.md#normal_form.strategies.complementary_units) | The unsatisfiable families as integer clauses |
+| [`strategies.dimacs_clauses`](strategies.md#normal_form.strategies.dimacs_clauses) | A `Cnf` as tuples of integers, for passing to a solver |
+| [`oracle.is_model`](oracle.md#normal_form.oracle.is_model) | Does a model (dict or list of signed integers, possibly partial) satisfy the formula? |
+| [`oracle.is_satisfiable`](oracle.md#normal_form.oracle.is_satisfiable) | Brute-force satisfiability, up to 20 variables |
+| [`oracle.equivalent`](oracle.md#normal_form.oracle.equivalent), [`oracle.equisatisfiable`](oracle.md#normal_form.oracle.equisatisfiable) | Brute-force comparison of two formulas, up to 20 variables in all |
+| [`oracle.rename_variables`](oracle.md#normal_form.oracle.rename_variables), [`flip_polarities`](oracle.md#normal_form.oracle.flip_polarities), [`shuffle_clauses`](oracle.md#normal_form.oracle.shuffle_clauses), [`add_clause`](oracle.md#normal_form.oracle.add_clause) | Changes with a known effect on the answer |
 
 The size limits of every strategy (`min_vars`, `max_vars`, `max_clauses`, `max_clause_size`
 and so on) are on the [strategies](strategies.md) API page. The examples on this page, except

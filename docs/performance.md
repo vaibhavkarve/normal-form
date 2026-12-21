@@ -48,12 +48,12 @@ request. If you see a warning, run the comparison again on your own machine.
 
 | File | Benchmarks |
 | --- | --- |
-| `test_bench_cnf.py` | `lit`, `clause`, `cnf`, `tauto_reduce` (also on an already reduced Cnf), `assign` and `cnf_variables` on random 3-SAT Cnfs of increasing size |
-| `test_bench_simplify.py` | `tautologically_reduce_cnf`, `reduce_distance_one_clauses` and `reduce_cnf` |
-| `test_bench_prop.py` | growth of `cnf_and_cnf`, `cnf_or_cnf` and `neg_cnf` |
-| `test_bench_sat.py` | the brute-force solver as the number of variables grows, PySAT, MiniSat and z3 side by side (and PySAT without normal-form), and DIMACS conversion |
+| `test_bench_cnf.py` ([`cnf`](cnf.md)) | `lit`, `clause`, `cnf`, `tauto_reduce` (also on an already reduced Cnf), `assign` and `cnf_variables` on random 3-SAT Cnfs of increasing size |
+| `test_bench_simplify.py` ([`cnf_simplify`](cnf_simplify.md)) | `tautologically_reduce_cnf`, `reduce_distance_one_clauses` and `reduce_cnf` |
+| `test_bench_prop.py` ([`prop`](prop.md)) | growth of `cnf_and_cnf`, `cnf_or_cnf` and `neg_cnf` |
+| `test_bench_sat.py` ([`sat`](sat.md)) | the brute-force solver as the number of variables grows, PySAT, MiniSat and z3 side by side (and PySAT without normal-form), and [DIMACS](dimacs.md) conversion |
 
-The formulas are random 3-SAT at the phase transition (about 4.26 clauses per variable). A
+The [Benchmarks](benchmarks.md#how-these-were-measured) page uses the same formulas. They are random 3-SAT at the phase transition (about 4.26 clauses per variable). A
 seeded generator in `benchmarks/instances.py` makes them, so every run times the same formulas.
 
 ## Adding a benchmark

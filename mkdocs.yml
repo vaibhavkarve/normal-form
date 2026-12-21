@@ -42,6 +42,10 @@ plugins:
 - git-revision-date-localized:
     enable_creation_date: false
 
+# Together with `mkdocs build --strict`, fail on a link to a heading that doesn't exist.
+validation:
+  anchors: warn
+
 watch:
 - normal_form
 - README.md

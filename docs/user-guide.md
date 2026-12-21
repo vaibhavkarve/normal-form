@@ -24,14 +24,14 @@ That is enough for everything except the three optional parts below.
 
 | To use | You also need |
 | --- | --- |
-| `sat.cnf_z3_satcheck` | `python3 -m pip install "normal-form[z3]"` |
-| `normal_form.strategies` | `python3 -m pip install "normal-form[hypothesis]"` |
-| `sat.cnf_minisat_satcheck` | The `minisat` program on your `PATH`: `sudo apt-get install minisat` or `brew install minisat` |
+| [`sat.cnf_z3_satcheck`](sat.md#normal_form.sat.cnf_z3_satcheck) | `python3 -m pip install "normal-form[z3]"` |
+| [`normal_form.strategies`](strategies.md) | `python3 -m pip install "normal-form[hypothesis]"` |
+| [`sat.cnf_minisat_satcheck`](sat.md#normal_form.sat.cnf_minisat_satcheck) | The `minisat` program on your `PATH`: `sudo apt-get install minisat` or `brew install minisat` |
 
 ## Quickstart
 
 Write each clause as a list of nonzero integers, where `3` is a variable and `-3` is its
-negation. These integers are called *literals*. For example, this code builds
+negation. These integers are called [*literals*](theory.md#variables-literals-clauses-and-cnfs). For example, this code builds
 $(1 \vee 2) \wedge (\neg 1 \vee 2) \wedge (1 \vee \neg 2)$ and looks for values that make it
 true:
 
@@ -44,7 +44,7 @@ true:
 
 ```
 
-The answer is a satisfying assignment: the CNF is true when both variables are true. If you add
+The answer is a [satisfying assignment](theory.md#truth-assignments-and-satisfiability): the CNF is true when both variables are true. If you add
 the clause $\neg 1 \vee \neg 2$, there is no such assignment, so the answer is `False`:
 
 ```pycon
@@ -55,7 +55,7 @@ False
 
 ## Build CNFs
 
-`cnf` takes any iterable of clauses, and each clause is any iterable of literals. The result is
+[`cnf`](cnf.md#normal_form.cnf.cnf) takes any iterable of clauses, and each clause is any iterable of literals. The result is
 an immutable set, so order and repeats don't matter. You can compare CNFs, put them in sets and
 use them as dictionary keys. Use `print` to see a CNF in a fixed order.
 
@@ -69,7 +69,8 @@ True
 
 ```
 
-Zero is not a literal, and clauses and CNFs can't be empty:
+Zero is not a literal, and clauses and CNFs can't be empty
+([why](theory.md#the-constants-true-and-false)):
 
 ```pycon
 >>> cnf([[1, 0]])
@@ -99,7 +100,8 @@ Cnf({Clause({-1}), Clause({2})})
 "Or" and "not" can make very large CNFs.
 [Theory](theory.md#combining-cnfs-and-why-it-can-blow-up) explains why.
 
-To give some variables a value, use `assign`:
+To give some variables a value, use [`assign`](cnf.md#normal_form.cnf.assign)
+([what it means](theory.md#assigning-variables)):
 
 ```pycon
 >>> from normal_form.cnf import Bool, assign, variable
@@ -111,7 +113,7 @@ Cnf({Clause({4})})
 ## Read and write DIMACS
 
 [DIMACS](dimacs.md) is the text format that SAT solvers and benchmark collections use.
-`cnf_from_dimacs` reads a string, and `cnf_from_dimacs_file` reads a file.
+[`cnf_from_dimacs`](sat.md#normal_form.sat.cnf_from_dimacs) reads a string, and [`cnf_from_dimacs_file`](sat.md#normal_form.sat.cnf_from_dimacs_file) reads a file.
 
 ```pycon
 >>> from normal_form.sat import cnf_from_dimacs, cnf_from_dimacs_file, cnf_to_dimacs
@@ -130,7 +132,7 @@ p cnf 3 2
 
 ```
 
-`cnf_to_dimacs` reduces the CNF first, because DIMACS can't express the constants `TRUE` and
+[`cnf_to_dimacs`](sat.md#normal_form.sat.cnf_to_dimacs) reduces the CNF first, because DIMACS can't express the constants `TRUE` and
 `FALSE`. It returns a string, so you write the file yourself:
 
 ```pycon
@@ -146,12 +148,13 @@ True
 
 ## Simplify
 
-There are two simplifiers. Both return a CNF that is equivalent to the original, which means
+There are two simplifiers. Both return a CNF that is
+[equivalent](theory.md#truth-assignments-and-satisfiability) to the original, which means
 that every assignment gives the two CNFs the same truth value:
 
-- `cnf.tauto_reduce` removes the constants, clauses that are always true, and clauses that
-  another clause makes redundant.
-- `cnf_simplify.reduce_cnf` also merges pairs of clauses that differ in one sign, such as
+- [`cnf.tauto_reduce`](cnf.md#normal_form.cnf.tauto_reduce) removes the constants, clauses that are always true, and clauses that
+  another clause makes redundant ([rules](theory.md#tautological-reduction)).
+- [`cnf_simplify.reduce_cnf`](cnf_simplify.md#normal_form.cnf_simplify.reduce_cnf) also [merges pairs of clauses](theory.md#distance-one-merging) that differ in one sign, such as
   $(1 \vee 2 \vee 3)$ and $(1 \vee 2 \vee \neg 3)$. It doesn't accept `TRUE` or `FALSE` inside
   the CNF, so apply `tauto_reduce` first if the CNF might contain them.
 
@@ -167,7 +170,8 @@ Cnf({Clause({1, 2}), Clause({5})})
 ```
 
 The SAT checks below call `tauto_reduce` themselves, so you don't have to simplify before
-solving.
+solving. To follow each step on a real formula, see
+[Simplify, then solve](examples.md#1-simplify-then-solve).
 
 ## Check satisfiability
 
@@ -175,10 +179,10 @@ Four functions in [`sat`](sat.md) answer the same question in the same form:
 
 | Function | Good for |
 | --- | --- |
-| `cnf_bruteforce_satcheck` | Up to about 20 variables, when you want the simplest code to trust |
-| `cnf_pysat_satcheck` | Everyday use. It is the fastest of the four in [our benchmarks](benchmarks.md), and it can run any PySAT solver, such as `solver="cadical195"` |
-| `cnf_minisat_satcheck` | Using your own `minisat` program |
-| `cnf_z3_satcheck` | A second opinion from an independent solver |
+| [`cnf_bruteforce_satcheck`](sat.md#normal_form.sat.cnf_bruteforce_satcheck) | Up to about 20 variables, when you want the simplest code to trust |
+| [`cnf_pysat_satcheck`](sat.md#normal_form.sat.cnf_pysat_satcheck) | Everyday use. It is the fastest of the four in [our benchmarks](benchmarks.md#solving), and it can run any PySAT solver, such as `solver="cadical195"` |
+| [`cnf_minisat_satcheck`](sat.md#normal_form.sat.cnf_minisat_satcheck) | Using your own `minisat` program |
+| [`cnf_z3_satcheck`](sat.md#normal_form.sat.cnf_z3_satcheck) | A second opinion from an independent solver |
 
 Each function returns one of three things:
 
@@ -206,9 +210,9 @@ a CNF has several satisfying assignments, different functions can return differe
 
 ## Check the results
 
-[`normal_form.oracle`](oracle.md) checks answers without using a solver. `is_model` tells you
-whether an assignment really satisfies a CNF, and it works at any size. `is_satisfiable`,
-`equivalent` and `equisatisfiable` try every assignment, so they accept at most 20 variables.
+[`normal_form.oracle`](oracle.md) checks answers without using a solver. [`is_model`](oracle.md#normal_form.oracle.is_model) tells you
+whether an assignment really satisfies a CNF, and it works at any size. [`is_satisfiable`](oracle.md#normal_form.oracle.is_satisfiable),
+[`equivalent`](oracle.md#normal_form.oracle.equivalent) and [`equisatisfiable`](oracle.md#normal_form.oracle.equisatisfiable) try every assignment, so they accept at most 20 variables.
 
 ```pycon
 >>> from normal_form import oracle
