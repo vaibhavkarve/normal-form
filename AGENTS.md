@@ -9,7 +9,8 @@ whatever makes it.
 - After every change, run these three in this order, and fix each before moving on:
 
   ```shell
-  just lint       # ruff check (including docstring rules) and ruff format --check
+  just lint       # ruff check (docstring and annotation rules), ruff format --check,
+                  # and the variable-annotation check
   just typecheck  # ty only
   just test       # pytest on Python 3.11 and 3.14, fails below 100% coverage
   ```
@@ -33,7 +34,19 @@ whatever makes it.
   Google-style docstring. ruff enforces this for public names only.
 - Prefer small functions composed with `map`, `filter` and `itertools` over
   classes, as the README's Principles section describes.
-- Add type hints everywhere; ty checks them.
+- Annotate every variable, parameter and return type, everywhere: the library,
+  tests and benchmarks. This is enforced, and ty checks the types:
+  - ruff's `ANN` rules require annotated parameters and return types (tests
+    return `-> None`), and forbid `Any` in them; use `object` for "anything".
+  - `normal_form/tests/test_variable_annotations.py` (run by `just lint` and
+    `just test`) requires every name bound by `=` to be annotated where it is
+    first assigned in its scope: `x: int = 1`. For tuple unpacking, declare the
+    names first (`head: str` and `rest: list[str]` on their own lines, then
+    `head, *rest = ...`). Type aliases use `X: TypeAlias = ...`.
+  - Exempt, because Python can't annotate them where they are bound: `for`
+    targets, comprehension variables, `with ... as`, `except ... as`, `:=`,
+    `match` captures, lambda parameters and `_`. Also exempt: Enum members,
+    which must not be annotated, and `NewType`/`TypeVar` definitions.
 - No new `# pragma: no cover` to reach coverage. `if __name__ == "__main__":`
   blocks are excluded from coverage already.
 
