@@ -6,14 +6,15 @@ University of Illinois at Urbana-Champaign.
 
 ## How it started
 
-Working under the supervision of [Anil N. Hirani](https://faculty.math.illinois.edu/~hirani/), I
-developed a new decision problem called **GraphSAT**. Take a CNF, make a vertex of each variable
-and an edge of each clause, and forget which literals were negated. What is left is a graph, and
-many CNFs share the same one. GraphSAT asks whether *every* CNF on a given graph is satisfiable.
+Working under the supervision of [Anil N. Hirani](https://faculty.math.illinois.edu/~hirani/),
+I developed a new decision problem called **GraphSAT**. Take a CNF, which is a Boolean formula
+in conjunctive normal form. Make a vertex of each variable and an edge of each clause, and
+ignore which literals were negated. The result is a graph, and many CNFs share the same graph.
+GraphSAT asks whether *every* CNF on a given graph is satisfiable.
 
-The theory soon led me to computer searches for small unsatisfiable CNFs. I wanted to do those in
-Python, with a clear view of everything inside: the CNFs, their literals, their assignments,
-their satisfiability, and every intermediate step of a calculation. The result was
+The theory soon led me to computer searches for small unsatisfiable CNFs. I wanted to do those
+searches in Python, with a clear view of everything inside: the CNFs, their literals, their
+assignments, their satisfiability, and every intermediate step of a calculation. The result was
 [graphsat](https://github.com/vaibhavkarve/graphsat), a GPL-licensed library written in a
 functional and literate programming style. It let me compute my results, and publish the code
 alongside my [thesis and papers](#thesis-papers-and-software).
@@ -21,9 +22,9 @@ alongside my [thesis and papers](#thesis-papers-and-software).
 ## Why normal-form is separate
 
 Later, I realized that graphsat was doing too many jobs. It dealt with CNFs, with graphs and
-multi-hypergraphs, and with the GraphSAT problem itself, which goes against the
-single-responsibility principle: one piece of software, one job. So I split it into several
-libraries, and the part about CNFs became normal-form.
+multi-hypergraphs, and with the GraphSAT problem itself. This goes against the
+single-responsibility principle, which says that one piece of software should do one job. So I
+split graphsat into several libraries, and the part about CNFs became normal-form.
 
 Since then, I have found gaps in the existing tools that normal-form is a good fit for.
 [Why normal-form?](why.md) describes them, starting with testing SAT code.
@@ -38,8 +39,8 @@ Today the two packages divide the work like this:
 | Simplifying and combining CNFs | Local graph rewriting, and checking reduction rules |
 | Checking whether a CNF is satisfiable | Checking whether a graph is satisfiable |
 
-graphsat depends on normal-form, and not the other way round. If you only need CNFs, you only
-need normal-form.
+graphsat depends on normal-form, but normal-form does not depend on graphsat. If you only need
+CNFs, you only need normal-form.
 
 ## Thesis, papers and software
 

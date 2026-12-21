@@ -1,7 +1,9 @@
 # Solved examples
 
-Five small problems, each worked from start to finish. Every line of output on this page is
-checked by the test suite. If a word is unfamiliar, look in [Theory](theory.md#terminology).
+This page solves five small problems, each from start to finish. The test suite checks every
+line of output on this page. If a word is unfamiliar, look in [Theory](theory.md#terminology).
+
+The examples use these imports:
 
 ```pycon
 >>> from normal_form import oracle
@@ -24,8 +26,9 @@ $$(1 \vee 2 \vee 3) \wedge (1 \vee 2 \vee \neg 3) \wedge (1 \vee \neg 2) \wedge
 
 ```
 
-**Step 1: tautological reduction.** $(6 \vee \neg 6)$ is always true, so it goes. $(4 \vee 5)$
-subsumes $(4 \vee 5 \vee \neg 6)$, so that goes too.
+**Step 1: tautological reduction.** The clause $(6 \vee \neg 6)$ is always true, so it is
+removed. The clause $(4 \vee 5)$ subsumes $(4 \vee 5 \vee \neg 6)$: every literal of the first
+is also in the second. This makes the second clause redundant, so it is removed too.
 
 ```pycon
 >>> step1: Cnf = tauto_reduce(x)
@@ -34,8 +37,9 @@ Cnf({Clause({-3, 1, 2}), Clause({-2, 1}), Clause({1, 2, 3}), Clause({4, 5})})
 
 ```
 
-**Step 2: distance-one merging.** $(1 \vee 2 \vee 3)$ and $(1 \vee 2 \vee \neg 3)$ merge into
-$(1 \vee 2)$, which then merges with $(1 \vee \neg 2)$ into $(1)$.
+**Step 2: distance-one merging.** Two clauses that differ only in the sign of one variable
+merge into the part they share. So $(1 \vee 2 \vee 3)$ and $(1 \vee 2 \vee \neg 3)$ merge into
+$(1 \vee 2)$. This new clause then merges with $(1 \vee \neg 2)$ into $(1)$.
 
 ```pycon
 >>> step2: Cnf = reduce_distance_one_clauses(step1)
@@ -44,7 +48,8 @@ Cnf({Clause({1}), Clause({4, 5})})
 
 ```
 
-**Step 3: solve.** What is left is easy to read: make 1 true, and at least one of 4 and 5.
+**Step 3: solve.** What is left is easy to read: make 1 true, and make at least one of 4 and 5
+true.
 
 ```pycon
 >>> cnf_bruteforce_satcheck(step2)
@@ -52,8 +57,8 @@ Cnf({Clause({1}), Clause({4, 5})})
 
 ```
 
-**Check.** Each step kept the formula equivalent, so this also satisfies the original. Variables
-2, 3 and 6 can be anything.
+**Check.** Each step kept the formula equivalent, so this assignment also satisfies the
+original CNF. Variables 2, 3 and 6 can take either value.
 
 ```pycon
 >>> oracle.equivalent(x, step2)
@@ -65,12 +70,12 @@ True
 
 ## 2. Prove a CNF unsatisfiable by merging
 
-These are all four clauses over two variables:
+These are the four clauses that hold each of two variables once:
 
 $$(1 \vee 2) \wedge (1 \vee \neg 2) \wedge (\neg 1 \vee 2) \wedge (\neg 1 \vee \neg 2)$$
 
-The first two merge into $(1)$ and the last two into $(\neg 1)$. Those two contradict each other,
-so the CNF is unsatisfiable, and the simplifier alone proves it:
+The first two merge into $(1)$, and the last two merge into $(\neg 1)$. These two results
+contradict each other, so the CNF is unsatisfiable. The simplifier alone proves it:
 
 ```pycon
 >>> y: Cnf = cnf([[1, 2], [1, -2], [-1, 2], [-1, -2]])
@@ -83,9 +88,9 @@ False
 
 ## 3. Prove a CNF unsatisfiable by cases
 
-Can three pigeons sit in two holes with no sharing? Let variable $2p + h$ mean "pigeon $p$ is in
-hole $h$", for $p = 0, 1, 2$ and $h = 1, 2$. The first three clauses say that each pigeon sits
-somewhere, and the other six that no two pigeons share a hole.
+Can three pigeons sit in two holes if no two pigeons share a hole? Let variable $2p + h$ mean
+"pigeon $p$ is in hole $h$", for $p = 0, 1, 2$ and $h = 1, 2$. The first three clauses say that
+each pigeon sits somewhere. The other six say that no two pigeons share a hole.
 
 ```pycon
 >>> pigeons: Cnf = cnf(
@@ -112,7 +117,8 @@ True
 
 ```
 
-So split into two cases on variable 1. **Suppose 1 is true**: pigeon 0 is in hole 1.
+So split the problem into two cases: variable 1 is true, or it is false. **Suppose 1 is true**:
+pigeon 0 is in hole 1.
 
 ```pycon
 >>> case1: Cnf = assign(pigeons, {variable(1): Bool.TRUE})
@@ -130,8 +136,8 @@ Cnf({Clause({-6, -4}), Clause({-6, -2}), Clause({-4, -2}), Clause({4}), Clause({
 
 ```
 
-That forces both of them into hole 2, since 4 and 6 must be true. But $(\neg 4 \vee \neg 6)$ says
-they can't share it. Make 4 true, and what is left demands both 6 and $\neg 6$:
+Now 4 and 6 must be true, so both pigeons are in hole 2. But $(\neg 4 \vee \neg 6)$ says that
+they can't share it. If you make 4 true, the clauses that are left require both 6 and $\neg 6$:
 
 ```pycon
 >>> case1 = assign(case1, {variable(4): Bool.TRUE})
@@ -142,8 +148,9 @@ Cnf({Clause({Bool.FALSE})})
 
 ```
 
-**Suppose 1 is false**: pigeon 0 is in hole 2, so 2 is true. The same argument with the holes
-swapped rules out 4 and 6, and then demands both 5 and $\neg 5$:
+**Suppose 1 is false**: pigeon 0 is in hole 2, so 2 is true. The same argument works with the
+holes swapped. Now 4 and 6 must be false, so 3 must be true. The clauses that are left require
+both 5 and $\neg 5$:
 
 ```pycon
 >>> case2: Cnf = assign(pigeons, {variable(1): Bool.FALSE, variable(2): Bool.TRUE})
@@ -153,7 +160,7 @@ Cnf({Clause({-5}), Clause({5})})
 
 ```
 
-Both cases fail, so there is no way to seat the pigeons:
+Both cases fail, so there is no way to put the pigeons in the holes:
 
 ```pycon
 >>> cnf_bruteforce_satcheck(pigeons)
@@ -163,9 +170,9 @@ False
 
 ## 4. Colour a graph
 
-Can you colour the corners of a triangle so that no two neighbours match? Number the variables so
-that `colour(v, c)` means "corner $v$ has colour $c$". Each corner needs a colour, and the two
-ends of an edge can't both have colour $c$.
+Can you colour the corners of a triangle so that no two neighbours have the same colour? Number
+the variables so that `colour(v, c)` means "corner $v$ has colour $c$". Each corner needs a
+colour, and the two ends of an edge can't both have colour $c$.
 
 ```python
 from normal_form.cnf import Cnf, cnf
@@ -188,8 +195,8 @@ def colouring(edges: list[tuple[int, int]], corners: int, colours: int) -> Cnf:
     return cnf(some_colour + no_clash)
 ```
 
-Two colours aren't enough. In fact the CNF is the pigeonhole formula of example 3, with corners
-for pigeons and colours for holes:
+Two colours aren't enough. In fact, the CNF is the same as the pigeonhole formula of example 3,
+with corners instead of pigeons and colours instead of holes:
 
 ```pycon
 >>> cnf_bruteforce_satcheck(colouring(TRIANGLE, corners=3, colours=2))
@@ -199,7 +206,7 @@ True
 
 ```
 
-Three colours are:
+Three colours are enough:
 
 ```pycon
 >>> answer: dict[int, Bool] = cnf_bruteforce_satcheck(colouring(TRIANGLE, corners=3, colours=3))
@@ -213,9 +220,9 @@ own colour.
 
 ## 5. Check that an argument is valid
 
-"If it rains, the grass is wet. If the grass is wet, my shoes get muddy. So if it rains, my shoes
-get muddy." With 1 for rain, 2 for wet grass and 3 for muddy shoes, "if $a$ then $b$" is the
-clause $\neg a \vee b$.
+Take this argument: "If it rains, the grass is wet. If the grass is wet, my shoes get muddy. So
+if it rains, my shoes get muddy." Let variable 1 stand for rain, 2 for wet grass and 3 for
+muddy shoes. Then "if $a$ then $b$" is the clause $\neg a \vee b$.
 
 An argument is valid when the premises can't all be true while the conclusion is false. So add
 the *negation* of the conclusion to the premises, and check that the result is unsatisfiable:
@@ -230,9 +237,10 @@ False
 
 ```
 
-The argument is valid. The converse, "if my shoes get muddy, it rains", isn't, and the
-satisfying assignment is a counterexample: muddy shoes without rain. Variable 2 is missing, so it
-makes no difference whether the grass is wet.
+The result is `False`, so the argument is valid. The converse, "if my shoes get muddy, it
+rains", does not follow from the premises. The satisfying assignment below is a counterexample:
+muddy shoes without rain. Variable 2 is missing from it, so it makes no difference whether the
+grass is wet.
 
 ```pycon
 >>> converse: Cnf = cnf([[-3, 1]])

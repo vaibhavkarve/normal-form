@@ -1,8 +1,9 @@
 # User guide
 
-This guide takes you from installing normal-form to building, reading, simplifying and solving
-CNFs. For the ideas behind it, see [Theory](theory.md). For complete worked problems, see
-[Solved examples](examples.md).
+This guide shows how to install normal-form, and how to build, read, simplify and solve CNFs. A
+CNF is a Boolean formula in conjunctive normal form: an "and" of clauses, where each clause is
+an "or" of variables and negated variables. For the ideas behind it, see [Theory](theory.md).
+For complete worked problems, see [Solved examples](examples.md).
 
 ## Install
 
@@ -23,7 +24,9 @@ That is enough for everything except the three optional parts below.
 ## Quickstart
 
 Write each clause as a list of nonzero integers, where `3` is a variable and `-3` is its
-negation. This is $(1 \vee 2) \wedge (\neg 1 \vee 2) \wedge (1 \vee \neg 2)$:
+negation. These integers are called *literals*. For example, this code builds
+$(1 \vee 2) \wedge (\neg 1 \vee 2) \wedge (1 \vee \neg 2)$ and looks for values that make it
+true:
 
 ```pycon
 >>> from normal_form.cnf import Cnf, cnf
@@ -34,8 +37,8 @@ negation. This is $(1 \vee 2) \wedge (\neg 1 \vee 2) \wedge (1 \vee \neg 2)$:
 
 ```
 
-The answer is a satisfying assignment: make both variables true. Add the clause
-$\neg 1 \vee \neg 2$ and there is no such assignment, so the answer is `False`:
+The answer is a satisfying assignment: the CNF is true when both variables are true. If you add
+the clause $\neg 1 \vee \neg 2$, there is no such assignment, so the answer is `False`:
 
 ```pycon
 >>> cnf_bruteforce_satcheck(cnf([[1, 2], [-1, 2], [1, -2], [-1, -2]]))
@@ -46,8 +49,8 @@ False
 ## Build CNFs
 
 `cnf` takes any iterable of clauses, and each clause is any iterable of literals. The result is
-an immutable set, so order and repeats don't matter, and you can compare CNFs, put them in sets
-and use them as dictionary keys. Use `print` to see one in a fixed order.
+an immutable set, so order and repeats don't matter. You can compare CNFs, put them in sets and
+use them as dictionary keys. Use `print` to see a CNF in a fixed order.
 
 ```pycon
 >>> print(x)
@@ -120,8 +123,8 @@ p cnf 3 2
 
 ```
 
-`cnf_to_dimacs` reduces the CNF first, because DIMACS can't express `TRUE` and `FALSE`. It
-returns a string, so writing a file is up to you:
+`cnf_to_dimacs` reduces the CNF first, because DIMACS can't express the constants `TRUE` and
+`FALSE`. It returns a string, so you write the file yourself:
 
 ```pycon
 >>> import tempfile
@@ -136,13 +139,14 @@ True
 
 ## Simplify
 
-There are two simplifiers, and both keep the CNF equivalent to what it was:
+There are two simplifiers. Both return a CNF that is equivalent to the original, which means
+that every assignment gives the two CNFs the same truth value:
 
 - `cnf.tauto_reduce` removes the constants, clauses that are always true, and clauses that
   another clause makes redundant.
 - `cnf_simplify.reduce_cnf` also merges pairs of clauses that differ in one sign, such as
   $(1 \vee 2 \vee 3)$ and $(1 \vee 2 \vee \neg 3)$. It doesn't accept `TRUE` or `FALSE` inside
-  the CNF, so apply `tauto_reduce` first if there might be any.
+  the CNF, so apply `tauto_reduce` first if the CNF might contain them.
 
 ```pycon
 >>> from normal_form.cnf import tauto_reduce
@@ -165,17 +169,17 @@ Four functions in [`sat`](sat.md) answer the same question in the same form:
 | Function | Good for |
 | --- | --- |
 | `cnf_bruteforce_satcheck` | Up to about 20 variables, when you want the simplest code to trust |
-| `cnf_pysat_satcheck` | Everyday use. It is the fastest of the four in [our benchmarks](benchmarks.md), and can run any PySAT solver, such as `solver="cadical195"` |
+| `cnf_pysat_satcheck` | Everyday use. It is the fastest of the four in [our benchmarks](benchmarks.md), and it can run any PySAT solver, such as `solver="cadical195"` |
 | `cnf_minisat_satcheck` | Using your own `minisat` program |
 | `cnf_z3_satcheck` | A second opinion from an independent solver |
 
-Each returns one of three things:
+Each function returns one of three things:
 
 - **an assignment** (a dictionary) that satisfies the CNF,
 - **`True`** if the CNF reduces to `TRUE`, so every assignment works, or
 - **`False`** if it is unsatisfiable.
 
-So you can use the result as a yes or no:
+So you can use the result directly in an `if`:
 
 ```pycon
 >>> from normal_form.sat import cnf_pysat_satcheck
@@ -189,15 +193,15 @@ False
 
 ```
 
-An assignment can leave out variables that disappeared when the CNF was reduced, or that z3
-found it didn't need. Those can take either value. When a CNF has several satisfying
-assignments, different functions can return different ones.
+An assignment can leave out some variables: those that disappeared when the CNF was reduced,
+and those that z3 found it didn't need. A variable that is left out can take either value. When
+a CNF has several satisfying assignments, different functions can return different ones.
 
 ## Check the results
 
 [`normal_form.oracle`](oracle.md) checks answers without using a solver. `is_model` tells you
-whether an assignment really satisfies a CNF, and works at any size. `is_satisfiable`,
-`equivalent` and `equisatisfiable` try every assignment, for up to 20 variables.
+whether an assignment really satisfies a CNF, and it works at any size. `is_satisfiable`,
+`equivalent` and `equisatisfiable` try every assignment, so they accept at most 20 variables.
 
 ```pycon
 >>> from normal_form import oracle
@@ -211,4 +215,4 @@ True
 ```
 
 If you write SAT code of your own, [Testing SAT code](testing-sat-code.md) shows how to test it
-with this module and with random formulas whose answer is known.
+with this module and with random formulas whose answers are known.

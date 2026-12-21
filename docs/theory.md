@@ -19,12 +19,12 @@ A formula in **conjunctive normal form**, or a **CNF**, is a conjunction ("and")
 
 $$(1 \vee 2 \vee \neg 3) \wedge (\neg 2 \vee 3 \vee \neg 4) \wedge (\neg 1 \vee 4)$$
 
-It is true when every one of its clauses is true. Every formula of propositional logic is
-equivalent to some CNF, and CNFs are what SAT solvers take as input.
+It is true when all of its clauses are true. Every formula of propositional logic is equivalent
+to some CNF, and CNFs are what SAT solvers take as input.
 
 The order of clauses, the order of literals in a clause, and repeats of either don't change
-what a CNF means. So normal-form stores a clause as a frozen set of literals and a CNF as a
-frozen set of clauses, and two CNFs that differ only in order are equal:
+what a CNF means. So normal-form stores a clause as a frozen set of literals, and a CNF as a
+frozen set of clauses. Two CNFs that differ only in order are therefore equal:
 
 ```pycon
 >>> from normal_form.cnf import Bool, Cnf, cnf, tauto_reduce, variable
@@ -50,17 +50,17 @@ True
 ## Truth assignments and satisfiability
 
 A **truth assignment** gives each variable a value, true or false. A CNF with $n$ variables has
-$2^n$ of them. An assignment that makes the CNF true is a **model** of it.
+$2^n$ truth assignments. An assignment that makes the CNF true is a **model** of it.
 
 - A CNF is **satisfiable** if it has at least one model.
 - It is **unsatisfiable**, or a **contradiction**, if it has none. The smallest example is
   $(1) \wedge (\neg 1)$.
 - It is a **tautology** if every assignment is a model. A CNF is a tautology only when each of
-  its clauses is, and a clause without constants is a tautology only when it holds some literal
-  and its negation, as $1 \vee \neg 1 \vee 2$ does.
+  its clauses is a tautology. A clause without [constants](#the-constants-true-and-false) is a
+  tautology only when it holds both a literal and its negation, as $1 \vee \neg 1 \vee 2$ does.
 
-So it is easy to see whether a CNF is a tautology, but deciding whether it is satisfiable is the
-**SAT** problem, which is NP-complete.
+So it is easy to see whether a CNF is a tautology. But deciding whether it is satisfiable is
+the **SAT** problem, which is NP-complete.
 
 Two formulas can agree in two different senses:
 
@@ -69,8 +69,8 @@ Two formulas can agree in two different senses:
 - $F$ and $G$ are **equisatisfiable** if both are satisfiable or both are unsatisfiable. Their
   models can be completely different.
 
-Equivalent formulas are always equisatisfiable, but not the other way round. $(1)$ and
-$(\neg 1)$ are both satisfiable, yet no assignment makes both true:
+Equivalent formulas are always equisatisfiable, but equisatisfiable formulas don't have to be
+equivalent. $(1)$ and $(\neg 1)$ are both satisfiable, yet no assignment makes both true:
 
 ```pycon
 >>> oracle.equisatisfiable(cnf([[1]]), cnf([[-1]]))
@@ -86,15 +86,15 @@ normal-form lets the constants true ($\top$, `Bool.TRUE`) and false ($\bot$, `Bo
 appear as literals. They come up when you give a variable a value: assigning true to $1$ turns
 $\neg 1 \vee 4$ into $\bot \vee 4$, which is just $4$.
 
-Many texts do without constants. They write "true" as the CNF with no clauses, and "false" as
-the clause with no literals. normal-form allows neither: `clause([])` and `cnf([])` raise a
-`ValueError`, and `TRUE_CNF` and `FALSE_CNF` stand for those two formulas instead.
+Many texts don't use constants. They write "true" as the CNF with no clauses, and "false" as
+the clause with no literals. normal-form allows neither of these: `clause([])` and `cnf([])`
+raise a `ValueError`. Use `TRUE_CNF` and `FALSE_CNF` instead.
 
 ## Simplification
 
-normal-form has two simplifiers. Both return a CNF that is **equivalent** to their input, so its
-models, and therefore its satisfiability, don't change. Some variables may disappear. If one
-does, the truth value never depended on it, so it can take either value.
+normal-form has two simplifiers. Both return a CNF that is **equivalent** to their input, so
+the models don't change, and neither does the satisfiability. Some variables may disappear. If
+a variable disappears, the truth value never depended on it, so it can take either value.
 
 ### Tautological reduction
 
@@ -118,12 +118,12 @@ Cnf({Clause({3})})
 ### Subsumption
 
 A clause $C$ **subsumes** a clause $D$ if every literal of $C$ is also in $D$. Whenever $C$ is
-true, so is $D$, which means that $D$ adds nothing to a CNF that already holds $C$:
+true, so is $D$. This means that $D$ adds nothing to a CNF that already holds $C$:
 
 $$C \wedge D \equiv C \quad \text{whenever } C \subseteq D$$
 
 In the example above, $(3)$ subsumes $(3 \vee 5)$. A smaller clause is a stronger statement,
-because it leaves fewer ways to be true.
+because there are fewer ways to make it true.
 
 ### Distance-one merging
 
@@ -135,11 +135,11 @@ $$(C \vee x) \wedge (C \vee \neg x) \equiv C$$
 To see why, take any assignment. If $C$ is true, both sides are true. If $C$ is false, the left
 side needs both $x$ and $\neg x$ to be true, which is impossible, so both sides are false.
 
-This is one step of **resolution** (from $C \vee x$ and $C \vee \neg x$, conclude $C$), after
-which $C$ subsumes the two clauses it came from.
+This is one step of **resolution**: from $C \vee x$ and $C \vee \neg x$, conclude $C$. After
+that step, $C$ subsumes the two clauses it came from.
 
-`cnf_simplify.reduce_distance_one_clauses` repeats the merge until no pair is left, and
-`cnf_simplify.reduce_cnf` then removes subsumed clauses:
+`cnf_simplify.reduce_distance_one_clauses` repeats the merge until no pair is left.
+`cnf_simplify.reduce_cnf` does the same, and then removes subsumed clauses:
 
 ```pycon
 >>> from normal_form.cnf_simplify import reduce_cnf, reduce_distance_one_clauses
@@ -170,9 +170,9 @@ unsatisfiable, and you need a [SAT check](user-guide.md#check-satisfiability).
 
 ### Assigning variables
 
-`cnf.assign` replaces variables by constants and then reduces. The result is *not* equivalent to
-the input. It is what remains to be satisfied once you have committed to those values, and it is
-satisfiable exactly when the input has a model that agrees with them:
+`cnf.assign` replaces variables by constants and then reduces. The result is *not* equivalent
+to the input. It is the part that remains to be satisfied after you have chosen those values.
+It is satisfiable exactly when the input has a model that agrees with them:
 
 ```pycon
 >>> from normal_form.cnf import assign
@@ -187,21 +187,24 @@ Cnf({Clause({-4, -2, 3}), Clause({4})})
 The [`prop`](prop.md) module combines CNFs with "and", "or" and "not", and always gives back a
 CNF.
 
-**And** is free: the clauses of $F \wedge G$ are those of $F$ together with those of $G$.
+**And** adds no new clauses: the clauses of $F \wedge G$ are those of $F$ together with those
+of $G$.
 
-**Or** distributes, making one clause for every pair:
+**Or** uses the distributive law, which makes one clause for every pair of clauses:
 
 $$\bigwedge_i C_i \vee \bigwedge_j D_j \equiv \bigwedge_{i,j} (C_i \vee D_j)$$
 
-So $m$ clauses "or" $n$ clauses gives up to $m \times n$ clauses.
+So the "or" of a CNF with $m$ clauses and a CNF with $n$ clauses has up to $m \times n$
+clauses.
 
-**Not** uses De Morgan's laws. The negation of a clause is a CNF of one-literal clauses, and the
-negation of a CNF is the disjunction of those:
+**Not** uses De Morgan's laws. The negation of a clause is a CNF of one-literal clauses. The
+negation of a CNF is the disjunction of the negations of its clauses:
 
 $$\neg (C_1 \wedge \cdots \wedge C_m) \equiv \neg C_1 \vee \cdots \vee \neg C_m$$
 
-Each of the $m - 1$ disjunctions multiplies the number of clauses, so negating $m$ clauses of $k$
-literals can give $k^m$ clauses. Here $k = 2$:
+Each of the $m - 1$ disjunctions multiplies the number of clauses, so negating $m$ clauses of
+$k$ literals can give $k^m$ clauses. This example prints $m$ and the number of clauses, for
+$k = 2$:
 
 ```pycon
 >>> from normal_form.prop import neg_cnf
@@ -217,15 +220,16 @@ literals can give $k^m$ clauses. Here $k = 2$:
 ```
 
 A better algorithm would not help with this example, because every CNF equivalent to that
-negation has at least $2^m$ clauses. The usual way out is the *Tseitin transformation*, which
-adds new variables and gives a short formula that is only equisatisfiable to the original.
-normal-form doesn't have it yet
+negation has at least $2^m$ clauses. The usual solution is the *Tseitin transformation*. It
+adds new variables and gives a short formula, but that formula is only equisatisfiable to the
+original, not equivalent. normal-form doesn't have it yet
 ([#118](https://github.com/vaibhavkarve/normal-form/issues/118)).
 
 ## Terminology
 
-If you know logic, most words here mean what you expect. This section lists them, and then the
-ones that don't travel as well.
+Most words on this page have their usual meaning in logic. This section lists those standard
+terms first. Then it lists the terms that are less widely known, or that have a special meaning
+here.
 
 ### Standard terms
 
@@ -240,8 +244,8 @@ You will find these, with these meanings, in logic textbooks and in papers on SA
 | Unit clause | A clause with one literal |
 | Truth assignment | A choice of true or false for each variable. It is *partial* if it leaves some out |
 | Model | An assignment that makes the formula true. Also called a satisfying assignment |
-| Satisfiable, unsatisfiable | Having at least one model, having none |
-| Tautology, contradiction | True under every assignment, false under every assignment |
+| Satisfiable, unsatisfiable | Satisfiable: having at least one model. Unsatisfiable: having no model |
+| Tautology, contradiction | Tautology: true under every assignment. Contradiction: false under every assignment |
 | Equivalent | Having the same truth value under every assignment |
 | Resolution | From $C \vee x$ and $D \vee \neg x$, conclude $C \vee D$ |
 | Subsumption | $C$ subsumes $D$ if every literal of $C$ is in $D$ |
@@ -249,7 +253,8 @@ You will find these, with these meanings, in logic textbooks and in papers on SA
 
 ### Terms that are not standard everywhere
 
-These are specialist terms, borrowed from another field, or particular to normal-form.
+These are specialist terms, terms borrowed from another field, or terms particular to
+normal-form.
 
 | Term | Meaning here | How standard it is |
 | --- | --- | --- |
@@ -257,11 +262,11 @@ These are specialist terms, borrowed from another field, or particular to normal
 | `Model` (the type in `oracle`) | Any truth assignment, in one of the forms that solvers return | Looser than the standard "model", which must make the formula true. `oracle.is_model` checks that it does |
 | `TRUE` and `FALSE` literals | The constants $\top$ and $\bot$, allowed inside clauses | Normally constants are not literals. See [above](#the-constants-true-and-false) |
 | `Clause`, `Cnf` | *Nonempty* sets of literals and of clauses | The usual definitions allow empty ones |
-| Tautological reduction | The rules in the [table above](#tautological-reduction), applied by `tauto_reduce` | Our name. Each rule is standard, but the bundle has no common name |
+| Tautological reduction | The rules in the [table above](#tautological-reduction), applied by `tauto_reduce` | Our name. Each rule is standard, but the set of rules has no common name |
 | Distance-one merging | Replacing $(C \vee x) \wedge (C \vee \neg x)$ by $C$ | Our name for a standard step, the same one that the Quine–McCluskey algorithm uses to combine terms |
 | Reduced | Left unchanged by `tauto_reduce` | Our use. "Reduced" means different things in different papers |
-| Planted model | An assignment chosen first, with a formula then built around it | Common in work on random SAT |
-| Oracle | A trusted way to get the right answer, to compare other code with | From software testing. In complexity theory, an oracle is something else |
+| Planted model | An assignment that is chosen first. The formula is then built so that this assignment satisfies it | Common in work on random SAT |
+| Oracle | A trusted way to get the right answer. You compare the answers of other code with it | From software testing. In complexity theory, an oracle is something else |
 | Metamorphic test | Checking how the answer changes when the input is changed in a known way | From software testing |
-| Pigeonhole formula | Says that $m + 1$ pigeons fit in $m$ holes with no sharing, so it is unsatisfiable | Standard in proof complexity |
-| Full tree, complementary units | All $2^k$ clauses over $k$ variables; the pair $(x) \wedge (\neg x)$ | Our names for two families of unsatisfiable CNFs |
+| Pigeonhole formula | Says that $m + 1$ pigeons fit in $m$ holes and no two share a hole, so it is unsatisfiable | Standard in proof complexity |
+| Full tree, complementary units | Full tree: all $2^k$ clauses that hold each of $k$ variables once. Complementary units: the pair $(x) \wedge (\neg x)$ | Our names for two families of unsatisfiable CNFs |

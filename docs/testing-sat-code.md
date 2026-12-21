@@ -2,25 +2,31 @@
 
 If you write a SAT solver, a CNF encoding, a preprocessor or any feature that calls a SAT
 solver, you need test inputs **whose answer you already know**. Hand-written examples run out
-fast, and random formulas don't come with an answer. normal-form gives you both halves:
+fast, and random formulas don't come with an answer. normal-form has two modules that help:
 
-- [`normal_form.strategies`](strategies.md): [Hypothesis](https://hypothesis.readthedocs.io)
-  strategies that generate CNFs that are satisfiable by construction (with the planted model),
-  unsatisfiable by construction, or plain random.
-- [`normal_form.oracle`](oracle.md): exact checks with no solver inside them, such as
-  `is_model`, brute-force `equivalent` and `equisatisfiable`, and metamorphic helpers that
-  change a formula in a way whose effect on the answer is known.
+- [`normal_form.strategies`](strategies.md) has *strategies*, which generate random CNFs for
+  [Hypothesis](https://hypothesis.readthedocs.io). Hypothesis is a library that runs a test on
+  many random inputs. The CNFs can be satisfiable by construction, unsatisfiable by
+  construction, or plain random. A satisfiable one comes with its *planted model*: a satisfying
+  assignment that was chosen first, before the formula was built around it.
+- [`normal_form.oracle`](oracle.md) has exact checks that don't use a solver. `is_model` checks
+  an assignment, and `equivalent` and `equisatisfiable` compare two formulas by brute force.
+  There are also metamorphic helpers, which change a formula in a way whose effect on the
+  answer is known.
 
-When a test fails, Hypothesis shrinks the formula to a small one that still fails, so you get
-a counterexample of a few clauses instead of a few hundred.
+When a test fails, Hypothesis *shrinks* the formula: it looks for a small one that still fails.
+So you get a counterexample of a few clauses instead of a few hundred.
 
 No other package on PyPI ships these. Generators like CNFgen make benchmark families, and
-solvers like PySAT solve, but neither gives you random inputs with a known answer plus a
-trusted way to check results.
+solvers like PySAT solve formulas. But neither gives you random inputs with a known answer
+together with a trusted way to check results.
 
-The idea for this toolkit comes from David MacIver's June 2026 post on
-[testing SAT solvers](https://drmaciver.com/2026/06/do-you-wanna-test-a-sat-solver-it-doesnt-have-to-be-a-sat-solver/#fnref-9), which describes the planted-solution technique for generating
-satisfiable formulas and notes that, until now, it took hand-written generators.
+The idea for this toolkit comes from David MacIver's June 2026 post on [testing SAT
+solvers](https://drmaciver.com/2026/06/do-you-wanna-test-a-sat-solver-it-doesnt-have-to-be-a-sat-solver/#fnref-9).
+The post describes the planted-solution technique for generating satisfiable formulas. It also
+notes that you have to write the generators yourself. normal-form gives you them ready to use.
+
+If a word on this page is unfamiliar, look in [Theory](theory.md#terminology).
 
 ## Install
 
@@ -49,8 +55,9 @@ def solve(clauses: Iterable[Sequence[int]]) -> list[int] | None:
 
 ## Known answers
 
-Each strategy draws a `Formula`. Pass `f.clauses` (tuples of integers) to your solver, and
-check its answer against `f.cnf` (the normal-form `Cnf`) with the oracle.
+Each strategy draws a `Formula`, called `f` in these tests. Pass `f.clauses` (tuples of
+integers) to your solver, and use the oracle to check its answer against `f.cnf` (the
+normal-form `Cnf`).
 
 ```python
 from hypothesis import given
@@ -71,11 +78,15 @@ def test_solver_says_unsat(f: nfst.Formula) -> None:
     assert solve(f.clauses) is None
 ```
 
-`satisfiable_cnfs` draws a random assignment first and then builds every clause so that the
-assignment satisfies it. The assignment is in `f.model`. `unsatisfiable_cnfs` draws from
-small families that are known to be unsatisfiable (complementary unit clauses, the pigeonhole
-principle, and all 2<sup>k</sup> clauses over k variables), renames and negates their
-variables at random, and adds extra clauses. Both stay correct as Hypothesis shrinks them.
+`satisfiable_cnfs` draws a random assignment first, and then builds every clause so that the
+assignment satisfies it. The assignment is in `f.model`.
+
+`unsatisfiable_cnfs` draws from small families that are known to be unsatisfiable:
+complementary unit clauses, the pigeonhole principle, and all 2<sup>k</sup> clauses
+that hold each of k variables once. ([Theory](theory.md#terms-that-are-not-standard-everywhere) explains these names.)
+It then renames and negates the variables at random, and adds extra clauses.
+
+With both strategies, the known answer stays correct as Hypothesis shrinks the formula.
 
 ## Differential testing
 
@@ -91,8 +102,9 @@ def test_solver_agrees_with_brute_force(f: nfst.Formula) -> None:
 ## Metamorphic testing
 
 Some changes to a formula have a known effect on the answer. Shuffling the clauses changes
-nothing; renaming variables or flipping their signs keeps the formula satisfiable or not.
-These tests need no oracle at all, so they also work on formulas too large to brute-force.
+nothing. If you rename variables or flip their signs, a satisfiable formula stays satisfiable
+and an unsatisfiable one stays unsatisfiable. These tests need no oracle at all, so they also
+work on formulas that are too large for brute force.
 
 ```python
 import random
@@ -117,8 +129,8 @@ def test_renaming_does_not_matter(f: nfst.Formula, names: list[int]) -> None:
 ## Testing a simplifier or an encoding
 
 A function that rewrites a formula must keep its meaning. `oracle.equivalent` checks that two
-formulas agree on every assignment, and `oracle.equisatisfiable` checks only that they are
-both satisfiable or both not, which is the right check for an encoding that adds auxiliary
+formulas agree on every assignment. `oracle.equisatisfiable` checks only that they are both
+satisfiable or both unsatisfiable. That is the right check for an encoding that adds auxiliary
 variables.
 
 ```python
@@ -134,11 +146,12 @@ This kind of test found a bug in normal-form's own `reduce_cnf`. The next sectio
 
 ## Reading a shrunk counterexample
 
-`reduce_cnf` merges pairs of clauses that differ in the sign of one variable, such as
-$(1 \vee 2)$ and $(1 \vee \neg 2)$, into the part they share, $(1)$. Before
-[#156](https://github.com/vaibhavkarve/normal-form/issues/156) was fixed, its test for such a pair
-came down to this: the clauses have the same variables, and exactly two literals are in one but
-not the other.
+`reduce_cnf` merges pairs of clauses that differ in the sign of one variable. For example, it
+merges $(1 \vee 2)$ and $(1 \vee \neg 2)$ into the part they share, $(1)$. To find such a pair,
+it used to check that the clauses have the same variables, and that exactly two literals are in
+one clause but not the other. That was a bug
+([#156](https://github.com/vaibhavkarve/normal-form/issues/156)), which is now fixed. This
+short function makes the same mistake:
 
 ```python
 from normal_form.cnf import Clause, cnf
@@ -157,10 +170,11 @@ def merge_a_pair(x: Cnf) -> Cnf:
     return x
 ```
 
-That looks right, and it passes when the formulas come from `strategies.cnfs`, which never puts a
-variable in a clause twice. So also test the inputs that your generator leaves out. Here is a
-strategy whose clauses may hold both a literal and its negation. `find` returns the simplest input
-that breaks a property, which is what a failing `@given` test would show you:
+The check looks right, and the function passes when the formulas come from `strategies.cnfs`.
+But `strategies.cnfs` never puts a variable in a clause twice, so also test the inputs that
+your generator leaves out. Here is a strategy whose clauses may hold both a literal and its
+negation. `find` returns the simplest input that breaks a property, which is what a failing
+`@given` test would show you:
 
 ```pycon
 >>> from hypothesis import find
@@ -177,11 +191,11 @@ Cnf({Clause({1, 2})})
 
 ```
 
-Read a counterexample by asking what is left once everything unneeded is gone. There are two
-clauses and two variables, and each clause holds a variable *and* its negation. So each clause is
-always true, and so is the CNF. But the merged clause $(1 \vee 2)$ is false when both variables
-are. The two literals that differ, $\neg 2$ and $\neg 1$, belong to different variables, so the
-clauses never were such a pair.
+To read a counterexample, look at what is left now that everything unneeded is gone. Here there
+are two clauses and two variables, and each clause holds a variable *and* its negation. So each
+clause is always true, and so is the CNF. But the merged clause $(1 \vee 2)$ is false when both
+variables are false. The two literals that differ, $\neg 2$ and $\neg 1$, belong to different
+variables, so these clauses should never have been merged.
 
 The fix was to drop clauses that are always true before merging:
 
@@ -197,9 +211,10 @@ it is tried on every run.
 
 ## Testing a solver that reads DIMACS files
 
-Many solvers are programs that read a file in the [DIMACS format](dimacs.md). Write the formula
-with `cnf_to_dimacs`, run the program, and read the answer from its exit code, which by
-convention is 10 for satisfiable and 20 for unsatisfiable. This tests the `minisat` program:
+Many solvers are programs that read a file in the [DIMACS format](dimacs.md). To test one,
+write the formula with `cnf_to_dimacs`, run the program, and read the answer from its exit
+code. By convention, the exit code is 10 for satisfiable and 20 for unsatisfiable. This code
+tests the `minisat` program:
 
 ```python
 import subprocess
@@ -232,22 +247,23 @@ def test_program_says_unsat(f: nfst.Formula) -> None:
     assert not solver_says_sat(f.cnf)
 ```
 
-Starting a program takes much longer than calling a function, so this runs fewer examples and
-turns off Hypothesis's time limit per example. `cnf_to_dimacs` drops redundant clauses, so your
-program won't see them. To test it on the formula exactly as drawn, write the file from
-`f.clauses` yourself.
+Starting a program takes much longer than calling a function, so these tests run fewer examples
+and turn off Hypothesis's time limit per example. `cnf_to_dimacs` drops redundant clauses, so
+your program won't see them. To test your program on the formula exactly as drawn, write the
+file from `f.clauses` yourself.
 
 ## Using it with pytest
 
 Hypothesis tests are ordinary pytest tests, so fixtures work as usual. Two things are worth
 setting up.
 
-**Share the solver, not its state.** A fixture runs once per test function, while `@given` calls
-that function many times. Give the fixture the whole session, and have it return something that is
-safe to reuse, such as a function. Hypothesis reports an error if you mix `@given` with a fixture
-that is meant to be fresh for each test.
+**Share the solver, not its state.** A fixture runs once per test function, while `@given`
+calls that function many times. So give the fixture session scope, and have it return something
+that is safe to reuse, such as a function. Hypothesis reports an error if you mix `@given` with
+a fixture that is meant to be fresh for each test.
 
 **Run more examples when you have time.** A Hypothesis profile is a named group of settings.
+The first file below defines a profile called `thorough`, as well as the shared solver:
 
 ```python title="conftest.py"
 from collections.abc import Callable, Iterable, Sequence
@@ -292,8 +308,8 @@ pytest --hypothesis-profile=thorough
 | Name | What it does |
 | --- | --- |
 | `strategies.satisfiable_cnfs` | Random CNFs satisfied by a planted model (`f.model`) |
-| `strategies.unsatisfiable_cnfs` | CNFs from unsatisfiable families, renamed, negated and padded |
-| `strategies.cnfs` | Plain random k-CNFs, no known answer |
+| `strategies.unsatisfiable_cnfs` | CNFs from unsatisfiable families, with variables renamed and negated, and extra clauses added |
+| `strategies.cnfs` | Plain random k-CNFs, without a known answer |
 | `strategies.pigeonhole`, `full_tree`, `complementary_units` | The unsatisfiable families as integer clauses |
 | `strategies.dimacs_clauses` | A `Cnf` as tuples of integers, for passing to a solver |
 | `oracle.is_model` | Does a model (dict or list of signed integers, possibly partial) satisfy the formula? |

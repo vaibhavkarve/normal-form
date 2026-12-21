@@ -7,17 +7,18 @@ formulas whose answer is already known.
 
 ## Testing SAT code
 
-This is the main reason to install it. If you write a solver, an encoding or a feature that calls
-a solver, you need test formulas with known answers and a way to check results that you trust.
-[`strategies`](strategies.md) and [`oracle`](oracle.md) provide both. When we looked in December
-2026, we found no other package on PyPI that does.
+This is the main reason to install normal-form. If you write a solver, an encoding or a feature
+that calls a solver, you need two things: test formulas with known answers, and a trusted way
+to check results. [`strategies`](strategies.md) and [`oracle`](oracle.md) provide both. When we
+looked in December 2026, we found no other package on PyPI that does.
 
 [Testing SAT code](testing-sat-code.md) shows how to use them on a real solver.
 
 ## Formulas as values
 
-A `Cnf` is an immutable set of clauses. Two CNFs with the same clauses are equal, whatever order
-you wrote them in, so you can compare them, put them in a set or use them as dictionary keys.
+A `Cnf` is a formula in conjunctive normal form, stored as an immutable set of clauses. Two
+CNFs with the same clauses are equal, whatever order you wrote them in. So you can compare
+them, put them in a set or use them as dictionary keys.
 
 ```pycon
 >>> from normal_form.cnf import cnf
@@ -26,8 +27,8 @@ True
 
 ```
 
-PySAT's `CNF` is a mutable list of clauses, a good fit for feeding a solver, but two of them with
-the same clauses are not equal:
+PySAT's `CNF` is a mutable list of clauses. That is a good fit for passing clauses to a solver,
+but two `CNF` objects with the same clauses are not equal:
 
 ```pycon
 >>> from pysat.formula import CNF
@@ -50,8 +51,8 @@ False
 | Generate known hard families of formulas | [CNFgen](https://cnfgen.readthedocs.io/) |
 | Read how a modern solver works, in Python | [cdclkit](https://pypi.org/project/cdclkit/) |
 
-These work well together. normal-form already calls PySAT and z3 to solve, and anything that
-writes [DIMACS](dimacs.md) can pass it formulas.
+These tools work well together. normal-form already calls PySAT and z3 to solve formulas, and
+any program that writes [DIMACS](dimacs.md) can pass formulas to normal-form.
 
 ## When not to use it
 
@@ -82,4 +83,4 @@ Open, with no dates promised:
 - Finding out whether pyeda's users need a pure-Python successor
   ([#140](https://github.com/vaibhavkarve/normal-form/issues/140))
 
-If one of these matters to you, say so on its issue.
+If one of these matters to you, please say so on its issue.
