@@ -1,32 +1,32 @@
 # Background: graph satisfiability and graphsat
 
-normal-form began as part of [Vaibhav Karve](https://vaibhavkarve.github.io)'s PhD research, in
-the Department of Mathematics at the University of Illinois at Urbana-Champaign.
+I'm [Vaibhav Karve](https://vaibhavkarve.github.io), the author of normal-form. It began as part
+of my PhD research in the Department of Mathematics at the University of Illinois at
+Urbana-Champaign.
 
 ## How it started
 
-Working under the supervision of [Anil N. Hirani](https://faculty.math.illinois.edu/~hirani/),
-Vaibhav developed a new decision problem called **GraphSAT**. Take a CNF, make a vertex of each
-variable and an edge of each clause, and forget which literals were negated. What is left is a
-graph, and many CNFs share the same one. GraphSAT asks whether *every* CNF on a given graph is
-satisfiable.
+Working under the supervision of [Anil N. Hirani](https://faculty.math.illinois.edu/~hirani/), I
+developed a new decision problem called **GraphSAT**. Take a CNF, make a vertex of each variable
+and an edge of each clause, and forget which literals were negated. What is left is a graph, and
+many CNFs share the same one. GraphSAT asks whether *every* CNF on a given graph is satisfiable.
 
-The theory soon led to computer searches for small unsatisfiable CNFs. Vaibhav wanted to do those
-in Python, with a clear view of everything inside: the CNFs, their literals, their assignments,
+The theory soon led me to computer searches for small unsatisfiable CNFs. I wanted to do those in
+Python, with a clear view of everything inside: the CNFs, their literals, their assignments,
 their satisfiability, and every intermediate step of a calculation. The result was
 [graphsat](https://github.com/vaibhavkarve/graphsat), a GPL-licensed library written in a
-functional and literate programming style. It computed the results, and its code was published
-alongside the [thesis and papers](#thesis-papers-and-software).
+functional and literate programming style. It let me compute my results, and publish the code
+alongside my [thesis and papers](#thesis-papers-and-software).
 
 ## Why normal-form is separate
 
-Later, it became clear that graphsat was doing too many jobs. It dealt with CNFs, with graphs and
+Later, I realized that graphsat was doing too many jobs. It dealt with CNFs, with graphs and
 multi-hypergraphs, and with the GraphSAT problem itself, which goes against the
-single-responsibility principle: one piece of software, one job. So Vaibhav split it into several
+single-responsibility principle: one piece of software, one job. So I split it into several
 libraries, and the part about CNFs became normal-form.
 
-Since then, normal-form has found uses of its own.
-[Why normal-form?](why.md) describes the gaps it fills today, starting with testing SAT code.
+Since then, I have found gaps in the existing tools that normal-form is a good fit for.
+[Why normal-form?](why.md) describes them, starting with testing SAT code.
 
 ## normal-form and graphsat
 
