@@ -87,7 +87,7 @@ The package consists of the following modules.
 | [`prop.py`](https://vaibhavkarve.github.io/normal-form/prop/) | Functions for propositional calculus: conjunction, disjunction and negation |
 | **Modules concerning SAT** | |
 | [`sat.py`](https://vaibhavkarve.github.io/normal-form/sat/) | Functions for sat-checking Cnfs |
-| [`sxpr.py`](https://vaibhavkarve.github.io/normal-form/sxpr/) | S-expressions (`Sxpr`, `SatSxpr`): lazily evaluated and/or trees, used by [graphsat](https://github.com/vaibhavkarve/graphsat) |
+| [`sxpr.py`](https://vaibhavkarve.github.io/normal-form/sxpr/) | Deprecated: moved to [graphsat](https://github.com/vaibhavkarve/graphsat) as `graphsat.sxpr` |
 | **Test suite** | |
 | `normal_form/tests/` | Unit- and property-based tests for each module |
 

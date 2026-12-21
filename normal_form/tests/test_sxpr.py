@@ -1,9 +1,13 @@
+import importlib
 import operator as op
 
 import pytest
 
 from normal_form.cnf import Cnf
-from normal_form.sxpr import AtomicSxpr, SatSxpr, Sxpr
+
+with pytest.warns(DeprecationWarning, match='graphsat.sxpr'):
+    from normal_form import sxpr
+    from normal_form.sxpr import AtomicSxpr, SatSxpr, Sxpr
 
 
 def test_Sxpr() -> None:
@@ -45,3 +49,8 @@ def test_SatSxpr_repr() -> None:
     assert repr(SatSxpr(op.or_, (True, False))) == '[True ∨ False]'
     assert repr(SatSxpr(op.and_, ())) == '[True]'
     assert repr(SatSxpr(op.or_, ())) == '[False]'
+
+
+def test_import_is_deprecated() -> None:
+    with pytest.warns(DeprecationWarning, match='graphsat.sxpr'):
+        importlib.reload(sxpr)

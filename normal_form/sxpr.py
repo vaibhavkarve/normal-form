@@ -1,21 +1,28 @@
 """Functions for working with s-expressions.
 
-s-expressions are inspired from Lisp. `Sxpr` is a generic, lazily evaluated
-fold of an operator over a tuple of terms. `SatSxpr` specialises it to
-satisfiability, where the operator is a conjunction or a disjunction. Nothing
-else in normal-form uses this module; it exists for
-[graphsat](https://github.com/vaibhavkarve/graphsat), which builds `SatSxpr`
-trees of graphs and evaluates their satisfiability.
+s-expressions are inspired from Lisp.
+
+Deprecated: this module has moved to graphsat, its only user, as
+`graphsat.sxpr`. Importing `normal_form.sxpr` raises a `DeprecationWarning`,
+and the module will be removed in a future release.
 """
 
 # Imports from standard library.
 import functools as ft
+import warnings
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Generic, TypeVar
 
 # Imports from third-party modules.
 from loguru import logger
+
+warnings.warn(
+    'normal_form.sxpr is deprecated and will be removed in a future release; '
+    'use graphsat.sxpr instead.',
+    DeprecationWarning,
+    stacklevel=2,
+)
 
 # Type variables and aliases
 Src = TypeVar('Src', covariant=True)
