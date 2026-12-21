@@ -16,10 +16,12 @@ update:
     uv sync --upgrade
     uv audit --preview-features audit-command
 
-# Lint and check formatting with ruff (including docstring rules).
+# Lint and check formatting with ruff (including docstring and annotation rules), and
+# check that every variable has a type annotation.
 lint flags="":
     uv run ruff check {{ flags }} .
     uv run ruff format --check .
+    uv run pytest normal_form/tests/test_variable_annotations.py --no-cov -q
 
 # Auto-fix lint issues and reformat the code with ruff.
 fmt:

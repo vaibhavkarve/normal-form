@@ -10,7 +10,7 @@ from normal_form.cnf import Cnf, cnf
 
 # The satisfiability phase transition of random 3-SAT: instances with about this
 # many clauses per variable are the hardest on average.
-PHASE_TRANSITION_RATIO = 4.26
+PHASE_TRANSITION_RATIO: float = 4.26
 
 
 def random_ksat_ints(
@@ -28,7 +28,7 @@ def random_ksat_ints(
        ``num_clauses`` lists of ``k`` nonzero integers, each negated with probability 1/2.
 
     """
-    rng = random.Random(seed)
+    rng: random.Random = random.Random(seed)
     return [
         [v if rng.random() < 0.5 else -v for v in rng.sample(range(1, num_variables + 1), k)]
         for _ in range(num_clauses)
@@ -46,5 +46,5 @@ def random_3sat(num_variables: int, seed: int = 0) -> Cnf:
        A Cnf with about ``4.26 * num_variables`` clauses of 3 Lits each.
 
     """
-    num_clauses = round(PHASE_TRANSITION_RATIO * num_variables)
+    num_clauses: int = round(PHASE_TRANSITION_RATIO * num_variables)
     return cnf(random_ksat_ints(num_variables, num_clauses, seed=seed))
