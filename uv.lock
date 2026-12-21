@@ -883,7 +883,7 @@ wheels = [
 
 [[package]]
 name = "normal-form"
-version = "0.4.0"
+version = "0.5.0"
 source = { editable = "." }
 dependencies = [
     { name = "loguru" },
@@ -891,6 +891,9 @@ dependencies = [
 ]
 
 [package.optional-dependencies]
+hypothesis = [
+    { name = "hypothesis" },
+]
 z3 = [
     { name = "z3-solver" },
 ]
@@ -914,11 +917,12 @@ docs = [
 
 [package.metadata]
 requires-dist = [
+    { name = "hypothesis", marker = "extra == 'hypothesis'", specifier = ">=6.100,<7" },
     { name = "loguru", specifier = ">=0.7,<0.9" },
     { name = "python-sat", specifier = ">=1.8.dev0,<2" },
     { name = "z3-solver", marker = "extra == 'z3'", specifier = ">=4.13,<6" },
 ]
-provides-extras = ["z3"]
+provides-extras = ["z3", "hypothesis"]
 
 [package.metadata.requires-dev]
 dev = [

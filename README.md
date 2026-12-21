@@ -78,6 +78,34 @@ To get started on using this package,
 `sat.cnf_z3_satcheck` needs the optional z3 solver:
 `python3 -m pip install "normal-form[z3]"`.
 
+### Testing SAT code
+
+`normal_form.strategies` generates random Cnfs whose answer is known, for testing a SAT
+solver, a Cnf encoding or a SAT-backed feature with
+[Hypothesis](https://hypothesis.readthedocs.io), and `normal_form.oracle` checks the
+results exactly. Install Hypothesis with `python3 -m pip install "normal-form[hypothesis]"`.
+
+```python
+from hypothesis import given
+from normal_form import oracle, strategies as nfst
+
+
+@given(nfst.satisfiable_cnfs(max_vars=12, max_clauses=40))
+def test_my_solver_finds_a_model(f: nfst.Formula) -> None:
+    model = my_solver.solve(f.clauses)  # f.clauses: tuples of DIMACS-style ints
+    assert oracle.is_model(f.cnf, model)
+
+
+@given(nfst.unsatisfiable_cnfs(max_vars=8))
+def test_my_solver_says_unsat(f: nfst.Formula) -> None:
+    assert my_solver.solve(f.clauses) is None
+```
+
+`oracle.equivalent` and `oracle.equisatisfiable` decide by brute force, for up to 20
+Variables. `oracle.rename_variables`, `flip_polarities`, `shuffle_clauses` and
+`add_clause` change a Cnf in ways with a known effect on the answer, for metamorphic
+tests.
+
 ## Overview of modules
 
 The package consists of the following modules.
@@ -90,6 +118,9 @@ The package consists of the following modules.
 | [`prop.py`](https://vaibhavkarve.github.io/normal-form/prop/) | Functions for propositional calculus: conjunction, disjunction and negation |
 | **Modules concerning SAT** | |
 | [`sat.py`](https://vaibhavkarve.github.io/normal-form/sat/) | Functions for sat-checking Cnfs |
+| **Modules for testing SAT code** | |
+| [`strategies.py`](https://vaibhavkarve.github.io/normal-form/strategies/) | Hypothesis strategies for Cnfs with a known answer: satisfiable by a planted model, unsatisfiable, or random |
+| [`oracle.py`](https://vaibhavkarve.github.io/normal-form/oracle/) | Exact checks for small Cnfs: model checking, brute-force equivalence and equisatisfiability, and metamorphic helpers |
 | **Test suite** | |
 | `normal_form/tests/` | Unit- and property-based tests for each module |
 | `benchmarks/` | Benchmarks for comparing a change against `main` (see [Performance](https://vaibhavkarve.github.io/normal-form/performance/)) |
