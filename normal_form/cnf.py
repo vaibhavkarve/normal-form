@@ -482,15 +482,7 @@ def assign_variable_in_cnf(
        Tautologically-reduced Cnf formed by assigning ``variable_instance`` to ``boolean`` in
           ``cnf_instance``.
     """
-    assign_variable: Callable[[Clause], Clause]
-    assign_variable = ft.partial(
-        assign_variable_in_clause, variable_instance=variable_instance, boolean=boolean
-    )
-
-    mapped_clauses: set[Clause]
-    mapped_clauses = set(map(assign_variable, cnf_instance))
-
-    return tauto_reduce(cnf(mapped_clauses))
+    return assign(cnf_instance, {variable_instance: boolean})
 
 
 def assign(cnf_instance: Cnf, assignment: Assignment) -> Cnf:
@@ -513,10 +505,35 @@ def assign(cnf_instance: Cnf, assignment: Assignment) -> Cnf:
     Return:
        Tautologically-reduced Cnf formed by replacing every key in the ``assignment`` dict (and
           those keys' negations) by corresponding Bool values.
+
+    This makes a single pass over the Clauses: a Clause that holds a Lit made TRUE (or
+    the TRUE Lit) is dropped, and the Lits made FALSE (and the FALSE Lit) are removed from
+    every other Clause. A Clause left empty makes the whole Cnf FALSE. The remaining
+    Clauses are then reduced once.
     """
+    true_lits: set[Lit] = {TRUE_LIT}
+    false_lits: set[Lit] = {FALSE_LIT}
     for variable_instance, boolean in assignment.items():
-        cnf_instance = assign_variable_in_cnf(cnf_instance, variable_instance, boolean)
-    return tauto_reduce(cnf_instance)
+        if boolean is Bool.TRUE:
+            true_lits.add(variable_instance)
+            false_lits.add(-variable_instance)
+        else:
+            true_lits.add(-variable_instance)
+            false_lits.add(variable_instance)
+
+    remaining: list[Clause] = []
+    for clause_instance in cnf_instance:
+        if not true_lits.isdisjoint(clause_instance):
+            continue
+        left: frozenset[Lit] = clause_instance - false_lits
+        if not left:
+            return FALSE_CNF
+        # Every Lit left is an int Lit of the original Clause, so skip `clause`'s checks.
+        unchanged: bool = len(left) == len(clause_instance)
+        remaining.append(clause_instance if unchanged else Clause(left))
+    if not remaining:
+        return TRUE_CNF
+    return tautologically_reduce_cnf(Cnf(remaining))
 
 
 def sorted_values(clause_instance: Clause) -> tuple[Lit, ...]:
