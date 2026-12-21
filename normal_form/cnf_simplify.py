@@ -134,7 +134,7 @@ def distance_one_partner(
     return next(((lit, other) for lit, other in candidates if other in group), None)
 
 
-_MergeOrder: TypeAlias = tuple[int, tuple[int | cnf.Bool, ...]]
+_MergeOrder: TypeAlias = tuple[int, tuple[cnf.Lit, ...]]
 
 
 def _merge_order(clause: cnf.Clause) -> _MergeOrder:
@@ -142,7 +142,7 @@ def _merge_order(clause: cnf.Clause) -> _MergeOrder:
 
     Sorting the values rather than the Lits themselves is several times faster.
     """
-    return -len(clause), tuple(sorted(literal.value for literal in clause))
+    return -len(clause), tuple(sorted(clause))
 
 
 def reduce_distance_one_clauses(cnf_instance: cnf.Cnf) -> cnf.Cnf:

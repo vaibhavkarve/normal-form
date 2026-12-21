@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import functools as ft
 import itertools as it
-from collections.abc import Callable, Generator, Iterable, Iterator, Mapping
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from enum import Enum
 from typing import (
     Final,
@@ -18,8 +18,6 @@ from typing import (
     overload,
 )
 
-import more_itertools as mit
-from attrs import define
 from loguru import logger
 
 # Classes and Types
@@ -57,15 +55,12 @@ class Bool(Enum):
         return hash(self.value)
 
 
-@define(eq=True, order=True, frozen=True)
-class Lit:
-    """A literal: a nonzero integer (a Variable or its negation) or a Bool."""
+Lit: TypeAlias = int | Bool
+"""A literal: a nonzero integer (a Variable or its negation) or a Bool.
 
-    value: int | Bool
-
-    def __repr__(self) -> str:
-        """Show the Lit's value."""
-        return f"Lit({self.value})"
+Literals are plain values, not wrapped in a class, so building, hashing and comparing
+them costs no more than for the ints and Bools themselves.
+"""
 
 
 class Clause(frozenset[Lit]):
@@ -73,9 +68,7 @@ class Clause(frozenset[Lit]):
 
     def __repr__(self) -> str:
         """Show the Clause's Lit values in sorted order."""
-        sorted_lit_values: Generator[str, None, None] = (
-            str(lit.value) for lit in sorted(self)
-        )
+        sorted_lit_values: Iterator[str] = map(str, sorted(self))
         return f"Clause({{{', '.join(sorted_lit_values)}}})"
 
 
@@ -114,16 +107,17 @@ def variable(positive_int: int | Variable) -> Variable:
     return Variable(positive_int)
 
 
-def lit(int_or_bool: int | Bool | Lit) -> Lit:
+def lit(int_or_bool: Lit) -> Lit:
     """Constructor-function for Lit type.
 
-    This function is idempotent.
+    A Lit is the nonzero int or the Bool itself, so this only checks its input. This
+    function is idempotent.
 
     Args:
-       int_or_bool: a nonzero integer, a Bool, or a Lit.
+       int_or_bool: a nonzero integer or a Bool.
 
     Return:
-       ``int_or_bool`` wrapped as a Lit, or returned as is if it is already a Lit.
+       ``int_or_bool`` unchanged.
 
     Raises:
        ValueError: if ``int_or_bool`` is zero.
@@ -131,37 +125,40 @@ def lit(int_or_bool: int | Bool | Lit) -> Lit:
     """
     if not int_or_bool:
         raise ValueError("Lit must be a nonzero integer or Bool member.")
-    if isinstance(int_or_bool, Lit):
-        return int_or_bool
     if isinstance(int_or_bool, (int, Bool)):
-        return Lit(int_or_bool)
+        return int_or_bool
     raise TypeError("Lit must be either Bool or int.")
 
 
-def clause(lit_iterable: Iterable[int | Bool | Lit]) -> Clause:
+def clause(lit_iterable: Iterable[Lit]) -> Clause:
     """Constructor-function for Clause type.
 
     By definition, a `Clause` is a nonempty frozenset of Lits. This function is idempotent.
 
     Args:
-       lit_iterable: a nonempty iterable of ints, Bools, or Lits.
+       lit_iterable: a nonempty iterable of ints or Bools.
 
     Return:
        Check that each element in the iterable satisfies axioms for being a Lit and then cast
-          to Clause.
+          to Clause. A Clause is returned as is, since it was checked when it was made.
 
     Raises:
-       ValueError: if ``lit_iterable`` is an empty iterable.
+       ValueError: if ``lit_iterable`` is an empty iterable, or holds a zero.
+       TypeError: if ``lit_iterable`` holds something other than an int or a Bool.
 
     """
-    head: list[int | Bool | Lit]
-    head, lit_iterable = mit.spy(lit_iterable)
-    if not head:
-        raise ValueError(f"Encountered empty input {list(lit_iterable)}.")
-    return Clause(frozenset(map(lit, lit_iterable)))
+    if isinstance(lit_iterable, Clause):
+        return lit_iterable
+    lit_set: frozenset[Lit] = frozenset(lit_iterable)
+    if not lit_set:
+        raise ValueError(f"Encountered empty input {list(lit_set)}.")
+    for value in lit_set:
+        if not (value and isinstance(value, (int, Bool))):
+            lit(value)  # Raises the error that says what is wrong with ``value``.
+    return Clause(lit_set)
 
 
-def cnf(clause_collection: Iterable[Iterable[int | Bool | Lit]]) -> Cnf:
+def cnf(clause_collection: Iterable[Iterable[Lit]]) -> Cnf:
     """Constructor-function for Cnf type.
 
     By definition, a `Cnf` is a nonempty frozenset of Clauses. This function is idempotent.
@@ -172,16 +169,17 @@ def cnf(clause_collection: Iterable[Iterable[int | Bool | Lit]]) -> Cnf:
 
     Return:
        Check that each element in the iterable satisfies axioms for being a Clause and
-          then cast to Cnf.
+          then cast to Cnf. A Cnf is returned as is, since it was checked when it was made.
 
     Raises:
        ValueError: if ``clause_collection`` is an empty iterable.
     """
-    head: list[Iterable[int | Bool | Lit]]
-    head, clause_collection = mit.spy(clause_collection)
-    if not head:
-        raise ValueError(f"Encountered empty input {list(clause_collection)}.")
-    return Cnf(frozenset(map(clause, clause_collection)))
+    if isinstance(clause_collection, Cnf):
+        return clause_collection
+    clause_set: frozenset[Clause] = frozenset(map(clause, clause_collection))
+    if not clause_set:
+        raise ValueError(f"Encountered empty input {list(clause_set)}.")
+    return Cnf(clause_set)
 
 
 # Helpful Constants
@@ -209,11 +207,11 @@ def neg(literal: Lit) -> Lit:
           Bool, then return ``TRUE`` for ``FALSE``, ``FALSE`` for ``TRUE``.
 
     """
-    match literal.value:
+    match literal:
         case Bool():
-            return lit(Bool.FALSE if literal.value is Bool.TRUE else Bool.TRUE)
+            return Bool.FALSE if literal is Bool.TRUE else Bool.TRUE
         case int():
-            return lit(-literal.value)
+            return -literal
         case _ as unreachable:  # pragma: nocover
             assert_never(unreachable)
 
@@ -232,9 +230,9 @@ def absolute_value(literal: Lit) -> Lit:
     Raises:
        ValueError: if ``literal`` is formed from a Bool (``TRUE`` or ``FALSE``).
     """
-    if isinstance(literal.value, Bool):
+    if isinstance(literal, Bool):
         raise ValueError(f"absolute_value is not defined for Bool-valued {literal}.")
-    return lit(abs(literal.value))
+    return abs(literal)
 
 
 def lits(cnf_instance: Cnf) -> frozenset[Lit]:
@@ -363,8 +361,7 @@ def _has_complementary_lits(clause_instance: Clause) -> bool:
     Return:
        ``True`` if the Clause is of the form `c ∨ ¬c ∨ ...`, so reduces to TRUE.
     """
-    values: set[int] = {cast(int, literal.value) for literal in clause_instance}
-    return any(-value in values for value in values)
+    return any(-cast(int, literal) in clause_instance for literal in clause_instance)
 
 
 def _is_subsumed(clause_instance: Clause, kept_by_watch: Mapping[Lit, list[Clause]]) -> bool:
@@ -431,10 +428,10 @@ def assign_variable_in_lit(literal: Lit, variable_instance: Variable, boolean: B
     Return:
        Lit formed by assigning ``variable_instance`` to ``boolean`` in ``literal``.
     """
-    if literal.value == variable_instance:
-        return lit(boolean)
-    if literal.value == -variable_instance:
-        return neg(lit(boolean))
+    if literal == variable_instance:
+        return boolean
+    if literal == -variable_instance:
+        return neg(boolean)
     return literal
 
 
@@ -522,7 +519,7 @@ def assign(cnf_instance: Cnf, assignment: Assignment) -> Cnf:
     return tauto_reduce(cnf_instance)
 
 
-def sorted_values(clause_instance: Clause) -> tuple[int | Bool, ...]:
+def sorted_values(clause_instance: Clause) -> tuple[Lit, ...]:
     """Return the values of a Clause's Lits in sorted order (Bools first, then ints).
 
     Sets iterate in an order that can change from run to run, because the hashes of Lits
@@ -537,10 +534,10 @@ def sorted_values(clause_instance: Clause) -> tuple[int | Bool, ...]:
     Return:
        The values (ints or Bools) of the Clause's Lits, sorted.
     """
-    return tuple(sorted(literal.value for literal in clause_instance))
+    return tuple(sorted(clause_instance))
 
 
-def int_repr(cnf_instance: Cnf) -> tuple[tuple[int | Bool, ...], ...]:
+def int_repr(cnf_instance: Cnf) -> tuple[tuple[Lit, ...], ...]:
     """Represent a Cnf as a tuple of tuples of Lit values, in a fixed order.
 
     Each Clause's values are sorted, and the Clauses are sorted by those tuples, so the

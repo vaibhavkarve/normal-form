@@ -59,7 +59,9 @@ whatever makes it.
   for every new test. Use fixed examples only when a property doesn't fit:
   too slow per example, or a fixed table that reads better.
 - `normal_form/tests/conftest.py` registers the `st.from_type` strategies for
-  `Variable`, `Lit`, `Clause` and `Cnf`, and the Hypothesis profiles.
+  `Variable`, `Clause` and `Cnf`, and the Hypothesis profiles. `Lit` is the
+  union `int | Bool`, which `st.from_type` can't register, so import
+  `lit_strategy` from the conftest instead.
 - Cap a slow property at a share of the profile's examples, such as
   `settings(max_examples=max(10, settings().max_examples // 10))`, not at a
   fixed number. A fixed number would also cap the thorough profile.

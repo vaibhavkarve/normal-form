@@ -80,7 +80,7 @@ def cnf_variables(cnf_instance: Cnf) -> frozenset[Variable]:
 
     """
     lit_set: frozenset[Lit] = lits(cnf_instance) - {lit(Bool.TRUE), lit(Bool.FALSE)}
-    return frozenset(variable(cast(int, absolute_value(literal).value)) for literal in lit_set)
+    return frozenset(variable(cast(int, absolute_value(literal))) for literal in lit_set)
 
 
 def generate_assignments(cnf_instance: Cnf) -> Iterator[Assignment]:

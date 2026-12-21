@@ -6,7 +6,6 @@ from collections.abc import Collection
 from random import Random
 from typing import cast
 
-import attr
 import pytest
 from hypothesis import assume, given
 from hypothesis import strategies as st
@@ -38,6 +37,7 @@ from normal_form.cnf import (
     tautologically_reduce_cnf,
     variable,
 )
+from normal_form.tests.conftest import lit_strategy
 
 
 @given(st.sampled_from(Bool))
@@ -72,31 +72,17 @@ def test_variable(instance: int) -> None:
     assert variable(result) == result
 
 
-@given(
-    st.one_of(st.from_type(Bool), st.integers()), st.one_of(st.from_type(Bool), st.integers())
-)
-def test_lit_class(instance: Bool | int, other: Bool | int) -> None:
-    assert Lit(instance) == Lit(instance)  # Self-equality.
-    assert Lit(instance) <= Lit(instance)  # Order is defined.
-    if isinstance(instance, int) and isinstance(other, int):
-        assert (instance < other) == (Lit(instance) < Lit(other))  # Lits are ordered by value.
-    assert str(Lit(instance))
-    # Check that Lits are frozen once created.
-    with pytest.raises(attr.exceptions.FrozenInstanceError):
-        lit1: Lit = Lit(value=3)
-        lit1.value += 1
-
-
 @given(st.from_type(Bool | int))
-def test_lit_on_int_and_bool_input(instance: Bool | int) -> None:
+def test_lit_on_int_and_bool_input(instance: Lit) -> None:
     pytest.raises(ValueError, lit, 0)
     pytest.raises(TypeError, lit, "T")
     assume(instance)
-    assert lit(instance) == Lit(value=instance)
+    # A Lit is the int or Bool itself, not a wrapper around it.
+    assert lit(instance) is instance
     assert lit(lit(instance)) == lit(instance)  # Check for idempotence.
 
 
-@given(st.from_type(Lit))
+@given(lit_strategy)
 def test_lit_on_lit_input(instance: Lit) -> None:
     assert lit(instance) == instance  # Check that lit does not modify Lit instances.
     assert lit(instance) is instance
@@ -105,17 +91,35 @@ def test_lit_on_lit_input(instance: Lit) -> None:
 
 @given(
     st.lists(
-        st.from_type(Bool | int | Lit),
+        st.from_type(Bool | int),
         min_size=1,
     )
 )
-def test_clause(instance: list[Bool | int | Lit]) -> None:
+def test_clause(instance: list[Lit]) -> None:
     pytest.raises(ValueError, clause, [])
     # Invalid input: zero value in collection.
     assume(all(instance))
 
     assert clause(instance) == frozenset(map(lit, instance))  # Check type and value of output.
     assert clause(clause(instance)) == clause(instance)  # Check for idempotence.
+
+
+@given(
+    st.lists(lit_strategy),
+    st.sampled_from([(0, ValueError), ("T", TypeError), (1.5, TypeError)]),
+    st.lists(lit_strategy),
+)
+def test_clause_rejects_non_lits(
+    before: list[Lit], bad: tuple[object, type[Exception]], after: list[Lit]
+) -> None:
+    # The same error as `lit` raises, wherever the bad element is.
+    bad_value: object
+    error: type[Exception]
+    bad_value, error = bad
+    with pytest.raises(error):
+        clause([*before, bad_value, *after])
+    with pytest.raises(error):
+        cnf([[1], [*before, bad_value, *after]])
 
 
 @given(st.from_type(Clause))
@@ -127,13 +131,13 @@ def test_clause_on_clause_input(instance: Clause) -> None:
 @given(
     st.lists(
         st.lists(
-            st.from_type(Bool | int | Lit),
+            st.from_type(Bool | int),
             min_size=1,
         ),
         min_size=1,
     )
 )
-def test_cnf_on_collection_input(instance: Collection[Collection[Bool | int | Lit]]) -> None:
+def test_cnf_on_collection_input(instance: Collection[Collection[Lit]]) -> None:
     pytest.raises(ValueError, cnf, [])
     # Invalid input: empty collection.
     assume(instance)
@@ -165,7 +169,7 @@ def test_cnf_string_on_example() -> None:
     )
 
 
-@given(st.from_type(Lit))
+@given(lit_strategy)
 def test_neg(instance: Lit) -> None:
     # Check for involution.
     assert neg(instance) != instance
@@ -176,19 +180,19 @@ def test_neg(instance: Lit) -> None:
     assert neg(lit(Bool.FALSE)) == lit(Bool.TRUE)
 
     # Check result on int-valued literals.
-    if isinstance(instance.value, int):
-        assert neg(instance) == lit(-instance.value)
+    if isinstance(instance, int):
+        assert neg(instance) == -instance
 
 
-@given(st.from_type(Lit))
+@given(lit_strategy)
 def test_absolute_value(instance: Lit) -> None:
-    if isinstance(instance.value, Bool):
+    if isinstance(instance, Bool):
         # Not defined for Bool-valued Lits.
         with pytest.raises(ValueError, match="not defined for Bool"):
             absolute_value(instance)
         return
     # Check return value.
-    assert absolute_value(instance) == lit(abs(instance.value))
+    assert absolute_value(instance) == abs(instance)
     # Check for idempotence.
     assert absolute_value(absolute_value(instance)) == absolute_value(instance)
     # A Lit and its negation have the same absolute value.
@@ -222,7 +226,7 @@ def test_tautologically_reduce_clause(instance: Clause) -> None:
     ],
 )
 def test_tautologically_reduce_clause_with_examples(
-    lit_collection: Collection[Bool | int], output: Collection[Bool | int]
+    lit_collection: Collection[Lit], output: Collection[Lit]
 ) -> None:
     assert tautologically_reduce_clause(clause(lit_collection)) == clause(output)
 
@@ -243,11 +247,11 @@ def test_tauto_reduce(arg: Clause | Cnf) -> None:
     # Check idempotence.
     assert tauto_reduce(result) == result
     # Cannot reduce just literals.
-    pytest.raises(AssertionError, tauto_reduce, Lit(value=1))
+    pytest.raises(AssertionError, tauto_reduce, lit(1))
     # Cannot reduce lists of literals that have not been converted into a Clause first.
-    pytest.raises(AssertionError, tauto_reduce, [Lit(value=1)])
+    pytest.raises(AssertionError, tauto_reduce, [lit(1)])
     # Cannot reduce lists of lists of literals that have not been converted into a Cnf first.
-    pytest.raises(AssertionError, tauto_reduce, [[Lit(value=1)]])
+    pytest.raises(AssertionError, tauto_reduce, [[lit(1)]])
 
 
 @pytest.mark.parametrize(
@@ -278,8 +282,8 @@ def test_tauto_reduce(arg: Clause | Cnf) -> None:
     ],
 )
 def test_tautologically_reduce_cnf_with_examples(
-    clause_collection: Collection[Collection[Bool | int]],
-    output: Collection[Collection[Bool | int]],
+    clause_collection: Collection[Collection[Lit]],
+    output: Collection[Collection[Lit]],
 ) -> None:
     assert tautologically_reduce_cnf(cnf(clause_collection)) == cnf(output)
 
@@ -347,7 +351,7 @@ def test_assign_variable_in_lit(positive_int: int, boolean: Bool) -> None:
     ) == lit(positive_int + 1)
 
 
-@given(st.from_type(Lit), st.from_type(Variable), st.from_type(Bool))
+@given(lit_strategy, st.from_type(Variable), st.from_type(Bool))
 def test_assign_variable_in_lit_idempotence(
     literal: Lit, variable_instance: Variable, boolean: Bool
 ) -> None:
@@ -369,7 +373,7 @@ def test_assign_variable_in_lit_idempotence(
     ],
 )
 def test_assign_variable_in_clause_with_example_cases(
-    lit_collection: Collection[Bool | int],
+    lit_collection: Collection[Lit],
     positive_integer: int,
     boolean: Bool,
     output: set[Bool],
@@ -397,10 +401,10 @@ def test_assign_variable_in_clause(
     ],
 )
 def test_assign_variable_in_cnf(
-    clause_collection: Collection[Collection[Bool | int]],
+    clause_collection: Collection[Collection[Lit]],
     positive_int: int,
     boolean: Bool,
-    output: Collection[Collection[Bool | int]],
+    output: Collection[Collection[Lit]],
 ) -> None:
     assert assign_variable_in_cnf(
         cnf(clause_collection), variable(positive_int), boolean
@@ -435,9 +439,9 @@ def test_assign(cnf_instance: Cnf, assignment: Assignment) -> None:
     ],
 )
 def test_assign_with_examples(
-    clause_collection: Collection[Collection[Bool | int]],
+    clause_collection: Collection[Collection[Lit]],
     assignment_dict: dict[int, Bool],
-    output: Collection[Collection[Bool | int]],
+    output: Collection[Collection[Lit]],
 ) -> None:
     assert assign(
         cnf(clause_collection), {variable(k): v for k, v in assignment_dict.items()}
