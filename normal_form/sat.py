@@ -254,24 +254,36 @@ def cnf_to_dimacs(cnf_instance: Cnf) -> str:
        header ``p cnf 0 1`` followed by the empty Clause ``0``.
 
     """
-    cnf_reduced: Cnf
-    cnf_reduced = tauto_reduce(cnf_instance)
+    return _reduced_cnf_to_dimacs(tauto_reduce(cnf_instance))
 
+
+def _reduced_cnf_to_dimacs(cnf_reduced: Cnf) -> str:
+    """Convert a Cnf that is already tautologically reduced to DIMACS format.
+
+    The solvers reduce their Cnf before anything else, so they call this to skip the
+    second reduction that `cnf_to_dimacs` would do.
+
+    Args:
+       cnf_reduced: a Cnf for which ``tauto_reduce(cnf_reduced) == cnf_reduced``.
+
+    Return:
+       The same text as ``cnf_to_dimacs(cnf_reduced)``.
+
+    """
     if cnf_reduced == TRUE_CNF:
         return 'p cnf 0 0'  # No Clauses, so always satisfied
     if cnf_reduced == FALSE_CNF:
         return 'p cnf 0 1\n0'  # The empty Clause, which can never be satisfied
 
-    num_vars: int = max(cnf_variables(cnf_reduced))
-    header: str = f'p cnf {num_vars} {len(cnf_reduced)}'
-
-    clause_strs: map[map[str]]
-    clause_strs = map(lambda clause_ints: map(str, clause_ints), int_repr(cnf_reduced))
-
-    clause_strs_with_tails: map[str]
-    clause_strs_with_tails = map(lambda clause_str: ' '.join(clause_str) + ' 0', clause_strs)
-
-    return '\n'.join(it.chain([header], clause_strs_with_tails))
+    # A reduced Cnf other than TRUE/FALSE has only integer Lits.
+    clause_values_list: tuple[tuple[int, ...], ...]
+    clause_values_list = cast(tuple[tuple[int, ...], ...], int_repr(cnf_reduced))
+    num_vars: int = max(abs(value) for values in clause_values_list for value in values)
+    header: str = f'p cnf {num_vars} {len(clause_values_list)}'
+    clause_lines: list[str] = [
+        ' '.join(map(str, clause_values)) + ' 0' for clause_values in clause_values_list
+    ]
+    return '\n'.join([header, *clause_lines])
 
 
 def parse_dimacs_header(header: str) -> tuple[int, int]:
@@ -444,7 +456,7 @@ def cnf_minisat_satcheck(cnf_instance: Cnf) -> Assignment | bool:
     with tempfile.TemporaryDirectory() as tmp_dir:
         input_path: Path = Path(tmp_dir) / 'input.cnf'
         result_path: Path = Path(tmp_dir) / 'result.txt'
-        input_path.write_text(cnf_to_dimacs(cnf_reduced))
+        input_path.write_text(_reduced_cnf_to_dimacs(cnf_reduced))
         completed: subprocess.CompletedProcess[str] = subprocess.run(
             [executable, '-rnd-init', '-verb=0', str(input_path), str(result_path)],
             text=True,
@@ -512,7 +524,7 @@ def cnf_z3_satcheck(cnf_instance: Cnf) -> Assignment | bool:
     solver: z3.Solver = z3.Solver()
     # z3 parses DIMACS in C++, which is much faster than building each Clause as a
     # Python z3 expression. Its parser names Variable ``v`` ``k!v`` in the model.
-    solver.from_string(cnf_to_dimacs(cnf_reduced))
+    solver.from_string(_reduced_cnf_to_dimacs(cnf_reduced))
     result: z3.CheckSatResult = solver.check()
     if result == z3.unsat:
         return False

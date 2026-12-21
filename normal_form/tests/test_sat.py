@@ -22,6 +22,7 @@ from normal_form.cnf import (
     tauto_reduce,
 )
 from normal_form.sat import (
+    _reduced_cnf_to_dimacs,
     cnf_bruteforce_satcheck,
     cnf_from_dimacs,
     cnf_from_dimacs_file,
@@ -186,6 +187,12 @@ def test_cnf_to_dimacs() -> None:
 @given(st.from_type(Cnf))
 def test_cnf_dimacs_round_trip(cnf_instance: Cnf) -> None:
     assert cnf_from_dimacs(cnf_to_dimacs(cnf_instance)) == tauto_reduce(cnf_instance)
+
+
+@given(st.from_type(Cnf))
+def test_reduced_cnf_to_dimacs_matches_cnf_to_dimacs(cnf_instance: Cnf) -> None:
+    # The solvers' helper skips the reduction but writes the same text.
+    assert _reduced_cnf_to_dimacs(tauto_reduce(cnf_instance)) == cnf_to_dimacs(cnf_instance)
 
 
 @given(st.from_type(Cnf))

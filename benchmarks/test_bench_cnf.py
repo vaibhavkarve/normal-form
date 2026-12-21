@@ -43,6 +43,13 @@ def test_tauto_reduce(benchmark: BenchmarkFixture, n: int) -> None:
     benchmark(tauto_reduce, random_3sat(n))
 
 
+@pytest.mark.benchmark(group="tauto_reduce")
+@pytest.mark.parametrize("n", SIZES)
+def test_tauto_reduce_reduced(benchmark: BenchmarkFixture, n: int) -> None:
+    """Reduce a Cnf that is already reduced, as the solvers and `cnf_to_dimacs` do."""
+    benchmark(tauto_reduce, tauto_reduce(random_3sat(n)))
+
+
 @pytest.mark.benchmark(group="assign")
 @pytest.mark.parametrize("n", SIZES)
 def test_assign_half(benchmark: BenchmarkFixture, n: int) -> None:
