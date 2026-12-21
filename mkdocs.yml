@@ -67,7 +67,6 @@ nav:
         - cnf_simplify: cnf_simplify.md
         - prop: prop.md
         - sat: sat.md
-        - sxpr: sxpr.md
 
 extra_javascript:
   - javascripts/mathjax.js

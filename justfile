@@ -43,7 +43,6 @@ mains:
     uv run python -m normal_form.cnf_simplify
     uv run python -m normal_form.prop
     uv run python -m normal_form.sat
-    uv run python -m normal_form.sxpr
 
 # Remove cache and build files.
 clean:
