@@ -1834,11 +1834,23 @@ dict need not be complete and can be partial.</p>
   <summary>Return</summary>
   <p>Tautologically-reduced Cnf formed by replacing every key in the <code>assignment</code> dict (and
    those keys' negations) by corresponding Bool values.</p>
-</details>
+</details>        <p>This makes a single pass over the Clauses: a Clause that holds a Lit made TRUE (or
+the TRUE Lit) is dropped, and the Lits made FALSE (and the FALSE Lit) are removed from
+every other Clause. A Clause left empty makes the whole Cnf FALSE. The remaining
+Clauses are then reduced once.</p>
+
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>normal_form/cnf.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.cnf.assign--source--__codelineno-0-496">496</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.cnf.assign--source--__codelineno-0-488">488</a></span>
+<span class="normal"><a href="#normal_form.cnf.assign--source--__codelineno-0-489">489</a></span>
+<span class="normal"><a href="#normal_form.cnf.assign--source--__codelineno-0-490">490</a></span>
+<span class="normal"><a href="#normal_form.cnf.assign--source--__codelineno-0-491">491</a></span>
+<span class="normal"><a href="#normal_form.cnf.assign--source--__codelineno-0-492">492</a></span>
+<span class="normal"><a href="#normal_form.cnf.assign--source--__codelineno-0-493">493</a></span>
+<span class="normal"><a href="#normal_form.cnf.assign--source--__codelineno-0-494">494</a></span>
+<span class="normal"><a href="#normal_form.cnf.assign--source--__codelineno-0-495">495</a></span>
+<span class="normal"><a href="#normal_form.cnf.assign--source--__codelineno-0-496">496</a></span>
 <span class="normal"><a href="#normal_form.cnf.assign--source--__codelineno-0-497">497</a></span>
 <span class="normal"><a href="#normal_form.cnf.assign--source--__codelineno-0-498">498</a></span>
 <span class="normal"><a href="#normal_form.cnf.assign--source--__codelineno-0-499">499</a></span>
@@ -1861,30 +1873,72 @@ dict need not be complete and can be partial.</p>
 <span class="normal"><a href="#normal_form.cnf.assign--source--__codelineno-0-516">516</a></span>
 <span class="normal"><a href="#normal_form.cnf.assign--source--__codelineno-0-517">517</a></span>
 <span class="normal"><a href="#normal_form.cnf.assign--source--__codelineno-0-518">518</a></span>
-<span class="normal"><a href="#normal_form.cnf.assign--source--__codelineno-0-519">519</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.cnf.assign--source--__codelineno-0-496" name="normal_form.cnf.assign--source--__codelineno-0-496"></a><span class="k">def</span><span class="w"> </span><span class="nf">assign</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">,</span> <span class="n">assignment</span><span class="p">:</span> <span class="n">Assignment</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Cnf</span><span class="p">:</span>
-<a id="normal_form.cnf.assign--source--__codelineno-0-497" name="normal_form.cnf.assign--source--__codelineno-0-497"></a><span class="w">    </span><span class="sd">"""Assign Bool values to Variables if present in Cnf.</span>
-<a id="normal_form.cnf.assign--source--__codelineno-0-498" name="normal_form.cnf.assign--source--__codelineno-0-498"></a>
-<a id="normal_form.cnf.assign--source--__codelineno-0-499" name="normal_form.cnf.assign--source--__codelineno-0-499"></a><span class="sd">    For each Variable (key) in ``assignment``, replace the Variable and its negation in</span>
-<a id="normal_form.cnf.assign--source--__codelineno-0-500" name="normal_form.cnf.assign--source--__codelineno-0-500"></a><span class="sd">    ``cnf_instance`` using the Bool (value) in ``assignment``. The final output is always</span>
-<a id="normal_form.cnf.assign--source--__codelineno-0-501" name="normal_form.cnf.assign--source--__codelineno-0-501"></a><span class="sd">    tautologically reduced. This function is idempotent.</span>
-<a id="normal_form.cnf.assign--source--__codelineno-0-502" name="normal_form.cnf.assign--source--__codelineno-0-502"></a>
-<a id="normal_form.cnf.assign--source--__codelineno-0-503" name="normal_form.cnf.assign--source--__codelineno-0-503"></a><span class="sd">    Args:</span>
-<a id="normal_form.cnf.assign--source--__codelineno-0-504" name="normal_form.cnf.assign--source--__codelineno-0-504"></a><span class="sd">       cnf_instance: the Cnf to assign in.</span>
-<a id="normal_form.cnf.assign--source--__codelineno-0-505" name="normal_form.cnf.assign--source--__codelineno-0-505"></a><span class="sd">       assignment: a dict with keys being Variables to be replaced and</span>
-<a id="normal_form.cnf.assign--source--__codelineno-0-506" name="normal_form.cnf.assign--source--__codelineno-0-506"></a><span class="sd">          values being Bools that the Variables are to be assigned to.  The ``assignment``</span>
-<a id="normal_form.cnf.assign--source--__codelineno-0-507" name="normal_form.cnf.assign--source--__codelineno-0-507"></a><span class="sd">          dict need not be complete and can be partial.</span>
+<span class="normal"><a href="#normal_form.cnf.assign--source--__codelineno-0-519">519</a></span>
+<span class="normal"><a href="#normal_form.cnf.assign--source--__codelineno-0-520">520</a></span>
+<span class="normal"><a href="#normal_form.cnf.assign--source--__codelineno-0-521">521</a></span>
+<span class="normal"><a href="#normal_form.cnf.assign--source--__codelineno-0-522">522</a></span>
+<span class="normal"><a href="#normal_form.cnf.assign--source--__codelineno-0-523">523</a></span>
+<span class="normal"><a href="#normal_form.cnf.assign--source--__codelineno-0-524">524</a></span>
+<span class="normal"><a href="#normal_form.cnf.assign--source--__codelineno-0-525">525</a></span>
+<span class="normal"><a href="#normal_form.cnf.assign--source--__codelineno-0-526">526</a></span>
+<span class="normal"><a href="#normal_form.cnf.assign--source--__codelineno-0-527">527</a></span>
+<span class="normal"><a href="#normal_form.cnf.assign--source--__codelineno-0-528">528</a></span>
+<span class="normal"><a href="#normal_form.cnf.assign--source--__codelineno-0-529">529</a></span>
+<span class="normal"><a href="#normal_form.cnf.assign--source--__codelineno-0-530">530</a></span>
+<span class="normal"><a href="#normal_form.cnf.assign--source--__codelineno-0-531">531</a></span>
+<span class="normal"><a href="#normal_form.cnf.assign--source--__codelineno-0-532">532</a></span>
+<span class="normal"><a href="#normal_form.cnf.assign--source--__codelineno-0-533">533</a></span>
+<span class="normal"><a href="#normal_form.cnf.assign--source--__codelineno-0-534">534</a></span>
+<span class="normal"><a href="#normal_form.cnf.assign--source--__codelineno-0-535">535</a></span>
+<span class="normal"><a href="#normal_form.cnf.assign--source--__codelineno-0-536">536</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.cnf.assign--source--__codelineno-0-488" name="normal_form.cnf.assign--source--__codelineno-0-488"></a><span class="k">def</span><span class="w"> </span><span class="nf">assign</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">,</span> <span class="n">assignment</span><span class="p">:</span> <span class="n">Assignment</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Cnf</span><span class="p">:</span>
+<a id="normal_form.cnf.assign--source--__codelineno-0-489" name="normal_form.cnf.assign--source--__codelineno-0-489"></a><span class="w">    </span><span class="sd">"""Assign Bool values to Variables if present in Cnf.</span>
+<a id="normal_form.cnf.assign--source--__codelineno-0-490" name="normal_form.cnf.assign--source--__codelineno-0-490"></a>
+<a id="normal_form.cnf.assign--source--__codelineno-0-491" name="normal_form.cnf.assign--source--__codelineno-0-491"></a><span class="sd">    For each Variable (key) in ``assignment``, replace the Variable and its negation in</span>
+<a id="normal_form.cnf.assign--source--__codelineno-0-492" name="normal_form.cnf.assign--source--__codelineno-0-492"></a><span class="sd">    ``cnf_instance`` using the Bool (value) in ``assignment``. The final output is always</span>
+<a id="normal_form.cnf.assign--source--__codelineno-0-493" name="normal_form.cnf.assign--source--__codelineno-0-493"></a><span class="sd">    tautologically reduced. This function is idempotent.</span>
+<a id="normal_form.cnf.assign--source--__codelineno-0-494" name="normal_form.cnf.assign--source--__codelineno-0-494"></a>
+<a id="normal_form.cnf.assign--source--__codelineno-0-495" name="normal_form.cnf.assign--source--__codelineno-0-495"></a><span class="sd">    Args:</span>
+<a id="normal_form.cnf.assign--source--__codelineno-0-496" name="normal_form.cnf.assign--source--__codelineno-0-496"></a><span class="sd">       cnf_instance: the Cnf to assign in.</span>
+<a id="normal_form.cnf.assign--source--__codelineno-0-497" name="normal_form.cnf.assign--source--__codelineno-0-497"></a><span class="sd">       assignment: a dict with keys being Variables to be replaced and</span>
+<a id="normal_form.cnf.assign--source--__codelineno-0-498" name="normal_form.cnf.assign--source--__codelineno-0-498"></a><span class="sd">          values being Bools that the Variables are to be assigned to.  The ``assignment``</span>
+<a id="normal_form.cnf.assign--source--__codelineno-0-499" name="normal_form.cnf.assign--source--__codelineno-0-499"></a><span class="sd">          dict need not be complete and can be partial.</span>
+<a id="normal_form.cnf.assign--source--__codelineno-0-500" name="normal_form.cnf.assign--source--__codelineno-0-500"></a>
+<a id="normal_form.cnf.assign--source--__codelineno-0-501" name="normal_form.cnf.assign--source--__codelineno-0-501"></a><span class="sd">    Edge case:</span>
+<a id="normal_form.cnf.assign--source--__codelineno-0-502" name="normal_form.cnf.assign--source--__codelineno-0-502"></a><span class="sd">       An empty assignment dict results in ``cnf_instance`` simply getting tautologically</span>
+<a id="normal_form.cnf.assign--source--__codelineno-0-503" name="normal_form.cnf.assign--source--__codelineno-0-503"></a><span class="sd">          reduced.</span>
+<a id="normal_form.cnf.assign--source--__codelineno-0-504" name="normal_form.cnf.assign--source--__codelineno-0-504"></a>
+<a id="normal_form.cnf.assign--source--__codelineno-0-505" name="normal_form.cnf.assign--source--__codelineno-0-505"></a><span class="sd">    Return:</span>
+<a id="normal_form.cnf.assign--source--__codelineno-0-506" name="normal_form.cnf.assign--source--__codelineno-0-506"></a><span class="sd">       Tautologically-reduced Cnf formed by replacing every key in the ``assignment`` dict (and</span>
+<a id="normal_form.cnf.assign--source--__codelineno-0-507" name="normal_form.cnf.assign--source--__codelineno-0-507"></a><span class="sd">          those keys' negations) by corresponding Bool values.</span>
 <a id="normal_form.cnf.assign--source--__codelineno-0-508" name="normal_form.cnf.assign--source--__codelineno-0-508"></a>
-<a id="normal_form.cnf.assign--source--__codelineno-0-509" name="normal_form.cnf.assign--source--__codelineno-0-509"></a><span class="sd">    Edge case:</span>
-<a id="normal_form.cnf.assign--source--__codelineno-0-510" name="normal_form.cnf.assign--source--__codelineno-0-510"></a><span class="sd">       An empty assignment dict results in ``cnf_instance`` simply getting tautologically</span>
-<a id="normal_form.cnf.assign--source--__codelineno-0-511" name="normal_form.cnf.assign--source--__codelineno-0-511"></a><span class="sd">          reduced.</span>
-<a id="normal_form.cnf.assign--source--__codelineno-0-512" name="normal_form.cnf.assign--source--__codelineno-0-512"></a>
-<a id="normal_form.cnf.assign--source--__codelineno-0-513" name="normal_form.cnf.assign--source--__codelineno-0-513"></a><span class="sd">    Return:</span>
-<a id="normal_form.cnf.assign--source--__codelineno-0-514" name="normal_form.cnf.assign--source--__codelineno-0-514"></a><span class="sd">       Tautologically-reduced Cnf formed by replacing every key in the ``assignment`` dict (and</span>
-<a id="normal_form.cnf.assign--source--__codelineno-0-515" name="normal_form.cnf.assign--source--__codelineno-0-515"></a><span class="sd">          those keys' negations) by corresponding Bool values.</span>
-<a id="normal_form.cnf.assign--source--__codelineno-0-516" name="normal_form.cnf.assign--source--__codelineno-0-516"></a><span class="sd">    """</span>
-<a id="normal_form.cnf.assign--source--__codelineno-0-517" name="normal_form.cnf.assign--source--__codelineno-0-517"></a>    <span class="k">for</span> <span class="n">variable_instance</span><span class="p">,</span> <span class="n">boolean</span> <span class="ow">in</span> <span class="n">assignment</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-<a id="normal_form.cnf.assign--source--__codelineno-0-518" name="normal_form.cnf.assign--source--__codelineno-0-518"></a>        <span class="n">cnf_instance</span> <span class="o">=</span> <span class="n">assign_variable_in_cnf</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">,</span> <span class="n">variable_instance</span><span class="p">,</span> <span class="n">boolean</span><span class="p">)</span>
-<a id="normal_form.cnf.assign--source--__codelineno-0-519" name="normal_form.cnf.assign--source--__codelineno-0-519"></a>    <span class="k">return</span> <span class="n">tauto_reduce</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">)</span>
+<a id="normal_form.cnf.assign--source--__codelineno-0-509" name="normal_form.cnf.assign--source--__codelineno-0-509"></a><span class="sd">    This makes a single pass over the Clauses: a Clause that holds a Lit made TRUE (or</span>
+<a id="normal_form.cnf.assign--source--__codelineno-0-510" name="normal_form.cnf.assign--source--__codelineno-0-510"></a><span class="sd">    the TRUE Lit) is dropped, and the Lits made FALSE (and the FALSE Lit) are removed from</span>
+<a id="normal_form.cnf.assign--source--__codelineno-0-511" name="normal_form.cnf.assign--source--__codelineno-0-511"></a><span class="sd">    every other Clause. A Clause left empty makes the whole Cnf FALSE. The remaining</span>
+<a id="normal_form.cnf.assign--source--__codelineno-0-512" name="normal_form.cnf.assign--source--__codelineno-0-512"></a><span class="sd">    Clauses are then reduced once.</span>
+<a id="normal_form.cnf.assign--source--__codelineno-0-513" name="normal_form.cnf.assign--source--__codelineno-0-513"></a><span class="sd">    """</span>
+<a id="normal_form.cnf.assign--source--__codelineno-0-514" name="normal_form.cnf.assign--source--__codelineno-0-514"></a>    <span class="n">true_lits</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="n">Lit</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="n">TRUE_LIT</span><span class="p">}</span>
+<a id="normal_form.cnf.assign--source--__codelineno-0-515" name="normal_form.cnf.assign--source--__codelineno-0-515"></a>    <span class="n">false_lits</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="n">Lit</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="n">FALSE_LIT</span><span class="p">}</span>
+<a id="normal_form.cnf.assign--source--__codelineno-0-516" name="normal_form.cnf.assign--source--__codelineno-0-516"></a>    <span class="k">for</span> <span class="n">variable_instance</span><span class="p">,</span> <span class="n">boolean</span> <span class="ow">in</span> <span class="n">assignment</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+<a id="normal_form.cnf.assign--source--__codelineno-0-517" name="normal_form.cnf.assign--source--__codelineno-0-517"></a>        <span class="k">if</span> <span class="n">boolean</span> <span class="ow">is</span> <span class="n">Bool</span><span class="o">.</span><span class="n">TRUE</span><span class="p">:</span>
+<a id="normal_form.cnf.assign--source--__codelineno-0-518" name="normal_form.cnf.assign--source--__codelineno-0-518"></a>            <span class="n">true_lits</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">variable_instance</span><span class="p">)</span>
+<a id="normal_form.cnf.assign--source--__codelineno-0-519" name="normal_form.cnf.assign--source--__codelineno-0-519"></a>            <span class="n">false_lits</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="o">-</span><span class="n">variable_instance</span><span class="p">)</span>
+<a id="normal_form.cnf.assign--source--__codelineno-0-520" name="normal_form.cnf.assign--source--__codelineno-0-520"></a>        <span class="k">else</span><span class="p">:</span>
+<a id="normal_form.cnf.assign--source--__codelineno-0-521" name="normal_form.cnf.assign--source--__codelineno-0-521"></a>            <span class="n">true_lits</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="o">-</span><span class="n">variable_instance</span><span class="p">)</span>
+<a id="normal_form.cnf.assign--source--__codelineno-0-522" name="normal_form.cnf.assign--source--__codelineno-0-522"></a>            <span class="n">false_lits</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">variable_instance</span><span class="p">)</span>
+<a id="normal_form.cnf.assign--source--__codelineno-0-523" name="normal_form.cnf.assign--source--__codelineno-0-523"></a>
+<a id="normal_form.cnf.assign--source--__codelineno-0-524" name="normal_form.cnf.assign--source--__codelineno-0-524"></a>    <span class="n">remaining</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Clause</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+<a id="normal_form.cnf.assign--source--__codelineno-0-525" name="normal_form.cnf.assign--source--__codelineno-0-525"></a>    <span class="k">for</span> <span class="n">clause_instance</span> <span class="ow">in</span> <span class="n">cnf_instance</span><span class="p">:</span>
+<a id="normal_form.cnf.assign--source--__codelineno-0-526" name="normal_form.cnf.assign--source--__codelineno-0-526"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="n">true_lits</span><span class="o">.</span><span class="n">isdisjoint</span><span class="p">(</span><span class="n">clause_instance</span><span class="p">):</span>
+<a id="normal_form.cnf.assign--source--__codelineno-0-527" name="normal_form.cnf.assign--source--__codelineno-0-527"></a>            <span class="k">continue</span>
+<a id="normal_form.cnf.assign--source--__codelineno-0-528" name="normal_form.cnf.assign--source--__codelineno-0-528"></a>        <span class="n">left</span><span class="p">:</span> <span class="nb">frozenset</span><span class="p">[</span><span class="n">Lit</span><span class="p">]</span> <span class="o">=</span> <span class="n">clause_instance</span> <span class="o">-</span> <span class="n">false_lits</span>
+<a id="normal_form.cnf.assign--source--__codelineno-0-529" name="normal_form.cnf.assign--source--__codelineno-0-529"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="n">left</span><span class="p">:</span>
+<a id="normal_form.cnf.assign--source--__codelineno-0-530" name="normal_form.cnf.assign--source--__codelineno-0-530"></a>            <span class="k">return</span> <span class="n">FALSE_CNF</span>
+<a id="normal_form.cnf.assign--source--__codelineno-0-531" name="normal_form.cnf.assign--source--__codelineno-0-531"></a>        <span class="c1"># Every Lit left is an int Lit of the original Clause, so skip `clause`'s checks.</span>
+<a id="normal_form.cnf.assign--source--__codelineno-0-532" name="normal_form.cnf.assign--source--__codelineno-0-532"></a>        <span class="n">unchanged</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">left</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">clause_instance</span><span class="p">)</span>
+<a id="normal_form.cnf.assign--source--__codelineno-0-533" name="normal_form.cnf.assign--source--__codelineno-0-533"></a>        <span class="n">remaining</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">clause_instance</span> <span class="k">if</span> <span class="n">unchanged</span> <span class="k">else</span> <span class="n">Clause</span><span class="p">(</span><span class="n">left</span><span class="p">))</span>
+<a id="normal_form.cnf.assign--source--__codelineno-0-534" name="normal_form.cnf.assign--source--__codelineno-0-534"></a>    <span class="k">if</span> <span class="ow">not</span> <span class="n">remaining</span><span class="p">:</span>
+<a id="normal_form.cnf.assign--source--__codelineno-0-535" name="normal_form.cnf.assign--source--__codelineno-0-535"></a>        <span class="k">return</span> <span class="n">TRUE_CNF</span>
+<a id="normal_form.cnf.assign--source--__codelineno-0-536" name="normal_form.cnf.assign--source--__codelineno-0-536"></a>    <span class="k">return</span> <span class="n">tautologically_reduce_cnf</span><span class="p">(</span><span class="n">Cnf</span><span class="p">(</span><span class="n">remaining</span><span class="p">))</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -2156,15 +2210,7 @@ of Lits.</p>
 <span class="normal"><a href="#normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-482">482</a></span>
 <span class="normal"><a href="#normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-483">483</a></span>
 <span class="normal"><a href="#normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-484">484</a></span>
-<span class="normal"><a href="#normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-485">485</a></span>
-<span class="normal"><a href="#normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-486">486</a></span>
-<span class="normal"><a href="#normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-487">487</a></span>
-<span class="normal"><a href="#normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-488">488</a></span>
-<span class="normal"><a href="#normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-489">489</a></span>
-<span class="normal"><a href="#normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-490">490</a></span>
-<span class="normal"><a href="#normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-491">491</a></span>
-<span class="normal"><a href="#normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-492">492</a></span>
-<span class="normal"><a href="#normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-493">493</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-466" name="normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-466"></a><span class="k">def</span><span class="w"> </span><span class="nf">assign_variable_in_cnf</span><span class="p">(</span>
+<span class="normal"><a href="#normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-485">485</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-466" name="normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-466"></a><span class="k">def</span><span class="w"> </span><span class="nf">assign_variable_in_cnf</span><span class="p">(</span>
 <a id="normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-467" name="normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-467"></a>    <span class="n">cnf_instance</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">,</span> <span class="n">variable_instance</span><span class="p">:</span> <span class="n">Variable</span><span class="p">,</span> <span class="n">boolean</span><span class="p">:</span> <span class="n">Bool</span>
 <a id="normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-468" name="normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-468"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Cnf</span><span class="p">:</span>
 <a id="normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-469" name="normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-469"></a><span class="w">    </span><span class="sd">"""Assign Bool value to a Variable if present in Cnf.</span>
@@ -2183,15 +2229,7 @@ of Lits.</p>
 <a id="normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-482" name="normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-482"></a><span class="sd">       Tautologically-reduced Cnf formed by assigning ``variable_instance`` to ``boolean`` in</span>
 <a id="normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-483" name="normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-483"></a><span class="sd">          ``cnf_instance``.</span>
 <a id="normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-484" name="normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-484"></a><span class="sd">    """</span>
-<a id="normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-485" name="normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-485"></a>    <span class="n">assign_variable</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Clause</span><span class="p">],</span> <span class="n">Clause</span><span class="p">]</span>
-<a id="normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-486" name="normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-486"></a>    <span class="n">assign_variable</span> <span class="o">=</span> <span class="n">ft</span><span class="o">.</span><span class="n">partial</span><span class="p">(</span>
-<a id="normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-487" name="normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-487"></a>        <span class="n">assign_variable_in_clause</span><span class="p">,</span> <span class="n">variable_instance</span><span class="o">=</span><span class="n">variable_instance</span><span class="p">,</span> <span class="n">boolean</span><span class="o">=</span><span class="n">boolean</span>
-<a id="normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-488" name="normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-488"></a>    <span class="p">)</span>
-<a id="normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-489" name="normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-489"></a>
-<a id="normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-490" name="normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-490"></a>    <span class="n">mapped_clauses</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="n">Clause</span><span class="p">]</span>
-<a id="normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-491" name="normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-491"></a>    <span class="n">mapped_clauses</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="n">assign_variable</span><span class="p">,</span> <span class="n">cnf_instance</span><span class="p">))</span>
-<a id="normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-492" name="normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-492"></a>
-<a id="normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-493" name="normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-493"></a>    <span class="k">return</span> <span class="n">tauto_reduce</span><span class="p">(</span><span class="n">cnf</span><span class="p">(</span><span class="n">mapped_clauses</span><span class="p">))</span>
+<a id="normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-485" name="normal_form.cnf.assign_variable_in_cnf--source--__codelineno-0-485"></a>    <span class="k">return</span> <span class="n">assign</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">,</span> <span class="p">{</span><span class="n">variable_instance</span><span class="p">:</span> <span class="n">boolean</span><span class="p">})</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -2677,31 +2715,31 @@ result depends only on the Cnf, not on the order its sets iterate in.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>normal_form/cnf.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-540">540</a></span>
-<span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-541">541</a></span>
-<span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-542">542</a></span>
-<span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-543">543</a></span>
-<span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-544">544</a></span>
-<span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-545">545</a></span>
-<span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-546">546</a></span>
-<span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-547">547</a></span>
-<span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-548">548</a></span>
-<span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-549">549</a></span>
-<span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-550">550</a></span>
-<span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-551">551</a></span>
-<span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-552">552</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.cnf.int_repr--source--__codelineno-0-540" name="normal_form.cnf.int_repr--source--__codelineno-0-540"></a><span class="k">def</span><span class="w"> </span><span class="nf">int_repr</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">Lit</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="o">...</span><span class="p">]:</span>
-<a id="normal_form.cnf.int_repr--source--__codelineno-0-541" name="normal_form.cnf.int_repr--source--__codelineno-0-541"></a><span class="w">    </span><span class="sd">"""Represent a Cnf as a tuple of tuples of Lit values, in a fixed order.</span>
-<a id="normal_form.cnf.int_repr--source--__codelineno-0-542" name="normal_form.cnf.int_repr--source--__codelineno-0-542"></a>
-<a id="normal_form.cnf.int_repr--source--__codelineno-0-543" name="normal_form.cnf.int_repr--source--__codelineno-0-543"></a><span class="sd">    Each Clause's values are sorted, and the Clauses are sorted by those tuples, so the</span>
-<a id="normal_form.cnf.int_repr--source--__codelineno-0-544" name="normal_form.cnf.int_repr--source--__codelineno-0-544"></a><span class="sd">    result depends only on the Cnf, not on the order its sets iterate in.</span>
-<a id="normal_form.cnf.int_repr--source--__codelineno-0-545" name="normal_form.cnf.int_repr--source--__codelineno-0-545"></a>
-<a id="normal_form.cnf.int_repr--source--__codelineno-0-546" name="normal_form.cnf.int_repr--source--__codelineno-0-546"></a><span class="sd">    Args:</span>
-<a id="normal_form.cnf.int_repr--source--__codelineno-0-547" name="normal_form.cnf.int_repr--source--__codelineno-0-547"></a><span class="sd">       cnf_instance: the Cnf to convert.</span>
-<a id="normal_form.cnf.int_repr--source--__codelineno-0-548" name="normal_form.cnf.int_repr--source--__codelineno-0-548"></a>
-<a id="normal_form.cnf.int_repr--source--__codelineno-0-549" name="normal_form.cnf.int_repr--source--__codelineno-0-549"></a><span class="sd">    Return:</span>
-<a id="normal_form.cnf.int_repr--source--__codelineno-0-550" name="normal_form.cnf.int_repr--source--__codelineno-0-550"></a><span class="sd">       One tuple per Clause, holding the sorted values (ints or Bools) of its Lits.</span>
-<a id="normal_form.cnf.int_repr--source--__codelineno-0-551" name="normal_form.cnf.int_repr--source--__codelineno-0-551"></a><span class="sd">    """</span>
-<a id="normal_form.cnf.int_repr--source--__codelineno-0-552" name="normal_form.cnf.int_repr--source--__codelineno-0-552"></a>    <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="n">sorted_values</span><span class="p">,</span> <span class="n">cnf_instance</span><span class="p">)))</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-557">557</a></span>
+<span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-558">558</a></span>
+<span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-559">559</a></span>
+<span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-560">560</a></span>
+<span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-561">561</a></span>
+<span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-562">562</a></span>
+<span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-563">563</a></span>
+<span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-564">564</a></span>
+<span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-565">565</a></span>
+<span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-566">566</a></span>
+<span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-567">567</a></span>
+<span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-568">568</a></span>
+<span class="normal"><a href="#normal_form.cnf.int_repr--source--__codelineno-0-569">569</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.cnf.int_repr--source--__codelineno-0-557" name="normal_form.cnf.int_repr--source--__codelineno-0-557"></a><span class="k">def</span><span class="w"> </span><span class="nf">int_repr</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">Lit</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="o">...</span><span class="p">]:</span>
+<a id="normal_form.cnf.int_repr--source--__codelineno-0-558" name="normal_form.cnf.int_repr--source--__codelineno-0-558"></a><span class="w">    </span><span class="sd">"""Represent a Cnf as a tuple of tuples of Lit values, in a fixed order.</span>
+<a id="normal_form.cnf.int_repr--source--__codelineno-0-559" name="normal_form.cnf.int_repr--source--__codelineno-0-559"></a>
+<a id="normal_form.cnf.int_repr--source--__codelineno-0-560" name="normal_form.cnf.int_repr--source--__codelineno-0-560"></a><span class="sd">    Each Clause's values are sorted, and the Clauses are sorted by those tuples, so the</span>
+<a id="normal_form.cnf.int_repr--source--__codelineno-0-561" name="normal_form.cnf.int_repr--source--__codelineno-0-561"></a><span class="sd">    result depends only on the Cnf, not on the order its sets iterate in.</span>
+<a id="normal_form.cnf.int_repr--source--__codelineno-0-562" name="normal_form.cnf.int_repr--source--__codelineno-0-562"></a>
+<a id="normal_form.cnf.int_repr--source--__codelineno-0-563" name="normal_form.cnf.int_repr--source--__codelineno-0-563"></a><span class="sd">    Args:</span>
+<a id="normal_form.cnf.int_repr--source--__codelineno-0-564" name="normal_form.cnf.int_repr--source--__codelineno-0-564"></a><span class="sd">       cnf_instance: the Cnf to convert.</span>
+<a id="normal_form.cnf.int_repr--source--__codelineno-0-565" name="normal_form.cnf.int_repr--source--__codelineno-0-565"></a>
+<a id="normal_form.cnf.int_repr--source--__codelineno-0-566" name="normal_form.cnf.int_repr--source--__codelineno-0-566"></a><span class="sd">    Return:</span>
+<a id="normal_form.cnf.int_repr--source--__codelineno-0-567" name="normal_form.cnf.int_repr--source--__codelineno-0-567"></a><span class="sd">       One tuple per Clause, holding the sorted values (ints or Bools) of its Lits.</span>
+<a id="normal_form.cnf.int_repr--source--__codelineno-0-568" name="normal_form.cnf.int_repr--source--__codelineno-0-568"></a><span class="sd">    """</span>
+<a id="normal_form.cnf.int_repr--source--__codelineno-0-569" name="normal_form.cnf.int_repr--source--__codelineno-0-569"></a>    <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="n">sorted_values</span><span class="p">,</span> <span class="n">cnf_instance</span><span class="p">)))</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -3093,37 +3131,37 @@ order.)</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>normal_form/cnf.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-522">522</a></span>
-<span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-523">523</a></span>
-<span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-524">524</a></span>
-<span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-525">525</a></span>
-<span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-526">526</a></span>
-<span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-527">527</a></span>
-<span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-528">528</a></span>
-<span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-529">529</a></span>
-<span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-530">530</a></span>
-<span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-531">531</a></span>
-<span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-532">532</a></span>
-<span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-533">533</a></span>
-<span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-534">534</a></span>
-<span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-535">535</a></span>
-<span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-536">536</a></span>
-<span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-537">537</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.cnf.sorted_values--source--__codelineno-0-522" name="normal_form.cnf.sorted_values--source--__codelineno-0-522"></a><span class="k">def</span><span class="w"> </span><span class="nf">sorted_values</span><span class="p">(</span><span class="n">clause_instance</span><span class="p">:</span> <span class="n">Clause</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Lit</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
-<a id="normal_form.cnf.sorted_values--source--__codelineno-0-523" name="normal_form.cnf.sorted_values--source--__codelineno-0-523"></a><span class="w">    </span><span class="sd">"""Return the values of a Clause's Lits in sorted order (Bools first, then ints).</span>
-<a id="normal_form.cnf.sorted_values--source--__codelineno-0-524" name="normal_form.cnf.sorted_values--source--__codelineno-0-524"></a>
-<a id="normal_form.cnf.sorted_values--source--__codelineno-0-525" name="normal_form.cnf.sorted_values--source--__codelineno-0-525"></a><span class="sd">    Sets iterate in an order that can change from run to run, because the hashes of Lits</span>
-<a id="normal_form.cnf.sorted_values--source--__codelineno-0-526" name="normal_form.cnf.sorted_values--source--__codelineno-0-526"></a><span class="sd">    and Bools depend on Python's hash seed. Comparing these tuples gives a total order</span>
-<a id="normal_form.cnf.sorted_values--source--__codelineno-0-527" name="normal_form.cnf.sorted_values--source--__codelineno-0-527"></a><span class="sd">    on Clauses that does not, so use it as a sort key wherever the order of Clauses is</span>
-<a id="normal_form.cnf.sorted_values--source--__codelineno-0-528" name="normal_form.cnf.sorted_values--source--__codelineno-0-528"></a><span class="sd">    visible. (Clauses' own ``&lt;`` means "is a proper subset of", which is not a total</span>
-<a id="normal_form.cnf.sorted_values--source--__codelineno-0-529" name="normal_form.cnf.sorted_values--source--__codelineno-0-529"></a><span class="sd">    order.)</span>
-<a id="normal_form.cnf.sorted_values--source--__codelineno-0-530" name="normal_form.cnf.sorted_values--source--__codelineno-0-530"></a>
-<a id="normal_form.cnf.sorted_values--source--__codelineno-0-531" name="normal_form.cnf.sorted_values--source--__codelineno-0-531"></a><span class="sd">    Args:</span>
-<a id="normal_form.cnf.sorted_values--source--__codelineno-0-532" name="normal_form.cnf.sorted_values--source--__codelineno-0-532"></a><span class="sd">       clause_instance: the Clause to convert.</span>
-<a id="normal_form.cnf.sorted_values--source--__codelineno-0-533" name="normal_form.cnf.sorted_values--source--__codelineno-0-533"></a>
-<a id="normal_form.cnf.sorted_values--source--__codelineno-0-534" name="normal_form.cnf.sorted_values--source--__codelineno-0-534"></a><span class="sd">    Return:</span>
-<a id="normal_form.cnf.sorted_values--source--__codelineno-0-535" name="normal_form.cnf.sorted_values--source--__codelineno-0-535"></a><span class="sd">       The values (ints or Bools) of the Clause's Lits, sorted.</span>
-<a id="normal_form.cnf.sorted_values--source--__codelineno-0-536" name="normal_form.cnf.sorted_values--source--__codelineno-0-536"></a><span class="sd">    """</span>
-<a id="normal_form.cnf.sorted_values--source--__codelineno-0-537" name="normal_form.cnf.sorted_values--source--__codelineno-0-537"></a>    <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">clause_instance</span><span class="p">))</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-539">539</a></span>
+<span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-540">540</a></span>
+<span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-541">541</a></span>
+<span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-542">542</a></span>
+<span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-543">543</a></span>
+<span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-544">544</a></span>
+<span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-545">545</a></span>
+<span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-546">546</a></span>
+<span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-547">547</a></span>
+<span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-548">548</a></span>
+<span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-549">549</a></span>
+<span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-550">550</a></span>
+<span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-551">551</a></span>
+<span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-552">552</a></span>
+<span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-553">553</a></span>
+<span class="normal"><a href="#normal_form.cnf.sorted_values--source--__codelineno-0-554">554</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.cnf.sorted_values--source--__codelineno-0-539" name="normal_form.cnf.sorted_values--source--__codelineno-0-539"></a><span class="k">def</span><span class="w"> </span><span class="nf">sorted_values</span><span class="p">(</span><span class="n">clause_instance</span><span class="p">:</span> <span class="n">Clause</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Lit</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+<a id="normal_form.cnf.sorted_values--source--__codelineno-0-540" name="normal_form.cnf.sorted_values--source--__codelineno-0-540"></a><span class="w">    </span><span class="sd">"""Return the values of a Clause's Lits in sorted order (Bools first, then ints).</span>
+<a id="normal_form.cnf.sorted_values--source--__codelineno-0-541" name="normal_form.cnf.sorted_values--source--__codelineno-0-541"></a>
+<a id="normal_form.cnf.sorted_values--source--__codelineno-0-542" name="normal_form.cnf.sorted_values--source--__codelineno-0-542"></a><span class="sd">    Sets iterate in an order that can change from run to run, because the hashes of Lits</span>
+<a id="normal_form.cnf.sorted_values--source--__codelineno-0-543" name="normal_form.cnf.sorted_values--source--__codelineno-0-543"></a><span class="sd">    and Bools depend on Python's hash seed. Comparing these tuples gives a total order</span>
+<a id="normal_form.cnf.sorted_values--source--__codelineno-0-544" name="normal_form.cnf.sorted_values--source--__codelineno-0-544"></a><span class="sd">    on Clauses that does not, so use it as a sort key wherever the order of Clauses is</span>
+<a id="normal_form.cnf.sorted_values--source--__codelineno-0-545" name="normal_form.cnf.sorted_values--source--__codelineno-0-545"></a><span class="sd">    visible. (Clauses' own ``&lt;`` means "is a proper subset of", which is not a total</span>
+<a id="normal_form.cnf.sorted_values--source--__codelineno-0-546" name="normal_form.cnf.sorted_values--source--__codelineno-0-546"></a><span class="sd">    order.)</span>
+<a id="normal_form.cnf.sorted_values--source--__codelineno-0-547" name="normal_form.cnf.sorted_values--source--__codelineno-0-547"></a>
+<a id="normal_form.cnf.sorted_values--source--__codelineno-0-548" name="normal_form.cnf.sorted_values--source--__codelineno-0-548"></a><span class="sd">    Args:</span>
+<a id="normal_form.cnf.sorted_values--source--__codelineno-0-549" name="normal_form.cnf.sorted_values--source--__codelineno-0-549"></a><span class="sd">       clause_instance: the Clause to convert.</span>
+<a id="normal_form.cnf.sorted_values--source--__codelineno-0-550" name="normal_form.cnf.sorted_values--source--__codelineno-0-550"></a>
+<a id="normal_form.cnf.sorted_values--source--__codelineno-0-551" name="normal_form.cnf.sorted_values--source--__codelineno-0-551"></a><span class="sd">    Return:</span>
+<a id="normal_form.cnf.sorted_values--source--__codelineno-0-552" name="normal_form.cnf.sorted_values--source--__codelineno-0-552"></a><span class="sd">       The values (ints or Bools) of the Clause's Lits, sorted.</span>
+<a id="normal_form.cnf.sorted_values--source--__codelineno-0-553" name="normal_form.cnf.sorted_values--source--__codelineno-0-553"></a><span class="sd">    """</span>
+<a id="normal_form.cnf.sorted_values--source--__codelineno-0-554" name="normal_form.cnf.sorted_values--source--__codelineno-0-554"></a>    <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">clause_instance</span><span class="p">))</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
