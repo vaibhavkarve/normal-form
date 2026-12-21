@@ -26,6 +26,13 @@ need normal-form.
 
 ## Thesis, papers and software
 
-- **Thesis:** *[PLACEHOLDER: title, year and link]*
-- **Papers:** *[PLACEHOLDER: titles, authors, years and links]*
-- **graphsat software:** [doi:10.5281/zenodo.4662169](https://zenodo.org/record/4662169)
+- **Thesis:** Vaibhav Karve,
+  [*Graphical structure of unsatisfiable boolean formulae*](https://hdl.handle.net/2142/110504),
+  PhD thesis, University of Illinois at Urbana-Champaign, 2021.
+- **Paper:** Vaibhav Karve and Anil N. Hirani,
+  [*The complete set of minimal simple graphs that support unsatisfiable 2-CNFs*](https://doi.org/10.1016/j.dam.2019.12.017),
+  Discrete Applied Mathematics. Also on [arXiv](https://arxiv.org/abs/1812.10849) (2018).
+- **Paper:** Vaibhav Karve and Anil N. Hirani,
+  [*GraphSAT – a decision problem connecting satisfiability and graph theory*](https://arxiv.org/abs/2105.11390),
+  arXiv, 2021.
+- **Software:** graphsat, [doi:10.5281/zenodo.4662169](https://zenodo.org/record/4662169).
