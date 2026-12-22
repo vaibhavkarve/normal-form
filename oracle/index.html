@@ -13,7 +13,7 @@
         <link rel="canonical" href="https://vaibhavkarve.github.io/normal-form/oracle/">
       
       
-        <link rel="prev" href="../cnf_simplify/">
+        <link rel="prev" href="../isomorphism/">
       
       
         <link rel="next" href="../prop/">
@@ -536,6 +536,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../counting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Counting CNFs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../dimacs/" class="md-nav__link">
         
   
@@ -824,6 +852,34 @@
     
   
     cnf_simplify
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../isomorphism/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    isomorphism
   
 
     
@@ -1584,8 +1640,7 @@ unsatisfiable.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>normal_form/oracle.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.oracle.add_clause--source--__codelineno-0-389">389</a></span>
-<span class="normal"><a href="#normal_form.oracle.add_clause--source--__codelineno-0-390">390</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.oracle.add_clause--source--__codelineno-0-390">390</a></span>
 <span class="normal"><a href="#normal_form.oracle.add_clause--source--__codelineno-0-391">391</a></span>
 <span class="normal"><a href="#normal_form.oracle.add_clause--source--__codelineno-0-392">392</a></span>
 <span class="normal"><a href="#normal_form.oracle.add_clause--source--__codelineno-0-393">393</a></span>
@@ -1599,22 +1654,23 @@ unsatisfiable.</p>
 <span class="normal"><a href="#normal_form.oracle.add_clause--source--__codelineno-0-401">401</a></span>
 <span class="normal"><a href="#normal_form.oracle.add_clause--source--__codelineno-0-402">402</a></span>
 <span class="normal"><a href="#normal_form.oracle.add_clause--source--__codelineno-0-403">403</a></span>
-<span class="normal"><a href="#normal_form.oracle.add_clause--source--__codelineno-0-404">404</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.oracle.add_clause--source--__codelineno-0-389" name="normal_form.oracle.add_clause--source--__codelineno-0-389"></a><span class="k">def</span><span class="w"> </span><span class="nf">add_clause</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">,</span> <span class="n">new_clause</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">Lit</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Cnf</span><span class="p">:</span>
-<a id="normal_form.oracle.add_clause--source--__codelineno-0-390" name="normal_form.oracle.add_clause--source--__codelineno-0-390"></a><span class="w">    </span><span class="sd">"""Add a Clause to a Cnf.</span>
-<a id="normal_form.oracle.add_clause--source--__codelineno-0-391" name="normal_form.oracle.add_clause--source--__codelineno-0-391"></a>
-<a id="normal_form.oracle.add_clause--source--__codelineno-0-392" name="normal_form.oracle.add_clause--source--__codelineno-0-392"></a><span class="sd">    Expected effect: every model of the new Cnf is a model of the old one. So an</span>
-<a id="normal_form.oracle.add_clause--source--__codelineno-0-393" name="normal_form.oracle.add_clause--source--__codelineno-0-393"></a><span class="sd">    unsatisfiable Cnf stays unsatisfiable, and a model of the old Cnf stays a model of</span>
-<a id="normal_form.oracle.add_clause--source--__codelineno-0-394" name="normal_form.oracle.add_clause--source--__codelineno-0-394"></a><span class="sd">    the new one if it satisfies the added Clause. A satisfiable Cnf may become</span>
-<a id="normal_form.oracle.add_clause--source--__codelineno-0-395" name="normal_form.oracle.add_clause--source--__codelineno-0-395"></a><span class="sd">    unsatisfiable.</span>
-<a id="normal_form.oracle.add_clause--source--__codelineno-0-396" name="normal_form.oracle.add_clause--source--__codelineno-0-396"></a>
-<a id="normal_form.oracle.add_clause--source--__codelineno-0-397" name="normal_form.oracle.add_clause--source--__codelineno-0-397"></a><span class="sd">    Args:</span>
-<a id="normal_form.oracle.add_clause--source--__codelineno-0-398" name="normal_form.oracle.add_clause--source--__codelineno-0-398"></a><span class="sd">       cnf_instance: the Cnf to add to.</span>
-<a id="normal_form.oracle.add_clause--source--__codelineno-0-399" name="normal_form.oracle.add_clause--source--__codelineno-0-399"></a><span class="sd">       new_clause: the Lits of the Clause to add.</span>
-<a id="normal_form.oracle.add_clause--source--__codelineno-0-400" name="normal_form.oracle.add_clause--source--__codelineno-0-400"></a>
-<a id="normal_form.oracle.add_clause--source--__codelineno-0-401" name="normal_form.oracle.add_clause--source--__codelineno-0-401"></a><span class="sd">    Return:</span>
-<a id="normal_form.oracle.add_clause--source--__codelineno-0-402" name="normal_form.oracle.add_clause--source--__codelineno-0-402"></a><span class="sd">       The Cnf with the Clauses of ``cnf_instance`` and ``new_clause``.</span>
-<a id="normal_form.oracle.add_clause--source--__codelineno-0-403" name="normal_form.oracle.add_clause--source--__codelineno-0-403"></a><span class="sd">    """</span>
-<a id="normal_form.oracle.add_clause--source--__codelineno-0-404" name="normal_form.oracle.add_clause--source--__codelineno-0-404"></a>    <span class="k">return</span> <span class="n">cnf</span><span class="p">(</span><span class="n">it</span><span class="o">.</span><span class="n">chain</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">,</span> <span class="p">[</span><span class="n">clause</span><span class="p">(</span><span class="n">new_clause</span><span class="p">)]))</span>
+<span class="normal"><a href="#normal_form.oracle.add_clause--source--__codelineno-0-404">404</a></span>
+<span class="normal"><a href="#normal_form.oracle.add_clause--source--__codelineno-0-405">405</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.oracle.add_clause--source--__codelineno-0-390" name="normal_form.oracle.add_clause--source--__codelineno-0-390"></a><span class="k">def</span><span class="w"> </span><span class="nf">add_clause</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">,</span> <span class="n">new_clause</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">Lit</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Cnf</span><span class="p">:</span>
+<a id="normal_form.oracle.add_clause--source--__codelineno-0-391" name="normal_form.oracle.add_clause--source--__codelineno-0-391"></a><span class="w">    </span><span class="sd">"""Add a Clause to a Cnf.</span>
+<a id="normal_form.oracle.add_clause--source--__codelineno-0-392" name="normal_form.oracle.add_clause--source--__codelineno-0-392"></a>
+<a id="normal_form.oracle.add_clause--source--__codelineno-0-393" name="normal_form.oracle.add_clause--source--__codelineno-0-393"></a><span class="sd">    Expected effect: every model of the new Cnf is a model of the old one. So an</span>
+<a id="normal_form.oracle.add_clause--source--__codelineno-0-394" name="normal_form.oracle.add_clause--source--__codelineno-0-394"></a><span class="sd">    unsatisfiable Cnf stays unsatisfiable, and a model of the old Cnf stays a model of</span>
+<a id="normal_form.oracle.add_clause--source--__codelineno-0-395" name="normal_form.oracle.add_clause--source--__codelineno-0-395"></a><span class="sd">    the new one if it satisfies the added Clause. A satisfiable Cnf may become</span>
+<a id="normal_form.oracle.add_clause--source--__codelineno-0-396" name="normal_form.oracle.add_clause--source--__codelineno-0-396"></a><span class="sd">    unsatisfiable.</span>
+<a id="normal_form.oracle.add_clause--source--__codelineno-0-397" name="normal_form.oracle.add_clause--source--__codelineno-0-397"></a>
+<a id="normal_form.oracle.add_clause--source--__codelineno-0-398" name="normal_form.oracle.add_clause--source--__codelineno-0-398"></a><span class="sd">    Args:</span>
+<a id="normal_form.oracle.add_clause--source--__codelineno-0-399" name="normal_form.oracle.add_clause--source--__codelineno-0-399"></a><span class="sd">       cnf_instance: the Cnf to add to.</span>
+<a id="normal_form.oracle.add_clause--source--__codelineno-0-400" name="normal_form.oracle.add_clause--source--__codelineno-0-400"></a><span class="sd">       new_clause: the Lits of the Clause to add.</span>
+<a id="normal_form.oracle.add_clause--source--__codelineno-0-401" name="normal_form.oracle.add_clause--source--__codelineno-0-401"></a>
+<a id="normal_form.oracle.add_clause--source--__codelineno-0-402" name="normal_form.oracle.add_clause--source--__codelineno-0-402"></a><span class="sd">    Return:</span>
+<a id="normal_form.oracle.add_clause--source--__codelineno-0-403" name="normal_form.oracle.add_clause--source--__codelineno-0-403"></a><span class="sd">       The Cnf with the Clauses of ``cnf_instance`` and ``new_clause``.</span>
+<a id="normal_form.oracle.add_clause--source--__codelineno-0-404" name="normal_form.oracle.add_clause--source--__codelineno-0-404"></a><span class="sd">    """</span>
+<a id="normal_form.oracle.add_clause--source--__codelineno-0-405" name="normal_form.oracle.add_clause--source--__codelineno-0-405"></a>    <span class="k">return</span> <span class="n">cnf</span><span class="p">(</span><span class="n">it</span><span class="o">.</span><span class="n">chain</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">,</span> <span class="p">[</span><span class="n">clause</span><span class="p">(</span><span class="n">new_clause</span><span class="p">)]))</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -1965,8 +2021,7 @@ the same Variables. Flipping the same Variables twice gives back the old Cnf.</p
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>normal_form/oracle.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.oracle.flip_polarities--source--__codelineno-0-343">343</a></span>
-<span class="normal"><a href="#normal_form.oracle.flip_polarities--source--__codelineno-0-344">344</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.oracle.flip_polarities--source--__codelineno-0-344">344</a></span>
 <span class="normal"><a href="#normal_form.oracle.flip_polarities--source--__codelineno-0-345">345</a></span>
 <span class="normal"><a href="#normal_form.oracle.flip_polarities--source--__codelineno-0-346">346</a></span>
 <span class="normal"><a href="#normal_form.oracle.flip_polarities--source--__codelineno-0-347">347</a></span>
@@ -1986,28 +2041,29 @@ the same Variables. Flipping the same Variables twice gives back the old Cnf.</p
 <span class="normal"><a href="#normal_form.oracle.flip_polarities--source--__codelineno-0-361">361</a></span>
 <span class="normal"><a href="#normal_form.oracle.flip_polarities--source--__codelineno-0-362">362</a></span>
 <span class="normal"><a href="#normal_form.oracle.flip_polarities--source--__codelineno-0-363">363</a></span>
-<span class="normal"><a href="#normal_form.oracle.flip_polarities--source--__codelineno-0-364">364</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.oracle.flip_polarities--source--__codelineno-0-343" name="normal_form.oracle.flip_polarities--source--__codelineno-0-343"></a><span class="k">def</span><span class="w"> </span><span class="nf">flip_polarities</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">,</span> <span class="n">variables</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Cnf</span><span class="p">:</span>
-<a id="normal_form.oracle.flip_polarities--source--__codelineno-0-344" name="normal_form.oracle.flip_polarities--source--__codelineno-0-344"></a><span class="w">    </span><span class="sd">"""Swap the Lits ``v`` and ``-v`` of some Variables in a Cnf.</span>
-<a id="normal_form.oracle.flip_polarities--source--__codelineno-0-345" name="normal_form.oracle.flip_polarities--source--__codelineno-0-345"></a>
-<a id="normal_form.oracle.flip_polarities--source--__codelineno-0-346" name="normal_form.oracle.flip_polarities--source--__codelineno-0-346"></a><span class="sd">    Expected effect: the new Cnf is satisfiable exactly when the old one is, and a</span>
-<a id="normal_form.oracle.flip_polarities--source--__codelineno-0-347" name="normal_form.oracle.flip_polarities--source--__codelineno-0-347"></a><span class="sd">    model of the old Cnf becomes a model of the new one by flipping the truth values of</span>
-<a id="normal_form.oracle.flip_polarities--source--__codelineno-0-348" name="normal_form.oracle.flip_polarities--source--__codelineno-0-348"></a><span class="sd">    the same Variables. Flipping the same Variables twice gives back the old Cnf.</span>
-<a id="normal_form.oracle.flip_polarities--source--__codelineno-0-349" name="normal_form.oracle.flip_polarities--source--__codelineno-0-349"></a>
-<a id="normal_form.oracle.flip_polarities--source--__codelineno-0-350" name="normal_form.oracle.flip_polarities--source--__codelineno-0-350"></a><span class="sd">    Args:</span>
-<a id="normal_form.oracle.flip_polarities--source--__codelineno-0-351" name="normal_form.oracle.flip_polarities--source--__codelineno-0-351"></a><span class="sd">       cnf_instance: the Cnf to flip in.</span>
-<a id="normal_form.oracle.flip_polarities--source--__codelineno-0-352" name="normal_form.oracle.flip_polarities--source--__codelineno-0-352"></a><span class="sd">       variables: the Variables whose Lits to swap.</span>
-<a id="normal_form.oracle.flip_polarities--source--__codelineno-0-353" name="normal_form.oracle.flip_polarities--source--__codelineno-0-353"></a>
-<a id="normal_form.oracle.flip_polarities--source--__codelineno-0-354" name="normal_form.oracle.flip_polarities--source--__codelineno-0-354"></a><span class="sd">    Return:</span>
-<a id="normal_form.oracle.flip_polarities--source--__codelineno-0-355" name="normal_form.oracle.flip_polarities--source--__codelineno-0-355"></a><span class="sd">       ``cnf_instance`` with each Lit over one of ``variables`` negated.</span>
-<a id="normal_form.oracle.flip_polarities--source--__codelineno-0-356" name="normal_form.oracle.flip_polarities--source--__codelineno-0-356"></a><span class="sd">    """</span>
-<a id="normal_form.oracle.flip_polarities--source--__codelineno-0-357" name="normal_form.oracle.flip_polarities--source--__codelineno-0-357"></a>    <span class="n">flipped</span><span class="p">:</span> <span class="nb">frozenset</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="n">variable</span><span class="p">,</span> <span class="n">variables</span><span class="p">))</span>
-<a id="normal_form.oracle.flip_polarities--source--__codelineno-0-358" name="normal_form.oracle.flip_polarities--source--__codelineno-0-358"></a>
-<a id="normal_form.oracle.flip_polarities--source--__codelineno-0-359" name="normal_form.oracle.flip_polarities--source--__codelineno-0-359"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">flip</span><span class="p">(</span><span class="n">literal</span><span class="p">:</span> <span class="n">Lit</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Lit</span><span class="p">:</span>
-<a id="normal_form.oracle.flip_polarities--source--__codelineno-0-360" name="normal_form.oracle.flip_polarities--source--__codelineno-0-360"></a>        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">literal</span><span class="p">,</span> <span class="n">Bool</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">abs</span><span class="p">(</span><span class="n">literal</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">flipped</span><span class="p">:</span>
-<a id="normal_form.oracle.flip_polarities--source--__codelineno-0-361" name="normal_form.oracle.flip_polarities--source--__codelineno-0-361"></a>            <span class="k">return</span> <span class="n">literal</span>
-<a id="normal_form.oracle.flip_polarities--source--__codelineno-0-362" name="normal_form.oracle.flip_polarities--source--__codelineno-0-362"></a>        <span class="k">return</span> <span class="n">neg</span><span class="p">(</span><span class="n">literal</span><span class="p">)</span>
-<a id="normal_form.oracle.flip_polarities--source--__codelineno-0-363" name="normal_form.oracle.flip_polarities--source--__codelineno-0-363"></a>
-<a id="normal_form.oracle.flip_polarities--source--__codelineno-0-364" name="normal_form.oracle.flip_polarities--source--__codelineno-0-364"></a>    <span class="k">return</span> <span class="n">cnf</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="n">flip</span><span class="p">,</span> <span class="n">clause_instance</span><span class="p">)</span> <span class="k">for</span> <span class="n">clause_instance</span> <span class="ow">in</span> <span class="n">cnf_instance</span><span class="p">)</span>
+<span class="normal"><a href="#normal_form.oracle.flip_polarities--source--__codelineno-0-364">364</a></span>
+<span class="normal"><a href="#normal_form.oracle.flip_polarities--source--__codelineno-0-365">365</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.oracle.flip_polarities--source--__codelineno-0-344" name="normal_form.oracle.flip_polarities--source--__codelineno-0-344"></a><span class="k">def</span><span class="w"> </span><span class="nf">flip_polarities</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">,</span> <span class="n">variables</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Cnf</span><span class="p">:</span>
+<a id="normal_form.oracle.flip_polarities--source--__codelineno-0-345" name="normal_form.oracle.flip_polarities--source--__codelineno-0-345"></a><span class="w">    </span><span class="sd">"""Swap the Lits ``v`` and ``-v`` of some Variables in a Cnf.</span>
+<a id="normal_form.oracle.flip_polarities--source--__codelineno-0-346" name="normal_form.oracle.flip_polarities--source--__codelineno-0-346"></a>
+<a id="normal_form.oracle.flip_polarities--source--__codelineno-0-347" name="normal_form.oracle.flip_polarities--source--__codelineno-0-347"></a><span class="sd">    Expected effect: the new Cnf is satisfiable exactly when the old one is, and a</span>
+<a id="normal_form.oracle.flip_polarities--source--__codelineno-0-348" name="normal_form.oracle.flip_polarities--source--__codelineno-0-348"></a><span class="sd">    model of the old Cnf becomes a model of the new one by flipping the truth values of</span>
+<a id="normal_form.oracle.flip_polarities--source--__codelineno-0-349" name="normal_form.oracle.flip_polarities--source--__codelineno-0-349"></a><span class="sd">    the same Variables. Flipping the same Variables twice gives back the old Cnf.</span>
+<a id="normal_form.oracle.flip_polarities--source--__codelineno-0-350" name="normal_form.oracle.flip_polarities--source--__codelineno-0-350"></a>
+<a id="normal_form.oracle.flip_polarities--source--__codelineno-0-351" name="normal_form.oracle.flip_polarities--source--__codelineno-0-351"></a><span class="sd">    Args:</span>
+<a id="normal_form.oracle.flip_polarities--source--__codelineno-0-352" name="normal_form.oracle.flip_polarities--source--__codelineno-0-352"></a><span class="sd">       cnf_instance: the Cnf to flip in.</span>
+<a id="normal_form.oracle.flip_polarities--source--__codelineno-0-353" name="normal_form.oracle.flip_polarities--source--__codelineno-0-353"></a><span class="sd">       variables: the Variables whose Lits to swap.</span>
+<a id="normal_form.oracle.flip_polarities--source--__codelineno-0-354" name="normal_form.oracle.flip_polarities--source--__codelineno-0-354"></a>
+<a id="normal_form.oracle.flip_polarities--source--__codelineno-0-355" name="normal_form.oracle.flip_polarities--source--__codelineno-0-355"></a><span class="sd">    Return:</span>
+<a id="normal_form.oracle.flip_polarities--source--__codelineno-0-356" name="normal_form.oracle.flip_polarities--source--__codelineno-0-356"></a><span class="sd">       ``cnf_instance`` with each Lit over one of ``variables`` negated.</span>
+<a id="normal_form.oracle.flip_polarities--source--__codelineno-0-357" name="normal_form.oracle.flip_polarities--source--__codelineno-0-357"></a><span class="sd">    """</span>
+<a id="normal_form.oracle.flip_polarities--source--__codelineno-0-358" name="normal_form.oracle.flip_polarities--source--__codelineno-0-358"></a>    <span class="n">flipped</span><span class="p">:</span> <span class="nb">frozenset</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="n">variable</span><span class="p">,</span> <span class="n">variables</span><span class="p">))</span>
+<a id="normal_form.oracle.flip_polarities--source--__codelineno-0-359" name="normal_form.oracle.flip_polarities--source--__codelineno-0-359"></a>
+<a id="normal_form.oracle.flip_polarities--source--__codelineno-0-360" name="normal_form.oracle.flip_polarities--source--__codelineno-0-360"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">flip</span><span class="p">(</span><span class="n">literal</span><span class="p">:</span> <span class="n">Lit</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Lit</span><span class="p">:</span>
+<a id="normal_form.oracle.flip_polarities--source--__codelineno-0-361" name="normal_form.oracle.flip_polarities--source--__codelineno-0-361"></a>        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">literal</span><span class="p">,</span> <span class="n">Bool</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">abs</span><span class="p">(</span><span class="n">literal</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">flipped</span><span class="p">:</span>
+<a id="normal_form.oracle.flip_polarities--source--__codelineno-0-362" name="normal_form.oracle.flip_polarities--source--__codelineno-0-362"></a>            <span class="k">return</span> <span class="n">literal</span>
+<a id="normal_form.oracle.flip_polarities--source--__codelineno-0-363" name="normal_form.oracle.flip_polarities--source--__codelineno-0-363"></a>        <span class="k">return</span> <span class="n">neg</span><span class="p">(</span><span class="n">literal</span><span class="p">)</span>
+<a id="normal_form.oracle.flip_polarities--source--__codelineno-0-364" name="normal_form.oracle.flip_polarities--source--__codelineno-0-364"></a>
+<a id="normal_form.oracle.flip_polarities--source--__codelineno-0-365" name="normal_form.oracle.flip_polarities--source--__codelineno-0-365"></a>    <span class="k">return</span> <span class="n">cnf</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="n">flip</span><span class="p">,</span> <span class="n">clause_instance</span><span class="p">)</span> <span class="k">for</span> <span class="n">clause_instance</span> <span class="ow">in</span> <span class="n">cnf_instance</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -2448,10 +2504,12 @@ both <code>v</code> and <code>-v</code>.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Rename the Variables of a Cnf.</p>
+        <p>Rename the Variables of a Cnf, and flip the polarity of some of them.</p>
+<p>A negative new name also flips the Variable: <code>{1: -2}</code> replaces 1 by the negation of
+2, and the negation of 1 by 2.</p>
 <p>Expected effect: the new Cnf is satisfiable exactly when the old one is, and a
 model of the old Cnf becomes a model of the new one by renaming its Variables the
-same way.</p>
+same way, and flipping the truth values of those that were flipped.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -2490,8 +2548,8 @@ same way.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>the new name of each Variable that changes. Variables it leaves out
-keep their names.</p>
+                <p>the new name of each Variable that changes, negated to flip it too.
+Variables it leaves out stay as they are.</p>
               </div>
             </td>
             <td>
@@ -2523,8 +2581,8 @@ keep their names.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>if a new name is not positive, or two Variables of the Cnf would
-get the same name.</p>
+                <p>if a new name is zero, or two Variables of the Cnf would get the same
+name, flipped or not.</p>
               </div>
             </td>
           </tr>
@@ -2566,39 +2624,41 @@ get the same name.</p>
 <span class="normal"><a href="#normal_form.oracle.rename_variables--source--__codelineno-0-337">337</a></span>
 <span class="normal"><a href="#normal_form.oracle.rename_variables--source--__codelineno-0-338">338</a></span>
 <span class="normal"><a href="#normal_form.oracle.rename_variables--source--__codelineno-0-339">339</a></span>
-<span class="normal"><a href="#normal_form.oracle.rename_variables--source--__codelineno-0-340">340</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.oracle.rename_variables--source--__codelineno-0-308" name="normal_form.oracle.rename_variables--source--__codelineno-0-308"></a><span class="k">def</span><span class="w"> </span><span class="nf">rename_variables</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">,</span> <span class="n">renaming</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Cnf</span><span class="p">:</span>
-<a id="normal_form.oracle.rename_variables--source--__codelineno-0-309" name="normal_form.oracle.rename_variables--source--__codelineno-0-309"></a><span class="w">    </span><span class="sd">"""Rename the Variables of a Cnf.</span>
+<span class="normal"><a href="#normal_form.oracle.rename_variables--source--__codelineno-0-340">340</a></span>
+<span class="normal"><a href="#normal_form.oracle.rename_variables--source--__codelineno-0-341">341</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.oracle.rename_variables--source--__codelineno-0-308" name="normal_form.oracle.rename_variables--source--__codelineno-0-308"></a><span class="k">def</span><span class="w"> </span><span class="nf">rename_variables</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">,</span> <span class="n">renaming</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Cnf</span><span class="p">:</span>
+<a id="normal_form.oracle.rename_variables--source--__codelineno-0-309" name="normal_form.oracle.rename_variables--source--__codelineno-0-309"></a><span class="w">    </span><span class="sd">"""Rename the Variables of a Cnf, and flip the polarity of some of them.</span>
 <a id="normal_form.oracle.rename_variables--source--__codelineno-0-310" name="normal_form.oracle.rename_variables--source--__codelineno-0-310"></a>
-<a id="normal_form.oracle.rename_variables--source--__codelineno-0-311" name="normal_form.oracle.rename_variables--source--__codelineno-0-311"></a><span class="sd">    Expected effect: the new Cnf is satisfiable exactly when the old one is, and a</span>
-<a id="normal_form.oracle.rename_variables--source--__codelineno-0-312" name="normal_form.oracle.rename_variables--source--__codelineno-0-312"></a><span class="sd">    model of the old Cnf becomes a model of the new one by renaming its Variables the</span>
-<a id="normal_form.oracle.rename_variables--source--__codelineno-0-313" name="normal_form.oracle.rename_variables--source--__codelineno-0-313"></a><span class="sd">    same way.</span>
-<a id="normal_form.oracle.rename_variables--source--__codelineno-0-314" name="normal_form.oracle.rename_variables--source--__codelineno-0-314"></a>
-<a id="normal_form.oracle.rename_variables--source--__codelineno-0-315" name="normal_form.oracle.rename_variables--source--__codelineno-0-315"></a><span class="sd">    Args:</span>
-<a id="normal_form.oracle.rename_variables--source--__codelineno-0-316" name="normal_form.oracle.rename_variables--source--__codelineno-0-316"></a><span class="sd">       cnf_instance: the Cnf to rename in.</span>
-<a id="normal_form.oracle.rename_variables--source--__codelineno-0-317" name="normal_form.oracle.rename_variables--source--__codelineno-0-317"></a><span class="sd">       renaming: the new name of each Variable that changes. Variables it leaves out</span>
-<a id="normal_form.oracle.rename_variables--source--__codelineno-0-318" name="normal_form.oracle.rename_variables--source--__codelineno-0-318"></a><span class="sd">          keep their names.</span>
-<a id="normal_form.oracle.rename_variables--source--__codelineno-0-319" name="normal_form.oracle.rename_variables--source--__codelineno-0-319"></a>
-<a id="normal_form.oracle.rename_variables--source--__codelineno-0-320" name="normal_form.oracle.rename_variables--source--__codelineno-0-320"></a><span class="sd">    Return:</span>
-<a id="normal_form.oracle.rename_variables--source--__codelineno-0-321" name="normal_form.oracle.rename_variables--source--__codelineno-0-321"></a><span class="sd">       ``cnf_instance`` with each Lit ``v`` replaced by ``renaming[v]``, and ``-v`` by</span>
-<a id="normal_form.oracle.rename_variables--source--__codelineno-0-322" name="normal_form.oracle.rename_variables--source--__codelineno-0-322"></a><span class="sd">       ``-renaming[v]``.</span>
-<a id="normal_form.oracle.rename_variables--source--__codelineno-0-323" name="normal_form.oracle.rename_variables--source--__codelineno-0-323"></a>
-<a id="normal_form.oracle.rename_variables--source--__codelineno-0-324" name="normal_form.oracle.rename_variables--source--__codelineno-0-324"></a><span class="sd">    Raises:</span>
-<a id="normal_form.oracle.rename_variables--source--__codelineno-0-325" name="normal_form.oracle.rename_variables--source--__codelineno-0-325"></a><span class="sd">       ValueError: if a new name is not positive, or two Variables of the Cnf would</span>
-<a id="normal_form.oracle.rename_variables--source--__codelineno-0-326" name="normal_form.oracle.rename_variables--source--__codelineno-0-326"></a><span class="sd">          get the same name.</span>
-<a id="normal_form.oracle.rename_variables--source--__codelineno-0-327" name="normal_form.oracle.rename_variables--source--__codelineno-0-327"></a><span class="sd">    """</span>
-<a id="normal_form.oracle.rename_variables--source--__codelineno-0-328" name="normal_form.oracle.rename_variables--source--__codelineno-0-328"></a>    <span class="n">variables</span><span class="p">:</span> <span class="nb">frozenset</span><span class="p">[</span><span class="n">Variable</span><span class="p">]</span> <span class="o">=</span> <span class="n">cnf_variables</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">)</span>
-<a id="normal_form.oracle.rename_variables--source--__codelineno-0-329" name="normal_form.oracle.rename_variables--source--__codelineno-0-329"></a>    <span class="n">new_names</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Variable</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
-<a id="normal_form.oracle.rename_variables--source--__codelineno-0-330" name="normal_form.oracle.rename_variables--source--__codelineno-0-330"></a>        <span class="n">var</span><span class="p">:</span> <span class="n">variable</span><span class="p">(</span><span class="n">renaming</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">var</span><span class="p">,</span> <span class="n">var</span><span class="p">))</span> <span class="k">for</span> <span class="n">var</span> <span class="ow">in</span> <span class="n">variables</span>
-<a id="normal_form.oracle.rename_variables--source--__codelineno-0-331" name="normal_form.oracle.rename_variables--source--__codelineno-0-331"></a>    <span class="p">}</span>
-<a id="normal_form.oracle.rename_variables--source--__codelineno-0-332" name="normal_form.oracle.rename_variables--source--__codelineno-0-332"></a>    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">new_names</span><span class="o">.</span><span class="n">values</span><span class="p">()))</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">variables</span><span class="p">):</span>
-<a id="normal_form.oracle.rename_variables--source--__codelineno-0-333" name="normal_form.oracle.rename_variables--source--__codelineno-0-333"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"The renaming gives two Variables of the Cnf the same name."</span><span class="p">)</span>
-<a id="normal_form.oracle.rename_variables--source--__codelineno-0-334" name="normal_form.oracle.rename_variables--source--__codelineno-0-334"></a>
-<a id="normal_form.oracle.rename_variables--source--__codelineno-0-335" name="normal_form.oracle.rename_variables--source--__codelineno-0-335"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">rename</span><span class="p">(</span><span class="n">literal</span><span class="p">:</span> <span class="n">Lit</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Lit</span><span class="p">:</span>
-<a id="normal_form.oracle.rename_variables--source--__codelineno-0-336" name="normal_form.oracle.rename_variables--source--__codelineno-0-336"></a>        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">literal</span><span class="p">,</span> <span class="n">Bool</span><span class="p">):</span>
-<a id="normal_form.oracle.rename_variables--source--__codelineno-0-337" name="normal_form.oracle.rename_variables--source--__codelineno-0-337"></a>            <span class="k">return</span> <span class="n">literal</span>
-<a id="normal_form.oracle.rename_variables--source--__codelineno-0-338" name="normal_form.oracle.rename_variables--source--__codelineno-0-338"></a>        <span class="k">return</span> <span class="n">new_names</span><span class="p">[</span><span class="nb">abs</span><span class="p">(</span><span class="n">literal</span><span class="p">)]</span> <span class="k">if</span> <span class="n">literal</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="o">-</span><span class="n">new_names</span><span class="p">[</span><span class="nb">abs</span><span class="p">(</span><span class="n">literal</span><span class="p">)]</span>
-<a id="normal_form.oracle.rename_variables--source--__codelineno-0-339" name="normal_form.oracle.rename_variables--source--__codelineno-0-339"></a>
-<a id="normal_form.oracle.rename_variables--source--__codelineno-0-340" name="normal_form.oracle.rename_variables--source--__codelineno-0-340"></a>    <span class="k">return</span> <span class="n">cnf</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="n">rename</span><span class="p">,</span> <span class="n">clause_instance</span><span class="p">)</span> <span class="k">for</span> <span class="n">clause_instance</span> <span class="ow">in</span> <span class="n">cnf_instance</span><span class="p">)</span>
+<a id="normal_form.oracle.rename_variables--source--__codelineno-0-311" name="normal_form.oracle.rename_variables--source--__codelineno-0-311"></a><span class="sd">    A negative new name also flips the Variable: ``{1: -2}`` replaces 1 by the negation of</span>
+<a id="normal_form.oracle.rename_variables--source--__codelineno-0-312" name="normal_form.oracle.rename_variables--source--__codelineno-0-312"></a><span class="sd">    2, and the negation of 1 by 2.</span>
+<a id="normal_form.oracle.rename_variables--source--__codelineno-0-313" name="normal_form.oracle.rename_variables--source--__codelineno-0-313"></a>
+<a id="normal_form.oracle.rename_variables--source--__codelineno-0-314" name="normal_form.oracle.rename_variables--source--__codelineno-0-314"></a><span class="sd">    Expected effect: the new Cnf is satisfiable exactly when the old one is, and a</span>
+<a id="normal_form.oracle.rename_variables--source--__codelineno-0-315" name="normal_form.oracle.rename_variables--source--__codelineno-0-315"></a><span class="sd">    model of the old Cnf becomes a model of the new one by renaming its Variables the</span>
+<a id="normal_form.oracle.rename_variables--source--__codelineno-0-316" name="normal_form.oracle.rename_variables--source--__codelineno-0-316"></a><span class="sd">    same way, and flipping the truth values of those that were flipped.</span>
+<a id="normal_form.oracle.rename_variables--source--__codelineno-0-317" name="normal_form.oracle.rename_variables--source--__codelineno-0-317"></a>
+<a id="normal_form.oracle.rename_variables--source--__codelineno-0-318" name="normal_form.oracle.rename_variables--source--__codelineno-0-318"></a><span class="sd">    Args:</span>
+<a id="normal_form.oracle.rename_variables--source--__codelineno-0-319" name="normal_form.oracle.rename_variables--source--__codelineno-0-319"></a><span class="sd">       cnf_instance: the Cnf to rename in.</span>
+<a id="normal_form.oracle.rename_variables--source--__codelineno-0-320" name="normal_form.oracle.rename_variables--source--__codelineno-0-320"></a><span class="sd">       renaming: the new name of each Variable that changes, negated to flip it too.</span>
+<a id="normal_form.oracle.rename_variables--source--__codelineno-0-321" name="normal_form.oracle.rename_variables--source--__codelineno-0-321"></a><span class="sd">          Variables it leaves out stay as they are.</span>
+<a id="normal_form.oracle.rename_variables--source--__codelineno-0-322" name="normal_form.oracle.rename_variables--source--__codelineno-0-322"></a>
+<a id="normal_form.oracle.rename_variables--source--__codelineno-0-323" name="normal_form.oracle.rename_variables--source--__codelineno-0-323"></a><span class="sd">    Return:</span>
+<a id="normal_form.oracle.rename_variables--source--__codelineno-0-324" name="normal_form.oracle.rename_variables--source--__codelineno-0-324"></a><span class="sd">       ``cnf_instance`` with each Lit ``v`` replaced by ``renaming[v]``, and ``-v`` by</span>
+<a id="normal_form.oracle.rename_variables--source--__codelineno-0-325" name="normal_form.oracle.rename_variables--source--__codelineno-0-325"></a><span class="sd">       ``-renaming[v]``.</span>
+<a id="normal_form.oracle.rename_variables--source--__codelineno-0-326" name="normal_form.oracle.rename_variables--source--__codelineno-0-326"></a>
+<a id="normal_form.oracle.rename_variables--source--__codelineno-0-327" name="normal_form.oracle.rename_variables--source--__codelineno-0-327"></a><span class="sd">    Raises:</span>
+<a id="normal_form.oracle.rename_variables--source--__codelineno-0-328" name="normal_form.oracle.rename_variables--source--__codelineno-0-328"></a><span class="sd">       ValueError: if a new name is zero, or two Variables of the Cnf would get the same</span>
+<a id="normal_form.oracle.rename_variables--source--__codelineno-0-329" name="normal_form.oracle.rename_variables--source--__codelineno-0-329"></a><span class="sd">          name, flipped or not.</span>
+<a id="normal_form.oracle.rename_variables--source--__codelineno-0-330" name="normal_form.oracle.rename_variables--source--__codelineno-0-330"></a><span class="sd">    """</span>
+<a id="normal_form.oracle.rename_variables--source--__codelineno-0-331" name="normal_form.oracle.rename_variables--source--__codelineno-0-331"></a>    <span class="n">variables</span><span class="p">:</span> <span class="nb">frozenset</span><span class="p">[</span><span class="n">Variable</span><span class="p">]</span> <span class="o">=</span> <span class="n">cnf_variables</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">)</span>
+<a id="normal_form.oracle.rename_variables--source--__codelineno-0-332" name="normal_form.oracle.rename_variables--source--__codelineno-0-332"></a>    <span class="n">new_names</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="n">var</span><span class="p">:</span> <span class="n">renaming</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">var</span><span class="p">,</span> <span class="n">var</span><span class="p">)</span> <span class="k">for</span> <span class="n">var</span> <span class="ow">in</span> <span class="n">variables</span><span class="p">}</span>
+<a id="normal_form.oracle.rename_variables--source--__codelineno-0-333" name="normal_form.oracle.rename_variables--source--__codelineno-0-333"></a>    <span class="k">if</span> <span class="nb">len</span><span class="p">({</span><span class="n">variable</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">name</span><span class="p">))</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">new_names</span><span class="o">.</span><span class="n">values</span><span class="p">()})</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">variables</span><span class="p">):</span>
+<a id="normal_form.oracle.rename_variables--source--__codelineno-0-334" name="normal_form.oracle.rename_variables--source--__codelineno-0-334"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"The renaming gives two Variables of the Cnf the same name."</span><span class="p">)</span>
+<a id="normal_form.oracle.rename_variables--source--__codelineno-0-335" name="normal_form.oracle.rename_variables--source--__codelineno-0-335"></a>
+<a id="normal_form.oracle.rename_variables--source--__codelineno-0-336" name="normal_form.oracle.rename_variables--source--__codelineno-0-336"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">rename</span><span class="p">(</span><span class="n">literal</span><span class="p">:</span> <span class="n">Lit</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Lit</span><span class="p">:</span>
+<a id="normal_form.oracle.rename_variables--source--__codelineno-0-337" name="normal_form.oracle.rename_variables--source--__codelineno-0-337"></a>        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">literal</span><span class="p">,</span> <span class="n">Bool</span><span class="p">):</span>
+<a id="normal_form.oracle.rename_variables--source--__codelineno-0-338" name="normal_form.oracle.rename_variables--source--__codelineno-0-338"></a>            <span class="k">return</span> <span class="n">literal</span>
+<a id="normal_form.oracle.rename_variables--source--__codelineno-0-339" name="normal_form.oracle.rename_variables--source--__codelineno-0-339"></a>        <span class="k">return</span> <span class="n">new_names</span><span class="p">[</span><span class="nb">abs</span><span class="p">(</span><span class="n">literal</span><span class="p">)]</span> <span class="k">if</span> <span class="n">literal</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="o">-</span><span class="n">new_names</span><span class="p">[</span><span class="nb">abs</span><span class="p">(</span><span class="n">literal</span><span class="p">)]</span>
+<a id="normal_form.oracle.rename_variables--source--__codelineno-0-340" name="normal_form.oracle.rename_variables--source--__codelineno-0-340"></a>
+<a id="normal_form.oracle.rename_variables--source--__codelineno-0-341" name="normal_form.oracle.rename_variables--source--__codelineno-0-341"></a>    <span class="k">return</span> <span class="n">cnf</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="n">rename</span><span class="p">,</span> <span class="n">clause_instance</span><span class="p">)</span> <span class="k">for</span> <span class="n">clause_instance</span> <span class="ow">in</span> <span class="n">cnf_instance</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -2686,8 +2746,7 @@ solver must give the same answer on them.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>normal_form/oracle.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.oracle.shuffle_clauses--source--__codelineno-0-367">367</a></span>
-<span class="normal"><a href="#normal_form.oracle.shuffle_clauses--source--__codelineno-0-368">368</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.oracle.shuffle_clauses--source--__codelineno-0-368">368</a></span>
 <span class="normal"><a href="#normal_form.oracle.shuffle_clauses--source--__codelineno-0-369">369</a></span>
 <span class="normal"><a href="#normal_form.oracle.shuffle_clauses--source--__codelineno-0-370">370</a></span>
 <span class="normal"><a href="#normal_form.oracle.shuffle_clauses--source--__codelineno-0-371">371</a></span>
@@ -2705,26 +2764,27 @@ solver must give the same answer on them.</p>
 <span class="normal"><a href="#normal_form.oracle.shuffle_clauses--source--__codelineno-0-383">383</a></span>
 <span class="normal"><a href="#normal_form.oracle.shuffle_clauses--source--__codelineno-0-384">384</a></span>
 <span class="normal"><a href="#normal_form.oracle.shuffle_clauses--source--__codelineno-0-385">385</a></span>
-<span class="normal"><a href="#normal_form.oracle.shuffle_clauses--source--__codelineno-0-386">386</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.oracle.shuffle_clauses--source--__codelineno-0-367" name="normal_form.oracle.shuffle_clauses--source--__codelineno-0-367"></a><span class="k">def</span><span class="w"> </span><span class="nf">shuffle_clauses</span><span class="p">(</span><span class="n">clauses</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">Iterable</span><span class="p">[</span><span class="n">Lit</span><span class="p">]],</span> <span class="n">rng</span><span class="p">:</span> <span class="n">random</span><span class="o">.</span><span class="n">Random</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="n">Lit</span><span class="p">]]:</span>
-<a id="normal_form.oracle.shuffle_clauses--source--__codelineno-0-368" name="normal_form.oracle.shuffle_clauses--source--__codelineno-0-368"></a><span class="w">    </span><span class="sd">"""Put the Clauses of a Cnf, and the Lits of each Clause, in a random order.</span>
-<a id="normal_form.oracle.shuffle_clauses--source--__codelineno-0-369" name="normal_form.oracle.shuffle_clauses--source--__codelineno-0-369"></a>
-<a id="normal_form.oracle.shuffle_clauses--source--__codelineno-0-370" name="normal_form.oracle.shuffle_clauses--source--__codelineno-0-370"></a><span class="sd">    A `Cnf` has no order, so this returns lists, for solvers that take their input as a</span>
-<a id="normal_form.oracle.shuffle_clauses--source--__codelineno-0-371" name="normal_form.oracle.shuffle_clauses--source--__codelineno-0-371"></a><span class="sd">    sequence of Clauses. Expected effect: none. The lists describe the same Cnf, so a</span>
-<a id="normal_form.oracle.shuffle_clauses--source--__codelineno-0-372" name="normal_form.oracle.shuffle_clauses--source--__codelineno-0-372"></a><span class="sd">    solver must give the same answer on them.</span>
-<a id="normal_form.oracle.shuffle_clauses--source--__codelineno-0-373" name="normal_form.oracle.shuffle_clauses--source--__codelineno-0-373"></a>
-<a id="normal_form.oracle.shuffle_clauses--source--__codelineno-0-374" name="normal_form.oracle.shuffle_clauses--source--__codelineno-0-374"></a><span class="sd">    Args:</span>
-<a id="normal_form.oracle.shuffle_clauses--source--__codelineno-0-375" name="normal_form.oracle.shuffle_clauses--source--__codelineno-0-375"></a><span class="sd">       clauses: the Clauses, as a Cnf or as any iterable of iterables of Lits.</span>
-<a id="normal_form.oracle.shuffle_clauses--source--__codelineno-0-376" name="normal_form.oracle.shuffle_clauses--source--__codelineno-0-376"></a><span class="sd">       rng: the random number generator to shuffle with, such as one drawn from</span>
-<a id="normal_form.oracle.shuffle_clauses--source--__codelineno-0-377" name="normal_form.oracle.shuffle_clauses--source--__codelineno-0-377"></a><span class="sd">          ``hypothesis.strategies.randoms()``. The same seed gives the same order.</span>
-<a id="normal_form.oracle.shuffle_clauses--source--__codelineno-0-378" name="normal_form.oracle.shuffle_clauses--source--__codelineno-0-378"></a>
-<a id="normal_form.oracle.shuffle_clauses--source--__codelineno-0-379" name="normal_form.oracle.shuffle_clauses--source--__codelineno-0-379"></a><span class="sd">    Return:</span>
-<a id="normal_form.oracle.shuffle_clauses--source--__codelineno-0-380" name="normal_form.oracle.shuffle_clauses--source--__codelineno-0-380"></a><span class="sd">       The Clauses as lists of Lits, shuffled.</span>
-<a id="normal_form.oracle.shuffle_clauses--source--__codelineno-0-381" name="normal_form.oracle.shuffle_clauses--source--__codelineno-0-381"></a><span class="sd">    """</span>
-<a id="normal_form.oracle.shuffle_clauses--source--__codelineno-0-382" name="normal_form.oracle.shuffle_clauses--source--__codelineno-0-382"></a>    <span class="n">rows</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="n">Lit</span><span class="p">]]</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">clause_instance</span><span class="p">)</span> <span class="k">for</span> <span class="n">clause_instance</span> <span class="ow">in</span> <span class="n">clauses</span><span class="p">)</span>
-<a id="normal_form.oracle.shuffle_clauses--source--__codelineno-0-383" name="normal_form.oracle.shuffle_clauses--source--__codelineno-0-383"></a>    <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">:</span>
-<a id="normal_form.oracle.shuffle_clauses--source--__codelineno-0-384" name="normal_form.oracle.shuffle_clauses--source--__codelineno-0-384"></a>        <span class="n">rng</span><span class="o">.</span><span class="n">shuffle</span><span class="p">(</span><span class="n">row</span><span class="p">)</span>
-<a id="normal_form.oracle.shuffle_clauses--source--__codelineno-0-385" name="normal_form.oracle.shuffle_clauses--source--__codelineno-0-385"></a>    <span class="n">rng</span><span class="o">.</span><span class="n">shuffle</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
-<a id="normal_form.oracle.shuffle_clauses--source--__codelineno-0-386" name="normal_form.oracle.shuffle_clauses--source--__codelineno-0-386"></a>    <span class="k">return</span> <span class="n">rows</span>
+<span class="normal"><a href="#normal_form.oracle.shuffle_clauses--source--__codelineno-0-386">386</a></span>
+<span class="normal"><a href="#normal_form.oracle.shuffle_clauses--source--__codelineno-0-387">387</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.oracle.shuffle_clauses--source--__codelineno-0-368" name="normal_form.oracle.shuffle_clauses--source--__codelineno-0-368"></a><span class="k">def</span><span class="w"> </span><span class="nf">shuffle_clauses</span><span class="p">(</span><span class="n">clauses</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">Iterable</span><span class="p">[</span><span class="n">Lit</span><span class="p">]],</span> <span class="n">rng</span><span class="p">:</span> <span class="n">random</span><span class="o">.</span><span class="n">Random</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="n">Lit</span><span class="p">]]:</span>
+<a id="normal_form.oracle.shuffle_clauses--source--__codelineno-0-369" name="normal_form.oracle.shuffle_clauses--source--__codelineno-0-369"></a><span class="w">    </span><span class="sd">"""Put the Clauses of a Cnf, and the Lits of each Clause, in a random order.</span>
+<a id="normal_form.oracle.shuffle_clauses--source--__codelineno-0-370" name="normal_form.oracle.shuffle_clauses--source--__codelineno-0-370"></a>
+<a id="normal_form.oracle.shuffle_clauses--source--__codelineno-0-371" name="normal_form.oracle.shuffle_clauses--source--__codelineno-0-371"></a><span class="sd">    A `Cnf` has no order, so this returns lists, for solvers that take their input as a</span>
+<a id="normal_form.oracle.shuffle_clauses--source--__codelineno-0-372" name="normal_form.oracle.shuffle_clauses--source--__codelineno-0-372"></a><span class="sd">    sequence of Clauses. Expected effect: none. The lists describe the same Cnf, so a</span>
+<a id="normal_form.oracle.shuffle_clauses--source--__codelineno-0-373" name="normal_form.oracle.shuffle_clauses--source--__codelineno-0-373"></a><span class="sd">    solver must give the same answer on them.</span>
+<a id="normal_form.oracle.shuffle_clauses--source--__codelineno-0-374" name="normal_form.oracle.shuffle_clauses--source--__codelineno-0-374"></a>
+<a id="normal_form.oracle.shuffle_clauses--source--__codelineno-0-375" name="normal_form.oracle.shuffle_clauses--source--__codelineno-0-375"></a><span class="sd">    Args:</span>
+<a id="normal_form.oracle.shuffle_clauses--source--__codelineno-0-376" name="normal_form.oracle.shuffle_clauses--source--__codelineno-0-376"></a><span class="sd">       clauses: the Clauses, as a Cnf or as any iterable of iterables of Lits.</span>
+<a id="normal_form.oracle.shuffle_clauses--source--__codelineno-0-377" name="normal_form.oracle.shuffle_clauses--source--__codelineno-0-377"></a><span class="sd">       rng: the random number generator to shuffle with, such as one drawn from</span>
+<a id="normal_form.oracle.shuffle_clauses--source--__codelineno-0-378" name="normal_form.oracle.shuffle_clauses--source--__codelineno-0-378"></a><span class="sd">          ``hypothesis.strategies.randoms()``. The same seed gives the same order.</span>
+<a id="normal_form.oracle.shuffle_clauses--source--__codelineno-0-379" name="normal_form.oracle.shuffle_clauses--source--__codelineno-0-379"></a>
+<a id="normal_form.oracle.shuffle_clauses--source--__codelineno-0-380" name="normal_form.oracle.shuffle_clauses--source--__codelineno-0-380"></a><span class="sd">    Return:</span>
+<a id="normal_form.oracle.shuffle_clauses--source--__codelineno-0-381" name="normal_form.oracle.shuffle_clauses--source--__codelineno-0-381"></a><span class="sd">       The Clauses as lists of Lits, shuffled.</span>
+<a id="normal_form.oracle.shuffle_clauses--source--__codelineno-0-382" name="normal_form.oracle.shuffle_clauses--source--__codelineno-0-382"></a><span class="sd">    """</span>
+<a id="normal_form.oracle.shuffle_clauses--source--__codelineno-0-383" name="normal_form.oracle.shuffle_clauses--source--__codelineno-0-383"></a>    <span class="n">rows</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="n">Lit</span><span class="p">]]</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">clause_instance</span><span class="p">)</span> <span class="k">for</span> <span class="n">clause_instance</span> <span class="ow">in</span> <span class="n">clauses</span><span class="p">)</span>
+<a id="normal_form.oracle.shuffle_clauses--source--__codelineno-0-384" name="normal_form.oracle.shuffle_clauses--source--__codelineno-0-384"></a>    <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">:</span>
+<a id="normal_form.oracle.shuffle_clauses--source--__codelineno-0-385" name="normal_form.oracle.shuffle_clauses--source--__codelineno-0-385"></a>        <span class="n">rng</span><span class="o">.</span><span class="n">shuffle</span><span class="p">(</span><span class="n">row</span><span class="p">)</span>
+<a id="normal_form.oracle.shuffle_clauses--source--__codelineno-0-386" name="normal_form.oracle.shuffle_clauses--source--__codelineno-0-386"></a>    <span class="n">rng</span><span class="o">.</span><span class="n">shuffle</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+<a id="normal_form.oracle.shuffle_clauses--source--__codelineno-0-387" name="normal_form.oracle.shuffle_clauses--source--__codelineno-0-387"></a>    <span class="k">return</span> <span class="n">rows</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>

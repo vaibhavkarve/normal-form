@@ -476,6 +476,34 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#compare-cnfs-up-to-renaming" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compare CNFs up to renaming
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Compare CNFs up to renaming">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-a-canonical-form-guarantees" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What a canonical form guarantees
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -640,6 +668,34 @@
     
   
     Theory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../counting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Counting CNFs
   
 
     
@@ -968,6 +1024,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../isomorphism/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    isomorphism
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../oracle/" class="md-nav__link">
         
   
@@ -1211,6 +1295,34 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#compare-cnfs-up-to-renaming" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compare CNFs up to renaming
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Compare CNFs up to renaming">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-a-canonical-form-guarantees" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What a canonical form guarantees
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1267,7 +1379,7 @@ For complete worked problems, see <a href="../examples/">Solved examples</a>.</p
 <p>normal-form needs Python 3.11 or newer.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>python3<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>normal-form
 </code></pre></div>
-<p>That is enough for everything except the three optional parts below.</p>
+<p>That is enough for everything except the four optional parts below.</p>
 <table>
 <thead>
 <tr>
@@ -1283,6 +1395,10 @@ For complete worked problems, see <a href="../examples/">Solved examples</a>.</p
 <tr>
 <td><a href="../strategies/"><code>normal_form.strategies</code></a></td>
 <td><code>python3 -m pip install "normal-form[hypothesis]"</code></td>
+</tr>
+<tr>
+<td><a href="../isomorphism/"><code>normal_form.isomorphism</code></a></td>
+<td><code>python3 -m pip install "normal-form[isomorphism]"</code></td>
 </tr>
 <tr>
 <td><a href="../sat/#normal_form.sat.cnf_minisat_satcheck"><code>sat.cnf_minisat_satcheck</code></a></td>
@@ -1456,6 +1572,78 @@ whether an assignment really satisfies a CNF, and it works at any size. <a href=
 </code></pre></div>
 <p>If you write SAT code of your own, <a href="../testing-sat-code/">Testing SAT code</a> shows how to test it
 with this module and with random formulas whose answers are known.</p>
+<h2 id="compare-cnfs-up-to-renaming">Compare CNFs up to renaming</h2>
+<p>Two CNFs are <a href="../theory/#terms-that-are-not-standard-everywhere"><em>isomorphic</em></a> if you can turn one
+into the other by renaming variables and flipping their signs.
+<a href="../isomorphism/#normal_form.isomorphism.isomorphic"><code>isomorphic</code></a> checks this. Here, swap variables 2 and 3, and
+then negate 1 and 3:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">normal_form</span><span class="w"> </span><span class="kn">import</span> <span class="n">isomorphism</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">a</span><span class="p">:</span> <span class="n">Cnf</span> <span class="o">=</span> <span class="n">cnf</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">]])</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">b</span><span class="p">:</span> <span class="n">Cnf</span> <span class="o">=</span> <span class="n">cnf</span><span class="p">([[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]])</span>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">a</span> <span class="o">==</span> <span class="n">b</span>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="go">False</span>
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">isomorphism</span><span class="o">.</span><span class="n">isomorphic</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span>
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="go">True</span>
+</code></pre></div>
+<p><a href="../isomorphism/#normal_form.isomorphism.canonical_form"><code>canonical_form</code></a> picks one CNF from each class of isomorphic
+CNFs, and <a href="../isomorphism/#normal_form.isomorphism.canonical_key"><code>canonical_key</code></a> gives it as bytes. Use them to
+remove duplicates:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">isomorphism</span><span class="o">.</span><span class="n">canonical_form</span><span class="p">(</span><span class="n">cnf</span><span class="p">([[</span><span class="o">-</span><span class="mi">5</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mi">7</span><span class="p">],</span> <span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">7</span><span class="p">]])))</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="go">Cnf({Clause({-2}), Clause({-1}), Clause({1, 2})})</span>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">len</span><span class="p">({</span><span class="n">isomorphism</span><span class="o">.</span><span class="n">canonical_key</span><span class="p">(</span><span class="n">f</span><span class="p">)</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">cnf</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">]]))})</span>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="go">2</span>
+</code></pre></div>
+<p><a href="../isomorphism/#normal_form.isomorphism.automorphisms"><code>automorphisms</code></a> lists the symmetries of a CNF: the ways to
+rename and flip its variables that leave it unchanged. This one has two, because its variables
+can be swapped:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">symmetries</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">isomorphism</span><span class="o">.</span><span class="n">automorphisms</span><span class="p">(</span><span class="n">cnf</span><span class="p">([[</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">]])))</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">sorted</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">symmetry</span><span class="o">.</span><span class="n">items</span><span class="p">())</span> <span class="k">for</span> <span class="n">symmetry</span> <span class="ow">in</span> <span class="n">symmetries</span><span class="p">)</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="go">[[(1, 1), (2, 2)], [(1, 2), (2, 1)]]</span>
+</code></pre></div>
+<p><a href="../isomorphism/#normal_form.isomorphism.enumerate_cnfs"><code>enumerate_cnfs</code></a> lists every CNF on a number of variables,
+one from each class. You can limit the size of its clauses (<code>k</code>) and their number
+(<code>max_clauses</code>), or ask only for the minimally unsatisfiable CNFs. Those are unsatisfiable, but
+removing any clause makes them satisfiable. There are three of them on two variables:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">isomorphism</span><span class="o">.</span><span class="n">enumerate_cnfs</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">minimally_unsat</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="go">Cnf({Clause({-2}), Clause({-1}), Clause({1, 2})})</span>
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="go">Cnf({Clause({-2}), Clause({-1, 2}), Clause({1, 2})})</span>
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="go">Cnf({Clause({-2, -1}), Clause({-2, 1}), Clause({-1, 2}), Clause({1, 2})})</span>
+</code></pre></div>
+<p>The lists grow quickly. There are 39 minimally unsatisfiable CNFs on three variables, and 42,220
+on four, which take under a minute to list. <a href="../counting/">Counting CNFs</a>
+has more counts, with proofs.</p>
+<h3 id="what-a-canonical-form-guarantees">What a canonical form guarantees</h3>
+<p>You can rely on these properties of <code>canonical_form(x)</code>:</p>
+<ul>
+<li>It is isomorphic to <code>x</code>.</li>
+<li>Two CNFs have the same canonical form exactly when they are isomorphic.</li>
+<li>The canonical form of a canonical form is itself.</li>
+<li>Its variables are numbered from 1 up, with no gaps.</li>
+<li>Each variable is in at least as many clauses as its negation is.</li>
+<li>It is the same on every run, as long as the versions of normal-form and
+  <a href="https://pypi.org/project/canonaut/">canonaut</a> stay the same.</li>
+</ul>
+<p>Don't rely on these:</p>
+<ul>
+<li><strong>The same choice in every version.</strong> Another version of canonaut or normal-form can choose a
+  different CNF from the same class. If you store canonical forms or keys, store both versions
+  too, and compare only those made with the same versions.</li>
+<li><strong>A simple rule behind the choice.</strong> For example, the canonical form need not be the first CNF
+  of its class in alphabetical order.</li>
+<li><strong>Simplification.</strong> Nothing is simplified, so two CNFs that are
+  <a href="../theory/#truth-assignments-and-satisfiability">equivalent</a> can have different canonical
+  forms:</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">c</span><span class="p">:</span> <span class="n">Cnf</span> <span class="o">=</span> <span class="n">cnf</span><span class="p">([[</span><span class="mi">1</span><span class="p">]])</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">d</span><span class="p">:</span> <span class="n">Cnf</span> <span class="o">=</span> <span class="n">cnf</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">]])</span>
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">oracle</span><span class="o">.</span><span class="n">equivalent</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span>
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="go">True</span>
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">isomorphism</span><span class="o">.</span><span class="n">isomorphic</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span>
+<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a><span class="go">False</span>
+</code></pre></div>
+<p>If you want to ignore such differences, <a href="#simplify">simplify</a> both CNFs first. That removes some
+of them, but not all, because equivalent CNFs can still be different after they are simplified.</p>
 
 
 
@@ -1476,7 +1664,7 @@ with this module and with random formulas whose answers are known.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 22, 2026 03:11:05 UTC">December 22, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 22, 2026 15:42:32 UTC">December 22, 2026</span>
   </span>
 
     

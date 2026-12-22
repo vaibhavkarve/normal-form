@@ -658,6 +658,34 @@
   
   
     <li class="md-nav__item">
+      <a href="counting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Counting CNFs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="dimacs/" class="md-nav__link">
         
   
@@ -946,6 +974,34 @@
     
   
     cnf_simplify
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="isomorphism/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    isomorphism
   
 
     
@@ -1304,7 +1360,9 @@ property-based tests, with the goal of reproducible computational research.</p>
 <p><code>sat.cnf_minisat_satcheck</code> also needs the <code>minisat</code> executable on your <code>PATH</code> (for example,
 <code>sudo apt-get install minisat</code> or <code>brew install minisat</code>).
 <code>sat.cnf_z3_satcheck</code> needs the optional z3 solver:
-<code>python3 -m pip install "normal-form[z3]"</code>.</p>
+<code>python3 -m pip install "normal-form[z3]"</code>.
+<code>normal_form.isomorphism</code> needs the optional canonaut package:
+<code>python3 -m pip install "normal-form[isomorphism]"</code>.</p>
 <h2 id="documentation">Documentation</h2>
 <ul>
 <li><a href="https://vaibhavkarve.github.io/normal-form/user-guide/">User guide</a>: install, build, simplify
@@ -1317,6 +1375,8 @@ property-based tests, with the goal of reproducible computational research.</p>
   formulas with known answers, and exact checks.</li>
 <li><a href="https://vaibhavkarve.github.io/normal-form/theory/">Theory</a>: what the simplifications do, why
   they are safe, and the terminology.</li>
+<li><a href="https://vaibhavkarve.github.io/normal-form/counting/">Counting CNFs</a>: how many CNFs there are on
+  a few variables, and how many are satisfiable, with proofs.</li>
 <li><a href="https://vaibhavkarve.github.io/normal-form/dimacs/">The DIMACS format</a>: the usual text format for CNFs, line by line.</li>
 <li><a href="https://vaibhavkarve.github.io/normal-form/benchmarks/">Benchmarks</a>: how long each function takes.</li>
 <li><a href="https://vaibhavkarve.github.io/normal-form/why/">Why normal-form?</a>: when to use it, and when to
@@ -1386,6 +1446,10 @@ keeps a formula's meaning. Tests like these found a bug in <code>normal-form</co
 <td>Functions for propositional calculus: conjunction, disjunction and negation</td>
 </tr>
 <tr>
+<td><a href="https://vaibhavkarve.github.io/normal-form/isomorphism/"><code>isomorphism.py</code></a></td>
+<td>Canonical forms and symmetries of Cnfs up to renaming and flipping Variables, and lists of small Cnfs</td>
+</tr>
+<tr>
 <td><a href="https://vaibhavkarve.github.io/normal-form/trace/"><code>trace.py</code></a></td>
 <td>The <code>steps</code> argument of the functions above, which prints each step as text or LaTeX</td>
 </tr>
@@ -1433,6 +1497,10 @@ keeps a formula's meaning. Tests like these found a bug in <code>normal-form</co
   the open-source sat-solver <a href="https://pysathq.github.io/">PySAT</a>, and an implementation using
   the <a href="http://minisat.se/">MiniSat</a> solver, and an optional implementation using the
   <a href="https://github.com/Z3Prover/z3">z3</a> SMT solver.</li>
+<li>For isomorphism of CNFs, it finds canonical forms and symmetries with
+  <a href="https://pypi.org/project/canonaut/">canonaut</a>, a port of
+  <a href="https://pallini.di.uniroma1.it/">nauty</a>, and lists small CNFs one Clause at a time, keeping
+  one from each class.</li>
 <li>For testing SAT code, it generates satisfiable formulas by planting a solution,
   unsatisfiable ones from known families (complementary units, pigeonhole, full trees), and
   checks results by brute force over truth tables stored as big integers.</li>
