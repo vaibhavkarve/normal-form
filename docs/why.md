@@ -70,13 +70,11 @@ any program that writes [DIMACS](dimacs.md) can pass formulas to normal-form.
 
 Done:
 
-- Strategies and an oracle for testing SAT code
-  ([#138](https://github.com/vaibhavkarve/normal-form/issues/138))
-- z3 as a solver ([#126](https://github.com/vaibhavkarve/normal-form/issues/126))
+- [Strategies and an oracle](testing-sat-code.md) for testing SAT code
+- [z3 as a solver](user-guide.md#check-satisfiability)
 - [Step-by-step explanations](explanations.md), for teaching
-  ([#141](https://github.com/vaibhavkarve/normal-form/issues/141))
-- [Canonical forms](user-guide.md#compare-cnfs-up-to-renaming), to tell whether two CNFs are the same up to renaming variables and flipping
-  signs ([#139](https://github.com/vaibhavkarve/normal-form/issues/139))
+- [Canonical forms](user-guide.md#compare-cnfs-up-to-renaming), to tell whether two CNFs are the
+  same up to renaming variables and flipping signs
 
 Open, with no dates promised:
 
