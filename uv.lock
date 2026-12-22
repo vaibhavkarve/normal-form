@@ -72,6 +72,19 @@ wheels = [
 ]
 
 [[package]]
+name = "canonaut"
+version = "1.3.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/89/56/66a46fdbabe44c5e781acadd988fb4237c58d7902241663f1177cab977de/canonaut-1.3.0.tar.gz", hash = "sha256:49dda711a5eb25cae4b999ffdbf8e2efd17e7bff922d1b674c8b42290fb97927", size = 436829, upload-time = "2026-12-06T06:53:53.973Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/8f/1b/98cc6b2b62c9cc9821a1246f0aa7872c5461f6db26c0ef4ded1c063914da/canonaut-1.3.0-cp39-abi3-macosx_10_12_x86_64.whl", hash = "sha256:feb8cc9ec542851abe902ecc69bb753865519d1c5de5840a2c8e61d143a04b85", size = 545049, upload-time = "2026-12-06T06:53:47.98Z" },
+    { url = "https://files.pythonhosted.org/packages/a3/c7/4ad4d10b9f0dc59b13755ad77c520ca80d656112692643034a0f5bba78f6/canonaut-1.3.0-cp39-abi3-macosx_11_0_arm64.whl", hash = "sha256:5cfbac1536019ba8c5d8e58924f26ec9e628f6b9fc9d086b60f8b24636d53c14", size = 516358, upload-time = "2026-12-06T06:53:49.175Z" },
+    { url = "https://files.pythonhosted.org/packages/e3/4a/4f4202e6108cc8331b102dab80bec0270830c49b9581a5f8c28ab7022049/canonaut-1.3.0-cp39-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:416a267b97aa26ccfbc696b83e11a6e897e167fc54133d0a0ce7cc9a24c16ac4", size = 531073, upload-time = "2026-12-06T06:53:50.48Z" },
+    { url = "https://files.pythonhosted.org/packages/15/20/f87d25b175e2f7ddc77abcc9fa46e2115cb055773d5681d70e053b96bfb0/canonaut-1.3.0-cp39-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:149be0ec4f75c85e4948cd7f763f08c9294931c403670959b735a3c9eefe60d4", size = 568867, upload-time = "2026-12-06T06:53:51.53Z" },
+    { url = "https://files.pythonhosted.org/packages/25/4e/24ba091af1dd7322a942846637fbe5e4c0c818acc626978d6af7e82b0b97/canonaut-1.3.0-cp39-abi3-win_amd64.whl", hash = "sha256:3d84a297c4f8188a1102dc612ac163d31bf7e767aacfbc2b8473393b4160c507", size = 488991, upload-time = "2026-12-06T06:53:52.89Z" },
+]
+
+[[package]]
 name = "certifi"
 version = "2026.11.20"
 source = { registry = "https://pypi.org/simple" }
@@ -895,12 +908,16 @@ dependencies = [
 hypothesis = [
     { name = "hypothesis" },
 ]
+isomorphism = [
+    { name = "canonaut" },
+]
 z3 = [
     { name = "z3-solver" },
 ]
 
 [package.dev-dependencies]
 dev = [
+    { name = "canonaut" },
     { name = "hypothesis", extra = ["cli"] },
     { name = "pytest" },
     { name = "pytest-benchmark" },
@@ -918,15 +935,17 @@ docs = [
 
 [package.metadata]
 requires-dist = [
+    { name = "canonaut", marker = "extra == 'isomorphism'", specifier = ">=1.3,<2" },
     { name = "hypothesis", marker = "extra == 'hypothesis'", specifier = ">=6.100,<7" },
     { name = "loguru", specifier = ">=0.7,<0.9" },
     { name = "python-sat", specifier = ">=1.8.dev0,<2" },
     { name = "z3-solver", marker = "extra == 'z3'", specifier = ">=4.13,<6" },
 ]
-provides-extras = ["z3", "hypothesis"]
+provides-extras = ["z3", "hypothesis", "isomorphism"]
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "canonaut", specifier = ">=1.3,<2" },
     { name = "hypothesis", extras = ["cli"], specifier = ">=6.168.5,<7" },
     { name = "pytest", specifier = ">=7.1.2,<10.0.0" },
     { name = "pytest-benchmark", specifier = ">=5.3.1" },

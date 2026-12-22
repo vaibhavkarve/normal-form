@@ -306,30 +306,31 @@ def equisatisfiable(cnf1: Cnf, cnf2: Cnf) -> bool:
 # Metamorphic Helpers
 # ===================
 def rename_variables(cnf_instance: Cnf, renaming: Mapping[int, int]) -> Cnf:
-    """Rename the Variables of a Cnf.
+    """Rename the Variables of a Cnf, and flip the polarity of some of them.
+
+    A negative new name also flips the Variable: ``{1: -2}`` replaces 1 by the negation of
+    2, and the negation of 1 by 2.
 
     Expected effect: the new Cnf is satisfiable exactly when the old one is, and a
     model of the old Cnf becomes a model of the new one by renaming its Variables the
-    same way.
+    same way, and flipping the truth values of those that were flipped.
 
     Args:
        cnf_instance: the Cnf to rename in.
-       renaming: the new name of each Variable that changes. Variables it leaves out
-          keep their names.
+       renaming: the new name of each Variable that changes, negated to flip it too.
+          Variables it leaves out stay as they are.
 
     Return:
        ``cnf_instance`` with each Lit ``v`` replaced by ``renaming[v]``, and ``-v`` by
        ``-renaming[v]``.
 
     Raises:
-       ValueError: if a new name is not positive, or two Variables of the Cnf would
-          get the same name.
+       ValueError: if a new name is zero, or two Variables of the Cnf would get the same
+          name, flipped or not.
     """
     variables: frozenset[Variable] = cnf_variables(cnf_instance)
-    new_names: dict[int, Variable] = {
-        var: variable(renaming.get(var, var)) for var in variables
-    }
-    if len(set(new_names.values())) < len(variables):
+    new_names: dict[int, int] = {var: renaming.get(var, var) for var in variables}
+    if len({variable(abs(name)) for name in new_names.values()}) < len(variables):
         raise ValueError("The renaming gives two Variables of the Cnf the same name.")
 
     def rename(literal: Lit) -> Lit:

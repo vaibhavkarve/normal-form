@@ -20,12 +20,13 @@ normal-form needs Python 3.11 or newer.
 python3 -m pip install normal-form
 ```
 
-That is enough for everything except the three optional parts below.
+That is enough for everything except the four optional parts below.
 
 | To use | You also need |
 | --- | --- |
 | [`sat.cnf_z3_satcheck`](sat.md#normal_form.sat.cnf_z3_satcheck) | `python3 -m pip install "normal-form[z3]"` |
 | [`normal_form.strategies`](strategies.md) | `python3 -m pip install "normal-form[hypothesis]"` |
+| [`normal_form.isomorphism`](isomorphism.md) | `python3 -m pip install "normal-form[isomorphism]"` |
 | [`sat.cnf_minisat_satcheck`](sat.md#normal_form.sat.cnf_minisat_satcheck) | The `minisat` program on your `PATH`: `sudo apt-get install minisat` or `brew install minisat` |
 
 ## Quickstart
@@ -228,3 +229,98 @@ True
 
 If you write SAT code of your own, [Testing SAT code](testing-sat-code.md) shows how to test it
 with this module and with random formulas whose answers are known.
+
+## Compare CNFs up to renaming
+
+Two CNFs are [*isomorphic*](theory.md#terms-that-are-not-standard-everywhere) if you can turn one
+into the other by renaming variables and flipping their signs.
+[`isomorphic`](isomorphism.md#normal_form.isomorphism.isomorphic) checks this. Here, swap variables 2 and 3, and
+then negate 1 and 3:
+
+```pycon
+>>> from normal_form import isomorphism
+>>> a: Cnf = cnf([[1, 2], [-1, 3]])
+>>> b: Cnf = cnf([[-1, -3], [1, 2]])
+>>> a == b
+False
+>>> isomorphism.isomorphic(a, b)
+True
+
+```
+
+[`canonical_form`](isomorphism.md#normal_form.isomorphism.canonical_form) picks one CNF from each class of isomorphic
+CNFs, and [`canonical_key`](isomorphism.md#normal_form.isomorphism.canonical_key) gives it as bytes. Use them to
+remove duplicates:
+
+```pycon
+>>> print(isomorphism.canonical_form(cnf([[-5], [-7], [5, 7]])))
+Cnf({Clause({-2}), Clause({-1}), Clause({1, 2})})
+>>> len({isomorphism.canonical_key(f) for f in (a, b, cnf([[1, 2], [1, 3]]))})
+2
+
+```
+
+[`automorphisms`](isomorphism.md#normal_form.isomorphism.automorphisms) lists the symmetries of a CNF: the ways to
+rename and flip its variables that leave it unchanged. This one has two, because its variables
+can be swapped:
+
+```pycon
+>>> symmetries: list[dict[int, int]] = list(isomorphism.automorphisms(cnf([[1], [2], [-1, -2]])))
+>>> sorted(sorted(symmetry.items()) for symmetry in symmetries)
+[[(1, 1), (2, 2)], [(1, 2), (2, 1)]]
+
+```
+
+[`enumerate_cnfs`](isomorphism.md#normal_form.isomorphism.enumerate_cnfs) lists every CNF on a number of variables,
+one from each class. You can limit the size of its clauses (`k`) and their number
+(`max_clauses`), or ask only for the minimally unsatisfiable CNFs. Those are unsatisfiable, but
+removing any clause makes them satisfiable. There are three of them on two variables:
+
+```pycon
+>>> for f in isomorphism.enumerate_cnfs(2, minimally_unsat=True):
+...     print(f)
+Cnf({Clause({-2}), Clause({-1}), Clause({1, 2})})
+Cnf({Clause({-2}), Clause({-1, 2}), Clause({1, 2})})
+Cnf({Clause({-2, -1}), Clause({-2, 1}), Clause({-1, 2}), Clause({1, 2})})
+
+```
+
+The lists grow quickly. There are 39 minimally unsatisfiable CNFs on three variables, and 42,220
+on four, which take under a minute to list. [Counting CNFs](counting.md)
+has more counts, with proofs.
+
+### What a canonical form guarantees
+
+You can rely on these properties of `canonical_form(x)`:
+
+- It is isomorphic to `x`.
+- Two CNFs have the same canonical form exactly when they are isomorphic.
+- The canonical form of a canonical form is itself.
+- Its variables are numbered from 1 up, with no gaps.
+- Each variable is in at least as many clauses as its negation is.
+- It is the same on every run, as long as the versions of normal-form and
+  [canonaut](https://pypi.org/project/canonaut/) stay the same.
+
+Don't rely on these:
+
+- **The same choice in every version.** Another version of canonaut or normal-form can choose a
+  different CNF from the same class. If you store canonical forms or keys, store both versions
+  too, and compare only those made with the same versions.
+- **A simple rule behind the choice.** For example, the canonical form need not be the first CNF
+  of its class in alphabetical order.
+- **Simplification.** Nothing is simplified, so two CNFs that are
+  [equivalent](theory.md#truth-assignments-and-satisfiability) can have different canonical
+  forms:
+
+```pycon
+>>> c: Cnf = cnf([[1]])
+>>> d: Cnf = cnf([[1, 2], [1, -2]])
+>>> oracle.equivalent(c, d)
+True
+>>> isomorphism.isomorphic(c, d)
+False
+
+```
+
+If you want to ignore such differences, [simplify](#simplify) both CNFs first. That removes some
+of them, but not all, because equivalent CNFs can still be different after they are simplified.

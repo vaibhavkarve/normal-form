@@ -3,7 +3,7 @@
 This page explains the ideas behind normal-form: what a CNF is, what it means for one to be
 satisfiable, what each simplification does and why it is safe. It ends with a
 [terminology](#terminology) section that says which words are standard in logic and which are
-used in a special way here.
+used in a special way here. [Counting CNFs](counting.md) is a separate page.
 
 ## Variables, literals, clauses and CNFs
 
@@ -296,6 +296,8 @@ normal-form. The links go to Wikipedia, or to the page of these docs that uses t
 | Tautological reduction | The rules in the [table above](#tautological-reduction), applied by [`tauto_reduce`](cnf.md#normal_form.cnf.tauto_reduce) | Our name. Each rule is standard, but the set of rules has no common name |
 | [Distance-one merging](#distance-one-merging) | Replacing $(C \vee x) \wedge (C \vee \neg x)$ by $C$ | Our name for a standard step, the same one that the [Quine–McCluskey algorithm](https://en.wikipedia.org/wiki/Quine%E2%80%93McCluskey_algorithm) uses to combine terms |
 | Reduced | Left unchanged by `tauto_reduce` | Our use. "Reduced" means different things in different papers |
+| Isomorphic | Two CNFs are isomorphic if renaming variables and flipping their signs turns one into the other. A *canonical form* is one chosen CNF from each class of isomorphic CNFs. See [`isomorphism`](isomorphism.md) | Common, but some authors allow renaming only |
+| [Minimally unsatisfiable](https://en.wikipedia.org/wiki/Unsatisfiable_core) | Unsatisfiable, but satisfiable once any clause is removed | Standard in work on unsatisfiable cores. Listed by [`enumerate_cnfs`](isomorphism.md#normal_form.isomorphism.enumerate_cnfs) |
 | Planted model | An assignment that is chosen first. The formula is then built so that this assignment satisfies it | Common in work on random SAT. Used by [`satisfiable_cnfs`](strategies.md#normal_form.strategies.satisfiable_cnfs) |
 | [Oracle](https://en.wikipedia.org/wiki/Test_oracle) | A trusted way to get the right answer. You compare the answers of other code with it | From software testing. In complexity theory, an [oracle](https://en.wikipedia.org/wiki/Oracle_machine) is something else |
 | [Metamorphic test](https://en.wikipedia.org/wiki/Metamorphic_testing) | Checking how the answer changes when the input is changed in a known way. See [Metamorphic testing](testing-sat-code.md#metamorphic-testing) | From software testing |

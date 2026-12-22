@@ -83,6 +83,8 @@ To get started on using this package,
 `sudo apt-get install minisat` or `brew install minisat`).
 `sat.cnf_z3_satcheck` needs the optional z3 solver:
 `python3 -m pip install "normal-form[z3]"`.
+`normal_form.isomorphism` needs the optional canonaut package:
+`python3 -m pip install "normal-form[isomorphism]"`.
 
 ## Documentation
 
@@ -96,6 +98,8 @@ To get started on using this package,
   formulas with known answers, and exact checks.
 - [Theory](https://vaibhavkarve.github.io/normal-form/theory/): what the simplifications do, why
   they are safe, and the terminology.
+- [Counting CNFs](https://vaibhavkarve.github.io/normal-form/counting/): how many CNFs there are on
+  a few variables, and how many are satisfiable, with proofs.
 - [The DIMACS format](https://vaibhavkarve.github.io/normal-form/dimacs/): the usual text format for CNFs, line by line.
 - [Benchmarks](https://vaibhavkarve.github.io/normal-form/benchmarks/): how long each function takes.
 - [Why normal-form?](https://vaibhavkarve.github.io/normal-form/why/): when to use it, and when to
@@ -156,6 +160,7 @@ The package consists of the following modules.
 | [`cnf.py`](https://vaibhavkarve.github.io/normal-form/cnf/) | Constructors and functions for sentences in conjunctive normal form |
 | [`cnf_simplify.py`](https://vaibhavkarve.github.io/normal-form/cnf_simplify/) | Functions for simplifying Cnfs, for example (a ∨ b ∨ c) ∧ (a ∨ b ∨ ¬c) ⇝ (a ∨ b) |
 | [`prop.py`](https://vaibhavkarve.github.io/normal-form/prop/) | Functions for propositional calculus: conjunction, disjunction and negation |
+| [`isomorphism.py`](https://vaibhavkarve.github.io/normal-form/isomorphism/) | Canonical forms and symmetries of Cnfs up to renaming and flipping Variables, and lists of small Cnfs |
 | [`trace.py`](https://vaibhavkarve.github.io/normal-form/trace/) | The `steps` argument of the functions above, which prints each step as text or LaTeX |
 | **Modules concerning SAT** | |
 | [`sat.py`](https://vaibhavkarve.github.io/normal-form/sat/) | Functions for sat-checking Cnfs |
@@ -177,6 +182,10 @@ Currently, `normal-form` implements the following algorithms.
   the open-source sat-solver [PySAT](https://pysathq.github.io/), and an implementation using
   the [MiniSat](http://minisat.se/) solver, and an optional implementation using the
   [z3](https://github.com/Z3Prover/z3) SMT solver.
+- For isomorphism of CNFs, it finds canonical forms and symmetries with
+  [canonaut](https://pypi.org/project/canonaut/), a port of
+  [nauty](https://pallini.di.uniroma1.it/), and lists small CNFs one Clause at a time, keeping
+  one from each class.
 - For testing SAT code, it generates satisfiable formulas by planting a solution,
   unsatisfiable ones from known families (complementary units, pigeonhole, full trees), and
   checks results by brute force over truth tables stored as big integers.

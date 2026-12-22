@@ -16,6 +16,7 @@ from normal_form.tests.test_variable_annotations import unannotated_variables
 
 DOCS: Path = Path(__file__).resolve().parents[2] / "docs"
 GUIDES: list[str] = [
+    "counting.md",
     "dimacs.md",
     "examples.md",
     "explanations.md",
