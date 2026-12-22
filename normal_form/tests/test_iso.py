@@ -1,0 +1,222 @@
+import importlib
+import itertools as it
+import math
+import sys
+
+import pytest
+from hypothesis import given
+from hypothesis import strategies as st
+
+from normal_form import iso, oracle
+from normal_form.cnf import Bool, Clause, Cnf, Variable, cnf
+from normal_form.sat import cnf_variables
+from normal_form.tests.conftest import cnfs, lits_up_to
+
+small_cnfs: st.SearchStrategy[Cnf] = cnfs(lits_up_to(3), max_clause_size=3, max_clauses=4)
+
+
+def signed_permutations(names: list[int]) -> list[dict[Variable, int]]:
+    """Every renaming of ``names`` among themselves, with every choice of flips."""
+    return [
+        {Variable(old): sign * new for old, new, sign in zip(names, image, signs, strict=True)}
+        for image in it.permutations(names)
+        for signs in it.product((1, -1), repeat=len(names))
+    ]
+
+
+renamings: st.SearchStrategy[dict[Variable, int]] = st.sampled_from(
+    signed_permutations([1, 2, 3])
+)
+
+
+def pure_cnfs_on(n_vars: int, sizes: set[int]) -> list[Cnf]:
+    """Every Cnf on exactly ``n_vars`` Variables with Clauses of the given sizes."""
+    literals: list[int] = [sign * v for v in range(1, n_vars + 1) for sign in (1, -1)]
+    clauses: list[Clause] = [
+        Clause(chosen)
+        for size in sizes
+        for chosen in it.combinations(literals, size)
+        if len(set(map(abs, chosen))) == size
+    ]
+    return [
+        candidate
+        for count in range(1, len(clauses) + 1)
+        for candidate in map(Cnf, it.combinations(clauses, count))
+        if len(cnf_variables(candidate)) == n_vars
+    ]
+
+
+def is_minimally_unsat(cnf_instance: Cnf) -> bool:
+    return not oracle.is_satisfiable(cnf_instance) and all(
+        len(cnf_instance) == 1 or oracle.is_satisfiable(Cnf(cnf_instance - {clause}))
+        for clause in cnf_instance
+    )
+
+
+# Canonical forms
+# ===============
+@given(small_cnfs, renamings)
+def test_canonical_form_ignores_renaming(
+    cnf_instance: Cnf, renaming: dict[Variable, int]
+) -> None:
+    renamed: Cnf = iso.apply_renaming(cnf_instance, renaming)
+    assert iso.canonical_form(renamed) == iso.canonical_form(cnf_instance)
+    assert iso.canonical_key(renamed) == iso.canonical_key(cnf_instance)
+    assert iso.isomorphic(renamed, cnf_instance)
+    assert iso.automorphism_count(renamed) == iso.automorphism_count(cnf_instance)
+
+
+@given(st.from_type(Cnf))
+def test_canonical_form_is_idempotent_and_compact(cnf_instance: Cnf) -> None:
+    canonical: Cnf = iso.canonical_form(cnf_instance)
+    assert iso.canonical_form(canonical) == canonical
+    count: int = len(cnf_variables(cnf_instance))
+    assert cnf_variables(canonical) == set(range(1, count + 1))
+
+
+@given(small_cnfs, small_cnfs)
+def test_isomorphic_agrees_with_trying_every_renaming(cnf1: Cnf, cnf2: Cnf) -> None:
+    expected: bool = any(
+        iso.apply_renaming(cnf1, renaming) == cnf2
+        for renaming in signed_permutations([1, 2, 3])
+    )
+    # Renaming within {1, 2, 3} is enough, since both Cnfs only use those Variables.
+    assert iso.isomorphic(cnf1, cnf2) == expected
+    assert (iso.canonical_key(cnf1) == iso.canonical_key(cnf2)) == expected
+
+
+def test_canonical_form_separates_all_classes_on_two_variables() -> None:
+    # Random pairs are rarely isomorphic or nearly so, so check every pair of a small set.
+    everything: list[Cnf] = pure_cnfs_on(2, {1, 2})
+    group: list[dict[Variable, int]] = signed_permutations([1, 2])
+    orbits: set[frozenset[Cnf]] = {
+        frozenset(iso.apply_renaming(f, renaming) for renaming in group) for f in everything
+    }
+    forms: list[set[Cnf]] = [set(map(iso.canonical_form, orbit)) for orbit in orbits]
+    assert all(len(form) == 1 for form in forms)
+    assert all(form <= orbit for form, orbit in zip(forms, orbits, strict=True))
+
+
+def test_canonical_key_is_readable_and_stable() -> None:
+    assert iso.canonical_key(cnf([[-5], [-7], [5, 7]])) == b"-2,-1,1 2"
+    assert iso.canonical_key(cnf([[Bool.TRUE, -4], [Bool.FALSE]])) == b"F,T 1"
+
+
+def test_example_from_the_issue() -> None:
+    a: Cnf = cnf([[1, 2], [-1, 3]])
+    b: Cnf = cnf([[-3, 1], [2, -1]])
+    assert iso.isomorphic(a, b)
+    assert not iso.isomorphic(a, cnf([[1, 2], [1, 3]]))
+    assert not iso.isomorphic(a, cnf([[1, 2], [3]]))
+    assert not iso.isomorphic(cnf([[Bool.TRUE]]), cnf([[Bool.FALSE]]))
+
+
+@pytest.mark.parametrize("renaming", [{1: 2}, {1: -2}, {1: 0}])
+def test_apply_renaming_refuses_to_merge_variables(renaming: dict[Variable, int]) -> None:
+    with pytest.raises(ValueError, match="merges two Variables"):
+        iso.apply_renaming(cnf([[1, 2]]), renaming)
+
+
+# Symmetries
+# ==========
+@given(small_cnfs)
+def test_automorphisms_are_the_renamings_that_change_nothing(cnf_instance: Cnf) -> None:
+    group: list[dict[Variable, int]] = signed_permutations(sorted(cnf_variables(cnf_instance)))
+    expected: set[tuple[tuple[Variable, int], ...]] = {
+        tuple(sorted(renaming.items()))
+        for renaming in group
+        if iso.apply_renaming(cnf_instance, renaming) == cnf_instance
+    }
+    symmetries: list[tuple[tuple[Variable, int], ...]] = [
+        tuple(sorted(symmetry.items())) for symmetry in iso.automorphisms(cnf_instance)
+    ]
+    assert len(symmetries) == len(expected) == iso.automorphism_count(cnf_instance)
+    assert set(symmetries) == expected
+
+
+# Enumeration
+# ===========
+@pytest.mark.parametrize(
+    ("n_vars", "k", "minimally_unsat"),
+    [
+        (1, None, False),
+        (1, None, True),
+        (2, None, False),
+        (2, None, True),
+        (3, 2, False),
+        (3, 2, True),
+        (3, 3, False),
+        (3, 3, True),
+    ],
+)
+def test_enumeration_agrees_with_listing_every_cnf(
+    n_vars: int, k: int | None, minimally_unsat: bool
+) -> None:
+    sizes: set[int] = set(range(1, n_vars + 1)) if k is None else {k}
+    everything: list[Cnf] = pure_cnfs_on(n_vars, sizes)
+    expected: set[Cnf] = {
+        iso.canonical_form(f)
+        for f in everything
+        if not minimally_unsat or is_minimally_unsat(f)
+    }
+    found: list[Cnf] = list(iso.enumerate_cnfs(n_vars, k=k, minimally_unsat=minimally_unsat))
+    assert len(found) == len(expected)
+    assert set(found) == expected
+    assert [len(f) for f in found] == sorted(len(f) for f in found)
+
+
+def test_enumeration_counts_every_labelled_cnf_once() -> None:
+    # By the orbit-stabiliser theorem, a class has 2^n n! / (number of symmetries) Cnfs.
+    # Inclusion-exclusion counts the sets of m Clauses that use all of 3 Variables.
+    found: list[Cnf] = list(iso.enumerate_cnfs(3, max_clauses=4))
+    for m in range(1, 5):
+        labelled: int = sum(
+            48 // iso.automorphism_count(cnf_instance)
+            for cnf_instance in found
+            if len(cnf_instance) == m
+        )
+        assert labelled == sum(
+            (-1) ** (3 - j) * math.comb(3, j) * math.comb(3**j - 1, m) for j in range(4)
+        )
+
+
+def test_minimally_unsatisfiable_cnfs_on_three_variables() -> None:
+    found: list[Cnf] = list(iso.enumerate_cnfs(3, minimally_unsat=True))
+    assert all(map(is_minimally_unsat, found))
+    assert len(set(map(iso.canonical_key, found))) == len(found) == 39
+    # A separate search over sets of falsified assignments, without canonical forms,
+    # found 839 of these Cnfs on the Variables 1, 2 and 3.
+    assert sum(48 // iso.automorphism_count(f) for f in found) == 839
+
+
+def test_max_clauses_cuts_the_list_short() -> None:
+    everything: list[Cnf] = list(iso.enumerate_cnfs(3, minimally_unsat=True))
+    short: list[Cnf] = list(iso.enumerate_cnfs(3, max_clauses=5, minimally_unsat=True))
+    assert short == [f for f in everything if len(f) <= 5]
+
+
+def test_enumeration_with_clauses_longer_than_n_vars_is_empty() -> None:
+    assert list(iso.enumerate_cnfs(2, k=3)) == []
+    assert list(iso.enumerate_cnfs(2, k=3, minimally_unsat=True)) == []
+
+
+@pytest.mark.parametrize(
+    ("n_vars", "k", "max_clauses"), [(0, None, None), (2, 0, None), (2, None, 0)]
+)
+def test_enumeration_refuses_limits_below_one(
+    n_vars: int, k: int | None, max_clauses: int | None
+) -> None:
+    with pytest.raises(ValueError, match="at least 1"):
+        iso.enumerate_cnfs(n_vars, k=k, max_clauses=max_clauses)
+
+
+def test_enumeration_refuses_too_many_variables() -> None:
+    with pytest.raises(oracle.TooManyVariablesError):
+        iso.enumerate_cnfs(oracle.MAX_VARIABLES + 1)
+
+
+def test_import_without_canonaut_says_how_to_install(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setitem(sys.modules, "canonaut", None)
+    monkeypatch.delitem(sys.modules, "normal_form.iso")
+    with pytest.raises(ImportError, match=r"normal-form\[iso\]"):
+        importlib.import_module("normal_form.iso")

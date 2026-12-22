@@ -43,6 +43,7 @@ False
 | --- | --- |
 | Test a solver, an encoding or a simplifier | **normal-form** ([guide](testing-sat-code.md)) |
 | Compare, simplify or combine small CNFs exactly | **normal-form** ([guide](user-guide.md)) |
+| Compare or list small CNFs up to renaming | **normal-form** ([guide](user-guide.md#compare-cnfs-up-to-renaming)) |
 | Solve large formulas, or solve step by step | [PySAT](https://pysathq.github.io/) |
 | Encode cardinality constraints, or convert big formulas to CNF | [PySAT](https://pysathq.github.io/) |
 | Reason about integers, arrays or other theories | [z3](https://github.com/Z3Prover/z3) |
@@ -74,11 +75,11 @@ Done:
 - z3 as a solver ([#126](https://github.com/vaibhavkarve/normal-form/issues/126))
 - [Step-by-step explanations](explanations.md), for teaching
   ([#141](https://github.com/vaibhavkarve/normal-form/issues/141))
+- [Canonical forms](user-guide.md#compare-cnfs-up-to-renaming), to tell whether two CNFs are the same up to renaming variables and flipping
+  signs ([#139](https://github.com/vaibhavkarve/normal-form/issues/139))
 
 Open, with no dates promised:
 
-- Canonical forms, to tell whether two CNFs are the same up to renaming variables and flipping
-  signs ([#139](https://github.com/vaibhavkarve/normal-form/issues/139))
 - Moving formulas to and from SymPy
   ([#128](https://github.com/vaibhavkarve/normal-form/issues/128)) and SageMath
   ([#129](https://github.com/vaibhavkarve/normal-form/issues/129))
