@@ -13,10 +13,10 @@
         <link rel="canonical" href="https://vaibhavkarve.github.io/normal-form/testing-sat-code/">
       
       
-        <link rel="prev" href="..">
+        <link rel="prev" href="../examples/">
       
       
-        <link rel="next" href="../performance/">
+        <link rel="next" href="../theory/">
       
       
         
@@ -54,6 +54,8 @@
     
     
       <link rel="stylesheet" href="../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../stylesheets/figures.css">
     
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
@@ -290,6 +292,111 @@
   
   
   
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Solved examples
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
     <li class="md-nav__item md-nav__item--active">
       
       <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
@@ -415,6 +522,39 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#reading-a-shrunk-counterexample" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reading a shrunk counterexample
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#testing-a-solver-that-reads-dimacs-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Testing a solver that reads DIMACS files
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#using-it-with-pytest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Using it with pytest
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#whats-available" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -432,6 +572,14 @@
     </li>
   
 
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
     
       
       
@@ -439,15 +587,64 @@
   
   
   
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Explanation
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Explanation
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
-      <a href="../performance/" class="md-nav__link">
+      <a href="../theory/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Performance
+    Theory
   
 
     
@@ -456,6 +653,98 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dimacs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The DIMACS format
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../why/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Why normal-form?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../background/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Background
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -487,7 +776,7 @@
   <span class="md-ellipsis">
     
   
-    API Reference
+    Benchmarks
   
 
     
@@ -500,6 +789,118 @@
         
         <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
           <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Benchmarks
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../benchmarks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Performance (for developers)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -777,6 +1178,39 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#reading-a-shrunk-counterexample" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reading a shrunk counterexample
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#testing-a-solver-that-reads-dimacs-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Testing a solver that reads DIMACS files
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#using-it-with-pytest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Using it with pytest
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#whats-available" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -810,30 +1244,57 @@
 <h1 id="testing-sat-code">Testing SAT code</h1>
 <p>If you write a SAT solver, a CNF encoding, a preprocessor or any feature that calls a SAT
 solver, you need test inputs <strong>whose answer you already know</strong>. Hand-written examples run out
-fast, and random formulas don't come with an answer. normal-form gives you both halves:</p>
+fast, and random formulas don't come with an answer. normal-form has two modules that help:</p>
 <ul>
-<li><a href="../strategies/"><code>normal_form.strategies</code></a>: <a href="https://hypothesis.readthedocs.io">Hypothesis</a>
-  strategies that generate CNFs that are satisfiable by construction (with the planted model),
-  unsatisfiable by construction, or plain random.</li>
-<li><a href="../oracle/"><code>normal_form.oracle</code></a>: exact checks with no solver inside them, such as
-  <code>is_model</code>, brute-force <code>equivalent</code> and <code>equisatisfiable</code>, and metamorphic helpers that
-  change a formula in a way whose effect on the answer is known.</li>
+<li><a href="../strategies/"><code>normal_form.strategies</code></a> has <em>strategies</em>, which generate random CNFs for
+  <a href="https://hypothesis.readthedocs.io">Hypothesis</a>. Hypothesis is a library that runs a test on
+  many random inputs. The CNFs can be satisfiable by construction, unsatisfiable by
+  construction, or plain random. A satisfiable one comes with its <em>planted model</em>: a satisfying
+  assignment that was chosen first, before the formula was built around it.</li>
+<li><a href="../oracle/"><code>normal_form.oracle</code></a> has exact checks that don't use a solver. <a href="../oracle/#normal_form.oracle.is_model"><code>is_model</code></a> checks
+  an assignment, and <a href="../oracle/#normal_form.oracle.equivalent"><code>equivalent</code></a> and <a href="../oracle/#normal_form.oracle.equisatisfiable"><code>equisatisfiable</code></a> compare two formulas by brute force.
+  There are also <a href="#metamorphic-testing">metamorphic helpers</a>, which change a formula in a way whose effect on the
+  answer is known.</li>
 </ul>
-<p>When a test fails, Hypothesis shrinks the formula to a small one that still fails, so you get
-a counterexample of a few clauses instead of a few hundred.</p>
-<p>No other package on PyPI ships these. Generators like CNFgen make benchmark families, and
-solvers like PySAT solve, but neither gives you random inputs with a known answer plus a
-trusted way to check results.</p>
-<p>The idea for this toolkit comes from David MacIver's June 2026 post on
-<a href="https://drmaciver.com/2026/06/do-you-wanna-test-a-sat-solver-it-doesnt-have-to-be-a-sat-solver/#fnref-9">testing SAT solvers</a>, which describes the planted-solution technique for generating
-satisfiable formulas and notes that, until now, it took hand-written generators.</p>
+<p>When a test fails, Hypothesis <em>shrinks</em> the formula: it looks for a small one that still fails.
+So you get a counterexample of a few clauses instead of a few hundred.</p>
+<p>This is how the pieces fit together:</p>
+<figure class="fig">
+<svg viewBox="0 0 400 436" role="img" aria-label="A strategy makes a random formula, your solver answers and the oracle checks the answer. If it is right, Hypothesis tries another formula. If it is wrong, Hypothesis shrinks the formula and reports a small counterexample." xmlns="http://www.w3.org/2000/svg">
+<rect x="116" y="1" width="240" height="54" rx="6" class="node"/><text x="236" y="23" text-anchor="middle" class="bold ">Strategy</text><text x="236" y="44" text-anchor="middle" class="small muted">makes a random formula</text>
+<path d="M236 55 L236 77" class="edge"/><path d="M236 84 L239.7 75.8 L232.3 75.8 Z" class="head"/>
+<rect x="116" y="86" width="240" height="54" rx="6" class="blue"/>
+<text x="236" y="108" text-anchor="middle" class="bold on">Your solver</text>
+<text x="236" y="129" text-anchor="middle" class="small on">gives an answer</text>
+<path d="M236 140 L236 162" class="edge"/><path d="M236 169 L239.7 160.8 L232.3 160.8 Z" class="head"/>
+<rect x="116" y="171" width="240" height="54" rx="6" class="node"/><text x="236" y="193" text-anchor="middle" class="bold ">Oracle</text><text x="236" y="214" text-anchor="middle" class="small muted">checks the answer</text>
+<path d="M116 198 L16 198 L16 28 L107 28" class="edge"/><path d="M114 28 L105.8 24.3 L105.8 31.7 Z" class="head"/>
+<text x="28" y="108" text-anchor="start" class="small bold">Right</text>
+<text x="28" y="128" text-anchor="start" class="small muted">try another</text>
+<path d="M236 225 L236 271" class="edge"/><path d="M236 278 L239.7 269.8 L232.3 269.8 Z" class="head"/>
+<text x="248" y="255" text-anchor="start" class="small bold">Wrong</text>
+<rect x="116" y="280" width="240" height="54" rx="6" class="node"/><text x="236" y="302" text-anchor="middle" class="bold ">Hypothesis shrinks the formula</text><text x="236" y="323" text-anchor="middle" class="small muted">while it still fails</text>
+<path d="M236 334 L236 356" class="edge"/><path d="M236 363 L239.7 354.8 L232.3 354.8 Z" class="head"/>
+<rect x="116" y="365" width="240" height="54" rx="6" class="bad"/><text x="236" y="387" text-anchor="middle" class="bold on">Small counterexample</text><text x="236" y="408" text-anchor="middle" class="small on">a few clauses to debug</text>
+</svg>
+
+<figcaption><strong>Figure 1. How a test runs.</strong> Hypothesis repeats the loop until an answer is wrong or it has tried enough formulas.</figcaption>
+</figure>
+
+<p>The two modules work well next to other tools. For example, you can test a solver from <a href="https://pysathq.github.io/">PySAT</a> with
+them, as this page does, and add benchmark families from <a href="https://cnfgen.readthedocs.io/">CNFgen</a> as further inputs.</p>
+<p>The idea for this toolkit comes from David MacIver's June 2026 post on <a href="https://drmaciver.com/2026/06/do-you-wanna-test-a-sat-solver-it-doesnt-have-to-be-a-sat-solver/#fnref-9">testing SAT
+solvers</a>.
+The post describes the planted-solution technique for generating satisfiable formulas. It also
+notes that you have to write the generators yourself. normal-form gives you them ready to use.</p>
+<p>If a word on this page is unfamiliar, look in <a href="../theory/#terminology">Theory</a>.</p>
 <h2 id="install">Install</h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"normal-form[hypothesis]"</span>
 </code></pre></div>
 <p><code>oracle</code> works without Hypothesis; only <code>strategies</code> needs it.</p>
 <h2 id="a-solver-to-test">A solver to test</h2>
 <p>The examples on this page test a small wrapper around <a href="https://pysathq.github.io/">PySAT</a>'s
-MiniSat. It takes clauses as lists of DIMACS-style integers and returns a model as a list of
+MiniSat. It takes clauses as lists of <a href="../dimacs/">DIMACS-style</a> integers and returns a model as a list of
 integers, or <code>None</code> if the formula is unsatisfiable. Replace it with your own solver.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Sequence</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
@@ -845,8 +1306,9 @@ integers, or <code>None</code> if the formula is unsatisfiable. Replace it with 
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>        <span class="k">return</span> <span class="n">solver</span><span class="o">.</span><span class="n">get_model</span><span class="p">()</span> <span class="k">if</span> <span class="n">solver</span><span class="o">.</span><span class="n">solve</span><span class="p">()</span> <span class="k">else</span> <span class="kc">None</span>
 </code></pre></div>
 <h2 id="known-answers">Known answers</h2>
-<p>Each strategy draws a <code>Formula</code>. Pass <code>f.clauses</code> (tuples of integers) to your solver, and
-check its answer against <code>f.cnf</code> (the normal-form <code>Cnf</code>) with the oracle.</p>
+<p>Each strategy draws a <a href="../strategies/#normal_form.strategies.Formula"><code>Formula</code></a>, called <code>f</code> in these tests. Pass <code>f.clauses</code> (tuples of
+integers) to your solver, and use the oracle to check its answer against <code>f.cnf</code> (the
+normal-form <code>Cnf</code>).</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">hypothesis</span><span class="w"> </span><span class="kn">import</span> <span class="n">given</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">normal_form</span><span class="w"> </span><span class="kn">import</span> <span class="n">oracle</span>
@@ -864,22 +1326,26 @@ check its answer against <code>f.cnf</code> (the normal-form <code>Cnf</code>) w
 <a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_solver_says_unsat</span><span class="p">(</span><span class="n">f</span><span class="p">:</span> <span class="n">nfst</span><span class="o">.</span><span class="n">Formula</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>    <span class="k">assert</span> <span class="n">solve</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">clauses</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span>
 </code></pre></div>
-<p><code>satisfiable_cnfs</code> draws a random assignment first and then builds every clause so that the
-assignment satisfies it. The assignment is in <code>f.model</code>. <code>unsatisfiable_cnfs</code> draws from
-small families that are known to be unsatisfiable (complementary unit clauses, the pigeonhole
-principle, and all 2<sup>k</sup> clauses over k variables), renames and negates their
-variables at random, and adds extra clauses. Both stay correct as Hypothesis shrinks them.</p>
+<p><a href="../strategies/#normal_form.strategies.satisfiable_cnfs"><code>satisfiable_cnfs</code></a> draws a random assignment first, and then builds every clause so that the
+assignment satisfies it. The assignment is in <code>f.model</code>.</p>
+<p><a href="../strategies/#normal_form.strategies.unsatisfiable_cnfs"><code>unsatisfiable_cnfs</code></a> draws from small families that are known to be unsatisfiable:
+complementary unit clauses, the <a href="../examples/#3-prove-a-cnf-unsatisfiable-by-cases">pigeonhole principle</a>, and all 2<sup>k</sup> clauses
+that hold each of k variables once. (<a href="../theory/#terms-that-are-not-standard-everywhere">Theory</a> explains these names.)
+It then renames and negates the variables at random, and adds extra clauses.</p>
+<p>With both strategies, the known answer stays correct as Hypothesis shrinks the formula.</p>
 <h2 id="differential-testing">Differential testing</h2>
-<p>For formulas without a known answer, compare your solver with the brute-force oracle. It is
-exact for up to 20 variables and takes a few milliseconds even at 20.</p>
+<p>For formulas without a known answer, compare your solver with the brute-force oracle. This is called
+<a href="https://en.wikipedia.org/wiki/Differential_testing">differential testing</a>. The oracle is exact for up to 20 variables and takes
+<a href="../benchmarks/#brute-force">a few milliseconds</a> even at 20.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nd">@given</span><span class="p">(</span><span class="n">nfst</span><span class="o">.</span><span class="n">cnfs</span><span class="p">(</span><span class="n">max_vars</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">max_clauses</span><span class="o">=</span><span class="mi">45</span><span class="p">))</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_solver_agrees_with_brute_force</span><span class="p">(</span><span class="n">f</span><span class="p">:</span> <span class="n">nfst</span><span class="o">.</span><span class="n">Formula</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    <span class="k">assert</span> <span class="p">(</span><span class="n">solve</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">clauses</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">)</span> <span class="o">==</span> <span class="n">oracle</span><span class="o">.</span><span class="n">is_satisfiable</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">cnf</span><span class="p">)</span>
 </code></pre></div>
 <h2 id="metamorphic-testing">Metamorphic testing</h2>
-<p>Some changes to a formula have a known effect on the answer. Shuffling the clauses changes
-nothing; renaming variables or flipping their signs keeps the formula satisfiable or not.
-These tests need no oracle at all, so they also work on formulas too large to brute-force.</p>
+<p><a href="https://en.wikipedia.org/wiki/Metamorphic_testing">Metamorphic testing</a> uses changes that have a known effect on the answer. Shuffling the clauses changes
+nothing. If you rename variables or flip their signs, a satisfiable formula stays satisfiable
+and an unsatisfiable one stays unsatisfiable. These tests need no oracle at all, so they also
+work on formulas that are too large for brute force.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">hypothesis</span><span class="w"> </span><span class="kn">import</span> <span class="n">strategies</span> <span class="k">as</span> <span class="n">st</span>
@@ -899,9 +1365,9 @@ These tests need no oracle at all, so they also work on formulas too large to br
 <a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>    <span class="k">assert</span> <span class="p">(</span><span class="n">solve</span><span class="p">(</span><span class="n">nfst</span><span class="o">.</span><span class="n">dimacs_clauses</span><span class="p">(</span><span class="n">renamed</span><span class="p">))</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="n">solve</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">clauses</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <h2 id="testing-a-simplifier-or-an-encoding">Testing a simplifier or an encoding</h2>
-<p>A function that rewrites a formula must keep its meaning. <code>oracle.equivalent</code> checks that two
-formulas agree on every assignment, and <code>oracle.equisatisfiable</code> checks only that they are
-both satisfiable or both not, which is the right check for an encoding that adds auxiliary
+<p>A function that rewrites a formula must keep its meaning. <a href="../oracle/#normal_form.oracle.equivalent"><code>oracle.equivalent</code></a> checks that two
+formulas agree on every assignment. <a href="../oracle/#normal_form.oracle.equisatisfiable"><code>oracle.equisatisfiable</code></a> checks only that they are both
+satisfiable or both unsatisfiable. <a href="../theory/#truth-assignments-and-satisfiability">Theory</a> explains the difference. That is the right check for an encoding that adds auxiliary
 variables.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">normal_form.cnf</span><span class="w"> </span><span class="kn">import</span> <span class="n">tauto_reduce</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
@@ -910,9 +1376,136 @@ variables.</p>
 <a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_simplifier_keeps_the_meaning</span><span class="p">(</span><span class="n">f</span><span class="p">:</span> <span class="n">nfst</span><span class="o">.</span><span class="n">Formula</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>    <span class="k">assert</span> <span class="n">oracle</span><span class="o">.</span><span class="n">equivalent</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">cnf</span><span class="p">,</span> <span class="n">tauto_reduce</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">cnf</span><span class="p">))</span>
 </code></pre></div>
-<p>This kind of test found a bug in normal-form's own <code>reduce_cnf</code>: on clauses that hold both a
-literal and its negation, it returned a formula that wasn't equivalent to its input
-(<a href="https://github.com/vaibhavkarve/normal-form/issues/156">#156</a>).</p>
+<p>This kind of test found a bug in normal-form's own <code>reduce_cnf</code>. The next section replays it.</p>
+<h2 id="reading-a-shrunk-counterexample">Reading a shrunk counterexample</h2>
+<p><a href="../cnf_simplify/#normal_form.cnf_simplify.reduce_cnf"><code>reduce_cnf</code></a> <a href="../theory/#distance-one-merging">merges pairs of clauses</a> that differ in the sign of one variable. For example, it
+merges <span class="arithmatex">\((1 \vee 2)\)</span> and <span class="arithmatex">\((1 \vee \neg 2)\)</span> into the part they share, <span class="arithmatex">\((1)\)</span>. To find such a pair,
+it used to check that the clauses have the same variables, and that exactly two literals are in
+one clause but not the other. That was a bug
+(<a href="https://github.com/vaibhavkarve/normal-form/issues/156">#156</a>), which is now fixed. This
+short function makes the same mistake:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">normal_form.cnf</span><span class="w"> </span><span class="kn">import</span> <span class="n">Clause</span><span class="p">,</span> <span class="n">cnf</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="k">def</span><span class="w"> </span><span class="nf">variables</span><span class="p">(</span><span class="n">row</span><span class="p">:</span> <span class="n">Clause</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">set</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>    <span class="k">return</span> <span class="p">{</span><span class="nb">abs</span><span class="p">(</span><span class="n">literal</span><span class="p">)</span> <span class="k">for</span> <span class="n">literal</span> <span class="ow">in</span> <span class="n">row</span><span class="p">}</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="k">def</span><span class="w"> </span><span class="nf">merge_a_pair</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Cnf</span><span class="p">:</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>    <span class="k">for</span> <span class="n">first</span> <span class="ow">in</span> <span class="n">x</span><span class="p">:</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>        <span class="k">for</span> <span class="n">second</span> <span class="ow">in</span> <span class="n">x</span><span class="p">:</span>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>            <span class="n">same_variables</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">variables</span><span class="p">(</span><span class="n">first</span><span class="p">)</span> <span class="o">==</span> <span class="n">variables</span><span class="p">(</span><span class="n">second</span><span class="p">)</span>
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>            <span class="k">if</span> <span class="n">same_variables</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">first</span> <span class="o">^</span> <span class="n">second</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span> <span class="ow">and</span> <span class="n">first</span> <span class="o">&amp;</span> <span class="n">second</span><span class="p">:</span>
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>                <span class="k">return</span> <span class="n">cnf</span><span class="p">([</span><span class="o">*</span><span class="p">(</span><span class="n">x</span> <span class="o">-</span> <span class="p">{</span><span class="n">first</span><span class="p">,</span> <span class="n">second</span><span class="p">}),</span> <span class="n">first</span> <span class="o">&amp;</span> <span class="n">second</span><span class="p">])</span>
+<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>    <span class="k">return</span> <span class="n">x</span>
+</code></pre></div>
+<p>The check looks right, and the function passes when the formulas come from <code>strategies.cnfs</code>.
+But <code>strategies.cnfs</code> never puts a variable in a clause twice, so also test the inputs that
+your generator leaves out. Here is a strategy whose clauses may hold both a literal and its
+negation. <code>find</code> returns the simplest input that breaks a property, which is what a failing
+<code>@given</code> test would show you:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">hypothesis</span><span class="w"> </span><span class="kn">import</span> <span class="n">find</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">literals</span><span class="p">:</span> <span class="n">st</span><span class="o">.</span><span class="n">SearchStrategy</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="n">st</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">flatmap</span><span class="p">(</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="gp">... </span>    <span class="k">lambda</span> <span class="n">v</span><span class="p">:</span> <span class="n">st</span><span class="o">.</span><span class="n">sampled_from</span><span class="p">([</span><span class="n">v</span><span class="p">,</span> <span class="o">-</span><span class="n">v</span><span class="p">])</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="gp">... </span><span class="p">)</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">clauses</span><span class="p">:</span> <span class="n">st</span><span class="o">.</span><span class="n">SearchStrategy</span><span class="p">[</span><span class="nb">frozenset</span><span class="p">[</span><span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="n">st</span><span class="o">.</span><span class="n">frozensets</span><span class="p">(</span><span class="n">literals</span><span class="p">,</span> <span class="n">min_size</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">max_size</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">any_cnfs</span><span class="p">:</span> <span class="n">st</span><span class="o">.</span><span class="n">SearchStrategy</span><span class="p">[</span><span class="n">Cnf</span><span class="p">]</span> <span class="o">=</span> <span class="n">st</span><span class="o">.</span><span class="n">lists</span><span class="p">(</span><span class="n">clauses</span><span class="p">,</span> <span class="n">min_size</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">max_size</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">cnf</span><span class="p">)</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">bad</span><span class="p">:</span> <span class="n">Cnf</span> <span class="o">=</span> <span class="n">find</span><span class="p">(</span><span class="n">any_cnfs</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="ow">not</span> <span class="n">oracle</span><span class="o">.</span><span class="n">equivalent</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">merge_a_pair</span><span class="p">(</span><span class="n">x</span><span class="p">)))</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">bad</span><span class="p">)</span>
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="go">Cnf({Clause({-2, 1, 2}), Clause({-1, 1, 2})})</span>
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">merge_a_pair</span><span class="p">(</span><span class="n">bad</span><span class="p">))</span>
+<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="go">Cnf({Clause({1, 2})})</span>
+</code></pre></div>
+<p>To read a counterexample, look at what is left now that everything unneeded is gone. Here there
+are two clauses and two variables, and each clause holds a variable <em>and</em> its negation. So each
+clause is always true, and so is the CNF. But the merged clause <span class="arithmatex">\((1 \vee 2)\)</span> is false when both
+variables are false. The two literals that differ, <span class="arithmatex">\(\neg 2\)</span> and <span class="arithmatex">\(\neg 1\)</span>, belong to different
+variables, so these clauses should never have been merged.</p>
+<p>The fix was to drop clauses that are always true before merging:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">normal_form.cnf_simplify</span><span class="w"> </span><span class="kn">import</span> <span class="n">reduce_cnf</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">oracle</span><span class="o">.</span><span class="n">equivalent</span><span class="p">(</span><span class="n">bad</span><span class="p">,</span> <span class="n">reduce_cnf</span><span class="p">(</span><span class="n">bad</span><span class="p">))</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="go">True</span>
+</code></pre></div>
+<p>Once you have a counterexample, keep it. Add it to the test with Hypothesis's <code>@example</code>, so that
+it is tried on every run.</p>
+<h2 id="testing-a-solver-that-reads-dimacs-files">Testing a solver that reads DIMACS files</h2>
+<p>Many solvers are programs that read a file in the <a href="../dimacs/">DIMACS format</a>. To test one,
+write the formula with <a href="../sat/#normal_form.sat.cnf_to_dimacs"><code>cnf_to_dimacs</code></a>, run the program, and read the answer from its exit
+code. By convention, the exit code is 10 for satisfiable and 20 for unsatisfiable. This code
+tests the <code>minisat</code> program:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">hypothesis</span><span class="w"> </span><span class="kn">import</span> <span class="n">settings</span>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="kn">from</span><span class="w"> </span><span class="nn">normal_form.sat</span><span class="w"> </span><span class="kn">import</span> <span class="n">cnf_to_dimacs</span>
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>
+<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>
+<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="k">def</span><span class="w"> </span><span class="nf">solver_says_sat</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>    <span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">folder</span><span class="p">:</span>
+<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>        <span class="n">path</span><span class="p">:</span> <span class="n">Path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">folder</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"input.cnf"</span>
+<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>        <span class="n">path</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">cnf_to_dimacs</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>        <span class="n">code</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">([</span><span class="s2">"minisat"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">)],</span> <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">returncode</span>
+<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>    <span class="k">assert</span> <span class="n">code</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span> <span class="sa">f</span><span class="s2">"the solver stopped with exit code </span><span class="si">{</span><span class="n">code</span><span class="si">}</span><span class="s2">"</span>
+<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>    <span class="k">return</span> <span class="n">code</span> <span class="o">==</span> <span class="mi">10</span>
+<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>
+<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>
+<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a><span class="nd">@settings</span><span class="p">(</span><span class="n">max_examples</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">deadline</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a><span class="nd">@given</span><span class="p">(</span><span class="n">nfst</span><span class="o">.</span><span class="n">satisfiable_cnfs</span><span class="p">())</span>
+<a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_program_says_sat</span><span class="p">(</span><span class="n">f</span><span class="p">:</span> <span class="n">nfst</span><span class="o">.</span><span class="n">Formula</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-9-22" name="__codelineno-9-22" href="#__codelineno-9-22"></a>    <span class="k">assert</span> <span class="n">solver_says_sat</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">cnf</span><span class="p">)</span>
+<a id="__codelineno-9-23" name="__codelineno-9-23" href="#__codelineno-9-23"></a>
+<a id="__codelineno-9-24" name="__codelineno-9-24" href="#__codelineno-9-24"></a>
+<a id="__codelineno-9-25" name="__codelineno-9-25" href="#__codelineno-9-25"></a><span class="nd">@settings</span><span class="p">(</span><span class="n">max_examples</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">deadline</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<a id="__codelineno-9-26" name="__codelineno-9-26" href="#__codelineno-9-26"></a><span class="nd">@given</span><span class="p">(</span><span class="n">nfst</span><span class="o">.</span><span class="n">unsatisfiable_cnfs</span><span class="p">())</span>
+<a id="__codelineno-9-27" name="__codelineno-9-27" href="#__codelineno-9-27"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_program_says_unsat</span><span class="p">(</span><span class="n">f</span><span class="p">:</span> <span class="n">nfst</span><span class="o">.</span><span class="n">Formula</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-9-28" name="__codelineno-9-28" href="#__codelineno-9-28"></a>    <span class="k">assert</span> <span class="ow">not</span> <span class="n">solver_says_sat</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">cnf</span><span class="p">)</span>
+</code></pre></div>
+<p>Starting a program takes much longer than calling a function, so these tests run fewer examples
+and turn off Hypothesis's time limit per example. <code>cnf_to_dimacs</code> drops redundant clauses, so
+your program won't see them. To test your program on the formula exactly as drawn, write the
+file from <code>f.clauses</code> yourself.</p>
+<h2 id="using-it-with-pytest">Using it with pytest</h2>
+<p>Hypothesis tests are ordinary pytest tests, so fixtures work as usual. Two things are worth
+setting up.</p>
+<p><strong>Share the solver, not its state.</strong> A fixture runs once per test function, while <code>@given</code>
+calls that function many times. So give the fixture session scope, and have it return something
+that is safe to reuse, such as a function. Hypothesis reports an error if you mix <code>@given</code> with
+a fixture that is meant to be fresh for each test.</p>
+<p><strong>Run more examples when you have time.</strong> A Hypothesis profile is a named group of settings.
+The first file below defines a profile called <code>thorough</code>, as well as the shared solver:</p>
+<div class="highlight"><span class="filename">conftest.py</span><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Sequence</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">hypothesis</span><span class="w"> </span><span class="kn">import</span> <span class="n">settings</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="kn">from</span><span class="w"> </span><span class="nn">my_package</span><span class="w"> </span><span class="kn">import</span> <span class="n">solve</span>
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="n">settings</span><span class="o">.</span><span class="n">register_profile</span><span class="p">(</span><span class="s2">"thorough"</span><span class="p">,</span> <span class="n">max_examples</span><span class="o">=</span><span class="mi">5000</span><span class="p">,</span> <span class="n">deadline</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>
+<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>
+<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="nd">@pytest</span><span class="o">.</span><span class="n">fixture</span><span class="p">(</span><span class="n">scope</span><span class="o">=</span><span class="s2">"session"</span><span class="p">)</span>
+<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="k">def</span><span class="w"> </span><span class="nf">solver</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Iterable</span><span class="p">[</span><span class="n">Sequence</span><span class="p">[</span><span class="nb">int</span><span class="p">]]],</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]:</span>
+<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>    <span class="k">return</span> <span class="n">solve</span>
+</code></pre></div>
+<div class="highlight"><span class="filename">test_solver.py</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Sequence</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">hypothesis</span><span class="w"> </span><span class="kn">import</span> <span class="n">given</span>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">normal_form</span><span class="w"> </span><span class="kn">import</span> <span class="n">strategies</span> <span class="k">as</span> <span class="n">nfst</span>
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>
+<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>
+<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a><span class="nd">@given</span><span class="p">(</span><span class="n">f</span><span class="o">=</span><span class="n">nfst</span><span class="o">.</span><span class="n">unsatisfiable_cnfs</span><span class="p">())</span>
+<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_unsat</span><span class="p">(</span>
+<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>    <span class="n">solver</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Iterable</span><span class="p">[</span><span class="n">Sequence</span><span class="p">[</span><span class="nb">int</span><span class="p">]]],</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">],</span> <span class="n">f</span><span class="p">:</span> <span class="n">nfst</span><span class="o">.</span><span class="n">Formula</span>
+<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>    <span class="k">assert</span> <span class="n">solver</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">clauses</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span>
+</code></pre></div>
+<p>Then run the quick version while you work, and the thorough one overnight or before a release:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>pytest
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>pytest<span class="w"> </span>--hypothesis-profile<span class="o">=</span>thorough
+</code></pre></div>
 <h2 id="whats-available">What's available</h2>
 <table>
 <thead>
@@ -923,46 +1516,47 @@ literal and its negation, it returned a formula that wasn't equivalent to its in
 </thead>
 <tbody>
 <tr>
-<td><code>strategies.satisfiable_cnfs</code></td>
+<td><a href="../strategies/#normal_form.strategies.satisfiable_cnfs"><code>strategies.satisfiable_cnfs</code></a></td>
 <td>Random CNFs satisfied by a planted model (<code>f.model</code>)</td>
 </tr>
 <tr>
-<td><code>strategies.unsatisfiable_cnfs</code></td>
-<td>CNFs from unsatisfiable families, renamed, negated and padded</td>
+<td><a href="../strategies/#normal_form.strategies.unsatisfiable_cnfs"><code>strategies.unsatisfiable_cnfs</code></a></td>
+<td>CNFs from unsatisfiable families, with variables renamed and negated, and extra clauses added</td>
 </tr>
 <tr>
-<td><code>strategies.cnfs</code></td>
-<td>Plain random k-CNFs, no known answer</td>
+<td><a href="../strategies/#normal_form.strategies.cnfs"><code>strategies.cnfs</code></a></td>
+<td>Plain random k-CNFs, without a known answer</td>
 </tr>
 <tr>
-<td><code>strategies.pigeonhole</code>, <code>full_tree</code>, <code>complementary_units</code></td>
+<td><a href="../strategies/#normal_form.strategies.pigeonhole"><code>strategies.pigeonhole</code></a>, <a href="../strategies/#normal_form.strategies.full_tree"><code>full_tree</code></a>, <a href="../strategies/#normal_form.strategies.complementary_units"><code>complementary_units</code></a></td>
 <td>The unsatisfiable families as integer clauses</td>
 </tr>
 <tr>
-<td><code>strategies.dimacs_clauses</code></td>
+<td><a href="../strategies/#normal_form.strategies.dimacs_clauses"><code>strategies.dimacs_clauses</code></a></td>
 <td>A <code>Cnf</code> as tuples of integers, for passing to a solver</td>
 </tr>
 <tr>
-<td><code>oracle.is_model</code></td>
+<td><a href="../oracle/#normal_form.oracle.is_model"><code>oracle.is_model</code></a></td>
 <td>Does a model (dict or list of signed integers, possibly partial) satisfy the formula?</td>
 </tr>
 <tr>
-<td><code>oracle.is_satisfiable</code></td>
+<td><a href="../oracle/#normal_form.oracle.is_satisfiable"><code>oracle.is_satisfiable</code></a></td>
 <td>Brute-force satisfiability, up to 20 variables</td>
 </tr>
 <tr>
-<td><code>oracle.equivalent</code>, <code>oracle.equisatisfiable</code></td>
+<td><a href="../oracle/#normal_form.oracle.equivalent"><code>oracle.equivalent</code></a>, <a href="../oracle/#normal_form.oracle.equisatisfiable"><code>oracle.equisatisfiable</code></a></td>
 <td>Brute-force comparison of two formulas, up to 20 variables in all</td>
 </tr>
 <tr>
-<td><code>oracle.rename_variables</code>, <code>flip_polarities</code>, <code>shuffle_clauses</code>, <code>add_clause</code></td>
+<td><a href="../oracle/#normal_form.oracle.rename_variables"><code>oracle.rename_variables</code></a>, <a href="../oracle/#normal_form.oracle.flip_polarities"><code>flip_polarities</code></a>, <a href="../oracle/#normal_form.oracle.shuffle_clauses"><code>shuffle_clauses</code></a>, <a href="../oracle/#normal_form.oracle.add_clause"><code>add_clause</code></a></td>
 <td>Changes with a known effect on the answer</td>
 </tr>
 </tbody>
 </table>
 <p>The size limits of every strategy (<code>min_vars</code>, <code>max_vars</code>, <code>max_clauses</code>, <code>max_clause_size</code>
-and so on) are on the <a href="../strategies/">strategies</a> API page. The examples on this page are run
-as tests, so they stay correct.</p>
+and so on) are on the <a href="../strategies/">strategies</a> API page. The examples on this page, except
+the two files under <a href="#using-it-with-pytest">Using it with pytest</a>, are run as tests, so they stay
+correct.</p>
 
 
 
@@ -983,7 +1577,7 @@ as tests, so they stay correct.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 21, 2026 19:34:57 UTC">December 21, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 22, 2026 02:37:13 UTC">December 22, 2026</span>
   </span>
 
     

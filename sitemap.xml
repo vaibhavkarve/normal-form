@@ -2,38 +2,66 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
          <loc>https://vaibhavkarve.github.io/normal-form/</loc>
-         <lastmod>2026-12-21</lastmod>
+         <lastmod>2026-12-22</lastmod>
+    </url>
+    <url>
+         <loc>https://vaibhavkarve.github.io/normal-form/background/</loc>
+         <lastmod>2026-12-22</lastmod>
+    </url>
+    <url>
+         <loc>https://vaibhavkarve.github.io/normal-form/benchmarks/</loc>
+         <lastmod>2026-12-22</lastmod>
     </url>
     <url>
          <loc>https://vaibhavkarve.github.io/normal-form/cnf/</loc>
-         <lastmod>2026-12-21</lastmod>
+         <lastmod>2026-12-22</lastmod>
     </url>
     <url>
          <loc>https://vaibhavkarve.github.io/normal-form/cnf_simplify/</loc>
-         <lastmod>2026-12-21</lastmod>
+         <lastmod>2026-12-22</lastmod>
+    </url>
+    <url>
+         <loc>https://vaibhavkarve.github.io/normal-form/dimacs/</loc>
+         <lastmod>2026-12-22</lastmod>
+    </url>
+    <url>
+         <loc>https://vaibhavkarve.github.io/normal-form/examples/</loc>
+         <lastmod>2026-12-22</lastmod>
     </url>
     <url>
          <loc>https://vaibhavkarve.github.io/normal-form/oracle/</loc>
-         <lastmod>2026-12-21</lastmod>
+         <lastmod>2026-12-22</lastmod>
     </url>
     <url>
          <loc>https://vaibhavkarve.github.io/normal-form/performance/</loc>
-         <lastmod>2026-12-21</lastmod>
+         <lastmod>2026-12-22</lastmod>
     </url>
     <url>
          <loc>https://vaibhavkarve.github.io/normal-form/prop/</loc>
-         <lastmod>2026-12-21</lastmod>
+         <lastmod>2026-12-22</lastmod>
     </url>
     <url>
          <loc>https://vaibhavkarve.github.io/normal-form/sat/</loc>
-         <lastmod>2026-12-21</lastmod>
+         <lastmod>2026-12-22</lastmod>
     </url>
     <url>
          <loc>https://vaibhavkarve.github.io/normal-form/strategies/</loc>
-         <lastmod>2026-12-21</lastmod>
+         <lastmod>2026-12-22</lastmod>
     </url>
     <url>
          <loc>https://vaibhavkarve.github.io/normal-form/testing-sat-code/</loc>
-         <lastmod>2026-12-21</lastmod>
+         <lastmod>2026-12-22</lastmod>
+    </url>
+    <url>
+         <loc>https://vaibhavkarve.github.io/normal-form/theory/</loc>
+         <lastmod>2026-12-22</lastmod>
+    </url>
+    <url>
+         <loc>https://vaibhavkarve.github.io/normal-form/user-guide/</loc>
+         <lastmod>2026-12-22</lastmod>
+    </url>
+    <url>
+         <loc>https://vaibhavkarve.github.io/normal-form/why/</loc>
+         <lastmod>2026-12-22</lastmod>
     </url>
 </urlset>
