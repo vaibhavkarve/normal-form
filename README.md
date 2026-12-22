@@ -90,8 +90,8 @@ To get started on using this package,
   and solve CNFs.
 - [Solved examples](https://vaibhavkarve.github.io/normal-form/examples/): five small problems
   worked from start to finish.
-- [Step-by-step explanations](https://vaibhavkarve.github.io/normal-form/explanations/): see how a
-  result was reached, for teaching or debugging.
+- [Step-by-step explanations](https://vaibhavkarve.github.io/normal-form/explanations/): print the
+  steps to a result with `steps=True`, for teaching or debugging.
 - [Testing SAT code](https://vaibhavkarve.github.io/normal-form/testing-sat-code/): random
   formulas with known answers, and exact checks.
 - [Theory](https://vaibhavkarve.github.io/normal-form/theory/): what the simplifications do, why
@@ -156,7 +156,7 @@ The package consists of the following modules.
 | [`cnf.py`](https://vaibhavkarve.github.io/normal-form/cnf/) | Constructors and functions for sentences in conjunctive normal form |
 | [`cnf_simplify.py`](https://vaibhavkarve.github.io/normal-form/cnf_simplify/) | Functions for simplifying Cnfs, for example (a ∨ b ∨ c) ∧ (a ∨ b ∨ ¬c) ⇝ (a ∨ b) |
 | [`prop.py`](https://vaibhavkarve.github.io/normal-form/prop/) | Functions for propositional calculus: conjunction, disjunction and negation |
-| [`trace.py`](https://vaibhavkarve.github.io/normal-form/trace/) | Step-by-step explanations of the functions above, as text or LaTeX |
+| [`trace.py`](https://vaibhavkarve.github.io/normal-form/trace/) | The `steps` argument of the functions above, which prints each step as text or LaTeX |
 | **Modules concerning SAT** | |
 | [`sat.py`](https://vaibhavkarve.github.io/normal-form/sat/) | Functions for sat-checking Cnfs |
 | **Modules for testing SAT code** | |

@@ -108,7 +108,9 @@ def _merge_step(clause: cnf.Clause, partner: cnf.Clause) -> trace.Equation:
     return trace.Equation((first, second), shared, trace.Rule.MERGE)
 
 
-def reduce_distance_one_clauses(cnf_instance: cnf.Cnf) -> cnf.Cnf:
+def reduce_distance_one_clauses(
+    cnf_instance: cnf.Cnf, *, steps: trace.Steps = False
+) -> cnf.Cnf:
     """Merge clauses that differ only in the sign of one variable.
 
     Repeatedly replace a pair of clauses like (a ∨ b ∨ c) and (a ∨ b ∨ ¬c) with (a ∨ b),
@@ -138,13 +140,33 @@ def reduce_distance_one_clauses(cnf_instance: cnf.Cnf) -> cnf.Cnf:
     to the input and has no pair of clauses left to merge, but it need not be the smallest
     such Cnf.
 
+    Args:
+       cnf_instance: the Cnf to reduce.
+       steps: ``True`` to print each step, or ``"latex"`` to print them as LaTeX. See
+          `trace`.
+
     Raises:
        ValueError: if the Cnf contains ``TRUE`` or ``FALSE`` literals.
+    """
+    log: trace.Log = trace.new_log(steps)
+    reduced: cnf.Cnf = _merge_clauses(cnf_instance, log)
+    trace.print_steps(steps, log, reduced)
+    return reduced
+
+
+def _merge_clauses(cnf_instance: cnf.Cnf, log: trace.Log) -> cnf.Cnf:
+    """Do the work of `reduce_distance_one_clauses`, and record the steps.
+
+    Args:
+       cnf_instance: the Cnf to reduce.
+       log: the log to add the steps to, or ``None`` to record nothing.
+
+    Return:
+       The reduced Cnf.
     """
     groups: defaultdict[frozenset[cnf.Lit], set[cnf.Clause]] = group_clauses_by_variables(
         cnf_instance
     )
-    log: list[trace.Step] | None = trace.current_log()
     if log is not None:
         log.extend(
             trace.Equation((dropped,), cnf.TRUE_CLAUSE, trace.Rule.ALWAYS_TRUE)
@@ -188,28 +210,60 @@ def reduce_distance_one_clauses(cnf_instance: cnf.Cnf) -> cnf.Cnf:
     return cnf.Cnf(it.chain.from_iterable(groups.values()))
 
 
-def subclause_reduction(cnf_instance: cnf.Cnf) -> cnf.Cnf:
+def subclause_reduction(cnf_instance: cnf.Cnf, *, steps: trace.Steps = False) -> cnf.Cnf:
     """Replace the conjunction of two clauses with the smaller clause.
 
     If c₁ c₂ : cnf.Clause, we sat the c₁ ≪ c₂ if every literal of c₁ is in c₂.
 
     Replace c₁ ∧ c₂ with c₁ whenever c₁ ≪ c₂.
     Perform action recursively.
+
+    Args:
+       cnf_instance: the Cnf to reduce.
+       steps: ``True`` to print each step, or ``"latex"`` to print them as LaTeX. See
+          `trace`.
     """
-    return cnf.Cnf(cnf.drop_subsumed_clauses(cnf_instance))
+    log: trace.Log = trace.new_log(steps)
+    reduced: cnf.Cnf = _drop_subsumed(cnf_instance, log)
+    trace.print_steps(steps, log, reduced)
+    return reduced
 
 
-def reduce_cnf(cnf_instance: cnf.Cnf) -> cnf.Cnf:
+def _drop_subsumed(cnf_instance: cnf.Cnf, log: trace.Log) -> cnf.Cnf:
+    """Do the work of `subclause_reduction`, and record the steps.
+
+    Args:
+       cnf_instance: the Cnf to reduce.
+       log: the log to add the steps to, or ``None`` to record nothing.
+
+    Return:
+       The reduced Cnf.
+    """
+    kept: list[cnf.Clause] = cnf.drop_subsumed_clauses(cnf_instance)
+    if log is not None:
+        log.extend(trace.subsumption_steps(cnf_instance, kept))
+    return cnf.Cnf(kept)
+
+
+def reduce_cnf(cnf_instance: cnf.Cnf, *, steps: trace.Steps = False) -> cnf.Cnf:
     """Reduce distance=1 as well as subclauses.
 
     The result is logically equivalent to the input. Clauses that hold a literal and its
     negation are always true, so they are dropped; if no other clause is left, the result
     is ``TRUE``.
 
+    Args:
+       cnf_instance: the Cnf to reduce.
+       steps: ``True`` to print each step, or ``"latex"`` to print them as LaTeX. See
+          `trace`.
+
     Raises:
        ValueError: if the Cnf contains ``TRUE`` or ``FALSE`` literals.
     """
-    return subclause_reduction(reduce_distance_one_clauses(cnf_instance))
+    log: trace.Log = trace.new_log(steps)
+    reduced: cnf.Cnf = _drop_subsumed(_merge_clauses(cnf_instance, log), log)
+    trace.print_steps(steps, log, reduced)
+    return reduced
 
 
 if __name__ == '__main__':  # pragma: no cover

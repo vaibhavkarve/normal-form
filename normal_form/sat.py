@@ -57,6 +57,7 @@ from normal_form.cnf import (
     cnf,
     int_repr,
     lits,
+    reduce_and_log,
     tauto_reduce,
     variable,
 )
@@ -136,18 +137,19 @@ def model_to_assignment(model: Iterable[int], variable_set: frozenset[Variable])
     }
 
 
-def _reduce_or_decide(cnf_instance: Cnf) -> Cnf | bool:
+def _reduce_or_decide(cnf_instance: Cnf, log: trace.Log = None) -> Cnf | bool:
     """Tautologically reduce a Cnf, as every solver does first.
 
     Args:
        cnf_instance: the Cnf to work on.
+       log: the log to add the steps to, or ``None`` to record nothing.
 
     Return:
        ``True`` if the Cnf reduced to TRUE, ``False`` if it reduced to FALSE, and
        otherwise the reduced Cnf, which then holds only integer Lits.
 
     """
-    cnf_reduced: Cnf = tauto_reduce(cnf_instance)
+    cnf_reduced: Cnf = reduce_and_log(cnf_instance, log)
     if cnf_reduced == TRUE_CNF:
         return True
     if cnf_reduced == FALSE_CNF:
@@ -155,7 +157,9 @@ def _reduce_or_decide(cnf_instance: Cnf) -> Cnf | bool:
     return cnf_reduced
 
 
-def cnf_bruteforce_satcheck(cnf_instance: Cnf) -> Assignment | bool:
+def cnf_bruteforce_satcheck(
+    cnf_instance: Cnf, *, steps: trace.Steps = False
+) -> Assignment | bool:
     """Use brute force to check satisfiability of Cnf.
 
     The reduced Cnf is converted once into Clauses of ``(index, polarity)`` pairs,
@@ -169,6 +173,8 @@ def cnf_bruteforce_satcheck(cnf_instance: Cnf) -> Assignment | bool:
 
     Args:
        cnf_instance: the Cnf to work on.
+       steps: ``True`` to print each step, or ``"latex"`` to print them as LaTeX. See
+          `trace`.
 
     Return:
        First, tautologically reduce the Cnf. Return ``True`` if it reduced to TRUE,
@@ -177,7 +183,26 @@ def cnf_bruteforce_satcheck(cnf_instance: Cnf) -> Assignment | bool:
        leaves out can take either value.
 
     """
-    cnf_reduced: Cnf | bool = _reduce_or_decide(cnf_instance)
+    log: trace.Log = trace.new_log(steps)
+    result: Assignment | bool = _bruteforce(cnf_instance, log)
+    decided: Cnf | None = None
+    if isinstance(result, bool):
+        decided = TRUE_CNF if result else FALSE_CNF
+    trace.print_steps(steps, log, decided)
+    return result
+
+
+def _bruteforce(cnf_instance: Cnf, log: trace.Log) -> Assignment | bool:
+    """Do the work of `cnf_bruteforce_satcheck`, and record the steps.
+
+    Args:
+       cnf_instance: the Cnf to work on.
+       log: the log to add the steps to, or ``None`` to record nothing.
+
+    Return:
+       What `cnf_bruteforce_satcheck` returns.
+    """
+    cnf_reduced: Cnf | bool = _reduce_or_decide(cnf_instance, log)
     if isinstance(cnf_reduced, bool):
         return cnf_reduced
 
@@ -186,7 +211,7 @@ def cnf_bruteforce_satcheck(cnf_instance: Cnf) -> Assignment | bool:
     # A reduced Cnf other than TRUE/FALSE has only integer Lits. `it.product` changes
     # the last Variable fastest, so a new assignment most often breaks a Clause over the
     # highest Variables. Checking those Clauses first rejects assignments sooner. Ties
-    # are broken by the Lits, so that a trace depends only on the Cnf.
+    # are broken by the Lits, so that the steps depend only on the Cnf.
     sorted_clauses: list[frozenset[int]] = sorted(
         cast(frozenset[frozenset[int]], cnf_reduced),
         key=lambda clause_instance: (
@@ -209,7 +234,7 @@ def cnf_bruteforce_satcheck(cnf_instance: Cnf) -> Assignment | bool:
     satisfying: Iterator[tuple[bool, ...]]
     satisfying = filter(satisfies, it.product((True, False), repeat=len(variables)))
     values: tuple[bool, ...] | None = next(satisfying, None)
-    if (log := trace.current_log()) is not None:
+    if log is not None:
         log.extend(_trials(variables, sorted_clauses, values))
     if values is None:
         return False
