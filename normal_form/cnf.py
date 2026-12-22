@@ -20,6 +20,8 @@ from typing import (
 
 from loguru import logger
 
+from normal_form import trace
+
 # Classes and Types
 # =================
 Variable = NewType("Variable", int)
@@ -233,7 +235,9 @@ def lits(cnf_instance: Cnf) -> frozenset[Lit]:
 
 # Functions for Simplification
 # ============================
-def tautologically_reduce_clause(clause_instance: Clause) -> Clause:
+def tautologically_reduce_clause(
+    clause_instance: Clause, *, steps: trace.Steps = False
+) -> Clause:
     r"""Reduce a Clause using various tautologies.
 
     The order in which these reductions are performed is important. This function is
@@ -246,10 +250,22 @@ def tautologically_reduce_clause(clause_instance: Clause) -> Clause:
 
     Args:
        clause_instance: an abstract set (a set or a frozenset) of Lits.
+       steps: ``True`` to print each step, or ``"latex"`` to print them as LaTeX. See
+          `trace`.
 
     Return:
        The Clause formed by performing all the above-mentioned tautological reductions.
     """
+    log: trace.Log = trace.new_log(steps)
+    reduced: Clause = _reduce_clause(clause_instance)
+    if log is not None:
+        log.extend(_clause_reduction_steps([clause_instance]))
+    trace.print_steps(steps, log, Cnf([reduced]))
+    return reduced
+
+
+def _reduce_clause(clause_instance: Clause) -> Clause:
+    """Do the work of `tautologically_reduce_clause`, without steps."""
     if TRUE_LIT in clause_instance:
         return TRUE_CLAUSE
     if FALSE_LIT in clause_instance:
@@ -261,7 +277,7 @@ def tautologically_reduce_clause(clause_instance: Clause) -> Clause:
     return _as_clause(clause_instance)
 
 
-def tautologically_reduce_cnf(cnf_instance: Cnf) -> Cnf:
+def tautologically_reduce_cnf(cnf_instance: Cnf, *, steps: trace.Steps = False) -> Cnf:
     r"""Reduce a Cnf using various tautologies.
 
     The order in which these reductions are performed is important. This function is
@@ -279,10 +295,28 @@ def tautologically_reduce_cnf(cnf_instance: Cnf) -> Cnf:
     Args:
        cnf_instance: an abstract set (set or frozenset) of abstract sets
           of Lits.
+       steps: ``True`` to print each step, or ``"latex"`` to print them as LaTeX. See
+          `trace`.
 
     Return:
        The Cnf formed by first reducing all the clauses tautologically and then performing all
        the above-mentioned tautological reductions on the Cnf itself.
+    """
+    log: trace.Log = trace.new_log(steps)
+    reduced: Cnf = reduce_and_log(cnf_instance, log)
+    trace.print_steps(steps, log, reduced)
+    return reduced
+
+
+def reduce_and_log(cnf_instance: Cnf, log: trace.Log) -> Cnf:
+    """Do the work of `tautologically_reduce_cnf`, and record the steps without printing.
+
+    Args:
+       cnf_instance: the Cnf to reduce.
+       log: the log to add the steps to, or ``None`` to record nothing.
+
+    Return:
+       The reduced Cnf.
     """
     clause_set_reduced: set[Clause]
     if lits(cnf_instance).isdisjoint((TRUE_LIT, FALSE_LIT)):
@@ -292,16 +326,44 @@ def tautologically_reduce_cnf(cnf_instance: Cnf) -> Cnf:
             for clause_instance in map(_as_clause, cnf_instance)
         }
     else:
-        clause_set_reduced = set(map(tautologically_reduce_clause, cnf_instance))
+        clause_set_reduced = set(map(_reduce_clause, cnf_instance))
 
+    if log is not None:
+        log.extend(_clause_reduction_steps(cnf_instance))
     if FALSE_CLAUSE in clause_set_reduced:
+        if log is not None:
+            others: set[Clause] = clause_set_reduced - {FALSE_CLAUSE, TRUE_CLAUSE}
+            log.extend(trace.false_clause_steps(FALSE_CLAUSE, others))
         return FALSE_CNF
     if clause_set_reduced == set(TRUE_CNF):
         return TRUE_CNF
     clause_set_reduced.discard(TRUE_CLAUSE)
 
+    kept: list[Clause] = drop_subsumed_clauses(clause_set_reduced)
+    if log is not None:
+        log.extend(trace.subsumption_steps(clause_set_reduced, kept))
     # Every kept Clause is already a valid, reduced Clause, so skip `cnf`'s checks.
-    return Cnf(drop_subsumed_clauses(clause_set_reduced))
+    return Cnf(kept)
+
+
+def _clause_reduction_steps(clauses: Iterable[Clause]) -> Iterator[trace.Equation]:
+    """Explain the reduction of each Clause on its own.
+
+    Args:
+       clauses: the Clauses, before they are reduced.
+
+    Return:
+       One step for each Clause that `tautologically_reduce_clause` changes.
+    """
+    for before in sorted(map(_as_clause, clauses), key=trace.clause_order):
+        after: Clause = _reduce_clause(before)
+        if after != before:
+            rule: trace.Rule = (
+                trace.Rule.ALWAYS_TRUE
+                if after == TRUE_CLAUSE
+                else trace.Rule.DROP_FALSE_LITERAL
+            )
+            yield trace.Equation((before,), after, rule)
 
 
 def drop_subsumed_clauses(clauses: Iterable[Clause]) -> list[Clause]:
@@ -378,29 +440,35 @@ def _is_subsumed(clause_instance: Clause, kept_by_watch: Mapping[Lit, list[Claus
 
 
 @overload
-def tauto_reduce(clause_instance: Clause, /) -> Clause: ...  # pragma: nocover
+def tauto_reduce(
+    clause_instance: Clause, /, *, steps: trace.Steps = False
+) -> Clause: ...  # pragma: nocover
 
 
 @overload
-def tauto_reduce(cnf_instance: Cnf, /) -> Cnf: ...  # pragma: nocover
+def tauto_reduce(
+    cnf_instance: Cnf, /, *, steps: trace.Steps = False
+) -> Cnf: ...  # pragma: nocover
 
 
-def tauto_reduce(arg: Clause | Cnf, /) -> Clause | Cnf:
+def tauto_reduce(arg: Clause | Cnf, /, *, steps: trace.Steps = False) -> Clause | Cnf:
     """Tautologically reduce a Clause or a Cnf.
 
     Dispatches to `tautologically_reduce_clause` or `tautologically_reduce_cnf`.
 
     Args:
        arg: the Clause or Cnf to reduce.
+       steps: ``True`` to print each step, or ``"latex"`` to print them as LaTeX. See
+          `trace`.
 
     Return:
        The reduced Clause or Cnf, of the same type as ``arg``.
     """
     match arg:
         case Clause():
-            return tautologically_reduce_clause(arg)
+            return tautologically_reduce_clause(arg, steps=steps)
         case Cnf():
-            return tautologically_reduce_cnf(arg)
+            return tautologically_reduce_cnf(arg, steps=steps)
         case _ as unreachable:
             assert_never(unreachable)
 

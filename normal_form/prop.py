@@ -1,9 +1,12 @@
 """Functions for propositional calculus -- conjunction, disjunction and negation."""
 
 import functools as ft
+import itertools as it
+from collections.abc import Iterator
 
 from loguru import logger
 
+from normal_form import trace
 from normal_form.cnf import Clause, Cnf, Lit, clause, cnf, neg, tauto_reduce
 
 # Conjunction
@@ -158,18 +161,50 @@ def cnf_or_clause(cnf1: Cnf, clause_: Clause) -> Cnf:
     return cnf([clause_or_clause(clause1, clause_) for clause1 in cnf1])
 
 
-def cnf_or_cnf(cnf1: Cnf, cnf2: Cnf) -> Cnf:
+def _distribute(cnf1: Cnf, cnf2: Cnf) -> Cnf:
+    """Join every clause of ``cnf1`` with every clause of ``cnf2``, without steps."""
+    return cnf(clause1 | clause2 for clause1 in cnf1 for clause2 in cnf2)
+
+
+def _distribution_lines(terms: list[Cnf]) -> Iterator[trace.Line]:
+    """Turn a disjunction of Cnfs into one Cnf, by distributing over two terms at a time.
+
+    Args:
+       terms: at least one Cnf.
+
+    Return:
+       One line for each distribution. The one term of the last line is the result.
+    """
+    products: Iterator[Cnf] = it.accumulate(terms, _distribute)
+    for position, (left, product) in enumerate(it.pairwise(products), start=1):
+        one_clause_each: bool = len(left) == len(terms[position]) == 1
+        rule: trace.Rule = (
+            trace.Rule.COMBINE_LITERALS if one_clause_each else trace.Rule.DISTRIBUTE
+        )
+        yield trace.Line((product, *terms[position + 1 :]), rule=rule)
+
+
+def cnf_or_cnf(cnf1: Cnf, cnf2: Cnf, *, steps: trace.Steps = False) -> Cnf:
     """Disjunction of a Cnf and a Cnf.
 
     Args:
        cnf1: the first Cnf.
        cnf2: the second Cnf.
+       steps: ``True`` to print each step, or ``"latex"`` to print them as LaTeX. See
+          `trace`.
 
     Return:
        The Cnf ``cnf1 ∨ cnf2``, made by distributing: one clause ``c₁ ∨ c₂`` for every
           clause ``c₁`` of ``cnf1`` and every clause ``c₂`` of ``cnf2``.
     """
-    return cnf(clause1 | clause2 for clause1 in cnf1 for clause2 in cnf2)
+    log: trace.Log = trace.new_log(steps)
+    if log is not None:
+        lines: Iterator[trace.Line] = it.chain(
+            [trace.Line((cnf1, cnf2))], _distribution_lines([cnf1, cnf2])
+        )
+        log.extend(trace.derivation(lines))
+    trace.print_steps(steps, log)
+    return _distribute(cnf1, cnf2)
 
 
 # Negation
@@ -188,7 +223,7 @@ def neg_clause(clause1: Clause) -> Cnf:
     return cnf(clause([neg(literal)]) for literal in clause1)
 
 
-def neg_cnf(cnf1: Cnf) -> Cnf:
+def neg_cnf(cnf1: Cnf, *, steps: trace.Steps = False) -> Cnf:
     """Negate a Cnf by distributing negation across clauses and returning resulting Cnf.
 
     Example:
@@ -196,8 +231,45 @@ def neg_cnf(cnf1: Cnf) -> Cnf:
 
     Negating twice gives back a logically equivalent Cnf, but not always the same Cnf: the
     result can contain extra, subsumed clauses that `tauto_reduce` may remove.
+
+    Args:
+       cnf1: the Cnf to negate.
+       steps: ``True`` to print each step, or ``"latex"`` to print them as LaTeX. See
+          `trace`.
+
+    Return:
+       A Cnf equivalent to ``¬cnf1``.
     """
-    return ft.reduce(cnf_or_cnf, map(neg_clause, cnf1))
+    log: trace.Log = trace.new_log(steps)
+    if log is not None:
+        log.extend(trace.derivation(_negation_lines(cnf1)))
+    trace.print_steps(steps, log)
+    return ft.reduce(_distribute, map(neg_clause, cnf1))
+
+
+def _negation_lines(cnf1: Cnf) -> Iterator[trace.Line]:
+    """Derive the negation of a Cnf, one line at a time.
+
+    Args:
+       cnf1: the Cnf to negate.
+
+    Return:
+       The lines from ``¬cnf1`` to the Cnf that `neg_cnf` returns.
+    """
+    clauses: list[Clause] = sorted(cnf1, key=trace.clause_order)
+    only_literals: bool = all(len(clause_) == 1 for clause_ in clauses)
+    negated_clauses: list[Cnf] = list(map(neg_clause, clauses))
+    yield trace.Line((cnf1,), negated=True)
+    yield trace.Line(
+        tuple(cnf([clause_]) for clause_ in clauses),
+        negated=True,
+        rule=trace.Rule.DE_MORGAN,
+    )
+    yield trace.Line(
+        tuple(negated_clauses),
+        rule=trace.Rule.NEGATE_LITERALS if only_literals else trace.Rule.DE_MORGAN,
+    )
+    yield from _distribution_lines(negated_clauses)
 
 
 if __name__ == '__main__':  # pragma: no cover

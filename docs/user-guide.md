@@ -171,7 +171,8 @@ Cnf({Clause({1, 2}), Clause({5})})
 
 The SAT checks below call `tauto_reduce` themselves, so you don't have to simplify before
 solving. To follow each step on a real formula, see
-[Simplify, then solve](examples.md#1-simplify-then-solve).
+[Simplify, then solve](examples.md#1-simplify-then-solve). To see the steps for a formula of
+your own, [add `steps=True`](explanations.md).
 
 ## Check satisfiability
 
