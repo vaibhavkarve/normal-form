@@ -98,6 +98,8 @@ To get started on using this package,
   formulas with known answers, and exact checks.
 - [Theory](https://vaibhavkarve.github.io/normal-form/theory/): what the simplifications do, why
   they are safe, and the terminology.
+- [Counting CNFs](https://vaibhavkarve.github.io/normal-form/counting/): how many CNFs there are on
+  a few variables, and how many are satisfiable, with proofs.
 - [The DIMACS format](https://vaibhavkarve.github.io/normal-form/dimacs/): the usual text format for CNFs, line by line.
 - [Benchmarks](https://vaibhavkarve.github.io/normal-form/benchmarks/): how long each function takes.
 - [Why normal-form?](https://vaibhavkarve.github.io/normal-form/why/): when to use it, and when to

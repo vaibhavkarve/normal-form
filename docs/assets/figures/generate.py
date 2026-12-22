@@ -2,21 +2,25 @@
 
 Run it with ``just figures``. The pages include the SVG files inline, so the figures take
 their fonts from the site and their colours from ``docs/stylesheets/figures.css``, in light
-and in dark mode. The charts read their numbers from the tables in ``docs/benchmarks.md``,
-so the two always agree.
+and in dark mode. The charts read their numbers from the tables in ``docs/benchmarks.md``
+and ``docs/counting.md``, so they always agree.
 
 Every figure is 400 units wide, about the width of a phone. So text of 13.5 units is
 still about 12 pixels tall there, and larger on a computer.
 """
 
+import html
+import itertools as it
 import json
 import math
+import re
 from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import TypeAlias
 
 HERE: Path = Path(__file__).resolve().parent
 BENCHMARKS: Path = HERE.parents[1] / "benchmarks.md"
+COUNTING: Path = HERE.parents[1] / "counting.md"
 WIDTH: int = 400
 Point: TypeAlias = tuple[float, float]
 
@@ -621,6 +625,43 @@ def blow_up() -> str:
     )
 
 
+def unsat_share() -> str:
+    """Chart the shares in the table of counts of the counting page, one bar for each row."""
+    table: str = COUNTING.read_text().split("## All the counts")[1]
+    rows: list[tuple[str, str, str]] = re.findall(
+        r"^\| (\d) \| (\d) \|(?:[^|]*\|){3} ([<> \d.]+)% \|$", table, re.MULTILINE
+    )
+    left: int = 62
+    full: int = 264
+    y: int = 38
+    parts: list[str] = [
+        rect(left, 4, 16, 16, "blue", 3),
+        text(left + 24, 12, "Satisfiable", "small", "start"),
+        rect(left + 124, 4, 16, 16, "orange", 3),
+        text(left + 148, 12, "Unsatisfiable", "small", "start"),
+    ]
+    for k, group in it.groupby(rows, key=lambda row: row[0]):
+        parts.append(formula(2, y + 11, f"k={k}", anchor="start"))
+        y += 26
+        for _, n, share in group:
+            unsat: float = full * float(share.strip("<> ")) / 100
+            parts.append(formula(left - 10, y + 9, f"n={n}", "small muted", "end"))
+            # A small gap separates the two parts without relying on their colours.
+            parts.append(rect(left, y, max(full - unsat - 2, 0), 18, "blue", 0))
+            parts.append(rect(left + full - unsat, y, unsat, 18, "orange", 0))
+            parts.append(
+                text(left + full + 10, y + 9, f"{html.escape(share)}%", "small", "start")
+            )
+            y += 24
+        y += 10
+    return svg(
+        y,
+        "Bar chart of the share of CNFs that are unsatisfiable, for each clause size and "
+        "number of variables. The table above has the numbers.",
+        *parts,
+    )
+
+
 FIGURES: dict[str, Callable[[], str]] = {
     "agreement": agreement,
     "anatomy": anatomy,
@@ -635,6 +676,7 @@ FIGURES: dict[str, Callable[[], str]] = {
     "solver-times": solver_times,
     "test-loop": test_loop,
     "triangle": triangle,
+    "unsat-share": unsat_share,
     "workflow": workflow,
 }
 """The function that draws each figure, by file name."""

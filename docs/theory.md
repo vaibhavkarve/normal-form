@@ -3,7 +3,7 @@
 This page explains the ideas behind normal-form: what a CNF is, what it means for one to be
 satisfiable, what each simplification does and why it is safe. It ends with a
 [terminology](#terminology) section that says which words are standard in logic and which are
-used in a special way here.
+used in a special way here. [Counting CNFs](counting.md) is a separate page.
 
 ## Variables, literals, clauses and CNFs
 
@@ -254,45 +254,6 @@ negation has at least $2^m$ clauses. The usual solution is the [*Tseitin transfo
 adds new variables and gives a short formula, but that formula is only equisatisfiable to the
 original, not equivalent. normal-form doesn't have it yet
 ([#118](https://github.com/vaibhavkarve/normal-form/issues/118)).
-
-## Counting CNFs
-
-How many CNFs are there on $n$ variables? Leave out the constants, and clauses that hold both a
-variable and its negation. Then each variable is absent from a clause, positive in it or negated
-in it, and a clause can't be empty. So there are $3^n - 1$ clauses, and $2^{3^n - 1}$ sets of
-clauses, including the empty set.
-
-Some of those sets don't use every variable. By
-[inclusion–exclusion](https://en.wikipedia.org/wiki/Inclusion%E2%80%93exclusion_principle), the
-number of CNFs that use all $n$ variables is
-
-$$\sum_{j=0}^{n} (-1)^{n-j} \binom{n}{j} 2^{3^j - 1}.$$
-
-```pycon
->>> from math import comb
->>> def count_cnfs(n: int) -> int:
-...     return sum((-1) ** (n - j) * comb(n, j) * 2 ** (3**j - 1) for j in range(n + 1))
->>> [count_cnfs(n) for n in (1, 2, 3)]
-[3, 249, 67108107]
-
-```
-
-Many of these CNFs are the same up to renaming variables and flipping their signs. Counting each
-class of [isomorphic](#terms-that-are-not-standard-everywhere) CNFs once gives smaller numbers,
-which come from [Burnside's lemma](https://en.wikipedia.org/wiki/Burnside%27s_lemma). The last
-column counts only the classes that are
-[minimally unsatisfiable](#terms-that-are-not-standard-everywhere).
-
-| Variables | CNFs | Classes | Minimally unsatisfiable classes |
-| --- | --- | --- | --- |
-| 1 | 3 | 2 | 1 |
-| 2 | 249 | 48 | 3 |
-| 3 | 67,108,107 | 1,426,093 | 39 |
-| 4 | about $1.2 \times 10^{24}$ | about $3.1 \times 10^{21}$ | 42,220 |
-
-[`enumerate_cnfs`](isomorphism.md#normal_form.isomorphism.enumerate_cnfs) can list the classes.
-Listing all of them is out of reach from 4 variables on, but the minimally unsatisfiable ones on
-4 variables take under a minute.
 
 ## Terminology
 

@@ -74,6 +74,7 @@ nav:
         - Testing SAT code: testing-sat-code.md
     - Explanation:
         - Theory: theory.md
+        - Counting CNFs: counting.md
         - The DIMACS format: dimacs.md
         - Why normal-form?: why.md
         - Background: background.md
