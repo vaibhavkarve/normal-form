@@ -44,6 +44,7 @@ from loguru import logger
 from pysat.solvers import Solver
 
 # Imports from local modules.
+from normal_form import trace
 from normal_form.cnf import (
     FALSE_CLAUSE,
     FALSE_CNF,
@@ -184,10 +185,14 @@ def cnf_bruteforce_satcheck(cnf_instance: Cnf) -> Assignment | bool:
     index: dict[int, int] = {var: position for position, var in enumerate(variables)}
     # A reduced Cnf other than TRUE/FALSE has only integer Lits. `it.product` changes
     # the last Variable fastest, so a new assignment most often breaks a Clause over the
-    # highest Variables. Checking those Clauses first rejects assignments sooner.
+    # highest Variables. Checking those Clauses first rejects assignments sooner. Ties
+    # are broken by the Lits, so that a trace depends only on the Cnf.
     sorted_clauses: list[frozenset[int]] = sorted(
         cast(frozenset[frozenset[int]], cnf_reduced),
-        key=lambda clause_instance: sorted(map(abs, clause_instance), reverse=True),
+        key=lambda clause_instance: (
+            sorted(map(abs, clause_instance), reverse=True),
+            sorted(clause_instance),
+        ),
         reverse=True,
     )
     clauses: tuple[tuple[tuple[int, bool], ...], ...] = tuple(
@@ -204,12 +209,45 @@ def cnf_bruteforce_satcheck(cnf_instance: Cnf) -> Assignment | bool:
     satisfying: Iterator[tuple[bool, ...]]
     satisfying = filter(satisfies, it.product((True, False), repeat=len(variables)))
     values: tuple[bool, ...] | None = next(satisfying, None)
+    if (log := trace.current_log()) is not None:
+        log.extend(_trials(variables, sorted_clauses, values))
     if values is None:
         return False
     return {
         var: Bool.TRUE if value else Bool.FALSE
         for var, value in zip(variables, values, strict=True)
     }
+
+
+def _trials(
+    variables: list[Variable],
+    clauses: list[frozenset[int]],
+    satisfying: tuple[bool, ...] | None,
+) -> Iterator[trace.Trial]:
+    """Explain a brute-force search, one assignment at a time.
+
+    Args:
+       variables: the Variables of the Cnf, in increasing order.
+       clauses: the Clauses of the Cnf, in the order that the search checks them.
+       satisfying: the values that the search stopped at, or ``None`` if it found none.
+
+    Return:
+       One step for each assignment tried, with the first Clause that it falsifies.
+    """
+    for values in it.product((True, False), repeat=len(variables)):
+        true_lits: set[int] = {
+            var if value else -var for var, value in zip(variables, values, strict=True)
+        }
+        falsified: frozenset[int] | None = next(filter(true_lits.isdisjoint, clauses), None)
+        yield trace.Trial(
+            {
+                var: Bool.TRUE if value else Bool.FALSE
+                for var, value in zip(variables, values, strict=True)
+            },
+            None if falsified is None else clause(falsified),
+        )
+        if values == satisfying:
+            return
 
 
 def cnf_pysat_satcheck(cnf_instance: Cnf, solver: str = "minisat22") -> Assignment | bool:

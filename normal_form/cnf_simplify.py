@@ -13,7 +13,7 @@ from collections import defaultdict
 from collections.abc import Iterable, Iterator
 from typing import TypeAlias
 
-from normal_form import cnf
+from normal_form import cnf, trace
 
 
 def group_clauses_by_variables(
@@ -99,6 +99,15 @@ def _merge_order(clause: cnf.Clause) -> _MergeOrder:
     return -len(clause), tuple(sorted(clause))
 
 
+def _merge_step(clause: cnf.Clause, partner: cnf.Clause) -> trace.Equation:
+    """Record that two clauses, distance 1 apart, merge into the literals they share."""
+    first: cnf.Clause
+    second: cnf.Clause
+    first, second = sorted((clause, partner), key=trace.clause_order)
+    shared: cnf.Clause = cnf.Clause(clause & partner) or cnf.FALSE_CLAUSE
+    return trace.Equation((first, second), shared, trace.Rule.MERGE)
+
+
 def reduce_distance_one_clauses(cnf_instance: cnf.Cnf) -> cnf.Cnf:
     """Merge clauses that differ only in the sign of one variable.
 
@@ -135,6 +144,14 @@ def reduce_distance_one_clauses(cnf_instance: cnf.Cnf) -> cnf.Cnf:
     groups: defaultdict[frozenset[cnf.Lit], set[cnf.Clause]] = group_clauses_by_variables(
         cnf_instance
     )
+    log: list[trace.Step] | None = trace.current_log()
+    if log is not None:
+        log.extend(
+            trace.Equation((dropped,), cnf.TRUE_CLAUSE, trace.Rule.ALWAYS_TRUE)
+            for dropped in sorted(
+                cnf_instance.difference(*groups.values()), key=trace.clause_order
+            )
+        )
     if not groups:
         return cnf.TRUE_CNF
     # Each entry holds the clause's merge order, the clause, and its variables (the key of
@@ -155,10 +172,15 @@ def reduce_distance_one_clauses(cnf_instance: cnf.Cnf) -> cnf.Cnf:
         if clause not in group or (found := distance_one_partner(clause, group)) is None:
             continue
         literal, partner = found
+        group -= {clause, partner}
+        if log is not None:
+            log.append(_merge_step(clause, partner))
         if len(clause) == 1:
             # (x) ∧ (¬x) merges into the empty clause, which is unsatisfiable.
+            if log is not None:
+                others: Iterator[cnf.Clause] = it.chain.from_iterable(groups.values())
+                log.extend(trace.false_clause_steps(cnf.FALSE_CLAUSE, others))
             return cnf.FALSE_CNF
-        group -= {clause, partner}
         merged: cnf.Clause = cnf.Clause(clause - {literal})
         merged_variables: frozenset[cnf.Lit] = variables - {cnf.absolute_value(literal)}
         groups[merged_variables].add(merged)

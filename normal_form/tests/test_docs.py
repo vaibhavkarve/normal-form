@@ -18,6 +18,7 @@ DOCS: Path = Path(__file__).resolve().parents[2] / "docs"
 GUIDES: list[str] = [
     "dimacs.md",
     "examples.md",
+    "explanations.md",
     "testing-sat-code.md",
     "theory.md",
     "user-guide.md",

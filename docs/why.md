@@ -72,13 +72,13 @@ Done:
 - Strategies and an oracle for testing SAT code
   ([#138](https://github.com/vaibhavkarve/normal-form/issues/138))
 - z3 as a solver ([#126](https://github.com/vaibhavkarve/normal-form/issues/126))
+- [Step-by-step explanations](explanations.md), for teaching
+  ([#141](https://github.com/vaibhavkarve/normal-form/issues/141))
 
 Open, with no dates promised:
 
 - Canonical forms, to tell whether two CNFs are the same up to renaming variables and flipping
   signs ([#139](https://github.com/vaibhavkarve/normal-form/issues/139))
-- Step-by-step traces of simplification, for teaching
-  ([#141](https://github.com/vaibhavkarve/normal-form/issues/141))
 - Moving formulas to and from SymPy
   ([#128](https://github.com/vaibhavkarve/normal-form/issues/128)) and SageMath
   ([#129](https://github.com/vaibhavkarve/normal-form/issues/129))

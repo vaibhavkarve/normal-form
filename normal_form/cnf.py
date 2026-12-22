@@ -20,6 +20,8 @@ from typing import (
 
 from loguru import logger
 
+from normal_form import trace
+
 # Classes and Types
 # =================
 Variable = NewType("Variable", int)
@@ -294,6 +296,8 @@ def tautologically_reduce_cnf(cnf_instance: Cnf) -> Cnf:
     else:
         clause_set_reduced = set(map(tautologically_reduce_clause, cnf_instance))
 
+    if (log := trace.current_log()) is not None:
+        log.extend(_clause_reduction_steps(cnf_instance, clause_set_reduced))
     if FALSE_CLAUSE in clause_set_reduced:
         return FALSE_CNF
     if clause_set_reduced == set(TRUE_CNF):
@@ -302,6 +306,34 @@ def tautologically_reduce_cnf(cnf_instance: Cnf) -> Cnf:
 
     # Every kept Clause is already a valid, reduced Clause, so skip `cnf`'s checks.
     return Cnf(drop_subsumed_clauses(clause_set_reduced))
+
+
+def _clause_reduction_steps(
+    clauses: Iterable[Clause], reduced: set[Clause]
+) -> Iterator[trace.Equation]:
+    """Explain the part of `tautologically_reduce_cnf` that comes before subsumption.
+
+    Args:
+       clauses: the Clauses of the Cnf.
+       reduced: the same Clauses, each tautologically reduced.
+
+    Return:
+       One step for each Clause that its own reduction changes, and one more if a
+       ``FALSE`` Clause makes the whole Cnf ``FALSE``.
+    """
+    for before in sorted(map(_as_clause, clauses), key=trace.clause_order):
+        after: Clause = tautologically_reduce_clause(before)
+        if after != before:
+            rule: trace.Rule = (
+                trace.Rule.ALWAYS_TRUE
+                if after == TRUE_CLAUSE
+                else trace.Rule.DROP_FALSE_LITERAL
+            )
+            yield trace.Equation((before,), after, rule)
+    if FALSE_CLAUSE in reduced:
+        yield from trace.false_clause_steps(
+            FALSE_CLAUSE, reduced - {FALSE_CLAUSE, TRUE_CLAUSE}
+        )
 
 
 def drop_subsumed_clauses(clauses: Iterable[Clause]) -> list[Clause]:
@@ -321,7 +353,8 @@ def drop_subsumed_clauses(clauses: Iterable[Clause]) -> list[Clause]:
     """
     kept_by_watch: dict[Lit, list[Clause]] = {}
     kept: list[Clause] = []
-    for _, same_size in it.groupby(sorted(clauses, key=len), key=len):
+    by_size: list[Clause] = sorted(clauses, key=len)
+    for _, same_size in it.groupby(by_size, key=len):
         new: list[Clause] = [
             clause_instance
             for clause_instance in same_size
@@ -330,6 +363,8 @@ def drop_subsumed_clauses(clauses: Iterable[Clause]) -> list[Clause]:
         for clause_instance in new:
             kept_by_watch.setdefault(next(iter(clause_instance)), []).append(clause_instance)
         kept.extend(new)
+    if (log := trace.current_log()) is not None:
+        log.extend(trace.subsumption_steps(by_size, kept))
     return kept
 
 

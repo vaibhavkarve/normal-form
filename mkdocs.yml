@@ -70,6 +70,7 @@ nav:
     - Guides:
         - User guide: user-guide.md
         - Solved examples: examples.md
+        - Step-by-step explanations: explanations.md
         - Testing SAT code: testing-sat-code.md
     - Explanation:
         - Theory: theory.md
@@ -86,6 +87,7 @@ nav:
         - prop: prop.md
         - sat: sat.md
         - strategies: strategies.md
+        - trace: trace.md
 
 # The script that draws the figures is not part of the site.
 exclude_docs: |
