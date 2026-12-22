@@ -337,3 +337,9 @@ def test_unknown_steps_value_is_rejected(
 ) -> None:
     with pytest.raises(ValueError, match="steps must be"):
         function(*args, steps="html")
+
+
+@pytest.mark.parametrize("function, args", FUNCTIONS)
+def test_steps_is_keyword_only(function: Callable[..., object], args: list[object]) -> None:
+    with pytest.raises(TypeError, match="positional argument"):
+        function(*args, True)
