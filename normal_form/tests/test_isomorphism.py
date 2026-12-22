@@ -8,25 +8,23 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from normal_form import isomorphism, oracle
-from normal_form.cnf import Bool, Clause, Cnf, Variable, cnf
+from normal_form.cnf import Bool, Clause, Cnf, cnf
 from normal_form.sat import cnf_variables
 from normal_form.tests.conftest import cnfs, lits_up_to
 
 small_cnfs: st.SearchStrategy[Cnf] = cnfs(lits_up_to(3), max_clause_size=3, max_clauses=4)
 
 
-def signed_permutations(names: list[int]) -> list[dict[Variable, int]]:
+def signed_permutations(names: list[int]) -> list[dict[int, int]]:
     """Every renaming of ``names`` among themselves, with every choice of flips."""
     return [
-        {Variable(old): sign * new for old, new, sign in zip(names, image, signs, strict=True)}
+        {old: sign * new for old, new, sign in zip(names, image, signs, strict=True)}
         for image in it.permutations(names)
         for signs in it.product((1, -1), repeat=len(names))
     ]
 
 
-renamings: st.SearchStrategy[dict[Variable, int]] = st.sampled_from(
-    signed_permutations([1, 2, 3])
-)
+renamings: st.SearchStrategy[dict[int, int]] = st.sampled_from(signed_permutations([1, 2, 3]))
 
 
 def pure_cnfs_on(n_vars: int, sizes: set[int]) -> list[Cnf]:
@@ -56,10 +54,8 @@ def is_minimally_unsat(cnf_instance: Cnf) -> bool:
 # Canonical forms
 # ===============
 @given(small_cnfs, renamings)
-def test_canonical_form_ignores_renaming(
-    cnf_instance: Cnf, renaming: dict[Variable, int]
-) -> None:
-    renamed: Cnf = isomorphism.apply_renaming(cnf_instance, renaming)
+def test_canonical_form_ignores_renaming(cnf_instance: Cnf, renaming: dict[int, int]) -> None:
+    renamed: Cnf = oracle.rename_variables(cnf_instance, renaming)
     assert isomorphism.canonical_form(renamed) == isomorphism.canonical_form(cnf_instance)
     assert isomorphism.canonical_key(renamed) == isomorphism.canonical_key(cnf_instance)
     assert isomorphism.isomorphic(renamed, cnf_instance)
@@ -79,7 +75,7 @@ def test_canonical_form_is_idempotent_and_compact(cnf_instance: Cnf) -> None:
 @given(small_cnfs, small_cnfs)
 def test_isomorphic_agrees_with_trying_every_renaming(cnf1: Cnf, cnf2: Cnf) -> None:
     expected: bool = any(
-        isomorphism.apply_renaming(cnf1, renaming) == cnf2
+        oracle.rename_variables(cnf1, renaming) == cnf2
         for renaming in signed_permutations([1, 2, 3])
     )
     # Renaming within {1, 2, 3} is enough, since both Cnfs only use those Variables.
@@ -90,9 +86,9 @@ def test_isomorphic_agrees_with_trying_every_renaming(cnf1: Cnf, cnf2: Cnf) -> N
 def test_canonical_form_separates_all_classes_on_two_variables() -> None:
     # Random pairs are rarely isomorphic or nearly so, so check every pair of a small set.
     everything: list[Cnf] = pure_cnfs_on(2, {1, 2})
-    group: list[dict[Variable, int]] = signed_permutations([1, 2])
+    group: list[dict[int, int]] = signed_permutations([1, 2])
     orbits: set[frozenset[Cnf]] = {
-        frozenset(isomorphism.apply_renaming(f, renaming) for renaming in group)
+        frozenset(oracle.rename_variables(f, renaming) for renaming in group)
         for f in everything
     }
     forms: list[set[Cnf]] = [set(map(isomorphism.canonical_form, orbit)) for orbit in orbits]
@@ -114,23 +110,17 @@ def test_example_from_the_issue() -> None:
     assert not isomorphism.isomorphic(cnf([[Bool.TRUE]]), cnf([[Bool.FALSE]]))
 
 
-@pytest.mark.parametrize("renaming", [{1: 2}, {1: -2}, {1: 0}])
-def test_apply_renaming_refuses_to_merge_variables(renaming: dict[Variable, int]) -> None:
-    with pytest.raises(ValueError, match="merges two Variables"):
-        isomorphism.apply_renaming(cnf([[1, 2]]), renaming)
-
-
 # Symmetries
 # ==========
 @given(small_cnfs)
 def test_automorphisms_are_the_renamings_that_change_nothing(cnf_instance: Cnf) -> None:
-    group: list[dict[Variable, int]] = signed_permutations(sorted(cnf_variables(cnf_instance)))
-    expected: set[tuple[tuple[Variable, int], ...]] = {
+    group: list[dict[int, int]] = signed_permutations(sorted(cnf_variables(cnf_instance)))
+    expected: set[tuple[tuple[int, int], ...]] = {
         tuple(sorted(renaming.items()))
         for renaming in group
-        if isomorphism.apply_renaming(cnf_instance, renaming) == cnf_instance
+        if oracle.rename_variables(cnf_instance, renaming) == cnf_instance
     }
-    symmetries: list[tuple[tuple[Variable, int], ...]] = [
+    symmetries: list[tuple[tuple[int, int], ...]] = [
         tuple(sorted(symmetry.items())) for symmetry in isomorphism.automorphisms(cnf_instance)
     ]
     assert len(symmetries) == len(expected) == isomorphism.automorphism_count(cnf_instance)

@@ -28,7 +28,7 @@ import itertools as it
 import operator
 from collections import Counter
 from collections.abc import Callable, Hashable, Iterable, Iterator, Mapping
-from typing import NamedTuple, TypeAlias, cast
+from typing import NamedTuple, cast
 
 try:
     import canonaut
@@ -44,19 +44,11 @@ from normal_form.cnf import (
     Cnf,
     Lit,
     Variable,
-    cnf,
     int_repr,
     lits,
 )
-from normal_form.oracle import _check_variable_count, _variable_tables
+from normal_form.oracle import _check_variable_count, _variable_tables, rename_variables
 from normal_form.sat import cnf_variables
-
-Renaming: TypeAlias = Mapping[Variable, int]
-"""A renaming of Variables that can also flip them.
-
-It maps each Variable to a nonzero integer. ``{1: 2, 2: -1}`` replaces 1 by 2, and 2 by the
-negation of 1.
-"""
 
 
 # Canonical Forms
@@ -89,7 +81,7 @@ def _canonize(cnf_instance: Cnf) -> canonaut.CanonResult:
     return canonaut.canonize(edges, nodes=list(colors), colors=colors, backend="dense")
 
 
-def _canonical_renaming(cnf_instance: Cnf) -> dict[Variable, int]:
+def _canonical_renaming(cnf_instance: Cnf) -> dict[int, int]:
     """Find a renaming that turns a Cnf into its canonical form.
 
     Variables are numbered in the order that their Lits have in the canonical graph. Of the
@@ -109,38 +101,9 @@ def _canonical_renaming(cnf_instance: Cnf) -> dict[Variable, int]:
         for var in cnf_variables(cnf_instance)
     ]
     return {
-        Variable(abs(literal)): number if literal > 0 else -number
+        abs(literal): number if literal > 0 else -number
         for number, literal in enumerate(sorted(positive_lits, key=positions.__getitem__), 1)
     }
-
-
-def apply_renaming(cnf_instance: Cnf, renaming: Renaming) -> Cnf:
-    """Rename and flip the Variables of a Cnf.
-
-    Unlike `oracle.rename_variables`, this can also flip the polarity of Variables.
-
-    Args:
-       cnf_instance: the Cnf to rename in.
-       renaming: the integer that replaces each Variable that changes. Variables it leaves
-          out stay as they are.
-
-    Return:
-       ``cnf_instance`` with each Lit ``v`` replaced by ``renaming[v]``, and ``-v`` by
-       ``-renaming[v]``.
-
-    Raises:
-       ValueError: if a new Lit is zero, or two Variables of the Cnf would become the same
-          Variable.
-    """
-    variables: frozenset[Variable] = cnf_variables(cnf_instance)
-    new_lits: dict[Lit, Lit] = {
-        sign * var: sign * renaming.get(var, var) for var in variables for sign in (1, -1)
-    }
-    if len(set(new_lits.values())) < 2 * len(variables):
-        raise ValueError("The renaming has a zero, or merges two Variables of the Cnf.")
-    return cnf(
-        [new_lits.get(literal, literal) for literal in clause] for clause in cnf_instance
-    )
 
 
 def canonical_form(cnf_instance: Cnf) -> Cnf:
@@ -160,7 +123,7 @@ def canonical_form(cnf_instance: Cnf) -> Cnf:
     Return:
        The Cnf that represents the isomorphism class of ``cnf_instance``.
     """
-    return apply_renaming(cnf_instance, _canonical_renaming(cnf_instance))
+    return rename_variables(cnf_instance, _canonical_renaming(cnf_instance))
 
 
 def canonical_key(cnf_instance: Cnf) -> bytes:
@@ -203,11 +166,12 @@ def isomorphic(cnf1: Cnf, cnf2: Cnf) -> bool:
 
 # Symmetries
 # ==========
-def automorphisms(cnf_instance: Cnf) -> Iterator[dict[Variable, int]]:
+def automorphisms(cnf_instance: Cnf) -> Iterator[dict[int, int]]:
     """List the symmetries of a Cnf, lazily.
 
-    A symmetry is a `Renaming` that leaves the Cnf unchanged when `apply_renaming` applies
-    it. There can be as many as :math:`2^n n!` for :math:`n` Variables, so check
+    A symmetry is a renaming that leaves the Cnf unchanged when `oracle.rename_variables`
+    applies it. It maps each Variable to its new name, negated if the Variable is flipped
+    too. There can be as many as :math:`2^n n!` symmetries for :math:`n` Variables, so check
     `automorphism_count` before you list them all.
 
     Args:

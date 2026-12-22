@@ -190,15 +190,22 @@ def test_full_clause_set_is_unsatisfiable() -> None:
 
 # Metamorphic helpers
 # ===================
-@given(pure_cnfs, st.permutations(range(1, 9)))
-def test_rename_variables_maps_models(cnf_instance: Cnf, names: list[int]) -> None:
-    renaming: dict[int, int] = dict(enumerate(names, start=1))
+@given(pure_cnfs, st.permutations(range(1, 9)), st.frozensets(variables))
+def test_rename_variables_maps_models(
+    cnf_instance: Cnf, names: list[int], flipped: frozenset[Variable]
+) -> None:
+    renaming: dict[int, int] = {
+        old: -new if old in flipped else new for old, new in enumerate(names, start=1)
+    }
     renamed: Cnf = oracle.rename_variables(cnf_instance, renaming)
     assert oracle.equisatisfiable(cnf_instance, renamed)
-    assert cnf_variables(renamed) == {renaming[v] for v in cnf_variables(cnf_instance)}
+    assert cnf_variables(renamed) == {abs(renaming[v]) for v in cnf_variables(cnf_instance)}
     model: Assignment | bool = cnf_bruteforce_satcheck(cnf_instance)
     if not isinstance(model, bool):
-        assert oracle.is_model(renamed, {renaming[k]: v for k, v in model.items()})
+        new_model: dict[int, bool] = {
+            abs(renaming[k]): (v is Bool.TRUE) != (k in flipped) for k, v in model.items()
+        }
+        assert oracle.is_model(renamed, new_model)
 
 
 def test_rename_variables_keeps_bools_and_unnamed_variables() -> None:
@@ -206,9 +213,17 @@ def test_rename_variables_keeps_bools_and_unnamed_variables() -> None:
     assert renamed == cnf([[3, -2, Bool.FALSE]])
 
 
-def test_rename_variables_rejects_collisions() -> None:
+def test_rename_variables_flips_negative_names() -> None:
+    assert oracle.rename_variables(cnf([[1, 2], [-1, 3]]), {1: -4}) == cnf([[-4, 2], [4, 3]])
+
+
+@pytest.mark.parametrize("name", [2, -2])
+def test_rename_variables_rejects_collisions(name: int) -> None:
     with pytest.raises(ValueError, match="same name"):
-        oracle.rename_variables(cnf([[1, 2]]), {1: 2})
+        oracle.rename_variables(cnf([[1, 2]]), {1: name})
+
+
+def test_rename_variables_rejects_zero() -> None:
     with pytest.raises(ValueError):
         oracle.rename_variables(cnf([[1, 2]]), {1: 0})
 
