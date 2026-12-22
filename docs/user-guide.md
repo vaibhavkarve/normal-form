@@ -288,3 +288,39 @@ Cnf({Clause({-2, -1}), Clause({-2, 1}), Clause({-1, 2}), Clause({1, 2})})
 The lists grow quickly. There are 39 minimally unsatisfiable CNFs on three variables, and 42,220
 on four, which take under a minute to list. [Counting CNFs](counting.md)
 has more counts, with proofs.
+
+### What a canonical form guarantees
+
+You can rely on these properties of `canonical_form(x)`:
+
+- It is isomorphic to `x`.
+- Two CNFs have the same canonical form exactly when they are isomorphic.
+- The canonical form of a canonical form is itself.
+- Its variables are numbered from 1 up, with no gaps.
+- Each variable is in at least as many clauses as its negation is.
+- It is the same on every run, as long as the versions of normal-form and
+  [canonaut](https://pypi.org/project/canonaut/) stay the same.
+
+Don't rely on these:
+
+- **The same choice in every version.** Another version of canonaut or normal-form can choose a
+  different CNF from the same class. If you store canonical forms or keys, store both versions
+  too, and compare only those made with the same versions.
+- **A simple rule behind the choice.** For example, the canonical form need not be the first CNF
+  of its class in alphabetical order.
+- **Simplification.** Nothing is simplified, so two CNFs that are
+  [equivalent](theory.md#truth-assignments-and-satisfiability) can have different canonical
+  forms:
+
+```pycon
+>>> c: Cnf = cnf([[1]])
+>>> d: Cnf = cnf([[1, 2], [1, -2]])
+>>> oracle.equivalent(c, d)
+True
+>>> isomorphism.isomorphic(c, d)
+False
+
+```
+
+If you want to ignore such differences, [simplify](#simplify) both CNFs first. That removes some
+of them, but not all, because equivalent CNFs can still be different after they are simplified.

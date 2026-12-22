@@ -114,9 +114,9 @@ def canonical_form(cnf_instance: Cnf) -> Cnf:
     each Variable is in at least as many Clauses as its negation is. This function is
     idempotent.
 
-    The canonical form is the same on every run, but a different version of canonaut may
-    choose a different Cnf from the same class. If you store canonical forms, store the
-    version of canonaut too. There is no simpler description of the choice: for example, it
+    The canonical form is the same on every run, but a different version of canonaut or
+    normal-form may choose a different Cnf from the same class. If you store canonical forms,
+    store both versions too. There is no simpler description of the choice: for example, it
     need not be the first Cnf of its class in alphabetical order.
 
     Args:
