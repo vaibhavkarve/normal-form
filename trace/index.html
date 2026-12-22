@@ -1,0 +1,3058 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A Python package for working with Conjunctive Normal Form (CNFs) and Boolean Satisfiability (SAT).">
+      
+      
+      
+        <link rel="canonical" href="https://vaibhavkarve.github.io/normal-form/trace/">
+      
+      
+        <link rel="prev" href="../strategies/">
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>trace - normal-form</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../stylesheets/figures.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="teal">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#normal_form.trace" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="normal-form" class="md-header__button md-logo" aria-label="normal-form" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            normal-form
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              trace
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="teal"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="blue-grey" data-md-color-accent="teal"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/vaibhavkarve/normal-form" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    vaibhavkarve/normal-form
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="normal-form" class="md-nav__button md-logo" aria-label="normal-form" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    normal-form
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/vaibhavkarve/normal-form" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    vaibhavkarve/normal-form
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Solved examples
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../explanations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Step-by-step explanations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testing-sat-code/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing SAT code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Explanation
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Explanation
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../theory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Theory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dimacs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The DIMACS format
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../why/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Why normal-form?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../background/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Background
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmarks
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Benchmarks
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../benchmarks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Performance (for developers)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cnf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    cnf
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cnf_simplify/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    cnf_simplify
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../oracle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    oracle
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../prop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    prop
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sat
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../strategies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    strategies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    trace
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    trace
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#normal_form.trace" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        trace
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#normal_form.trace.Log" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Log
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#normal_form.trace.Step" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#normal_form.trace.Steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Steps
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#normal_form.trace.Equation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Equation
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Equation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#normal_form.trace.Equation.columns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        columns
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#normal_form.trace.Line" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Line
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Line">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#normal_form.trace.Line.columns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        columns
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#normal_form.trace.Line.formula" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        formula
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#normal_form.trace.Rule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rule
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#normal_form.trace.Trial" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trial
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Trial">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#normal_form.trace.Trial.columns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        columns
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#normal_form.trace.clause_order" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        clause_order
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#normal_form.trace.derivation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        derivation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#normal_form.trace.false_clause_steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        false_clause_steps
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#normal_form.trace.new_log" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        new_log
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#normal_form.trace.print_steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        print_steps
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#normal_form.trace.subsumption_steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        subsumption_steps
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#normal_form.trace" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        trace
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#normal_form.trace.Log" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Log
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#normal_form.trace.Step" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#normal_form.trace.Steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Steps
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#normal_form.trace.Equation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Equation
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Equation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#normal_form.trace.Equation.columns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        columns
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#normal_form.trace.Line" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Line
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Line">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#normal_form.trace.Line.columns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        columns
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#normal_form.trace.Line.formula" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        formula
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#normal_form.trace.Rule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rule
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#normal_form.trace.Trial" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trial
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Trial">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#normal_form.trace.Trial.columns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        columns
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#normal_form.trace.clause_order" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        clause_order
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#normal_form.trace.derivation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        derivation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#normal_form.trace.false_clause_steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        false_clause_steps
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#normal_form.trace.new_log" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        new_log
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#normal_form.trace.print_steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        print_steps
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#normal_form.trace.subsumption_steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        subsumption_steps
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+  <h1>trace</h1>
+
+<p><a href="../explanations/">Step-by-step explanations</a> shows how to use this module, and
+<a href="../theory/">Theory</a> explains why each step is safe.</p>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<a id="normal_form.trace"></a>
+    <div class="doc doc-contents first">
+
+        <p>Print the steps of a transformation, to show why its result came out as it did.</p>
+<p>These functions take a keyword argument <code>steps</code>:</p>
+<ul>
+<li><code>prop.cnf_or_cnf</code> and <code>prop.neg_cnf</code> print each line of the derivation.</li>
+<li><code>cnf.tauto_reduce</code>, <code>cnf_simplify.reduce_cnf</code> and the functions they are made of print
+     an equation for each clause that is removed, shortened or merged.</li>
+<li><code>sat.cnf_bruteforce_satcheck</code> prints each assignment that it tries.</li>
+</ul>
+<p><code>steps=True</code> prints Unicode text. <code>steps="latex"</code> or <code>steps="LaTeX"</code> prints an
+<code>aligned</code> environment, for use in LaTeX's math mode. The default, <code>steps=False</code>, prints
+nothing. The function returns the same result in every case.</p>
+<p>Variables 1 to 26 are shown as the letters a to z, and Variable 27 onwards as x₂₇, x₂₈ and so
+on. The order of the steps, and of the literals and clauses in them, depends only on the
+input.</p>
+<p>The rest of this module is what those functions use to record and print their steps.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h2 id="normal_form.trace.Log" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">Log</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+</h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">Log</span><span class="p">:</span> <span class="n">TypeAlias</span> <span class="o">=</span> <span class="nb">list</span><span class="p">[</span><span class="n">Step</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The steps recorded so far, or <code>None</code> if they were not asked for.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h2 id="normal_form.trace.Step" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">Step</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+</h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">Step</span><span class="p">:</span> <span class="n">TypeAlias</span> <span class="o">=</span> <span class="n">Line</span> <span class="o">|</span> <span class="n">Equation</span> <span class="o">|</span> <span class="n">Trial</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The record of one step.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h2 id="normal_form.trace.Steps" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">Steps</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+</h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">Steps</span><span class="p">:</span> <span class="n">TypeAlias</span> <span class="o">=</span> <span class="nb">bool</span> <span class="o">|</span> <span class="n">Literal</span><span class="p">[</span><span class="s1">'latex'</span><span class="p">,</span> <span class="s1">'LaTeX'</span><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>What the <code>steps</code> argument accepts.</p>
+
+    </div>
+
+</div>
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="normal_form.trace.Equation" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">Equation</span>
+
+
+</h2>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="typing.NamedTuple">NamedTuple</span></code></p>
+
+
+
+        <p>Some clauses of a Cnf, and the equivalent clauses that replace them.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="normal_form.trace.Equation.before">before</span></code></td>
+            <td>
+                  <code><span title="tuple">tuple</span>[<a class="autorefs autorefs-internal" title="Clause (normal_form.cnf.Clause)" href="../cnf/#normal_form.cnf.Clause">Clause</a>, ...]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>the clauses that are replaced, joined with "and".</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="normal_form.trace.Equation.after">after</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Clause (normal_form.cnf.Clause)" href="../cnf/#normal_form.cnf.Clause">Clause</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>the clause that replaces them. If it is <code>TRUE</code>, then nothing is left of
+them, since <code>TRUE</code> adds nothing to a Cnf.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="normal_form.trace.Equation.rule">rule</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Rule (normal_form.trace.Rule)" href="#normal_form.trace.Rule">Rule</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>why the two sides are equivalent.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>normal_form/trace.py</code></summary>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.trace.Equation--source--__codelineno-0-201">201</a></span>
+<span class="normal"><a href="#normal_form.trace.Equation--source--__codelineno-0-202">202</a></span>
+<span class="normal"><a href="#normal_form.trace.Equation--source--__codelineno-0-203">203</a></span>
+<span class="normal"><a href="#normal_form.trace.Equation--source--__codelineno-0-204">204</a></span>
+<span class="normal"><a href="#normal_form.trace.Equation--source--__codelineno-0-205">205</a></span>
+<span class="normal"><a href="#normal_form.trace.Equation--source--__codelineno-0-206">206</a></span>
+<span class="normal"><a href="#normal_form.trace.Equation--source--__codelineno-0-207">207</a></span>
+<span class="normal"><a href="#normal_form.trace.Equation--source--__codelineno-0-208">208</a></span>
+<span class="normal"><a href="#normal_form.trace.Equation--source--__codelineno-0-209">209</a></span>
+<span class="normal"><a href="#normal_form.trace.Equation--source--__codelineno-0-210">210</a></span>
+<span class="normal"><a href="#normal_form.trace.Equation--source--__codelineno-0-211">211</a></span>
+<span class="normal"><a href="#normal_form.trace.Equation--source--__codelineno-0-212">212</a></span>
+<span class="normal"><a href="#normal_form.trace.Equation--source--__codelineno-0-213">213</a></span>
+<span class="normal"><a href="#normal_form.trace.Equation--source--__codelineno-0-214">214</a></span>
+<span class="normal"><a href="#normal_form.trace.Equation--source--__codelineno-0-215">215</a></span>
+<span class="normal"><a href="#normal_form.trace.Equation--source--__codelineno-0-216">216</a></span>
+<span class="normal"><a href="#normal_form.trace.Equation--source--__codelineno-0-217">217</a></span>
+<span class="normal"><a href="#normal_form.trace.Equation--source--__codelineno-0-218">218</a></span>
+<span class="normal"><a href="#normal_form.trace.Equation--source--__codelineno-0-219">219</a></span>
+<span class="normal"><a href="#normal_form.trace.Equation--source--__codelineno-0-220">220</a></span>
+<span class="normal"><a href="#normal_form.trace.Equation--source--__codelineno-0-221">221</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.trace.Equation--source--__codelineno-0-201" name="normal_form.trace.Equation--source--__codelineno-0-201"></a><span class="k">class</span><span class="w"> </span><span class="nc">Equation</span><span class="p">(</span><span class="n">NamedTuple</span><span class="p">):</span>
+<a id="normal_form.trace.Equation--source--__codelineno-0-202" name="normal_form.trace.Equation--source--__codelineno-0-202"></a><span class="w">    </span><span class="sd">"""Some clauses of a Cnf, and the equivalent clauses that replace them.</span>
+<a id="normal_form.trace.Equation--source--__codelineno-0-203" name="normal_form.trace.Equation--source--__codelineno-0-203"></a>
+<a id="normal_form.trace.Equation--source--__codelineno-0-204" name="normal_form.trace.Equation--source--__codelineno-0-204"></a><span class="sd">    Attributes:</span>
+<a id="normal_form.trace.Equation--source--__codelineno-0-205" name="normal_form.trace.Equation--source--__codelineno-0-205"></a><span class="sd">       before: the clauses that are replaced, joined with "and".</span>
+<a id="normal_form.trace.Equation--source--__codelineno-0-206" name="normal_form.trace.Equation--source--__codelineno-0-206"></a><span class="sd">       after: the clause that replaces them. If it is ``TRUE``, then nothing is left of</span>
+<a id="normal_form.trace.Equation--source--__codelineno-0-207" name="normal_form.trace.Equation--source--__codelineno-0-207"></a><span class="sd">          them, since ``TRUE`` adds nothing to a Cnf.</span>
+<a id="normal_form.trace.Equation--source--__codelineno-0-208" name="normal_form.trace.Equation--source--__codelineno-0-208"></a><span class="sd">       rule: why the two sides are equivalent.</span>
+<a id="normal_form.trace.Equation--source--__codelineno-0-209" name="normal_form.trace.Equation--source--__codelineno-0-209"></a><span class="sd">    """</span>
+<a id="normal_form.trace.Equation--source--__codelineno-0-210" name="normal_form.trace.Equation--source--__codelineno-0-210"></a>
+<a id="normal_form.trace.Equation--source--__codelineno-0-211" name="normal_form.trace.Equation--source--__codelineno-0-211"></a>    <span class="n">before</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Clause</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
+<a id="normal_form.trace.Equation--source--__codelineno-0-212" name="normal_form.trace.Equation--source--__codelineno-0-212"></a>    <span class="n">after</span><span class="p">:</span> <span class="n">Clause</span>
+<a id="normal_form.trace.Equation--source--__codelineno-0-213" name="normal_form.trace.Equation--source--__codelineno-0-213"></a>    <span class="n">rule</span><span class="p">:</span> <span class="n">Rule</span>
+<a id="normal_form.trace.Equation--source--__codelineno-0-214" name="normal_form.trace.Equation--source--__codelineno-0-214"></a>
+<a id="normal_form.trace.Equation--source--__codelineno-0-215" name="normal_form.trace.Equation--source--__codelineno-0-215"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">columns</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">notation</span><span class="p">:</span> <span class="n">_Notation</span> <span class="o">=</span> <span class="n">_UNICODE</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+<a id="normal_form.trace.Equation--source--__codelineno-0-216" name="normal_form.trace.Equation--source--__codelineno-0-216"></a><span class="w">        </span><span class="sd">"""The equation, and the rule that it follows from."""</span>
+<a id="normal_form.trace.Equation--source--__codelineno-0-217" name="normal_form.trace.Equation--source--__codelineno-0-217"></a>        <span class="n">before</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">_show_clauses</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">before</span><span class="p">,</span> <span class="n">notation</span><span class="p">)</span>
+<a id="normal_form.trace.Equation--source--__codelineno-0-218" name="normal_form.trace.Equation--source--__codelineno-0-218"></a>        <span class="k">return</span> <span class="p">(</span>
+<a id="normal_form.trace.Equation--source--__codelineno-0-219" name="normal_form.trace.Equation--source--__codelineno-0-219"></a>            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">before</span><span class="si">}</span><span class="s2"> = </span><span class="si">{</span><span class="n">_show_clause</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">after</span><span class="p">,</span><span class="w"> </span><span class="n">notation</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+<a id="normal_form.trace.Equation--source--__codelineno-0-220" name="normal_form.trace.Equation--source--__codelineno-0-220"></a>            <span class="n">notation</span><span class="o">.</span><span class="n">words</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">rule</span><span class="o">.</span><span class="n">value</span><span class="p">),</span>
+<a id="normal_form.trace.Equation--source--__codelineno-0-221" name="normal_form.trace.Equation--source--__codelineno-0-221"></a>        <span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="normal_form.trace.Equation.columns" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">columns</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">columns</span><span class="p">(</span><span class="n">notation</span><span class="p">:</span> <span class="n">_Notation</span> <span class="o">=</span> <span class="n">_UNICODE</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The equation, and the rule that it follows from.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>normal_form/trace.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.trace.Equation.columns--source--__codelineno-0-215">215</a></span>
+<span class="normal"><a href="#normal_form.trace.Equation.columns--source--__codelineno-0-216">216</a></span>
+<span class="normal"><a href="#normal_form.trace.Equation.columns--source--__codelineno-0-217">217</a></span>
+<span class="normal"><a href="#normal_form.trace.Equation.columns--source--__codelineno-0-218">218</a></span>
+<span class="normal"><a href="#normal_form.trace.Equation.columns--source--__codelineno-0-219">219</a></span>
+<span class="normal"><a href="#normal_form.trace.Equation.columns--source--__codelineno-0-220">220</a></span>
+<span class="normal"><a href="#normal_form.trace.Equation.columns--source--__codelineno-0-221">221</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.trace.Equation.columns--source--__codelineno-0-215" name="normal_form.trace.Equation.columns--source--__codelineno-0-215"></a><span class="k">def</span><span class="w"> </span><span class="nf">columns</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">notation</span><span class="p">:</span> <span class="n">_Notation</span> <span class="o">=</span> <span class="n">_UNICODE</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+<a id="normal_form.trace.Equation.columns--source--__codelineno-0-216" name="normal_form.trace.Equation.columns--source--__codelineno-0-216"></a><span class="w">    </span><span class="sd">"""The equation, and the rule that it follows from."""</span>
+<a id="normal_form.trace.Equation.columns--source--__codelineno-0-217" name="normal_form.trace.Equation.columns--source--__codelineno-0-217"></a>    <span class="n">before</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">_show_clauses</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">before</span><span class="p">,</span> <span class="n">notation</span><span class="p">)</span>
+<a id="normal_form.trace.Equation.columns--source--__codelineno-0-218" name="normal_form.trace.Equation.columns--source--__codelineno-0-218"></a>    <span class="k">return</span> <span class="p">(</span>
+<a id="normal_form.trace.Equation.columns--source--__codelineno-0-219" name="normal_form.trace.Equation.columns--source--__codelineno-0-219"></a>        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">before</span><span class="si">}</span><span class="s2"> = </span><span class="si">{</span><span class="n">_show_clause</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">after</span><span class="p">,</span><span class="w"> </span><span class="n">notation</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+<a id="normal_form.trace.Equation.columns--source--__codelineno-0-220" name="normal_form.trace.Equation.columns--source--__codelineno-0-220"></a>        <span class="n">notation</span><span class="o">.</span><span class="n">words</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">rule</span><span class="o">.</span><span class="n">value</span><span class="p">),</span>
+<a id="normal_form.trace.Equation.columns--source--__codelineno-0-221" name="normal_form.trace.Equation.columns--source--__codelineno-0-221"></a>    <span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="normal_form.trace.Line" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">Line</span>
+
+
+</h2>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="typing.NamedTuple">NamedTuple</span></code></p>
+
+
+
+        <p>One line of a derivation: a disjunction of Cnfs, or of negated Cnfs.</p>
+<p>Each line is logically equivalent to the line before it.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="normal_form.trace.Line.terms">terms</span></code></td>
+            <td>
+                  <code><span title="tuple">tuple</span>[<a class="autorefs autorefs-internal" title="Cnf (normal_form.cnf.Cnf)" href="../cnf/#normal_form.cnf.Cnf">Cnf</a>, ...]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>the Cnfs that the line joins with "or".</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="normal_form.trace.Line.negated">negated</span></code></td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>whether every one of the <code>terms</code> is negated.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="normal_form.trace.Line.rule">rule</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Rule (normal_form.trace.Rule)" href="#normal_form.trace.Rule">Rule</a> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>why the line follows from the one before, or <code>None</code> for the first line.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>normal_form/trace.py</code></summary>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.trace.Line--source--__codelineno-0-165">165</a></span>
+<span class="normal"><a href="#normal_form.trace.Line--source--__codelineno-0-166">166</a></span>
+<span class="normal"><a href="#normal_form.trace.Line--source--__codelineno-0-167">167</a></span>
+<span class="normal"><a href="#normal_form.trace.Line--source--__codelineno-0-168">168</a></span>
+<span class="normal"><a href="#normal_form.trace.Line--source--__codelineno-0-169">169</a></span>
+<span class="normal"><a href="#normal_form.trace.Line--source--__codelineno-0-170">170</a></span>
+<span class="normal"><a href="#normal_form.trace.Line--source--__codelineno-0-171">171</a></span>
+<span class="normal"><a href="#normal_form.trace.Line--source--__codelineno-0-172">172</a></span>
+<span class="normal"><a href="#normal_form.trace.Line--source--__codelineno-0-173">173</a></span>
+<span class="normal"><a href="#normal_form.trace.Line--source--__codelineno-0-174">174</a></span>
+<span class="normal"><a href="#normal_form.trace.Line--source--__codelineno-0-175">175</a></span>
+<span class="normal"><a href="#normal_form.trace.Line--source--__codelineno-0-176">176</a></span>
+<span class="normal"><a href="#normal_form.trace.Line--source--__codelineno-0-177">177</a></span>
+<span class="normal"><a href="#normal_form.trace.Line--source--__codelineno-0-178">178</a></span>
+<span class="normal"><a href="#normal_form.trace.Line--source--__codelineno-0-179">179</a></span>
+<span class="normal"><a href="#normal_form.trace.Line--source--__codelineno-0-180">180</a></span>
+<span class="normal"><a href="#normal_form.trace.Line--source--__codelineno-0-181">181</a></span>
+<span class="normal"><a href="#normal_form.trace.Line--source--__codelineno-0-182">182</a></span>
+<span class="normal"><a href="#normal_form.trace.Line--source--__codelineno-0-183">183</a></span>
+<span class="normal"><a href="#normal_form.trace.Line--source--__codelineno-0-184">184</a></span>
+<span class="normal"><a href="#normal_form.trace.Line--source--__codelineno-0-185">185</a></span>
+<span class="normal"><a href="#normal_form.trace.Line--source--__codelineno-0-186">186</a></span>
+<span class="normal"><a href="#normal_form.trace.Line--source--__codelineno-0-187">187</a></span>
+<span class="normal"><a href="#normal_form.trace.Line--source--__codelineno-0-188">188</a></span>
+<span class="normal"><a href="#normal_form.trace.Line--source--__codelineno-0-189">189</a></span>
+<span class="normal"><a href="#normal_form.trace.Line--source--__codelineno-0-190">190</a></span>
+<span class="normal"><a href="#normal_form.trace.Line--source--__codelineno-0-191">191</a></span>
+<span class="normal"><a href="#normal_form.trace.Line--source--__codelineno-0-192">192</a></span>
+<span class="normal"><a href="#normal_form.trace.Line--source--__codelineno-0-193">193</a></span>
+<span class="normal"><a href="#normal_form.trace.Line--source--__codelineno-0-194">194</a></span>
+<span class="normal"><a href="#normal_form.trace.Line--source--__codelineno-0-195">195</a></span>
+<span class="normal"><a href="#normal_form.trace.Line--source--__codelineno-0-196">196</a></span>
+<span class="normal"><a href="#normal_form.trace.Line--source--__codelineno-0-197">197</a></span>
+<span class="normal"><a href="#normal_form.trace.Line--source--__codelineno-0-198">198</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.trace.Line--source--__codelineno-0-165" name="normal_form.trace.Line--source--__codelineno-0-165"></a><span class="k">class</span><span class="w"> </span><span class="nc">Line</span><span class="p">(</span><span class="n">NamedTuple</span><span class="p">):</span>
+<a id="normal_form.trace.Line--source--__codelineno-0-166" name="normal_form.trace.Line--source--__codelineno-0-166"></a><span class="w">    </span><span class="sd">"""One line of a derivation: a disjunction of Cnfs, or of negated Cnfs.</span>
+<a id="normal_form.trace.Line--source--__codelineno-0-167" name="normal_form.trace.Line--source--__codelineno-0-167"></a>
+<a id="normal_form.trace.Line--source--__codelineno-0-168" name="normal_form.trace.Line--source--__codelineno-0-168"></a><span class="sd">    Each line is logically equivalent to the line before it.</span>
+<a id="normal_form.trace.Line--source--__codelineno-0-169" name="normal_form.trace.Line--source--__codelineno-0-169"></a>
+<a id="normal_form.trace.Line--source--__codelineno-0-170" name="normal_form.trace.Line--source--__codelineno-0-170"></a><span class="sd">    Attributes:</span>
+<a id="normal_form.trace.Line--source--__codelineno-0-171" name="normal_form.trace.Line--source--__codelineno-0-171"></a><span class="sd">       terms: the Cnfs that the line joins with "or".</span>
+<a id="normal_form.trace.Line--source--__codelineno-0-172" name="normal_form.trace.Line--source--__codelineno-0-172"></a><span class="sd">       negated: whether every one of the ``terms`` is negated.</span>
+<a id="normal_form.trace.Line--source--__codelineno-0-173" name="normal_form.trace.Line--source--__codelineno-0-173"></a><span class="sd">       rule: why the line follows from the one before, or ``None`` for the first line.</span>
+<a id="normal_form.trace.Line--source--__codelineno-0-174" name="normal_form.trace.Line--source--__codelineno-0-174"></a><span class="sd">    """</span>
+<a id="normal_form.trace.Line--source--__codelineno-0-175" name="normal_form.trace.Line--source--__codelineno-0-175"></a>
+<a id="normal_form.trace.Line--source--__codelineno-0-176" name="normal_form.trace.Line--source--__codelineno-0-176"></a>    <span class="n">terms</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Cnf</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
+<a id="normal_form.trace.Line--source--__codelineno-0-177" name="normal_form.trace.Line--source--__codelineno-0-177"></a>    <span class="n">negated</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+<a id="normal_form.trace.Line--source--__codelineno-0-178" name="normal_form.trace.Line--source--__codelineno-0-178"></a>    <span class="n">rule</span><span class="p">:</span> <span class="n">Rule</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+<a id="normal_form.trace.Line--source--__codelineno-0-179" name="normal_form.trace.Line--source--__codelineno-0-179"></a>
+<a id="normal_form.trace.Line--source--__codelineno-0-180" name="normal_form.trace.Line--source--__codelineno-0-180"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">formula</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">notation</span><span class="p">:</span> <span class="n">_Notation</span> <span class="o">=</span> <span class="n">_UNICODE</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<a id="normal_form.trace.Line--source--__codelineno-0-181" name="normal_form.trace.Line--source--__codelineno-0-181"></a><span class="w">        </span><span class="sd">"""Show the formula on this line, without the rule."""</span>
+<a id="normal_form.trace.Line--source--__codelineno-0-182" name="normal_form.trace.Line--source--__codelineno-0-182"></a>        <span class="k">return</span> <span class="n">notation</span><span class="o">.</span><span class="n">disjunction</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+<a id="normal_form.trace.Line--source--__codelineno-0-183" name="normal_form.trace.Line--source--__codelineno-0-183"></a>            <span class="bp">self</span><span class="o">.</span><span class="n">_show_term</span><span class="p">(</span><span class="n">term</span><span class="p">,</span> <span class="n">notation</span><span class="p">)</span> <span class="k">for</span> <span class="n">term</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">terms</span>
+<a id="normal_form.trace.Line--source--__codelineno-0-184" name="normal_form.trace.Line--source--__codelineno-0-184"></a>        <span class="p">)</span>
+<a id="normal_form.trace.Line--source--__codelineno-0-185" name="normal_form.trace.Line--source--__codelineno-0-185"></a>
+<a id="normal_form.trace.Line--source--__codelineno-0-186" name="normal_form.trace.Line--source--__codelineno-0-186"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">_show_term</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">term</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">,</span> <span class="n">notation</span><span class="p">:</span> <span class="n">_Notation</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<a id="normal_form.trace.Line--source--__codelineno-0-187" name="normal_form.trace.Line--source--__codelineno-0-187"></a><span class="w">        </span><span class="sd">"""Show one term, with parentheses if the formula would be ambiguous without."""</span>
+<a id="normal_form.trace.Line--source--__codelineno-0-188" name="normal_form.trace.Line--source--__codelineno-0-188"></a>        <span class="n">shown</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">_show_clauses</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">term</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">clause_order</span><span class="p">),</span> <span class="n">notation</span><span class="p">)</span>
+<a id="normal_form.trace.Line--source--__codelineno-0-189" name="normal_form.trace.Line--source--__codelineno-0-189"></a>        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">negated</span><span class="p">:</span>
+<a id="normal_form.trace.Line--source--__codelineno-0-190" name="normal_form.trace.Line--source--__codelineno-0-190"></a>            <span class="n">compound</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">term</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">clause</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">for</span> <span class="n">clause</span> <span class="ow">in</span> <span class="n">term</span><span class="p">)</span>
+<a id="normal_form.trace.Line--source--__codelineno-0-191" name="normal_form.trace.Line--source--__codelineno-0-191"></a>            <span class="k">return</span> <span class="n">notation</span><span class="o">.</span><span class="n">negation</span> <span class="o">+</span> <span class="p">(</span><span class="n">_parenthesise</span><span class="p">(</span><span class="n">shown</span><span class="p">)</span> <span class="k">if</span> <span class="n">compound</span> <span class="k">else</span> <span class="n">shown</span><span class="p">)</span>
+<a id="normal_form.trace.Line--source--__codelineno-0-192" name="normal_form.trace.Line--source--__codelineno-0-192"></a>        <span class="k">return</span> <span class="n">_parenthesise</span><span class="p">(</span><span class="n">shown</span><span class="p">)</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">term</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">terms</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">shown</span>
+<a id="normal_form.trace.Line--source--__codelineno-0-193" name="normal_form.trace.Line--source--__codelineno-0-193"></a>
+<a id="normal_form.trace.Line--source--__codelineno-0-194" name="normal_form.trace.Line--source--__codelineno-0-194"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">columns</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">notation</span><span class="p">:</span> <span class="n">_Notation</span> <span class="o">=</span> <span class="n">_UNICODE</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+<a id="normal_form.trace.Line--source--__codelineno-0-195" name="normal_form.trace.Line--source--__codelineno-0-195"></a><span class="w">        </span><span class="sd">"""The formula, and the rule that gives it (empty for the first line)."""</span>
+<a id="normal_form.trace.Line--source--__codelineno-0-196" name="normal_form.trace.Line--source--__codelineno-0-196"></a>        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">rule</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+<a id="normal_form.trace.Line--source--__codelineno-0-197" name="normal_form.trace.Line--source--__codelineno-0-197"></a>            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">formula</span><span class="p">(</span><span class="n">notation</span><span class="p">),</span> <span class="s2">""</span>
+<a id="normal_form.trace.Line--source--__codelineno-0-198" name="normal_form.trace.Line--source--__codelineno-0-198"></a>        <span class="k">return</span> <span class="sa">f</span><span class="s2">"= </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">formula</span><span class="p">(</span><span class="n">notation</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">notation</span><span class="o">.</span><span class="n">words</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">rule</span><span class="o">.</span><span class="n">value</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="normal_form.trace.Line.columns" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">columns</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">columns</span><span class="p">(</span><span class="n">notation</span><span class="p">:</span> <span class="n">_Notation</span> <span class="o">=</span> <span class="n">_UNICODE</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The formula, and the rule that gives it (empty for the first line).</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>normal_form/trace.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.trace.Line.columns--source--__codelineno-0-194">194</a></span>
+<span class="normal"><a href="#normal_form.trace.Line.columns--source--__codelineno-0-195">195</a></span>
+<span class="normal"><a href="#normal_form.trace.Line.columns--source--__codelineno-0-196">196</a></span>
+<span class="normal"><a href="#normal_form.trace.Line.columns--source--__codelineno-0-197">197</a></span>
+<span class="normal"><a href="#normal_form.trace.Line.columns--source--__codelineno-0-198">198</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.trace.Line.columns--source--__codelineno-0-194" name="normal_form.trace.Line.columns--source--__codelineno-0-194"></a><span class="k">def</span><span class="w"> </span><span class="nf">columns</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">notation</span><span class="p">:</span> <span class="n">_Notation</span> <span class="o">=</span> <span class="n">_UNICODE</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+<a id="normal_form.trace.Line.columns--source--__codelineno-0-195" name="normal_form.trace.Line.columns--source--__codelineno-0-195"></a><span class="w">    </span><span class="sd">"""The formula, and the rule that gives it (empty for the first line)."""</span>
+<a id="normal_form.trace.Line.columns--source--__codelineno-0-196" name="normal_form.trace.Line.columns--source--__codelineno-0-196"></a>    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">rule</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+<a id="normal_form.trace.Line.columns--source--__codelineno-0-197" name="normal_form.trace.Line.columns--source--__codelineno-0-197"></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">formula</span><span class="p">(</span><span class="n">notation</span><span class="p">),</span> <span class="s2">""</span>
+<a id="normal_form.trace.Line.columns--source--__codelineno-0-198" name="normal_form.trace.Line.columns--source--__codelineno-0-198"></a>    <span class="k">return</span> <span class="sa">f</span><span class="s2">"= </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">formula</span><span class="p">(</span><span class="n">notation</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">notation</span><span class="o">.</span><span class="n">words</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">rule</span><span class="o">.</span><span class="n">value</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="normal_form.trace.Line.formula" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">formula</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">formula</span><span class="p">(</span><span class="n">notation</span><span class="p">:</span> <span class="n">_Notation</span> <span class="o">=</span> <span class="n">_UNICODE</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Show the formula on this line, without the rule.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>normal_form/trace.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.trace.Line.formula--source--__codelineno-0-180">180</a></span>
+<span class="normal"><a href="#normal_form.trace.Line.formula--source--__codelineno-0-181">181</a></span>
+<span class="normal"><a href="#normal_form.trace.Line.formula--source--__codelineno-0-182">182</a></span>
+<span class="normal"><a href="#normal_form.trace.Line.formula--source--__codelineno-0-183">183</a></span>
+<span class="normal"><a href="#normal_form.trace.Line.formula--source--__codelineno-0-184">184</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.trace.Line.formula--source--__codelineno-0-180" name="normal_form.trace.Line.formula--source--__codelineno-0-180"></a><span class="k">def</span><span class="w"> </span><span class="nf">formula</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">notation</span><span class="p">:</span> <span class="n">_Notation</span> <span class="o">=</span> <span class="n">_UNICODE</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<a id="normal_form.trace.Line.formula--source--__codelineno-0-181" name="normal_form.trace.Line.formula--source--__codelineno-0-181"></a><span class="w">    </span><span class="sd">"""Show the formula on this line, without the rule."""</span>
+<a id="normal_form.trace.Line.formula--source--__codelineno-0-182" name="normal_form.trace.Line.formula--source--__codelineno-0-182"></a>    <span class="k">return</span> <span class="n">notation</span><span class="o">.</span><span class="n">disjunction</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+<a id="normal_form.trace.Line.formula--source--__codelineno-0-183" name="normal_form.trace.Line.formula--source--__codelineno-0-183"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">_show_term</span><span class="p">(</span><span class="n">term</span><span class="p">,</span> <span class="n">notation</span><span class="p">)</span> <span class="k">for</span> <span class="n">term</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">terms</span>
+<a id="normal_form.trace.Line.formula--source--__codelineno-0-184" name="normal_form.trace.Line.formula--source--__codelineno-0-184"></a>    <span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="normal_form.trace.Rule" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">Rule</span>
+
+
+</h2>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="enum.Enum">Enum</span></code></p>
+
+
+
+        <p>The reasons that a step can give. Each value is the text shown next to the step.</p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>normal_form/trace.py</code></summary>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.trace.Rule--source--__codelineno-0-36">36</a></span>
+<span class="normal"><a href="#normal_form.trace.Rule--source--__codelineno-0-37">37</a></span>
+<span class="normal"><a href="#normal_form.trace.Rule--source--__codelineno-0-38">38</a></span>
+<span class="normal"><a href="#normal_form.trace.Rule--source--__codelineno-0-39">39</a></span>
+<span class="normal"><a href="#normal_form.trace.Rule--source--__codelineno-0-40">40</a></span>
+<span class="normal"><a href="#normal_form.trace.Rule--source--__codelineno-0-41">41</a></span>
+<span class="normal"><a href="#normal_form.trace.Rule--source--__codelineno-0-42">42</a></span>
+<span class="normal"><a href="#normal_form.trace.Rule--source--__codelineno-0-43">43</a></span>
+<span class="normal"><a href="#normal_form.trace.Rule--source--__codelineno-0-44">44</a></span>
+<span class="normal"><a href="#normal_form.trace.Rule--source--__codelineno-0-45">45</a></span>
+<span class="normal"><a href="#normal_form.trace.Rule--source--__codelineno-0-46">46</a></span>
+<span class="normal"><a href="#normal_form.trace.Rule--source--__codelineno-0-47">47</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.trace.Rule--source--__codelineno-0-36" name="normal_form.trace.Rule--source--__codelineno-0-36"></a><span class="k">class</span><span class="w"> </span><span class="nc">Rule</span><span class="p">(</span><span class="n">Enum</span><span class="p">):</span>
+<a id="normal_form.trace.Rule--source--__codelineno-0-37" name="normal_form.trace.Rule--source--__codelineno-0-37"></a><span class="w">    </span><span class="sd">"""The reasons that a step can give. Each value is the text shown next to the step."""</span>
+<a id="normal_form.trace.Rule--source--__codelineno-0-38" name="normal_form.trace.Rule--source--__codelineno-0-38"></a>
+<a id="normal_form.trace.Rule--source--__codelineno-0-39" name="normal_form.trace.Rule--source--__codelineno-0-39"></a>    <span class="n">DE_MORGAN</span> <span class="o">=</span> <span class="s2">"De Morgan"</span>
+<a id="normal_form.trace.Rule--source--__codelineno-0-40" name="normal_form.trace.Rule--source--__codelineno-0-40"></a>    <span class="n">NEGATE_LITERALS</span> <span class="o">=</span> <span class="s2">"negate literals"</span>
+<a id="normal_form.trace.Rule--source--__codelineno-0-41" name="normal_form.trace.Rule--source--__codelineno-0-41"></a>    <span class="n">DISTRIBUTE</span> <span class="o">=</span> <span class="s2">"distribute"</span>
+<a id="normal_form.trace.Rule--source--__codelineno-0-42" name="normal_form.trace.Rule--source--__codelineno-0-42"></a>    <span class="n">COMBINE_LITERALS</span> <span class="o">=</span> <span class="s2">"combine literals"</span>
+<a id="normal_form.trace.Rule--source--__codelineno-0-43" name="normal_form.trace.Rule--source--__codelineno-0-43"></a>    <span class="n">ALWAYS_TRUE</span> <span class="o">=</span> <span class="s2">"always true"</span>
+<a id="normal_form.trace.Rule--source--__codelineno-0-44" name="normal_form.trace.Rule--source--__codelineno-0-44"></a>    <span class="n">DROP_FALSE_LITERAL</span> <span class="o">=</span> <span class="s2">"drop false literal"</span>
+<a id="normal_form.trace.Rule--source--__codelineno-0-45" name="normal_form.trace.Rule--source--__codelineno-0-45"></a>    <span class="n">FALSE_CLAUSE</span> <span class="o">=</span> <span class="s2">"false clause"</span>
+<a id="normal_form.trace.Rule--source--__codelineno-0-46" name="normal_form.trace.Rule--source--__codelineno-0-46"></a>    <span class="n">SUBSUMPTION</span> <span class="o">=</span> <span class="s2">"subsumption"</span>
+<a id="normal_form.trace.Rule--source--__codelineno-0-47" name="normal_form.trace.Rule--source--__codelineno-0-47"></a>    <span class="n">MERGE</span> <span class="o">=</span> <span class="s2">"merge"</span>
+</code></pre></div></td></tr></table></div>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="normal_form.trace.Trial" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">Trial</span>
+
+
+</h2>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="typing.NamedTuple">NamedTuple</span></code></p>
+
+
+
+        <p>One assignment that a brute-force search tried.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="normal_form.trace.Trial.assignment">assignment</span></code></td>
+            <td>
+                  <code><span title="collections.abc.Mapping">Mapping</span>[<span title="normal_form.cnf.Variable">Variable</span>, <a class="autorefs autorefs-internal" title="Bool (normal_form.cnf.Bool)" href="../cnf/#normal_form.cnf.Bool">Bool</a>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>the value of each Variable.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="normal_form.trace.Trial.falsified">falsified</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Clause (normal_form.cnf.Clause)" href="../cnf/#normal_form.cnf.Clause">Clause</a> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>the first clause found to be false, or <code>None</code> if the assignment
+satisfies every clause.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>normal_form/trace.py</code></summary>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.trace.Trial--source--__codelineno-0-224">224</a></span>
+<span class="normal"><a href="#normal_form.trace.Trial--source--__codelineno-0-225">225</a></span>
+<span class="normal"><a href="#normal_form.trace.Trial--source--__codelineno-0-226">226</a></span>
+<span class="normal"><a href="#normal_form.trace.Trial--source--__codelineno-0-227">227</a></span>
+<span class="normal"><a href="#normal_form.trace.Trial--source--__codelineno-0-228">228</a></span>
+<span class="normal"><a href="#normal_form.trace.Trial--source--__codelineno-0-229">229</a></span>
+<span class="normal"><a href="#normal_form.trace.Trial--source--__codelineno-0-230">230</a></span>
+<span class="normal"><a href="#normal_form.trace.Trial--source--__codelineno-0-231">231</a></span>
+<span class="normal"><a href="#normal_form.trace.Trial--source--__codelineno-0-232">232</a></span>
+<span class="normal"><a href="#normal_form.trace.Trial--source--__codelineno-0-233">233</a></span>
+<span class="normal"><a href="#normal_form.trace.Trial--source--__codelineno-0-234">234</a></span>
+<span class="normal"><a href="#normal_form.trace.Trial--source--__codelineno-0-235">235</a></span>
+<span class="normal"><a href="#normal_form.trace.Trial--source--__codelineno-0-236">236</a></span>
+<span class="normal"><a href="#normal_form.trace.Trial--source--__codelineno-0-237">237</a></span>
+<span class="normal"><a href="#normal_form.trace.Trial--source--__codelineno-0-238">238</a></span>
+<span class="normal"><a href="#normal_form.trace.Trial--source--__codelineno-0-239">239</a></span>
+<span class="normal"><a href="#normal_form.trace.Trial--source--__codelineno-0-240">240</a></span>
+<span class="normal"><a href="#normal_form.trace.Trial--source--__codelineno-0-241">241</a></span>
+<span class="normal"><a href="#normal_form.trace.Trial--source--__codelineno-0-242">242</a></span>
+<span class="normal"><a href="#normal_form.trace.Trial--source--__codelineno-0-243">243</a></span>
+<span class="normal"><a href="#normal_form.trace.Trial--source--__codelineno-0-244">244</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.trace.Trial--source--__codelineno-0-224" name="normal_form.trace.Trial--source--__codelineno-0-224"></a><span class="k">class</span><span class="w"> </span><span class="nc">Trial</span><span class="p">(</span><span class="n">NamedTuple</span><span class="p">):</span>
+<a id="normal_form.trace.Trial--source--__codelineno-0-225" name="normal_form.trace.Trial--source--__codelineno-0-225"></a><span class="w">    </span><span class="sd">"""One assignment that a brute-force search tried.</span>
+<a id="normal_form.trace.Trial--source--__codelineno-0-226" name="normal_form.trace.Trial--source--__codelineno-0-226"></a>
+<a id="normal_form.trace.Trial--source--__codelineno-0-227" name="normal_form.trace.Trial--source--__codelineno-0-227"></a><span class="sd">    Attributes:</span>
+<a id="normal_form.trace.Trial--source--__codelineno-0-228" name="normal_form.trace.Trial--source--__codelineno-0-228"></a><span class="sd">       assignment: the value of each Variable.</span>
+<a id="normal_form.trace.Trial--source--__codelineno-0-229" name="normal_form.trace.Trial--source--__codelineno-0-229"></a><span class="sd">       falsified: the first clause found to be false, or ``None`` if the assignment</span>
+<a id="normal_form.trace.Trial--source--__codelineno-0-230" name="normal_form.trace.Trial--source--__codelineno-0-230"></a><span class="sd">          satisfies every clause.</span>
+<a id="normal_form.trace.Trial--source--__codelineno-0-231" name="normal_form.trace.Trial--source--__codelineno-0-231"></a><span class="sd">    """</span>
+<a id="normal_form.trace.Trial--source--__codelineno-0-232" name="normal_form.trace.Trial--source--__codelineno-0-232"></a>
+<a id="normal_form.trace.Trial--source--__codelineno-0-233" name="normal_form.trace.Trial--source--__codelineno-0-233"></a>    <span class="n">assignment</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="n">Variable</span><span class="p">,</span> <span class="n">Bool</span><span class="p">]</span>
+<a id="normal_form.trace.Trial--source--__codelineno-0-234" name="normal_form.trace.Trial--source--__codelineno-0-234"></a>    <span class="n">falsified</span><span class="p">:</span> <span class="n">Clause</span> <span class="o">|</span> <span class="kc">None</span>
+<a id="normal_form.trace.Trial--source--__codelineno-0-235" name="normal_form.trace.Trial--source--__codelineno-0-235"></a>
+<a id="normal_form.trace.Trial--source--__codelineno-0-236" name="normal_form.trace.Trial--source--__codelineno-0-236"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">columns</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">notation</span><span class="p">:</span> <span class="n">_Notation</span> <span class="o">=</span> <span class="n">_UNICODE</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+<a id="normal_form.trace.Trial--source--__codelineno-0-237" name="normal_form.trace.Trial--source--__codelineno-0-237"></a><span class="w">        </span><span class="sd">"""The assignment, and what it does to the clauses."""</span>
+<a id="normal_form.trace.Trial--source--__codelineno-0-238" name="normal_form.trace.Trial--source--__codelineno-0-238"></a>        <span class="n">values</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">notation</span><span class="o">.</span><span class="n">separator</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+<a id="normal_form.trace.Trial--source--__codelineno-0-239" name="normal_form.trace.Trial--source--__codelineno-0-239"></a>            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_show_variable</span><span class="p">(</span><span class="n">variable</span><span class="p">,</span><span class="w"> </span><span class="n">notation</span><span class="p">)</span><span class="si">}</span><span class="s2"> = </span><span class="si">{</span><span class="n">_show_bool</span><span class="p">(</span><span class="n">boolean</span><span class="p">,</span><span class="w"> </span><span class="n">notation</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+<a id="normal_form.trace.Trial--source--__codelineno-0-240" name="normal_form.trace.Trial--source--__codelineno-0-240"></a>            <span class="k">for</span> <span class="n">variable</span><span class="p">,</span> <span class="n">boolean</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">assignment</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+<a id="normal_form.trace.Trial--source--__codelineno-0-241" name="normal_form.trace.Trial--source--__codelineno-0-241"></a>        <span class="p">)</span>
+<a id="normal_form.trace.Trial--source--__codelineno-0-242" name="normal_form.trace.Trial--source--__codelineno-0-242"></a>        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">falsified</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+<a id="normal_form.trace.Trial--source--__codelineno-0-243" name="normal_form.trace.Trial--source--__codelineno-0-243"></a>            <span class="k">return</span> <span class="n">values</span><span class="p">,</span> <span class="n">notation</span><span class="o">.</span><span class="n">words</span><span class="p">(</span><span class="s2">"satisfies every clause"</span><span class="p">)</span>
+<a id="normal_form.trace.Trial--source--__codelineno-0-244" name="normal_form.trace.Trial--source--__codelineno-0-244"></a>        <span class="k">return</span> <span class="n">values</span><span class="p">,</span> <span class="n">notation</span><span class="o">.</span><span class="n">words</span><span class="p">(</span><span class="s2">"falsifies "</span><span class="p">)</span> <span class="o">+</span> <span class="n">_show_clause</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">falsified</span><span class="p">,</span> <span class="n">notation</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="normal_form.trace.Trial.columns" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">columns</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">columns</span><span class="p">(</span><span class="n">notation</span><span class="p">:</span> <span class="n">_Notation</span> <span class="o">=</span> <span class="n">_UNICODE</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The assignment, and what it does to the clauses.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>normal_form/trace.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.trace.Trial.columns--source--__codelineno-0-236">236</a></span>
+<span class="normal"><a href="#normal_form.trace.Trial.columns--source--__codelineno-0-237">237</a></span>
+<span class="normal"><a href="#normal_form.trace.Trial.columns--source--__codelineno-0-238">238</a></span>
+<span class="normal"><a href="#normal_form.trace.Trial.columns--source--__codelineno-0-239">239</a></span>
+<span class="normal"><a href="#normal_form.trace.Trial.columns--source--__codelineno-0-240">240</a></span>
+<span class="normal"><a href="#normal_form.trace.Trial.columns--source--__codelineno-0-241">241</a></span>
+<span class="normal"><a href="#normal_form.trace.Trial.columns--source--__codelineno-0-242">242</a></span>
+<span class="normal"><a href="#normal_form.trace.Trial.columns--source--__codelineno-0-243">243</a></span>
+<span class="normal"><a href="#normal_form.trace.Trial.columns--source--__codelineno-0-244">244</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.trace.Trial.columns--source--__codelineno-0-236" name="normal_form.trace.Trial.columns--source--__codelineno-0-236"></a><span class="k">def</span><span class="w"> </span><span class="nf">columns</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">notation</span><span class="p">:</span> <span class="n">_Notation</span> <span class="o">=</span> <span class="n">_UNICODE</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+<a id="normal_form.trace.Trial.columns--source--__codelineno-0-237" name="normal_form.trace.Trial.columns--source--__codelineno-0-237"></a><span class="w">    </span><span class="sd">"""The assignment, and what it does to the clauses."""</span>
+<a id="normal_form.trace.Trial.columns--source--__codelineno-0-238" name="normal_form.trace.Trial.columns--source--__codelineno-0-238"></a>    <span class="n">values</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">notation</span><span class="o">.</span><span class="n">separator</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+<a id="normal_form.trace.Trial.columns--source--__codelineno-0-239" name="normal_form.trace.Trial.columns--source--__codelineno-0-239"></a>        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_show_variable</span><span class="p">(</span><span class="n">variable</span><span class="p">,</span><span class="w"> </span><span class="n">notation</span><span class="p">)</span><span class="si">}</span><span class="s2"> = </span><span class="si">{</span><span class="n">_show_bool</span><span class="p">(</span><span class="n">boolean</span><span class="p">,</span><span class="w"> </span><span class="n">notation</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+<a id="normal_form.trace.Trial.columns--source--__codelineno-0-240" name="normal_form.trace.Trial.columns--source--__codelineno-0-240"></a>        <span class="k">for</span> <span class="n">variable</span><span class="p">,</span> <span class="n">boolean</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">assignment</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+<a id="normal_form.trace.Trial.columns--source--__codelineno-0-241" name="normal_form.trace.Trial.columns--source--__codelineno-0-241"></a>    <span class="p">)</span>
+<a id="normal_form.trace.Trial.columns--source--__codelineno-0-242" name="normal_form.trace.Trial.columns--source--__codelineno-0-242"></a>    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">falsified</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+<a id="normal_form.trace.Trial.columns--source--__codelineno-0-243" name="normal_form.trace.Trial.columns--source--__codelineno-0-243"></a>        <span class="k">return</span> <span class="n">values</span><span class="p">,</span> <span class="n">notation</span><span class="o">.</span><span class="n">words</span><span class="p">(</span><span class="s2">"satisfies every clause"</span><span class="p">)</span>
+<a id="normal_form.trace.Trial.columns--source--__codelineno-0-244" name="normal_form.trace.Trial.columns--source--__codelineno-0-244"></a>    <span class="k">return</span> <span class="n">values</span><span class="p">,</span> <span class="n">notation</span><span class="o">.</span><span class="n">words</span><span class="p">(</span><span class="s2">"falsifies "</span><span class="p">)</span> <span class="o">+</span> <span class="n">_show_clause</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">falsified</span><span class="p">,</span> <span class="n">notation</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="normal_form.trace.clause_order" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">clause_order</span>
+
+
+</h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">clause_order</span><span class="p">(</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">clause_instance</span><span class="p">:</span> <span class="n">Clause</span><span class="p">,</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">bool</span><span class="p">]]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Sort key for the order in which traces show Clauses.</p>
+<p>Unlike <code>cnf.sorted_values</code>, it puts a Variable next to its negation, as people do.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>clause_instance</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Clause (normal_form.cnf.Clause)" href="../cnf/#normal_form.cnf.Clause">Clause</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>the Clause to sort by.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<details class="return" open>
+  <summary>Return</summary>
+  <p>The Variable and sign of each Lit, sorted.</p>
+</details>
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>normal_form/trace.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.trace.clause_order--source--__codelineno-0-123">123</a></span>
+<span class="normal"><a href="#normal_form.trace.clause_order--source--__codelineno-0-124">124</a></span>
+<span class="normal"><a href="#normal_form.trace.clause_order--source--__codelineno-0-125">125</a></span>
+<span class="normal"><a href="#normal_form.trace.clause_order--source--__codelineno-0-126">126</a></span>
+<span class="normal"><a href="#normal_form.trace.clause_order--source--__codelineno-0-127">127</a></span>
+<span class="normal"><a href="#normal_form.trace.clause_order--source--__codelineno-0-128">128</a></span>
+<span class="normal"><a href="#normal_form.trace.clause_order--source--__codelineno-0-129">129</a></span>
+<span class="normal"><a href="#normal_form.trace.clause_order--source--__codelineno-0-130">130</a></span>
+<span class="normal"><a href="#normal_form.trace.clause_order--source--__codelineno-0-131">131</a></span>
+<span class="normal"><a href="#normal_form.trace.clause_order--source--__codelineno-0-132">132</a></span>
+<span class="normal"><a href="#normal_form.trace.clause_order--source--__codelineno-0-133">133</a></span>
+<span class="normal"><a href="#normal_form.trace.clause_order--source--__codelineno-0-134">134</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.trace.clause_order--source--__codelineno-0-123" name="normal_form.trace.clause_order--source--__codelineno-0-123"></a><span class="k">def</span><span class="w"> </span><span class="nf">clause_order</span><span class="p">(</span><span class="n">clause_instance</span><span class="p">:</span> <span class="n">Clause</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">bool</span><span class="p">]]:</span>
+<a id="normal_form.trace.clause_order--source--__codelineno-0-124" name="normal_form.trace.clause_order--source--__codelineno-0-124"></a><span class="w">    </span><span class="sd">"""Sort key for the order in which traces show Clauses.</span>
+<a id="normal_form.trace.clause_order--source--__codelineno-0-125" name="normal_form.trace.clause_order--source--__codelineno-0-125"></a>
+<a id="normal_form.trace.clause_order--source--__codelineno-0-126" name="normal_form.trace.clause_order--source--__codelineno-0-126"></a><span class="sd">    Unlike `cnf.sorted_values`, it puts a Variable next to its negation, as people do.</span>
+<a id="normal_form.trace.clause_order--source--__codelineno-0-127" name="normal_form.trace.clause_order--source--__codelineno-0-127"></a>
+<a id="normal_form.trace.clause_order--source--__codelineno-0-128" name="normal_form.trace.clause_order--source--__codelineno-0-128"></a><span class="sd">    Args:</span>
+<a id="normal_form.trace.clause_order--source--__codelineno-0-129" name="normal_form.trace.clause_order--source--__codelineno-0-129"></a><span class="sd">       clause_instance: the Clause to sort by.</span>
+<a id="normal_form.trace.clause_order--source--__codelineno-0-130" name="normal_form.trace.clause_order--source--__codelineno-0-130"></a>
+<a id="normal_form.trace.clause_order--source--__codelineno-0-131" name="normal_form.trace.clause_order--source--__codelineno-0-131"></a><span class="sd">    Return:</span>
+<a id="normal_form.trace.clause_order--source--__codelineno-0-132" name="normal_form.trace.clause_order--source--__codelineno-0-132"></a><span class="sd">       The Variable and sign of each Lit, sorted.</span>
+<a id="normal_form.trace.clause_order--source--__codelineno-0-133" name="normal_form.trace.clause_order--source--__codelineno-0-133"></a><span class="sd">    """</span>
+<a id="normal_form.trace.clause_order--source--__codelineno-0-134" name="normal_form.trace.clause_order--source--__codelineno-0-134"></a>    <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="n">_literal_order</span><span class="p">,</span> <span class="n">clause_instance</span><span class="p">))</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="normal_form.trace.derivation" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">derivation</span>
+
+
+</h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">derivation</span><span class="p">(</span><span class="n">lines</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">Line</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">Line</span><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Drop each line that would look the same as the line before it.</p>
+<p>For example, distributing in <code>a ∨ b</code> turns two unit clauses into one clause, but it
+is still written <code>a ∨ b</code>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>lines</code>
+            </td>
+            <td>
+                  <code><span title="collections.abc.Iterable">Iterable</span>[<a class="autorefs autorefs-internal" title="Line (normal_form.trace.Line)" href="#normal_form.trace.Line">Line</a>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>the lines of a derivation, in order.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<details class="return" open>
+  <summary>Return</summary>
+  <p>The lines whose formula differs from that of the line before.</p>
+</details>
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>normal_form/trace.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.trace.derivation--source--__codelineno-0-322">322</a></span>
+<span class="normal"><a href="#normal_form.trace.derivation--source--__codelineno-0-323">323</a></span>
+<span class="normal"><a href="#normal_form.trace.derivation--source--__codelineno-0-324">324</a></span>
+<span class="normal"><a href="#normal_form.trace.derivation--source--__codelineno-0-325">325</a></span>
+<span class="normal"><a href="#normal_form.trace.derivation--source--__codelineno-0-326">326</a></span>
+<span class="normal"><a href="#normal_form.trace.derivation--source--__codelineno-0-327">327</a></span>
+<span class="normal"><a href="#normal_form.trace.derivation--source--__codelineno-0-328">328</a></span>
+<span class="normal"><a href="#normal_form.trace.derivation--source--__codelineno-0-329">329</a></span>
+<span class="normal"><a href="#normal_form.trace.derivation--source--__codelineno-0-330">330</a></span>
+<span class="normal"><a href="#normal_form.trace.derivation--source--__codelineno-0-331">331</a></span>
+<span class="normal"><a href="#normal_form.trace.derivation--source--__codelineno-0-332">332</a></span>
+<span class="normal"><a href="#normal_form.trace.derivation--source--__codelineno-0-333">333</a></span>
+<span class="normal"><a href="#normal_form.trace.derivation--source--__codelineno-0-334">334</a></span>
+<span class="normal"><a href="#normal_form.trace.derivation--source--__codelineno-0-335">335</a></span>
+<span class="normal"><a href="#normal_form.trace.derivation--source--__codelineno-0-336">336</a></span>
+<span class="normal"><a href="#normal_form.trace.derivation--source--__codelineno-0-337">337</a></span>
+<span class="normal"><a href="#normal_form.trace.derivation--source--__codelineno-0-338">338</a></span>
+<span class="normal"><a href="#normal_form.trace.derivation--source--__codelineno-0-339">339</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.trace.derivation--source--__codelineno-0-322" name="normal_form.trace.derivation--source--__codelineno-0-322"></a><span class="k">def</span><span class="w"> </span><span class="nf">derivation</span><span class="p">(</span><span class="n">lines</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">Line</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">Line</span><span class="p">]:</span>
+<a id="normal_form.trace.derivation--source--__codelineno-0-323" name="normal_form.trace.derivation--source--__codelineno-0-323"></a><span class="w">    </span><span class="sd">"""Drop each line that would look the same as the line before it.</span>
+<a id="normal_form.trace.derivation--source--__codelineno-0-324" name="normal_form.trace.derivation--source--__codelineno-0-324"></a>
+<a id="normal_form.trace.derivation--source--__codelineno-0-325" name="normal_form.trace.derivation--source--__codelineno-0-325"></a><span class="sd">    For example, distributing in ``a ∨ b`` turns two unit clauses into one clause, but it</span>
+<a id="normal_form.trace.derivation--source--__codelineno-0-326" name="normal_form.trace.derivation--source--__codelineno-0-326"></a><span class="sd">    is still written ``a ∨ b``.</span>
+<a id="normal_form.trace.derivation--source--__codelineno-0-327" name="normal_form.trace.derivation--source--__codelineno-0-327"></a>
+<a id="normal_form.trace.derivation--source--__codelineno-0-328" name="normal_form.trace.derivation--source--__codelineno-0-328"></a><span class="sd">    Args:</span>
+<a id="normal_form.trace.derivation--source--__codelineno-0-329" name="normal_form.trace.derivation--source--__codelineno-0-329"></a><span class="sd">       lines: the lines of a derivation, in order.</span>
+<a id="normal_form.trace.derivation--source--__codelineno-0-330" name="normal_form.trace.derivation--source--__codelineno-0-330"></a>
+<a id="normal_form.trace.derivation--source--__codelineno-0-331" name="normal_form.trace.derivation--source--__codelineno-0-331"></a><span class="sd">    Return:</span>
+<a id="normal_form.trace.derivation--source--__codelineno-0-332" name="normal_form.trace.derivation--source--__codelineno-0-332"></a><span class="sd">       The lines whose formula differs from that of the line before.</span>
+<a id="normal_form.trace.derivation--source--__codelineno-0-333" name="normal_form.trace.derivation--source--__codelineno-0-333"></a><span class="sd">    """</span>
+<a id="normal_form.trace.derivation--source--__codelineno-0-334" name="normal_form.trace.derivation--source--__codelineno-0-334"></a>    <span class="n">previous</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span>
+<a id="normal_form.trace.derivation--source--__codelineno-0-335" name="normal_form.trace.derivation--source--__codelineno-0-335"></a>    <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">lines</span><span class="p">:</span>
+<a id="normal_form.trace.derivation--source--__codelineno-0-336" name="normal_form.trace.derivation--source--__codelineno-0-336"></a>        <span class="n">formula</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">formula</span><span class="p">()</span>
+<a id="normal_form.trace.derivation--source--__codelineno-0-337" name="normal_form.trace.derivation--source--__codelineno-0-337"></a>        <span class="k">if</span> <span class="n">formula</span> <span class="o">!=</span> <span class="n">previous</span><span class="p">:</span>
+<a id="normal_form.trace.derivation--source--__codelineno-0-338" name="normal_form.trace.derivation--source--__codelineno-0-338"></a>            <span class="k">yield</span> <span class="n">line</span>
+<a id="normal_form.trace.derivation--source--__codelineno-0-339" name="normal_form.trace.derivation--source--__codelineno-0-339"></a>        <span class="n">previous</span> <span class="o">=</span> <span class="n">formula</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="normal_form.trace.false_clause_steps" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">false_clause_steps</span>
+
+
+</h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">false_clause_steps</span><span class="p">(</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">false_clause</span><span class="p">:</span> <span class="n">Clause</span><span class="p">,</span> <span class="n">others</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">Clause</span><span class="p">]</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">Equation</span><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Explain why a <code>FALSE</code> Clause makes the whole Cnf <code>FALSE</code>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>false_clause</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Clause (normal_form.cnf.Clause)" href="../cnf/#normal_form.cnf.Clause">Clause</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>the <code>FALSE</code> Clause.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>others</code>
+            </td>
+            <td>
+                  <code><span title="collections.abc.Iterable">Iterable</span>[<a class="autorefs autorefs-internal" title="Clause (normal_form.cnf.Clause)" href="../cnf/#normal_form.cnf.Clause">Clause</a>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>the other Clauses of the Cnf.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<details class="return" open>
+  <summary>Return</summary>
+  <p>One step that drops all the <code>others</code>, or none if there are no others.</p>
+</details>
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>normal_form/trace.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.trace.false_clause_steps--source--__codelineno-0-358">358</a></span>
+<span class="normal"><a href="#normal_form.trace.false_clause_steps--source--__codelineno-0-359">359</a></span>
+<span class="normal"><a href="#normal_form.trace.false_clause_steps--source--__codelineno-0-360">360</a></span>
+<span class="normal"><a href="#normal_form.trace.false_clause_steps--source--__codelineno-0-361">361</a></span>
+<span class="normal"><a href="#normal_form.trace.false_clause_steps--source--__codelineno-0-362">362</a></span>
+<span class="normal"><a href="#normal_form.trace.false_clause_steps--source--__codelineno-0-363">363</a></span>
+<span class="normal"><a href="#normal_form.trace.false_clause_steps--source--__codelineno-0-364">364</a></span>
+<span class="normal"><a href="#normal_form.trace.false_clause_steps--source--__codelineno-0-365">365</a></span>
+<span class="normal"><a href="#normal_form.trace.false_clause_steps--source--__codelineno-0-366">366</a></span>
+<span class="normal"><a href="#normal_form.trace.false_clause_steps--source--__codelineno-0-367">367</a></span>
+<span class="normal"><a href="#normal_form.trace.false_clause_steps--source--__codelineno-0-368">368</a></span>
+<span class="normal"><a href="#normal_form.trace.false_clause_steps--source--__codelineno-0-369">369</a></span>
+<span class="normal"><a href="#normal_form.trace.false_clause_steps--source--__codelineno-0-370">370</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.trace.false_clause_steps--source--__codelineno-0-358" name="normal_form.trace.false_clause_steps--source--__codelineno-0-358"></a><span class="k">def</span><span class="w"> </span><span class="nf">false_clause_steps</span><span class="p">(</span><span class="n">false_clause</span><span class="p">:</span> <span class="n">Clause</span><span class="p">,</span> <span class="n">others</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">Clause</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">Equation</span><span class="p">]:</span>
+<a id="normal_form.trace.false_clause_steps--source--__codelineno-0-359" name="normal_form.trace.false_clause_steps--source--__codelineno-0-359"></a><span class="w">    </span><span class="sd">"""Explain why a ``FALSE`` Clause makes the whole Cnf ``FALSE``.</span>
+<a id="normal_form.trace.false_clause_steps--source--__codelineno-0-360" name="normal_form.trace.false_clause_steps--source--__codelineno-0-360"></a>
+<a id="normal_form.trace.false_clause_steps--source--__codelineno-0-361" name="normal_form.trace.false_clause_steps--source--__codelineno-0-361"></a><span class="sd">    Args:</span>
+<a id="normal_form.trace.false_clause_steps--source--__codelineno-0-362" name="normal_form.trace.false_clause_steps--source--__codelineno-0-362"></a><span class="sd">       false_clause: the ``FALSE`` Clause.</span>
+<a id="normal_form.trace.false_clause_steps--source--__codelineno-0-363" name="normal_form.trace.false_clause_steps--source--__codelineno-0-363"></a><span class="sd">       others: the other Clauses of the Cnf.</span>
+<a id="normal_form.trace.false_clause_steps--source--__codelineno-0-364" name="normal_form.trace.false_clause_steps--source--__codelineno-0-364"></a>
+<a id="normal_form.trace.false_clause_steps--source--__codelineno-0-365" name="normal_form.trace.false_clause_steps--source--__codelineno-0-365"></a><span class="sd">    Return:</span>
+<a id="normal_form.trace.false_clause_steps--source--__codelineno-0-366" name="normal_form.trace.false_clause_steps--source--__codelineno-0-366"></a><span class="sd">       One step that drops all the ``others``, or none if there are no others.</span>
+<a id="normal_form.trace.false_clause_steps--source--__codelineno-0-367" name="normal_form.trace.false_clause_steps--source--__codelineno-0-367"></a><span class="sd">    """</span>
+<a id="normal_form.trace.false_clause_steps--source--__codelineno-0-368" name="normal_form.trace.false_clause_steps--source--__codelineno-0-368"></a>    <span class="n">dropped</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Clause</span><span class="p">]</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">others</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">clause_order</span><span class="p">)</span>
+<a id="normal_form.trace.false_clause_steps--source--__codelineno-0-369" name="normal_form.trace.false_clause_steps--source--__codelineno-0-369"></a>    <span class="k">if</span> <span class="n">dropped</span><span class="p">:</span>
+<a id="normal_form.trace.false_clause_steps--source--__codelineno-0-370" name="normal_form.trace.false_clause_steps--source--__codelineno-0-370"></a>        <span class="k">yield</span> <span class="n">Equation</span><span class="p">((</span><span class="n">false_clause</span><span class="p">,</span> <span class="o">*</span><span class="n">dropped</span><span class="p">),</span> <span class="n">false_clause</span><span class="p">,</span> <span class="n">Rule</span><span class="o">.</span><span class="n">FALSE_CLAUSE</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="normal_form.trace.new_log" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">new_log</span>
+
+
+</h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">new_log</span><span class="p">(</span><span class="n">steps</span><span class="p">:</span> <span class="n">Steps</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Log</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Start a log, if steps were asked for.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>steps</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Steps
+
+
+  
+      module-attribute
+   (normal_form.trace.Steps)" href="#normal_form.trace.Steps">Steps</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>the <code>steps</code> argument that the user passed.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<details class="return" open>
+  <summary>Return</summary>
+  <p>An empty list, or <code>None</code> if <code>steps</code> is <code>False</code>.</p>
+</details>
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>if <code>steps</code> is not one of the values of <code>Steps</code>.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>normal_form/trace.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.trace.new_log--source--__codelineno-0-282">282</a></span>
+<span class="normal"><a href="#normal_form.trace.new_log--source--__codelineno-0-283">283</a></span>
+<span class="normal"><a href="#normal_form.trace.new_log--source--__codelineno-0-284">284</a></span>
+<span class="normal"><a href="#normal_form.trace.new_log--source--__codelineno-0-285">285</a></span>
+<span class="normal"><a href="#normal_form.trace.new_log--source--__codelineno-0-286">286</a></span>
+<span class="normal"><a href="#normal_form.trace.new_log--source--__codelineno-0-287">287</a></span>
+<span class="normal"><a href="#normal_form.trace.new_log--source--__codelineno-0-288">288</a></span>
+<span class="normal"><a href="#normal_form.trace.new_log--source--__codelineno-0-289">289</a></span>
+<span class="normal"><a href="#normal_form.trace.new_log--source--__codelineno-0-290">290</a></span>
+<span class="normal"><a href="#normal_form.trace.new_log--source--__codelineno-0-291">291</a></span>
+<span class="normal"><a href="#normal_form.trace.new_log--source--__codelineno-0-292">292</a></span>
+<span class="normal"><a href="#normal_form.trace.new_log--source--__codelineno-0-293">293</a></span>
+<span class="normal"><a href="#normal_form.trace.new_log--source--__codelineno-0-294">294</a></span>
+<span class="normal"><a href="#normal_form.trace.new_log--source--__codelineno-0-295">295</a></span>
+<span class="normal"><a href="#normal_form.trace.new_log--source--__codelineno-0-296">296</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.trace.new_log--source--__codelineno-0-282" name="normal_form.trace.new_log--source--__codelineno-0-282"></a><span class="k">def</span><span class="w"> </span><span class="nf">new_log</span><span class="p">(</span><span class="n">steps</span><span class="p">:</span> <span class="n">Steps</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Log</span><span class="p">:</span>
+<a id="normal_form.trace.new_log--source--__codelineno-0-283" name="normal_form.trace.new_log--source--__codelineno-0-283"></a><span class="w">    </span><span class="sd">"""Start a log, if steps were asked for.</span>
+<a id="normal_form.trace.new_log--source--__codelineno-0-284" name="normal_form.trace.new_log--source--__codelineno-0-284"></a>
+<a id="normal_form.trace.new_log--source--__codelineno-0-285" name="normal_form.trace.new_log--source--__codelineno-0-285"></a><span class="sd">    Args:</span>
+<a id="normal_form.trace.new_log--source--__codelineno-0-286" name="normal_form.trace.new_log--source--__codelineno-0-286"></a><span class="sd">       steps: the ``steps`` argument that the user passed.</span>
+<a id="normal_form.trace.new_log--source--__codelineno-0-287" name="normal_form.trace.new_log--source--__codelineno-0-287"></a>
+<a id="normal_form.trace.new_log--source--__codelineno-0-288" name="normal_form.trace.new_log--source--__codelineno-0-288"></a><span class="sd">    Return:</span>
+<a id="normal_form.trace.new_log--source--__codelineno-0-289" name="normal_form.trace.new_log--source--__codelineno-0-289"></a><span class="sd">       An empty list, or ``None`` if ``steps`` is ``False``.</span>
+<a id="normal_form.trace.new_log--source--__codelineno-0-290" name="normal_form.trace.new_log--source--__codelineno-0-290"></a>
+<a id="normal_form.trace.new_log--source--__codelineno-0-291" name="normal_form.trace.new_log--source--__codelineno-0-291"></a><span class="sd">    Raises:</span>
+<a id="normal_form.trace.new_log--source--__codelineno-0-292" name="normal_form.trace.new_log--source--__codelineno-0-292"></a><span class="sd">       ValueError: if ``steps`` is not one of the values of `Steps`.</span>
+<a id="normal_form.trace.new_log--source--__codelineno-0-293" name="normal_form.trace.new_log--source--__codelineno-0-293"></a><span class="sd">    """</span>
+<a id="normal_form.trace.new_log--source--__codelineno-0-294" name="normal_form.trace.new_log--source--__codelineno-0-294"></a>    <span class="k">if</span> <span class="n">steps</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">False</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="s2">"latex"</span><span class="p">,</span> <span class="s2">"LaTeX"</span><span class="p">):</span>
+<a id="normal_form.trace.new_log--source--__codelineno-0-295" name="normal_form.trace.new_log--source--__codelineno-0-295"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s1">'steps must be True, False, "latex" or "LaTeX", got </span><span class="si">{</span><span class="n">steps</span><span class="si">!r}</span><span class="s1">.'</span><span class="p">)</span>
+<a id="normal_form.trace.new_log--source--__codelineno-0-296" name="normal_form.trace.new_log--source--__codelineno-0-296"></a>    <span class="k">return</span> <span class="p">[]</span> <span class="k">if</span> <span class="n">steps</span> <span class="k">else</span> <span class="kc">None</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="normal_form.trace.print_steps" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">print_steps</span>
+
+
+</h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">print_steps</span><span class="p">(</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">steps</span><span class="p">:</span> <span class="n">Steps</span><span class="p">,</span> <span class="n">log</span><span class="p">:</span> <span class="n">Log</span><span class="p">,</span> <span class="n">result</span><span class="p">:</span> <span class="n">Cnf</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Print a log, in the format that the user asked for.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>steps</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Steps
+
+
+  
+      module-attribute
+   (normal_form.trace.Steps)" href="#normal_form.trace.Steps">Steps</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>the <code>steps</code> argument that the user passed.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>log</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Log
+
+
+  
+      module-attribute
+   (normal_form.trace.Log)" href="#normal_form.trace.Log">Log</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>the steps recorded. If it is <code>None</code>, then nothing is printed.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>result</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Cnf (normal_form.cnf.Cnf)" href="../cnf/#normal_form.cnf.Cnf">Cnf</a> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>a Cnf to print after the steps. It is left out if the last step is a
+<code>Line</code>, since that line shows the result already.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>normal_form/trace.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.trace.print_steps--source--__codelineno-0-299">299</a></span>
+<span class="normal"><a href="#normal_form.trace.print_steps--source--__codelineno-0-300">300</a></span>
+<span class="normal"><a href="#normal_form.trace.print_steps--source--__codelineno-0-301">301</a></span>
+<span class="normal"><a href="#normal_form.trace.print_steps--source--__codelineno-0-302">302</a></span>
+<span class="normal"><a href="#normal_form.trace.print_steps--source--__codelineno-0-303">303</a></span>
+<span class="normal"><a href="#normal_form.trace.print_steps--source--__codelineno-0-304">304</a></span>
+<span class="normal"><a href="#normal_form.trace.print_steps--source--__codelineno-0-305">305</a></span>
+<span class="normal"><a href="#normal_form.trace.print_steps--source--__codelineno-0-306">306</a></span>
+<span class="normal"><a href="#normal_form.trace.print_steps--source--__codelineno-0-307">307</a></span>
+<span class="normal"><a href="#normal_form.trace.print_steps--source--__codelineno-0-308">308</a></span>
+<span class="normal"><a href="#normal_form.trace.print_steps--source--__codelineno-0-309">309</a></span>
+<span class="normal"><a href="#normal_form.trace.print_steps--source--__codelineno-0-310">310</a></span>
+<span class="normal"><a href="#normal_form.trace.print_steps--source--__codelineno-0-311">311</a></span>
+<span class="normal"><a href="#normal_form.trace.print_steps--source--__codelineno-0-312">312</a></span>
+<span class="normal"><a href="#normal_form.trace.print_steps--source--__codelineno-0-313">313</a></span>
+<span class="normal"><a href="#normal_form.trace.print_steps--source--__codelineno-0-314">314</a></span>
+<span class="normal"><a href="#normal_form.trace.print_steps--source--__codelineno-0-315">315</a></span>
+<span class="normal"><a href="#normal_form.trace.print_steps--source--__codelineno-0-316">316</a></span>
+<span class="normal"><a href="#normal_form.trace.print_steps--source--__codelineno-0-317">317</a></span>
+<span class="normal"><a href="#normal_form.trace.print_steps--source--__codelineno-0-318">318</a></span>
+<span class="normal"><a href="#normal_form.trace.print_steps--source--__codelineno-0-319">319</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.trace.print_steps--source--__codelineno-0-299" name="normal_form.trace.print_steps--source--__codelineno-0-299"></a><span class="k">def</span><span class="w"> </span><span class="nf">print_steps</span><span class="p">(</span><span class="n">steps</span><span class="p">:</span> <span class="n">Steps</span><span class="p">,</span> <span class="n">log</span><span class="p">:</span> <span class="n">Log</span><span class="p">,</span> <span class="n">result</span><span class="p">:</span> <span class="n">Cnf</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<a id="normal_form.trace.print_steps--source--__codelineno-0-300" name="normal_form.trace.print_steps--source--__codelineno-0-300"></a><span class="w">    </span><span class="sd">"""Print a log, in the format that the user asked for.</span>
+<a id="normal_form.trace.print_steps--source--__codelineno-0-301" name="normal_form.trace.print_steps--source--__codelineno-0-301"></a>
+<a id="normal_form.trace.print_steps--source--__codelineno-0-302" name="normal_form.trace.print_steps--source--__codelineno-0-302"></a><span class="sd">    Args:</span>
+<a id="normal_form.trace.print_steps--source--__codelineno-0-303" name="normal_form.trace.print_steps--source--__codelineno-0-303"></a><span class="sd">       steps: the ``steps`` argument that the user passed.</span>
+<a id="normal_form.trace.print_steps--source--__codelineno-0-304" name="normal_form.trace.print_steps--source--__codelineno-0-304"></a><span class="sd">       log: the steps recorded. If it is ``None``, then nothing is printed.</span>
+<a id="normal_form.trace.print_steps--source--__codelineno-0-305" name="normal_form.trace.print_steps--source--__codelineno-0-305"></a><span class="sd">       result: a Cnf to print after the steps. It is left out if the last step is a</span>
+<a id="normal_form.trace.print_steps--source--__codelineno-0-306" name="normal_form.trace.print_steps--source--__codelineno-0-306"></a><span class="sd">          `Line`, since that line shows the result already.</span>
+<a id="normal_form.trace.print_steps--source--__codelineno-0-307" name="normal_form.trace.print_steps--source--__codelineno-0-307"></a><span class="sd">    """</span>
+<a id="normal_form.trace.print_steps--source--__codelineno-0-308" name="normal_form.trace.print_steps--source--__codelineno-0-308"></a>    <span class="k">if</span> <span class="n">log</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+<a id="normal_form.trace.print_steps--source--__codelineno-0-309" name="normal_form.trace.print_steps--source--__codelineno-0-309"></a>        <span class="k">return</span>
+<a id="normal_form.trace.print_steps--source--__codelineno-0-310" name="normal_form.trace.print_steps--source--__codelineno-0-310"></a>    <span class="n">notation</span><span class="p">:</span> <span class="n">_Notation</span> <span class="o">=</span> <span class="n">_UNICODE</span> <span class="k">if</span> <span class="n">steps</span> <span class="ow">is</span> <span class="kc">True</span> <span class="k">else</span> <span class="n">_LATEX</span>
+<a id="normal_form.trace.print_steps--source--__codelineno-0-311" name="normal_form.trace.print_steps--source--__codelineno-0-311"></a>    <span class="n">conclusion</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span>
+<a id="normal_form.trace.print_steps--source--__codelineno-0-312" name="normal_form.trace.print_steps--source--__codelineno-0-312"></a>    <span class="k">if</span> <span class="n">result</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="p">(</span><span class="n">log</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">log</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">Line</span><span class="p">)):</span>
+<a id="normal_form.trace.print_steps--source--__codelineno-0-313" name="normal_form.trace.print_steps--source--__codelineno-0-313"></a>        <span class="n">shown</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">_show_clauses</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">clause_order</span><span class="p">),</span> <span class="n">notation</span><span class="p">)</span>
+<a id="normal_form.trace.print_steps--source--__codelineno-0-314" name="normal_form.trace.print_steps--source--__codelineno-0-314"></a>        <span class="n">conclusion</span> <span class="o">=</span> <span class="n">notation</span><span class="o">.</span><span class="n">words</span><span class="p">(</span><span class="s2">"Result: "</span><span class="p">)</span> <span class="o">+</span> <span class="n">shown</span>
+<a id="normal_form.trace.print_steps--source--__codelineno-0-315" name="normal_form.trace.print_steps--source--__codelineno-0-315"></a>    <span class="k">if</span> <span class="n">steps</span> <span class="ow">is</span> <span class="kc">True</span><span class="p">:</span>
+<a id="normal_form.trace.print_steps--source--__codelineno-0-316" name="normal_form.trace.print_steps--source--__codelineno-0-316"></a>        <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">filter</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="p">[</span><span class="n">_aligned</span><span class="p">(</span><span class="n">log</span><span class="p">),</span> <span class="n">conclusion</span><span class="p">])))</span>
+<a id="normal_form.trace.print_steps--source--__codelineno-0-317" name="normal_form.trace.print_steps--source--__codelineno-0-317"></a>        <span class="k">return</span>
+<a id="normal_form.trace.print_steps--source--__codelineno-0-318" name="normal_form.trace.print_steps--source--__codelineno-0-318"></a>    <span class="n">rows</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">_latex_aligned</span><span class="p">(</span><span class="n">log</span><span class="p">)</span> <span class="o">+</span> <span class="p">([</span><span class="sa">f</span><span class="s2">"&amp; </span><span class="si">{</span><span class="n">conclusion</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="k">if</span> <span class="n">conclusion</span> <span class="k">else</span> <span class="p">[])</span>
+<a id="normal_form.trace.print_steps--source--__codelineno-0-319" name="normal_form.trace.print_steps--source--__codelineno-0-319"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">([</span><span class="sa">r</span><span class="s2">"\begin</span><span class="si">{aligned}</span><span class="s2">"</span><span class="p">,</span> <span class="s2">" </span><span class="se">\\\\\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">rows</span><span class="p">),</span> <span class="sa">r</span><span class="s2">"\end</span><span class="si">{aligned}</span><span class="s2">"</span><span class="p">]))</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="normal_form.trace.subsumption_steps" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">subsumption_steps</span>
+
+
+</h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">subsumption_steps</span><span class="p">(</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">clauses</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">Clause</span><span class="p">],</span> <span class="n">kept</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">Clause</span><span class="p">]</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">Equation</span><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Explain why each Clause that was not kept is redundant.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>clauses</code>
+            </td>
+            <td>
+                  <code><span title="collections.abc.Iterable">Iterable</span>[<a class="autorefs autorefs-internal" title="Clause (normal_form.cnf.Clause)" href="../cnf/#normal_form.cnf.Clause">Clause</a>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>the Clauses before the subsumed ones were dropped.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>kept</code>
+            </td>
+            <td>
+                  <code><span title="collections.abc.Iterable">Iterable</span>[<a class="autorefs autorefs-internal" title="Clause (normal_form.cnf.Clause)" href="../cnf/#normal_form.cnf.Clause">Clause</a>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>the Clauses that are left. Each dropped Clause has a subset among them.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<details class="return" open>
+  <summary>Return</summary>
+  <p>One step for each dropped Clause, with the first kept Clause that subsumes it.</p>
+</details>
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>normal_form/trace.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.trace.subsumption_steps--source--__codelineno-0-342">342</a></span>
+<span class="normal"><a href="#normal_form.trace.subsumption_steps--source--__codelineno-0-343">343</a></span>
+<span class="normal"><a href="#normal_form.trace.subsumption_steps--source--__codelineno-0-344">344</a></span>
+<span class="normal"><a href="#normal_form.trace.subsumption_steps--source--__codelineno-0-345">345</a></span>
+<span class="normal"><a href="#normal_form.trace.subsumption_steps--source--__codelineno-0-346">346</a></span>
+<span class="normal"><a href="#normal_form.trace.subsumption_steps--source--__codelineno-0-347">347</a></span>
+<span class="normal"><a href="#normal_form.trace.subsumption_steps--source--__codelineno-0-348">348</a></span>
+<span class="normal"><a href="#normal_form.trace.subsumption_steps--source--__codelineno-0-349">349</a></span>
+<span class="normal"><a href="#normal_form.trace.subsumption_steps--source--__codelineno-0-350">350</a></span>
+<span class="normal"><a href="#normal_form.trace.subsumption_steps--source--__codelineno-0-351">351</a></span>
+<span class="normal"><a href="#normal_form.trace.subsumption_steps--source--__codelineno-0-352">352</a></span>
+<span class="normal"><a href="#normal_form.trace.subsumption_steps--source--__codelineno-0-353">353</a></span>
+<span class="normal"><a href="#normal_form.trace.subsumption_steps--source--__codelineno-0-354">354</a></span>
+<span class="normal"><a href="#normal_form.trace.subsumption_steps--source--__codelineno-0-355">355</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.trace.subsumption_steps--source--__codelineno-0-342" name="normal_form.trace.subsumption_steps--source--__codelineno-0-342"></a><span class="k">def</span><span class="w"> </span><span class="nf">subsumption_steps</span><span class="p">(</span><span class="n">clauses</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">Clause</span><span class="p">],</span> <span class="n">kept</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">Clause</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">Equation</span><span class="p">]:</span>
+<a id="normal_form.trace.subsumption_steps--source--__codelineno-0-343" name="normal_form.trace.subsumption_steps--source--__codelineno-0-343"></a><span class="w">    </span><span class="sd">"""Explain why each Clause that was not kept is redundant.</span>
+<a id="normal_form.trace.subsumption_steps--source--__codelineno-0-344" name="normal_form.trace.subsumption_steps--source--__codelineno-0-344"></a>
+<a id="normal_form.trace.subsumption_steps--source--__codelineno-0-345" name="normal_form.trace.subsumption_steps--source--__codelineno-0-345"></a><span class="sd">    Args:</span>
+<a id="normal_form.trace.subsumption_steps--source--__codelineno-0-346" name="normal_form.trace.subsumption_steps--source--__codelineno-0-346"></a><span class="sd">       clauses: the Clauses before the subsumed ones were dropped.</span>
+<a id="normal_form.trace.subsumption_steps--source--__codelineno-0-347" name="normal_form.trace.subsumption_steps--source--__codelineno-0-347"></a><span class="sd">       kept: the Clauses that are left. Each dropped Clause has a subset among them.</span>
+<a id="normal_form.trace.subsumption_steps--source--__codelineno-0-348" name="normal_form.trace.subsumption_steps--source--__codelineno-0-348"></a>
+<a id="normal_form.trace.subsumption_steps--source--__codelineno-0-349" name="normal_form.trace.subsumption_steps--source--__codelineno-0-349"></a><span class="sd">    Return:</span>
+<a id="normal_form.trace.subsumption_steps--source--__codelineno-0-350" name="normal_form.trace.subsumption_steps--source--__codelineno-0-350"></a><span class="sd">       One step for each dropped Clause, with the first kept Clause that subsumes it.</span>
+<a id="normal_form.trace.subsumption_steps--source--__codelineno-0-351" name="normal_form.trace.subsumption_steps--source--__codelineno-0-351"></a><span class="sd">    """</span>
+<a id="normal_form.trace.subsumption_steps--source--__codelineno-0-352" name="normal_form.trace.subsumption_steps--source--__codelineno-0-352"></a>    <span class="n">kept_in_order</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Clause</span><span class="p">]</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">kept</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">clause_order</span><span class="p">)</span>
+<a id="normal_form.trace.subsumption_steps--source--__codelineno-0-353" name="normal_form.trace.subsumption_steps--source--__codelineno-0-353"></a>    <span class="k">for</span> <span class="n">dropped</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">clauses</span><span class="p">)</span><span class="o">.</span><span class="n">difference</span><span class="p">(</span><span class="n">kept_in_order</span><span class="p">),</span> <span class="n">key</span><span class="o">=</span><span class="n">clause_order</span><span class="p">):</span>
+<a id="normal_form.trace.subsumption_steps--source--__codelineno-0-354" name="normal_form.trace.subsumption_steps--source--__codelineno-0-354"></a>        <span class="n">subsumer</span><span class="p">:</span> <span class="n">Clause</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">clause</span> <span class="k">for</span> <span class="n">clause</span> <span class="ow">in</span> <span class="n">kept_in_order</span> <span class="k">if</span> <span class="n">clause</span> <span class="o">&lt;=</span> <span class="n">dropped</span><span class="p">)</span>
+<a id="normal_form.trace.subsumption_steps--source--__codelineno-0-355" name="normal_form.trace.subsumption_steps--source--__codelineno-0-355"></a>        <span class="k">yield</span> <span class="n">Equation</span><span class="p">((</span><span class="n">subsumer</span><span class="p">,</span> <span class="n">dropped</span><span class="p">),</span> <span class="n">subsumer</span><span class="p">,</span> <span class="n">Rule</span><span class="o">.</span><span class="n">SUBSUMPTION</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+
+
+
+
+
+  
+    
+  
+  
+
+
+  <aside class="md-source-file">
+    
+      
+  <span class="md-source-file__fact">
+    <span class="md-icon" title="Last update">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
+    </span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 22, 2026 03:11:05 UTC">December 22, 2026</span>
+  </span>
+
+    
+    
+    
+    
+  </aside>
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2022 Vaibhav Karve
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://vaibhavkarve.github.io/" target="_blank" rel="noopener" title="Vaibhav&#39;s Website" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M351.9 280H161c2.9 64.5 17.2 123.9 37.5 167.4 11.4 24.5 23.7 41.8 35.1 52.4 11.2 10.5 18.9 12.2 22.9 12.2s11.7-1.7 22.9-12.2c11.4-10.6 23.7-28 35.1-52.4 20.3-43.5 34.6-102.9 37.5-167.4zm-191-48h190.9c-2.8-64.5-17.1-123.9-37.4-167.4-11.4-24.4-23.7-41.8-35.1-52.4C268.1 1.7 260.4 0 256.4 0s-11.7 1.7-22.9 12.2c-11.4 10.6-23.7 28-35.1 52.4-20.3 43.5-34.6 102.9-37.5 167.4m-48 0c3.5-85.6 25.6-165.1 57.9-217.3C78.7 47.3 10.9 131.2 1.5 232zM1.5 280c9.4 100.8 77.2 184.7 169.3 217.3-32.3-52.2-54.4-131.7-57.9-217.3zm398.4 0c-3.5 85.6-25.6 165.1-57.9 217.3 92.1-32.7 159.9-116.5 169.3-217.3zm111.4-48C501.9 131.2 434.1 47.3 342 14.7c32.3 52.2 54.4 131.7 57.9 217.3z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://github.com/vaibhavkarve" target="_blank" rel="noopener" title="Vaibhav&#39;s GitHub" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://www.linkedin.com/in/vaibhav-karve/" target="_blank" rel="noopener" title="Vaibhav&#39;s LinkedIn" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.expand", "navigation.top", "content.code.copy", "content.code.annotate"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../javascripts/mathjax.js"></script>
+      
+        <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>
