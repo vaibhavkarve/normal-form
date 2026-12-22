@@ -286,4 +286,4 @@ Cnf({Clause({-2, -1}), Clause({-2, 1}), Clause({-1, 2}), Clause({1, 2})})
 ```
 
 The lists grow quickly. There are 39 minimally unsatisfiable CNFs on three variables, and 42,220
-on four, which take under a minute to list.
+on four, which take under a minute to list. [Theory](theory.md#counting-cnfs) has more counts.

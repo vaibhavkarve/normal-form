@@ -110,12 +110,14 @@ def canonical_form(cnf_instance: Cnf) -> Cnf:
     """Return the canonical form of a Cnf.
 
     The canonical form is isomorphic to the Cnf, and two Cnfs have the same canonical form
-    exactly when they are isomorphic. Its Variables are numbered from 1 up, with no gaps.
-    This function is idempotent.
+    exactly when they are isomorphic. Its Variables are numbered from 1 up, with no gaps, and
+    each Variable is in at least as many Clauses as its negation is. This function is
+    idempotent.
 
     The canonical form is the same on every run, but a different version of canonaut may
     choose a different Cnf from the same class. If you store canonical forms, store the
-    version of canonaut too.
+    version of canonaut too. There is no simpler description of the choice: for example, it
+    need not be the first Cnf of its class in alphabetical order.
 
     Args:
        cnf_instance: the Cnf.

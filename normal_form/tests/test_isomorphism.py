@@ -70,6 +70,9 @@ def test_canonical_form_is_idempotent_and_compact(cnf_instance: Cnf) -> None:
     assert isomorphism.canonical_form(canonical) == canonical
     count: int = len(cnf_variables(cnf_instance))
     assert cnf_variables(canonical) == set(range(1, count + 1))
+    for var in cnf_variables(canonical):
+        positive: int = sum(var in clause for clause in canonical)
+        assert positive >= sum(-var in clause for clause in canonical)
 
 
 @given(small_cnfs, small_cnfs)
