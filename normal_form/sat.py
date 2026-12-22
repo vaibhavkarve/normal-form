@@ -23,7 +23,7 @@ the result always says whether the Cnf is satisfiable:
       directly as a subprocess. minisat.c is easy to obtain and install. However,
       creating subprocesses is not a very fast process.
 
-   4. cnf_z3_satcheck: using the `z3 <https://github.com/Z3Prover/z3>`_ SMT solver.
+   4. cnf_z3_satcheck: using the [z3](https://github.com/Z3Prover/z3) SMT solver.
       This is an independent solver for cross-checking the others. It is optional:
       install it with ``pip install "normal-form[z3]"``.
 

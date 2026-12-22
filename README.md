@@ -46,8 +46,7 @@ interface to easily construct CNFs and SAT-check them via third-party libraries
 **Test your SAT code with it.** If you write a SAT solver, a CNF encoding or a feature built
 on a SAT solver, `normal-form` generates random test formulas whose answer is known in
 advance, as [Hypothesis](https://hypothesis.readthedocs.io) strategies, and checks your
-results exactly. No other package on PyPI ships this. See
-[Test your SAT code](#test-your-sat-code) below and the
+results exactly. See [Test your SAT code](#test-your-sat-code) below and the
 [Testing SAT code guide](https://vaibhavkarve.github.io/normal-form/testing-sat-code/).
 
 This package supports Python 3.11 and newer, and is publicly available under the
@@ -84,6 +83,22 @@ To get started on using this package,
 `sudo apt-get install minisat` or `brew install minisat`).
 `sat.cnf_z3_satcheck` needs the optional z3 solver:
 `python3 -m pip install "normal-form[z3]"`.
+
+## Documentation
+
+- [User guide](https://vaibhavkarve.github.io/normal-form/user-guide/): install, build, simplify
+  and solve CNFs.
+- [Solved examples](https://vaibhavkarve.github.io/normal-form/examples/): five small problems
+  worked from start to finish.
+- [Testing SAT code](https://vaibhavkarve.github.io/normal-form/testing-sat-code/): random
+  formulas with known answers, and exact checks.
+- [Theory](https://vaibhavkarve.github.io/normal-form/theory/): what the simplifications do, why
+  they are safe, and the terminology.
+- [The DIMACS format](https://vaibhavkarve.github.io/normal-form/dimacs/): the usual text format for CNFs, line by line.
+- [Benchmarks](https://vaibhavkarve.github.io/normal-form/benchmarks/): how long each function takes.
+- [Why normal-form?](https://vaibhavkarve.github.io/normal-form/why/): when to use it, and when to
+  use something else.
+- [Background](https://vaibhavkarve.github.io/normal-form/background/): how the package grew out of research on graph satisfiability.
 
 ## Test your SAT code
 

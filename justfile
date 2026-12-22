@@ -80,6 +80,10 @@ clean:
     rm -rf .hypothesis .coverage* site dist
     find . -name __pycache__ -type d -prune -not -path "./.venv/*" -exec rm -rf {} +
 
+# Redraw the figures of the docs' guide pages.
+figures:
+    uv run python docs/assets/figures/generate.py
+
 # Create website docs and serve on localhost.
 docs:
     just _write_md
@@ -91,12 +95,12 @@ publish:
     just _write_md
     uv run mkdocs gh-deploy --force
 
-# Write an API reference page for each module (add new ones to mkdocs.yml).
+# Write an API reference page for each module that lacks one (add new ones to mkdocs.yml).
 _write_md:
     #!/usr/bin/env bash
     for file in normal_form/*.py; do
       base=$(basename -- "$file" .py)
-      if [ "$base" = "__init__" ]; then
+      if [ "$base" = "__init__" ] || [ -e "docs/$base.md" ]; then
         continue
       fi
       echo "::: normal_form.$base" > "docs/$base.md"

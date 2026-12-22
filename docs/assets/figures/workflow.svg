@@ -1,0 +1,21 @@
+<svg viewBox="0 0 400 452" role="img" aria-label="Lists of integers or a DIMACS file become a Cnf. You can simplify it, and then check it for satisfiability. The answer is an assignment or True, which the oracle can check, or False." xmlns="http://www.w3.org/2000/svg">
+<rect x="3" y="1" width="186" height="54" rx="6" class="node"/><text x="96" y="23" text-anchor="middle" class="bold ">Lists of integers</text><text x="96" y="44" text-anchor="middle" class="small muted code">cnf(…)</text>
+<rect x="211" y="1" width="186" height="54" rx="6" class="node"/><text x="304" y="23" text-anchor="middle" class="bold ">DIMACS file</text><text x="304" y="44" text-anchor="middle" class="small muted code">cnf_from_dimacs(…)</text>
+<path d="M96 55 L96 79" class="edge"/><path d="M96 86 L99.7 77.8 L92.3 77.8 Z" class="head"/>
+<path d="M304 55 L304 79" class="edge"/><path d="M304 86 L307.7 77.8 L300.3 77.8 Z" class="head"/>
+<rect x="3" y="88" width="394" height="40" rx="6" class="blue"/>
+<text x="200" y="113" text-anchor="middle" class="bold on">Cnf</text>
+<path d="M96 128 L96 223" class="edge"/><path d="M96 230 L99.7 221.8 L92.3 221.8 Z" class="head"/>
+<path d="M304 128 L304 145" class="edge"/><path d="M304 152 L307.7 143.8 L300.3 143.8 Z" class="head"/>
+<rect x="211" y="154" width="186" height="54" rx="6" class="node"/><text x="304" y="176" text-anchor="middle" class="bold ">Simplify (optional)</text><text x="304" y="197" text-anchor="middle" class="small muted code">reduce_cnf(…)</text>
+<path d="M304 208 L304 223" class="edge"/><path d="M304 230 L307.7 221.8 L300.3 221.8 Z" class="head"/>
+<rect x="3" y="232" width="394" height="54" rx="6" class="node"/>
+<text x="200" y="254" text-anchor="middle" class="bold">Check satisfiability</text>
+<text x="200" y="275" text-anchor="middle" class="small muted">brute force, PySAT, MiniSat or z3</text>
+<path d="M96 286 L96 309" class="edge"/><path d="M96 316 L99.7 307.8 L92.3 307.8 Z" class="head"/>
+<path d="M304 286 L304 309" class="edge"/><path d="M304 316 L307.7 307.8 L300.3 307.8 Z" class="head"/>
+<rect x="3" y="318" width="186" height="54" rx="6" class="result"/><text x="96" y="340" text-anchor="middle" class="bold ">Assignment or True</text><text x="96" y="361" text-anchor="middle" class="small muted">satisfiable</text>
+<rect x="211" y="318" width="186" height="54" rx="6" class="result"/><text x="304" y="340" text-anchor="middle" class="bold ">False</text><text x="304" y="361" text-anchor="middle" class="small muted">unsatisfiable</text>
+<path d="M96 372 L96 387" class="edge"/><path d="M96 394 L99.7 385.8 L92.3 385.8 Z" class="head"/>
+<rect x="3" y="396" width="186" height="54" rx="6" class="node"/><text x="96" y="418" text-anchor="middle" class="bold ">Check the answer</text><text x="96" y="439" text-anchor="middle" class="small muted code">oracle.is_model(…)</text>
+</svg>

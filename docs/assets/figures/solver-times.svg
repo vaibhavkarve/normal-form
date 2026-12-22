@@ -1,0 +1,51 @@
+<svg viewBox="0 0 400 414" role="img" aria-label="Dot plot of the time to solve formulas with 20, 50 and 100 variables. The table above has the numbers." xmlns="http://www.w3.org/2000/svg">
+<text x="178" y="17" text-anchor="start" class="small bold">Time (log scale)</text>
+<path d="M178 30 L178 386" class="grid"/>
+<text x="178" y="407" text-anchor="middle" class="small muted">0.01</text>
+<path d="M232 30 L232 386" class="grid"/>
+<text x="232" y="407" text-anchor="middle" class="small muted">0.1</text>
+<path d="M286 30 L286 386" class="grid"/>
+<text x="286" y="407" text-anchor="middle" class="small muted">1</text>
+<path d="M340 30 L340 386" class="grid"/>
+<text x="340" y="407" text-anchor="middle" class="small muted">10</text>
+<text x="354" y="407" text-anchor="start" class="small muted">ms</text>
+<text x="2" y="47" text-anchor="start" class="small bold">20 variables</text>
+<text x="2" y="69" text-anchor="start" class="code small">cnf_pysat_satcheck</text>
+<path d="M-5.5 0 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 Z" transform="translate(234.235 64)" class="blue ring"></path>
+<text x="246.235" y="69" text-anchor="start" class="small halo">0.11</text>
+<text x="2" y="91" text-anchor="start" class="code small">cnf_z3_satcheck</text>
+<path d="M-5.5 0 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 Z" transform="translate(292.153 86)" class="blue ring"></path>
+<text x="304.153" y="91" text-anchor="start" class="small halo">1.3</text>
+<text x="2" y="113" text-anchor="start" class="code small">cnf_minisat_satcheck</text>
+<path d="M-5.5 0 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 Z" transform="translate(304.491 108)" class="blue ring"></path>
+<text x="316.491" y="113" text-anchor="start" class="small halo">2.2</text>
+<text x="2" y="135" text-anchor="start" class="small">PySAT directly</text>
+<path d="M0 -6.5 L6.5 0 L0 6.5 L-6.5 0 Z" transform="translate(194.256 130)" class="neutral ring"></path>
+<text x="206.256" y="135" text-anchor="start" class="small halo">0.02</text>
+<text x="2" y="169" text-anchor="start" class="small bold">50 variables</text>
+<text x="2" y="191" text-anchor="start" class="code small">cnf_pysat_satcheck</text>
+<path d="M-5.5 0 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 Z" transform="translate(263.308 186)" class="blue ring"></path>
+<text x="275.308" y="191" text-anchor="start" class="small halo">0.38</text>
+<text x="2" y="213" text-anchor="start" class="code small">cnf_z3_satcheck</text>
+<path d="M-5.5 0 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 Z" transform="translate(304.491 208)" class="blue ring"></path>
+<text x="316.491" y="213" text-anchor="start" class="small halo">2.2</text>
+<text x="2" y="235" text-anchor="start" class="code small">cnf_minisat_satcheck</text>
+<path d="M-5.5 0 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 Z" transform="translate(308.409 230)" class="blue ring"></path>
+<text x="320.409" y="235" text-anchor="start" class="small halo">2.6</text>
+<text x="2" y="257" text-anchor="start" class="small">PySAT directly</text>
+<path d="M0 -6.5 L6.5 0 L0 6.5 L-6.5 0 Z" transform="translate(229.529 252)" class="neutral ring"></path>
+<text x="241.529" y="257" text-anchor="start" class="small halo">0.09</text>
+<text x="2" y="291" text-anchor="start" class="small bold">100 variables</text>
+<text x="2" y="313" text-anchor="start" class="code small">cnf_pysat_satcheck</text>
+<path d="M-5.5 0 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 Z" transform="translate(301.053 308)" class="blue ring"></path>
+<text x="313.053" y="313" text-anchor="start" class="small halo">1.9</text>
+<text x="2" y="335" text-anchor="start" class="code small">cnf_z3_satcheck</text>
+<path d="M-5.5 0 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 Z" transform="translate(319.655 330)" class="blue ring"></path>
+<text x="331.655" y="335" text-anchor="start" class="small halo">4.2</text>
+<text x="2" y="357" text-anchor="start" class="code small">cnf_minisat_satcheck</text>
+<path d="M-5.5 0 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 Z" transform="translate(317.308 352)" class="blue ring"></path>
+<text x="329.308" y="357" text-anchor="start" class="small halo">3.8</text>
+<text x="2" y="379" text-anchor="start" class="small">PySAT directly</text>
+<path d="M0 -6.5 L6.5 0 L0 6.5 L-6.5 0 Z" transform="translate(292.153 374)" class="neutral ring"></path>
+<text x="304.153" y="379" text-anchor="start" class="small halo">1.3</text>
+</svg>

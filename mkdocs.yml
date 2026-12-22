@@ -42,11 +42,16 @@ plugins:
 - git-revision-date-localized:
     enable_creation_date: false
 
+# Together with `mkdocs build --strict`, fail on a link to a heading that doesn't exist.
+validation:
+  anchors: warn
+
 watch:
 - normal_form
 - README.md
 
 markdown_extensions:
+  - admonition
   - attr_list
   - pymdownx.arithmatex:
       generic: true
@@ -62,8 +67,18 @@ markdown_extensions:
 
 nav:
     - Home: index.md
-    - Testing SAT code: testing-sat-code.md
-    - Performance: performance.md
+    - Guides:
+        - User guide: user-guide.md
+        - Solved examples: examples.md
+        - Testing SAT code: testing-sat-code.md
+    - Explanation:
+        - Theory: theory.md
+        - The DIMACS format: dimacs.md
+        - Why normal-form?: why.md
+        - Background: background.md
+    - Benchmarks:
+        - Results: benchmarks.md
+        - Performance (for developers): performance.md
     - API Reference:
         - cnf: cnf.md
         - cnf_simplify: cnf_simplify.md
@@ -71,6 +86,14 @@ nav:
         - prop: prop.md
         - sat: sat.md
         - strategies: strategies.md
+
+# The script that draws the figures is not part of the site.
+exclude_docs: |
+  *.py
+  tex-glyphs.json
+
+extra_css:
+  - stylesheets/figures.css
 
 extra_javascript:
   - javascripts/mathjax.js
