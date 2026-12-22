@@ -37,8 +37,8 @@ Documentation = "https://vaibhavkarve.github.io/normal-form/"
 z3 = ["z3-solver>=4.13,<6"]
 # `pip install "normal-form[hypothesis]"` adds Hypothesis for `normal_form.strategies`.
 hypothesis = ["hypothesis>=6.100,<7"]
-# `pip install "normal-form[iso]"` adds canonaut for `normal_form.iso`.
-iso = ["canonaut>=1.3,<2"]
+# `pip install "normal-form[isomorphism]"` adds canonaut for `normal_form.isomorphism`.
+isomorphism = ["canonaut>=1.3,<2"]
 
 [dependency-groups]
 dev = [

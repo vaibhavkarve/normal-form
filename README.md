@@ -83,8 +83,8 @@ To get started on using this package,
 `sudo apt-get install minisat` or `brew install minisat`).
 `sat.cnf_z3_satcheck` needs the optional z3 solver:
 `python3 -m pip install "normal-form[z3]"`.
-`normal_form.iso` needs the optional canonaut package:
-`python3 -m pip install "normal-form[iso]"`.
+`normal_form.isomorphism` needs the optional canonaut package:
+`python3 -m pip install "normal-form[isomorphism]"`.
 
 ## Documentation
 
@@ -158,7 +158,7 @@ The package consists of the following modules.
 | [`cnf.py`](https://vaibhavkarve.github.io/normal-form/cnf/) | Constructors and functions for sentences in conjunctive normal form |
 | [`cnf_simplify.py`](https://vaibhavkarve.github.io/normal-form/cnf_simplify/) | Functions for simplifying Cnfs, for example (a ∨ b ∨ c) ∧ (a ∨ b ∨ ¬c) ⇝ (a ∨ b) |
 | [`prop.py`](https://vaibhavkarve.github.io/normal-form/prop/) | Functions for propositional calculus: conjunction, disjunction and negation |
-| [`iso.py`](https://vaibhavkarve.github.io/normal-form/iso/) | Canonical forms and symmetries of Cnfs up to renaming and flipping Variables, and lists of small Cnfs |
+| [`isomorphism.py`](https://vaibhavkarve.github.io/normal-form/isomorphism/) | Canonical forms and symmetries of Cnfs up to renaming and flipping Variables, and lists of small Cnfs |
 | [`trace.py`](https://vaibhavkarve.github.io/normal-form/trace/) | The `steps` argument of the functions above, which prints each step as text or LaTeX |
 | **Modules concerning SAT** | |
 | [`sat.py`](https://vaibhavkarve.github.io/normal-form/sat/) | Functions for sat-checking Cnfs |

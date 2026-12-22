@@ -26,7 +26,7 @@ That is enough for everything except the four optional parts below.
 | --- | --- |
 | [`sat.cnf_z3_satcheck`](sat.md#normal_form.sat.cnf_z3_satcheck) | `python3 -m pip install "normal-form[z3]"` |
 | [`normal_form.strategies`](strategies.md) | `python3 -m pip install "normal-form[hypothesis]"` |
-| [`normal_form.iso`](iso.md) | `python3 -m pip install "normal-form[iso]"` |
+| [`normal_form.isomorphism`](isomorphism.md) | `python3 -m pip install "normal-form[isomorphism]"` |
 | [`sat.cnf_minisat_satcheck`](sat.md#normal_form.sat.cnf_minisat_satcheck) | The `minisat` program on your `PATH`: `sudo apt-get install minisat` or `brew install minisat` |
 
 ## Quickstart
@@ -234,50 +234,50 @@ with this module and with random formulas whose answers are known.
 
 Two CNFs are [*isomorphic*](theory.md#terms-that-are-not-standard-everywhere) if you can turn one
 into the other by renaming variables and flipping their signs.
-[`isomorphic`](iso.md#normal_form.iso.isomorphic) checks this. Here, swap variables 2 and 3, and
+[`isomorphic`](isomorphism.md#normal_form.isomorphism.isomorphic) checks this. Here, swap variables 2 and 3, and
 then negate 1 and 3:
 
 ```pycon
->>> from normal_form import iso
+>>> from normal_form import isomorphism
 >>> a: Cnf = cnf([[1, 2], [-1, 3]])
 >>> b: Cnf = cnf([[-1, -3], [1, 2]])
 >>> a == b
 False
->>> iso.isomorphic(a, b)
+>>> isomorphism.isomorphic(a, b)
 True
 
 ```
 
-[`canonical_form`](iso.md#normal_form.iso.canonical_form) picks one CNF from each class of isomorphic
-CNFs, and [`canonical_key`](iso.md#normal_form.iso.canonical_key) gives it as bytes. Use them to
+[`canonical_form`](isomorphism.md#normal_form.isomorphism.canonical_form) picks one CNF from each class of isomorphic
+CNFs, and [`canonical_key`](isomorphism.md#normal_form.isomorphism.canonical_key) gives it as bytes. Use them to
 remove duplicates:
 
 ```pycon
->>> print(iso.canonical_form(cnf([[-5], [-7], [5, 7]])))
+>>> print(isomorphism.canonical_form(cnf([[-5], [-7], [5, 7]])))
 Cnf({Clause({-2}), Clause({-1}), Clause({1, 2})})
->>> len({iso.canonical_key(f) for f in (a, b, cnf([[1, 2], [1, 3]]))})
+>>> len({isomorphism.canonical_key(f) for f in (a, b, cnf([[1, 2], [1, 3]]))})
 2
 
 ```
 
-[`automorphisms`](iso.md#normal_form.iso.automorphisms) lists the symmetries of a CNF: the ways to
+[`automorphisms`](isomorphism.md#normal_form.isomorphism.automorphisms) lists the symmetries of a CNF: the ways to
 rename and flip its variables that leave it unchanged. This one has two, because its variables
 can be swapped:
 
 ```pycon
->>> symmetries: list[dict[int, int]] = list(iso.automorphisms(cnf([[1], [2], [-1, -2]])))
+>>> symmetries: list[dict[int, int]] = list(isomorphism.automorphisms(cnf([[1], [2], [-1, -2]])))
 >>> sorted(sorted(symmetry.items()) for symmetry in symmetries)
 [[(1, 1), (2, 2)], [(1, 2), (2, 1)]]
 
 ```
 
-[`enumerate_cnfs`](iso.md#normal_form.iso.enumerate_cnfs) lists every CNF on a number of variables,
+[`enumerate_cnfs`](isomorphism.md#normal_form.isomorphism.enumerate_cnfs) lists every CNF on a number of variables,
 one from each class. You can limit the size of its clauses (`k`) and their number
 (`max_clauses`), or ask only for the minimally unsatisfiable CNFs. Those are unsatisfiable, but
 removing any clause makes them satisfiable. There are three of them on two variables:
 
 ```pycon
->>> for f in iso.enumerate_cnfs(2, minimally_unsat=True):
+>>> for f in isomorphism.enumerate_cnfs(2, minimally_unsat=True):
 ...     print(f)
 Cnf({Clause({-2}), Clause({-1}), Clause({1, 2})})
 Cnf({Clause({-2}), Clause({-1, 2}), Clause({1, 2})})

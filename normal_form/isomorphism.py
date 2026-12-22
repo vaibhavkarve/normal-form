@@ -20,7 +20,7 @@ join each Variable to its negation, and each Clause to its Lits. The symmetries 
 are exactly those of the Cnf. The graph is canonicalised by
 [canonaut](https://pypi.org/project/canonaut/), a Rust port of
 [nauty](https://pallini.di.uniroma1.it/). canonaut is an optional dependency: install it
-with ``pip install "normal-form[iso]"``.
+with ``pip install "normal-form[isomorphism]"``.
 """
 
 import functools as ft
@@ -34,7 +34,7 @@ try:
     import canonaut
 except ImportError as error:
     raise ImportError(
-        'normal_form.iso needs canonaut: pip install "normal-form[iso]"'
+        'normal_form.isomorphism needs canonaut: pip install "normal-form[isomorphism]"'
     ) from error
 
 from normal_form.cnf import (

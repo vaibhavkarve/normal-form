@@ -83,7 +83,7 @@ nav:
     - API Reference:
         - cnf: cnf.md
         - cnf_simplify: cnf_simplify.md
-        - iso: iso.md
+        - isomorphism: isomorphism.md
         - oracle: oracle.md
         - prop: prop.md
         - sat: sat.md
