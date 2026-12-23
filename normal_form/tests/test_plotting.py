@@ -85,7 +85,8 @@ def test_only_the_sign_tells_negated_variables_apart() -> None:
 def test_only_values_have_a_colour() -> None:
     assert all(map(is_grey, fills(plot_matrix(EXAMPLE))))
     assert all(map(is_grey, fills(plot_matrix(EXAMPLE, {}))))
-    assert all(map(is_grey, fills(plot_matrix(UNSAT, False))))
+    assert {plotting.RED, plotting.RED_TINT} <= fills(plot_matrix(UNSAT, False))
+    assert fills(plot_matrix(UNSAT)).isdisjoint({plotting.RED, plotting.RED_TINT})
     colours: set[str] = fills(plot_matrix(EXAMPLE, {1: True, 4: False}))
     assert {colour for colour in colours if not is_grey(colour)} == {
         plotting.TEAL,

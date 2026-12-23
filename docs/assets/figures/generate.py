@@ -674,7 +674,6 @@ def unsat_share() -> str:
 # Only their colours change, to those of the page, so that they work in dark mode too.
 PLOT_COLOURS: dict[str, str] = {
     plotting.ON: "on",
-    plotting.BLANK: "node",
     plotting.INK: "ink",
     plotting.MUTED: "muted",
     plotting.EDGE: "edge",

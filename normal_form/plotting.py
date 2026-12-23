@@ -31,9 +31,9 @@ from typing import NamedTuple, TypeAlias
 try:
     import matplotlib.style
     from matplotlib.axes import Axes
-    from matplotlib.collections import LineCollection, PatchCollection
+    from matplotlib.collections import PatchCollection
     from matplotlib.figure import Figure
-    from matplotlib.patches import FancyBboxPatch, Patch
+    from matplotlib.patches import Circle, FancyBboxPatch, Patch
     from matplotlib.text import Text
     from matplotlib.transforms import Bbox
 except ImportError as error:
@@ -61,7 +61,6 @@ Column: TypeAlias = int | Bool
 # These are the light-mode colours of the docs' figures. Text has a contrast of at least 4.5:1
 # with what it is on, and shapes that carry meaning have at least 3:1 (WCAG 2.2, level AA).
 SURFACE: str = "#ffffff"
-BLANK: str = "#f1f4f8"
 INK: str = "#1f2933"
 MUTED: str = "#52606d"
 EDGE: str = "#7b8794"
@@ -95,7 +94,7 @@ class Kind(Enum):
     """The kinds of Lit that `plot_matrix` tells apart.
 
     A Lit without a value is light grey, and only its sign says whether it is negated. So the
-    only colours on a matrix are green for true and red for false.
+    only colours of the tiles are green for true and red for false.
     """
 
     POSITIVE = Look("variable", GRID, INK, EDGE)
@@ -381,14 +380,6 @@ def _shapes(
     )
 
 
-def _lines(axes: Axes, lines: Sequence[tuple[Point, Point]], width: float) -> None:
-    """Draw grey lines."""
-    axes.add_collection(
-        LineCollection(lines, colors=EDGE, linewidths=width, clip_on=False, zorder=3),
-        autolim=False,
-    )
-
-
 def _legend(view: View, kinds: Collection[Kind]) -> list[tuple[Kind, str, str]]:
     """Choose the entries of the legend of a matrix.
 
@@ -440,12 +431,12 @@ def _header(
 def plot_matrix(cnf_instance: Cnf, result: Model | bool | None = None) -> Plot:
     """Draw a Cnf as a grid, with a row for each Clause and a column for each Variable.
 
-    Read it from left to right, one Clause at a time. A line runs through the Lits of each
-    Clause to its formula. The formulas are left out if some Clause has more than 6 Lits.
+    Read it from left to right, one Clause at a time. The formula of each Clause is at the
+    end of its row. The formulas are left out if some Clause has more than 6 Lits.
 
-    A cell has a ``+`` if the Variable is in the Clause, a ``−`` if its negation is, and a
-    ``±`` if both are. If the Cnf holds ``TRUE`` or ``FALSE``, then they get columns of their
-    own, named T and F.
+    A cell has a ``+`` if the Variable is in the Clause, a ``−`` if its negation is, a ``±``
+    if both are, and a dot if neither is. If the Cnf holds ``TRUE`` or ``FALSE``,
+    then they get columns of their own, named T and F.
 
     Args:
        cnf_instance: the Cnf to draw. Nothing is simplified first.
@@ -474,16 +465,21 @@ def plot_matrix(cnf_instance: Cnf, result: Model | bool | None = None) -> Plot:
         plot: Plot
         axes: Axes
         plot, axes = _new_plot()
-        _draw_rows(axes, view, cell, _label_rows(axes, view, cell) if labelled else 0)
+        _highlight_conflict(axes, view, cell, _label_rows(axes, view, cell) if labelled else 0)
         tiles: dict[Kind, list[Patch]] = defaultdict(list)
+        dots: list[Patch] = []
         for (row, clause), (number, column) in it.product(
             enumerate(view.clauses), enumerate(view.columns)
         ):
             at: Point = ((number + 0.5) * cell, _row_middle(row, cell))
             tile: tuple[Kind, str] | None = _tile(view, clause, column)
-            if tile is not None:
-                tiles[tile[0]].append(_square(at, 0.86 * cell))
-                _text(axes, at, tile[1], tile[0].value.ink, 36 * cell, bold=True)
+            if tile is None:
+                dots.append(Circle(at, 0.05 * cell))
+                continue
+            tiles[tile[0]].append(_square(at, 0.86 * cell))
+            _text(axes, at, tile[1], tile[0].value.ink, 36 * cell, bold=True)
+        if dots:
+            _shapes(axes, dots, EDGE)
         for kind, shapes in tiles.items():
             _shapes(axes, shapes, kind.value.fill, kind.value.border, min(1, 4 * cell))
 
@@ -503,10 +499,10 @@ def _row_middle(row: int, cell: float) -> float:
     return (row + 0.5) * ROW_PITCH * cell
 
 
-def _draw_rows(axes: Axes, view: View, cell: float, labels_end: float) -> None:
-    """Draw a line behind each row, so that the matrix is read one Clause at a time.
+def _highlight_conflict(axes: Axes, view: View, cell: float, labels_end: float) -> None:
+    """Draw a light red band with a red border behind each Clause that is in the conflict.
 
-    Clauses that conflict are highlighted with a band too.
+    The border makes the bands stand out for people who don't see the colour.
 
     Args:
        axes: where to draw.
@@ -529,9 +525,7 @@ def _draw_rows(axes: Axes, view: View, cell: float, labels_end: float) -> None:
         if view.core is not None and clause in view.core
     ]
     if bands:
-        _shapes(axes, bands, BLANK, MUTED, min(1.2, 4 * cell))
-    middles: list[float] = [_row_middle(row, cell) for row in range(len(view.clauses))]
-    _lines(axes, [((0, y), (len(view.columns) * cell, y)) for y in middles], min(1, 4 * cell))
+        _shapes(axes, bands, RED_TINT, RED, min(1.2, 4 * cell))
 
 
 def _label_rows(axes: Axes, view: View, cell: float) -> float:

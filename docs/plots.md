@@ -31,7 +31,7 @@ column for each variable. Read it from left to right: each row is one clause.
 
 <figure class="fig">
 --8<-- "docs/assets/figures/plot-matrix.svg"
-<figcaption><strong>Figure 1. A CNF as a grid.</strong> Each row is one clause. A plus marks a variable, and a minus marks its negation.</figcaption>
+<figcaption><strong>Figure 1. A CNF as a grid.</strong> Each row is one clause. A plus marks a variable, a minus marks its negation, and a dot means that the variable is not in the clause.</figcaption>
 </figure>
 
 Variables 1 to 26 are shown as the letters a to z. Variable 27 is shown as x₂₇, and so on. These are

@@ -137,6 +137,7 @@ def test_figure_colours_have_enough_contrast(selector: str) -> None:
         ("edge", "node"),
         ("blue", "node"),
         ("bad", "bad-tint"),
+        ("edge", "bad-tint"),
     ]
     for pairs, minimum in ((text_pairs, 4.5), (shape_pairs, 3.0)):
         for front, back in pairs:
