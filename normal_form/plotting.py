@@ -233,20 +233,19 @@ def _tile(view: View, clause: Clause, column: Column) -> tuple[Kind, str] | None
 
 
 def _title(view: View) -> str:
-    """Say in words what the solver's result does to the Clauses."""
+    """Say what the solver's result shows about the satisfiability of the Cnf.
+
+    An assignment that makes some Clause false or undecided shows nothing: another assignment
+    might satisfy the Cnf.
+    """
     if view.core is not None:
         if len(view.core) == 1:
             return "Unsatisfiable: the highlighted clause is never true"
         return "Unsatisfiable: the highlighted clauses conflict"
     if view.values is None:
         return ""
-    found: list[bool | None] = [_clause_value(clause, view.values) for clause in view.clauses]
-    counts: list[tuple[int, str]] = [
-        (found.count(True), "true"),
-        (found.count(False), "false"),
-        (found.count(None), "undecided"),
-    ]
-    return "Clauses: " + ", ".join(f"{count} {word}" for count, word in counts if count)
+    satisfied: bool = all(_clause_value(clause, view.values) for clause in view.clauses)
+    return "Satisfiable" if satisfied else "SAT-status unknown"
 
 
 def _column_name(column: Column) -> str:
@@ -410,6 +409,8 @@ def plot_matrix(cnf_instance: Cnf, result: SatCnf | UnsatCnf | Model | None = No
           * An assignment, or an `sat.SatCnf` that holds one, colours each Lit that it
             gives a value: green for true and red for false. The others stay light
             grey. Each Clause is marked as true (``✓``), false (``✗``) or undecided (``?``).
+            The title is "Satisfiable" if every Clause is true, and "SAT-status unknown" if
+            not, since another assignment might satisfy the Cnf.
           * An `sat.UnsatCnf` highlights Clauses that can't all be true: its
             `sat.UnsatCnf.unsat_core`. There are no more of them than needed: without any
             one of them, the others can all be true.

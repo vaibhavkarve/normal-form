@@ -94,11 +94,19 @@ plot_matrix(x1, result).savefig("satisfiable.svg")
 plot_matrix(unsat.cnf, unsat).savefig("unsatisfiable.svg")
 ```
 
+<!-- --8<-- [end:docs] -->
 <p align="center">
-  <img src="https://github.com/vaibhavkarve/normal-form/raw/main/docs/assets/figures/readme-satisfiable.svg" width="270" alt="A grid with a row for each of the three clauses. The variables a, b, c and d are false, and every clause is true.">
-  <img src="https://github.com/vaibhavkarve/normal-form/raw/main/docs/assets/figures/readme-unsatisfiable.svg" width="383" alt="A grid with a row for each of the three clauses. The clauses a and not a are highlighted, because they conflict.">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://github.com/vaibhavkarve/normal-form/raw/main/docs/assets/figures/readme-satisfiable-dark.svg">
+    <img src="https://github.com/vaibhavkarve/normal-form/raw/main/docs/assets/figures/readme-satisfiable.svg" width="270" alt="A grid with a row for each of the three clauses. The variables a, b, c and d are false, and every clause is true.">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://github.com/vaibhavkarve/normal-form/raw/main/docs/assets/figures/readme-unsatisfiable-dark.svg">
+    <img src="https://github.com/vaibhavkarve/normal-form/raw/main/docs/assets/figures/readme-unsatisfiable.svg" width="383" alt="A grid with a row for each of the three clauses. The clauses a and not a are highlighted, because they conflict.">
+  </picture>
 </p>
 
+<!-- --8<-- [start:docs-after-plots] -->
 Each row is one clause, and each column is one variable. A plus marks a variable, and a minus
 marks its negation. In the first plot, true literals are green and false ones are red. In the
 second, the highlighted clauses can't all be true. [Plotting CNFs](https://vaibhavkarve.github.io/normal-form/plots/)
@@ -241,4 +249,4 @@ principles in mind.
 Bug reports and feature requests are welcome as
 [issues](https://github.com/vaibhavkarve/normal-form/issues/new/choose). See
 [CONTRIBUTING.md](https://github.com/vaibhavkarve/normal-form/blob/main/CONTRIBUTING.md) for details.
-<!-- --8<-- [end:docs] -->
+<!-- --8<-- [end:docs-after-plots] -->
