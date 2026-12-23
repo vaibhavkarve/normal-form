@@ -212,7 +212,7 @@ can prove that a CNF is unsatisfiable in this way. See the
 
 ### What simplification does not do
 
-Neither function finds the smallest equivalent CNF, and neither decides satisfiability.
+Neither function always finds the smallest equivalent CNF, and neither decides satisfiability.
 $(1) \wedge (\neg 1 \vee 2)$ is equivalent to the shorter $(1) \wedge (2)$, but its clauses are
 over different variables, so no rule above applies:
 
@@ -221,6 +221,9 @@ over different variables, so no rule above applies:
 Cnf({Clause({-1, 2}), Clause({1})})
 
 ```
+
+[Smallest CNFs](smallest-cnfs.md) shows how to find the smallest one, and
+[how close `reduce_cnf` gets](smallest-cnfs.md#how-close-the-simplifiers-get).
 
 If the result is `TRUE_CNF` or `FALSE_CNF`, you have your answer. Otherwise the CNF may still be
 unsatisfiable, and you need a [SAT check](user-guide.md#check-satisfiability).
@@ -334,6 +337,8 @@ normal-form. The links go to Wikipedia, or to the page of these docs that uses t
 | `TRUE` and `FALSE` literals | The constants $\top$ and $\bot$, allowed inside clauses | Normally constants are not literals. See [above](#the-constants-true-and-false) |
 | `Clause`, `Cnf` | *Nonempty* sets of literals and of clauses | The usual definitions allow empty ones |
 | Tautological reduction | The rules in the [table above](#tautological-reduction), applied by [`tauto_reduce`](cnf.md#normal_form.cnf.tauto_reduce) | Our name. Each rule is standard, but the set of rules has no common name |
+| Smallest CNF | An equivalent CNF with as few clauses, or as few literals, as possible. See [Smallest CNFs](smallest-cnfs.md) | "Minimal" and "minimum" are used for this too, and not always with the same meaning |
+| [Prime implicate](smallest-cnfs.md#how-it-works) | A clause that a CNF implies, such that no shorter clause inside it is implied | Standard. The mirror image of a [prime implicant](https://en.wikipedia.org/wiki/Implicant) |
 | [Distance-one merging](#distance-one-merging) | Replacing $(C \vee x) \wedge (C \vee \neg x)$ by $C$ | Our name for a standard step, the same one that the [Quine–McCluskey algorithm](https://en.wikipedia.org/wiki/Quine%E2%80%93McCluskey_algorithm) uses to combine terms |
 | Reduced | Left unchanged by `tauto_reduce` | Our use. "Reduced" means different things in different papers |
 | Isomorphic | Two CNFs are isomorphic if renaming variables and flipping their signs turns one into the other. A *canonical form* is one chosen CNF from each class of isomorphic CNFs. See [`isomorphism`](isomorphism.md) | Common, but some authors allow renaming only |

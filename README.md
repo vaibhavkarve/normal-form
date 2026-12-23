@@ -137,6 +137,8 @@ shows more.
   they are safe, and the terminology.
 - [Counting CNFs](https://vaibhavkarve.github.io/normal-form/counting/): how many CNFs there are on
   a few variables, and how many are satisfiable, with proofs.
+- [Smallest CNFs](https://vaibhavkarve.github.io/normal-form/smallest-cnfs/): how to find a
+  smallest CNF equivalent to yours, and how close the simplifiers get.
 - [The DIMACS format](https://vaibhavkarve.github.io/normal-form/dimacs/): the usual text format for CNFs, line by line.
 - [Benchmarks](https://vaibhavkarve.github.io/normal-form/benchmarks/): how long each function takes.
 - [Why normal-form?](https://vaibhavkarve.github.io/normal-form/why/): when to use it, and when to
@@ -196,6 +198,7 @@ The package consists of the following modules.
 | **Modules that act on Cnfs** | |
 | [`cnf.py`](https://vaibhavkarve.github.io/normal-form/cnf/) | Constructors and functions for sentences in conjunctive normal form |
 | [`cnf_simplify.py`](https://vaibhavkarve.github.io/normal-form/cnf_simplify/) | Functions for simplifying Cnfs, for example (a ∨ b ∨ c) ∧ (a ∨ b ∨ ¬c) ⇝ (a ∨ b) |
+| [`minimization.py`](https://vaibhavkarve.github.io/normal-form/minimization/) | A smallest Cnf equivalent to a given one, and a smallest Cnf for each Boolean function of a few Variables |
 | [`prop.py`](https://vaibhavkarve.github.io/normal-form/prop/) | Functions for propositional calculus: conjunction, disjunction and negation |
 | [`isomorphism.py`](https://vaibhavkarve.github.io/normal-form/isomorphism/) | Canonical forms and symmetries of Cnfs up to renaming and flipping Variables, and lists of small Cnfs |
 | [`trace.py`](https://vaibhavkarve.github.io/normal-form/trace/) | The `steps` argument of the functions above, which prints each step as text or LaTeX |
@@ -220,6 +223,9 @@ Currently, `normal-form` implements the following algorithms.
   the open-source sat-solver [PySAT](https://pysathq.github.io/), and an implementation using
   the [MiniSat](http://minisat.se/) solver, and an optional implementation using the
   [z3](https://github.com/Z3Prover/z3) SMT solver.
+- For minimization of CNFs, it finds the prime implicates from truth tables, as the
+  Quine–McCluskey algorithm does, and then a cheapest set of them that is enough with PySAT's
+  MaxSAT solver RC2.
 - For isomorphism of CNFs, it finds canonical forms and symmetries with
   [canonaut](https://pypi.org/project/canonaut/), a port of
   [nauty](https://pallini.di.uniroma1.it/), and lists small CNFs one Clause at a time, keeping

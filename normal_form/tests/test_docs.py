@@ -21,6 +21,7 @@ GUIDES: list[str] = [
     "examples.md",
     "explanations.md",
     "plots.md",
+    "smallest-cnfs.md",
     "testing-sat-code.md",
     "theory.md",
     "user-guide.md",

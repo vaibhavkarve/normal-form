@@ -779,6 +779,9 @@ PLOTS: dict[str, Example] = {
     # background.md
     "plot-triangle-1": Example(cnf([[1, 2], [2, 3], [1, 3]])),
     "plot-triangle-2": Example(cnf([[1, -2], [-2, 3], [-1, -3]])),
+    # smallest-cnfs.md
+    "plot-smallest-reduced": Example(cnf([[-2, -1, 3], [-2, 1], [-1, 2], [1, 2, 3]])),
+    "plot-smallest": Example(cnf([[-2, 1], [-1, 2], [3]])),
     # counting.md
     **numbered("plot-minimal-1-any", enumerate_cnfs(1, minimally_unsat=True)),
     **numbered("plot-minimal-2-any", enumerate_cnfs(2, minimally_unsat=True)),

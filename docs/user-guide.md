@@ -209,6 +209,21 @@ Cnf({Clause({1, 2}), Clause({5})})
 <figcaption><strong>Figure 4. Simplifying a CNF.</strong> The column F is the constant <code>FALSE</code>. The three clauses with a and b become one, and the constant disappears.</figcaption>
 </figure>
 
+Neither one promises the smallest result.
+[`minimization.minimal_cnf`](minimization.md#normal_form.minimization.minimal_cnf) finds a
+smallest equivalent CNF, but it takes longer and is limited to 14 variables.
+[Smallest CNFs](smallest-cnfs.md) explains how it works:
+
+```pycon
+>>> from normal_form.minimization import minimal_cnf
+>>> w: Cnf = cnf([[1], [-1, 2]])
+>>> print(reduce_cnf(w))
+Cnf({Clause({-1, 2}), Clause({1})})
+>>> print(minimal_cnf(w))
+Cnf({Clause({1}), Clause({2})})
+
+```
+
 The SAT checks below call `tauto_reduce` themselves, so you don't have to simplify before
 solving. To follow each step on a real formula, see
 [Simplify, then solve](examples.md#1-simplify-then-solve). To see the steps for a formula of

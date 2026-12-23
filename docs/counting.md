@@ -387,6 +387,8 @@ clauses matters. Just one of them is satisfiable: the one where that number is 0
 
 ## Related results
 
+- **Smallest CNFs.** [Smallest CNFs](smallest-cnfs.md) finds one for each Boolean function, instead
+  of counting all the CNFs for it.
 - **Functions instead of formulas.** Different CNFs can be equivalent, so there are fewer Boolean
   functions with a $k$-CNF than there are $k$-CNFs. Balogh, Dong, Lidický, Mani and Zhao [3] prove
   that, for each fixed $k$, almost all of these functions are *unate*: they become monotone after
