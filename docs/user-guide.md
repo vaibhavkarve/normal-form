@@ -41,16 +41,16 @@ true:
 >>> from normal_form.sat import cnf_bruteforce_satcheck
 >>> x: Cnf = cnf([[1, 2], [-1, 2], [1, -2]])
 >>> cnf_bruteforce_satcheck(x)
-{1: <Bool.TRUE: 'T'>, 2: <Bool.TRUE: 'T'>}
+SatCnf(sat_assignment={1: <Bool.TRUE: 'T'>, 2: <Bool.TRUE: 'T'>})
 
 ```
 
-The answer is a [satisfying assignment](theory.md#truth-assignments-and-satisfiability): the CNF is true when both variables are true. If you add
-the clause $\neg 1 \vee \neg 2$, there is no such assignment, so the answer is `False`:
+The answer holds a [satisfying assignment](theory.md#truth-assignments-and-satisfiability): the CNF is true when both variables are true. If you add
+the clause $\neg 1 \vee \neg 2$, there is no such assignment, and the answer says so:
 
 ```pycon
 >>> cnf_bruteforce_satcheck(cnf([[1, 2], [-1, 2], [1, -2], [-1, -2]]))
-False
+UnsatCnf(cnf=Cnf({Clause({-2, -1}), Clause({-2, 1}), Clause({-1, 2}), Clause({1, 2})}))
 
 ```
 
@@ -186,29 +186,87 @@ Four functions in [`sat`](sat.md) answer the same question in the same form:
 | [`cnf_minisat_satcheck`](sat.md#normal_form.sat.cnf_minisat_satcheck) | Using your own `minisat` program |
 | [`cnf_z3_satcheck`](sat.md#normal_form.sat.cnf_z3_satcheck) | A second opinion from an independent solver |
 
-Each function returns one of three things:
+Each function returns one of two things:
 
-- **an assignment** (a dictionary) that satisfies the CNF,
-- **`True`** if the CNF reduces to `TRUE`, so every assignment works, or
-- **`False`** if it is unsatisfiable.
+- a [`SatCnf`](sat.md#normal_form.sat.SatCnf) if the CNF is satisfiable. It counts as true, and its `sat_assignment` is a
+  dictionary with a satisfying assignment.
+- an [`UnsatCnf`](sat.md#normal_form.sat.UnsatCnf) if it is unsatisfiable. It counts as false, and its
+  [`unsat_core`](#find-out-why-a-cnf-is-unsatisfiable) method finds clauses that conflict.
 
 So you can use the result directly in an `if`:
 
 ```pycon
->>> from normal_form.sat import cnf_pysat_satcheck
->>> if cnf_pysat_satcheck(x):
-...     print("satisfiable")
-satisfiable
->>> cnf_pysat_satcheck(cnf([[1, -1]]))
-True
->>> cnf_pysat_satcheck(cnf([[1], [-1]]))
-False
+>>> from normal_form.sat import SatResult, cnf_pysat_satcheck
+>>> result: SatResult = cnf_pysat_satcheck(x)
+>>> if result:
+...     print(result.sat_assignment)
+{1: <Bool.TRUE: 'T'>, 2: <Bool.TRUE: 'T'>}
 
 ```
+
+A type checker follows this too: after `if result:`, it knows that there is a `sat_assignment`.
+Don't compare the result with `True`, `False` or a dictionary, because it is never equal to them.
+
+The dictionary is never empty. If every assignment works, then you get one of them:
+
+```pycon
+>>> cnf_pysat_satcheck(cnf([[1, -1]]))
+SatCnf(sat_assignment={1: <Bool.TRUE: 'T'>})
+
+```
+
+Both kinds of result also keep the CNF that you passed in, as `cnf`, and the
+[`solver`](sat.md#normal_form.sat.SolverInfo) that gave the answer:
+
+```pycon
+>>> if result.solver:
+...     print(result.solver.name)
+minisat22
+>>> result.cnf == x
+True
+
+```
+
+`solver.version` is the package that the solver comes from and its version, such as
+`python-sat 1.8.dev13`. The `minisat` program can't report its version, so it is always shown as
+`minisat 2.2`. If
+simplifying the CNF was enough to decide it, then no solver ran, and `solver` is `None`.
 
 An assignment can leave out some variables: those that disappeared when the CNF was reduced,
 and those that z3 found it didn't need. A variable that is left out can take either value. When
 a CNF has several satisfying assignments, different functions can return different ones.
+
+## Find out why a CNF is unsatisfiable
+
+Often only some of the clauses are to blame. An *unsatisfiable core* is a set of clauses of the CNF
+that can't all be true. [`unsat_core`](sat.md#normal_form.sat.UnsatCnf.unsat_core) finds one:
+
+```pycon
+>>> w: Cnf = cnf([[1], [-1, 2], [-2, 3], [-1, -3], [4, 5], [4, -5], [-4]])
+>>> unsat: SatResult = cnf_pysat_satcheck(w)
+>>> if not unsat:
+...     print(unsat.unsat_core())
+Cnf({Clause({-3, -1}), Clause({-2, 3}), Clause({-1, 2}), Clause({1})})
+
+```
+
+The core is *minimal*: without any one of its clauses, the others can all be true. A CNF can have
+several minimal cores, and `unsat_core` returns the first one that it finds. The CNF above has a
+smaller one. To get a core with as few clauses as possible, ask for it:
+
+```pycon
+>>> if not unsat:
+...     print(unsat.unsat_core(smallest_core=True))
+Cnf({Clause({-5, 4}), Clause({-4}), Clause({4, 5})})
+
+```
+
+This can take very much longer. For a random CNF with 20 variables, it can already take minutes.
+
+The core is a `Cnf`, and its clauses are clauses of the CNF that you passed in, before any
+simplification. Both searches use PySAT, whichever function found that the CNF is unsatisfiable.
+Checking satisfiability does not look for a core, so you pay for it only when you call
+`unsat_core`. Each call searches again.
 
 ## Check the results
 

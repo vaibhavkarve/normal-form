@@ -20,6 +20,7 @@ from normal_form.cnf import (
 )
 from normal_form.cnf_simplify import reduce_cnf
 from normal_form.sat import (
+    SatResult,
     cnf_bruteforce_satcheck,
     cnf_pysat_satcheck,
     cnf_variables,
@@ -65,10 +66,9 @@ def test_is_model_agrees_with_assign(cnf_instance: Cnf, data: st.DataObject) -> 
 
 @given(small_cnfs)
 def test_is_model_accepts_bruteforce_models(cnf_instance: Cnf) -> None:
-    result: Assignment | bool = cnf_bruteforce_satcheck(cnf_instance)
-    if isinstance(result, bool):
-        return
-    assert oracle.is_model(cnf_instance, result)
+    result: SatResult = cnf_bruteforce_satcheck(cnf_instance)
+    if result:
+        assert oracle.is_model(cnf_instance, result.sat_assignment)
 
 
 @given(small_cnfs, st.dictionaries(variables, st.sampled_from(Bool)))
@@ -200,10 +200,11 @@ def test_rename_variables_maps_models(
     renamed: Cnf = oracle.rename_variables(cnf_instance, renaming)
     assert oracle.equisatisfiable(cnf_instance, renamed)
     assert cnf_variables(renamed) == {abs(renaming[v]) for v in cnf_variables(cnf_instance)}
-    model: Assignment | bool = cnf_bruteforce_satcheck(cnf_instance)
-    if not isinstance(model, bool):
+    result: SatResult = cnf_bruteforce_satcheck(cnf_instance)
+    if result:
         new_model: dict[int, bool] = {
-            abs(renaming[k]): (v is Bool.TRUE) != (k in flipped) for k, v in model.items()
+            abs(renaming[k]): (v is Bool.TRUE) != (k in flipped)
+            for k, v in result.sat_assignment.items()
         }
         assert oracle.is_model(renamed, new_model)
 
@@ -233,10 +234,10 @@ def test_flip_polarities_maps_models(cnf_instance: Cnf, flipped: frozenset[Varia
     flipped_cnf: Cnf = oracle.flip_polarities(cnf_instance, flipped)
     assert oracle.flip_polarities(flipped_cnf, flipped) == cnf_instance
     assert oracle.equisatisfiable(cnf_instance, flipped_cnf)
-    model: Assignment | bool = cnf_bruteforce_satcheck(cnf_instance)
-    if not isinstance(model, bool):
+    result: SatResult = cnf_bruteforce_satcheck(cnf_instance)
+    if result:
         new_model: dict[Variable, bool] = {
-            k: (v is Bool.TRUE) != (k in flipped) for k, v in model.items()
+            k: (v is Bool.TRUE) != (k in flipped) for k, v in result.sat_assignment.items()
         }
         assert oracle.is_model(flipped_cnf, new_model)
 

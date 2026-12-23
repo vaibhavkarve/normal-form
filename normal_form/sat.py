@@ -5,9 +5,9 @@ Satisfiability of Cnfs
 A Cnf is satisfiable if there exists a truth assignment for each variable in the Cnf
 such that on applying the assignment, the Cnf evaluates to True.
 This module implements four different sat-solvers. Each one first tautologically
-reduces the Cnf, then returns ``True`` if and only if it reduced to TRUE, ``False`` if it
-is unsatisfiable, and a satisfying (nonempty) Assignment otherwise. So the truth value of
-the result always says whether the Cnf is satisfiable:
+reduces the Cnf, and then returns a `SatCnf`, which holds a satisfying Assignment, or an
+`UnsatCnf`, which can find an unsatisfiable core. A `SatCnf` counts as true and an
+`UnsatCnf` as false, so the result can be used directly in an ``if``. The solvers are:
 
    1. cnf_bruteforce_satcheck: a brute-force solver.  This solver is easy to
       understand and reason about. It does not have other external
@@ -31,16 +31,21 @@ TODO: Add a function for equisatisfiability of Cnfs
 """
 
 # Imports from standard library
+import functools as ft
 import itertools as it
 import shutil
 import subprocess
 import tempfile
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator
+from dataclasses import dataclass, field
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
-from typing import cast
+from typing import Literal, TypeAlias, cast
 
 # Imports from third-party modules.
 from loguru import logger
+from pysat.examples.optux import OptUx
+from pysat.formula import WCNF
 from pysat.solvers import Solver
 
 # Imports from local modules.
@@ -49,8 +54,10 @@ from normal_form.cnf import (
     FALSE_CLAUSE,
     FALSE_CNF,
     TRUE_CNF,
+    TRUE_LIT,
     Assignment,
     Bool,
+    Clause,
     Cnf,
     Variable,
     clause,
@@ -58,9 +65,179 @@ from normal_form.cnf import (
     int_repr,
     lits,
     reduce_and_log,
+    sorted_values,
     tauto_reduce,
     variable,
 )
+
+# Results of Checking Satisfiability
+# ==================================
+
+
+@dataclass(frozen=True, slots=True)
+class SolverInfo:
+    """Which solver gave a result.
+
+    Attributes:
+       name: the name of the solver, such as ``"minisat22"``, ``"z3"`` or ``"bruteforce"``.
+       version: the package that the solver comes from and its version, such as
+          ``"python-sat 1.8.dev13"``. It is ``None`` if that is unknown. The minisat
+          executable can't report its version, so it is always ``"minisat 2.2"``, the
+          version that this package is written for.
+    """
+
+    name: str
+    version: str | None
+
+
+@ft.cache
+def _packaged_solver(name: str, package: str) -> SolverInfo:
+    """Describe a solver that comes from a Python package.
+
+    The answer is cached, since looking up a version takes longer than solving a small Cnf.
+
+    Args:
+       name: the name of the solver.
+       package: the name of the package on PyPI.
+
+    Return:
+       The solver's name, and the package with its version if it is known.
+    """
+    try:
+        return SolverInfo(name, f'{package} {version(package)}')
+    except PackageNotFoundError:  # The package was copied here, not installed.
+        return SolverInfo(name, None)
+
+
+@dataclass(frozen=True, slots=True)
+class SatCnf:
+    """The result of sat-checking a satisfiable Cnf. It counts as true.
+
+    Attributes:
+       cnf: the satisfiable Cnf, as it was before any reduction.
+       sat_assignment: one Assignment that satisfies the Cnf. It is never empty. Any
+          Variable that it leaves out can take either value. If the Cnf reduces to TRUE,
+          then every Assignment works, and this one makes all its Variables TRUE.
+       solver: the solver that found the Assignment, or ``None`` if reducing the Cnf was
+          enough. Results that differ only in this are equal.
+    """
+
+    cnf: Cnf = field(repr=False)
+    sat_assignment: Assignment
+    solver: SolverInfo | None = field(default=None, repr=False, compare=False)
+
+    def __bool__(self) -> Literal[True]:
+        """Return ``True``, since the Cnf is satisfiable."""
+        return True
+
+
+@dataclass(frozen=True, slots=True)
+class UnsatCnf:
+    """The result of sat-checking an unsatisfiable Cnf. It counts as false.
+
+    The functions that check satisfiability make these. An `UnsatCnf` stands for the fact
+    that its Cnf is unsatisfiable, so nothing checks that again.
+
+    Attributes:
+       cnf: the unsatisfiable Cnf, as it was before any reduction.
+       solver: the solver that gave the answer, or ``None`` if reducing the Cnf was
+          enough. Results that differ only in this are equal.
+    """
+
+    cnf: Cnf
+    solver: SolverInfo | None = field(default=None, compare=False)
+
+    def __bool__(self) -> Literal[False]:
+        """Return ``False``, since the Cnf is unsatisfiable."""
+        return False
+
+    def __repr__(self) -> str:
+        """Show the Cnf with its Clauses in a fixed order."""
+        return f'UnsatCnf(cnf={self.cnf})'
+
+    def unsat_core(self, *, smallest_core: bool = False) -> Cnf:
+        """Find Clauses of the Cnf that can't all be true, using PySAT.
+
+        The core is minimal: without any one of its Clauses, the others can all be true.
+        A Cnf can have several minimal cores, of different sizes. This returns the first
+        one that it finds, unless ``smallest_core`` is ``True``.
+
+        Each call solves the Cnf again, so keep the result if you need it more than once.
+
+        Args:
+           smallest_core: ``True`` to find a core with as few Clauses as possible. This
+              can take very much longer, even for a Cnf with 20 Variables.
+
+        Return:
+           The core, as a Cnf. Its Clauses are Clauses of the original Cnf, and not of the
+           reduced one.
+        """
+        # Each Clause gets a Variable of its own, a switch, that turns it on. A Clause
+        # that holds TRUE is never in a minimal core.
+        first_switch: int = 1 + max(cnf_variables(self.cnf), default=0)
+        switches: dict[int, Clause] = dict(
+            enumerate(
+                sorted((c for c in self.cnf if TRUE_LIT not in c), key=sorted_values),
+                first_switch,
+            )
+        )
+        switched: list[list[int]] = [
+            [-switch, *(literal for literal in switches[switch] if isinstance(literal, int))]
+            for switch in switches
+        ]
+        find_core: Callable[[list[list[int]], list[int]], list[int]]
+        find_core = _smallest_core if smallest_core else _minimal_core
+        return Cnf(switches[switch] for switch in find_core(switched, list(switches)))
+
+
+SatResult: TypeAlias = SatCnf | UnsatCnf
+"""What each function that checks satisfiability returns."""
+
+
+def _minimal_core(switched: list[list[int]], switches: list[int]) -> list[int]:
+    """Find switches that can't all be on, such that any fewer of them can.
+
+    The solver says which switches clash. Then each of them is dropped if the rest still
+    clash. Whenever they do, the solver may find that even fewer of them are enough.
+
+    Args:
+       switched: Clauses that can't all be true when all the switches are on.
+       switches: the Variables that are switches.
+
+    Return:
+       The switches of a minimal core.
+    """
+    needed: list[int] = []
+    with Solver(name='minisat22', bootstrap_with=switched) as solver:
+        solver.solve(assumptions=switches)
+        untested: list[int] = sorted(solver.get_core())
+        while untested:
+            switch: int = untested.pop()
+            if solver.solve(assumptions=needed + untested):
+                needed.append(switch)
+            else:
+                clash: set[int] = set(solver.get_core())
+                untested = [other for other in untested if other in clash]
+    return needed
+
+
+def _smallest_core(switched: list[list[int]], switches: list[int]) -> list[int]:
+    """Find as few switches as possible that can't all be on.
+
+    Args:
+       switched: Clauses that can't all be true when all the switches are on.
+       switches: the Variables that are switches.
+
+    Return:
+       The switches of a core of the smallest size.
+    """
+    formula: WCNF = WCNF()
+    formula.extend(switched)
+    formula.extend([[switch] for switch in switches], weights=[1] * len(switches))
+    with OptUx(formula) as optux:
+        # OptUx counts the switches from 1.
+        return [switches[position - 1] for position in optux.compute()]
+
 
 # Functions for Checking Satisfiability of Cnfs
 # =============================================
@@ -137,7 +314,7 @@ def model_to_assignment(model: Iterable[int], variable_set: frozenset[Variable])
     }
 
 
-def _reduce_or_decide(cnf_instance: Cnf, log: trace.Log = None) -> Cnf | bool:
+def _reduce_or_decide(cnf_instance: Cnf, log: trace.Log = None) -> Cnf | SatResult:
     """Tautologically reduce a Cnf, as every solver does first.
 
     Args:
@@ -145,21 +322,21 @@ def _reduce_or_decide(cnf_instance: Cnf, log: trace.Log = None) -> Cnf | bool:
        log: the log to add the steps to, or ``None`` to record nothing.
 
     Return:
-       ``True`` if the Cnf reduced to TRUE, ``False`` if it reduced to FALSE, and
-       otherwise the reduced Cnf, which then holds only integer Lits.
+       The answer if the Cnf reduced to TRUE or FALSE, and otherwise the reduced Cnf,
+       which then holds only integer Lits.
 
     """
     cnf_reduced: Cnf = reduce_and_log(cnf_instance, log)
     if cnf_reduced == TRUE_CNF:
-        return True
+        # Every Assignment works, so pick one. A Cnf without Variables gets Variable 1.
+        variables: list[Variable] = sorted(cnf_variables(cnf_instance)) or [variable(1)]
+        return SatCnf(cnf_instance, dict.fromkeys(variables, Bool.TRUE))
     if cnf_reduced == FALSE_CNF:
-        return False
+        return UnsatCnf(cnf_instance)
     return cnf_reduced
 
 
-def cnf_bruteforce_satcheck(
-    cnf_instance: Cnf, *, steps: trace.Steps = False
-) -> Assignment | bool:
+def cnf_bruteforce_satcheck(cnf_instance: Cnf, *, steps: trace.Steps = False) -> SatResult:
     """Use brute force to check satisfiability of Cnf.
 
     The reduced Cnf is converted once into Clauses of ``(index, polarity)`` pairs,
@@ -177,22 +354,25 @@ def cnf_bruteforce_satcheck(
           `trace`.
 
     Return:
-       First, tautologically reduce the Cnf. Return ``True`` if it reduced to TRUE,
-       ``False`` if it is unsatisfiable, and otherwise the first satisfying Assignment
+       First, tautologically reduce the Cnf. Return an `UnsatCnf` if it is
+       unsatisfiable, and otherwise a `SatCnf` with the first satisfying Assignment
        found. The Assignment covers the Variables of the reduced Cnf; any Variable it
        leaves out can take either value.
 
     """
     log: trace.Log = trace.new_log(steps)
-    result: Assignment | bool = _bruteforce(cnf_instance, log)
+    result: SatResult = _bruteforce(cnf_instance, log)
     decided: Cnf | None = None
-    if isinstance(result, bool):
-        decided = TRUE_CNF if result else FALSE_CNF
+    if not result:
+        decided = FALSE_CNF
+    elif not any(isinstance(step, trace.Trial) for step in log or ()):
+        # Reducing the Cnf was enough, so no Assignment was tried.
+        decided = TRUE_CNF
     trace.print_steps(steps, log, decided)
     return result
 
 
-def _bruteforce(cnf_instance: Cnf, log: trace.Log) -> Assignment | bool:
+def _bruteforce(cnf_instance: Cnf, log: trace.Log) -> SatResult:
     """Do the work of `cnf_bruteforce_satcheck`, and record the steps.
 
     Args:
@@ -202,8 +382,8 @@ def _bruteforce(cnf_instance: Cnf, log: trace.Log) -> Assignment | bool:
     Return:
        What `cnf_bruteforce_satcheck` returns.
     """
-    cnf_reduced: Cnf | bool = _reduce_or_decide(cnf_instance, log)
-    if isinstance(cnf_reduced, bool):
+    cnf_reduced: Cnf | SatResult = _reduce_or_decide(cnf_instance, log)
+    if isinstance(cnf_reduced, SatCnf | UnsatCnf):
         return cnf_reduced
 
     variables: list[Variable] = sorted(cnf_variables(cnf_reduced))
@@ -236,12 +416,17 @@ def _bruteforce(cnf_instance: Cnf, log: trace.Log) -> Assignment | bool:
     values: tuple[bool, ...] | None = next(satisfying, None)
     if log is not None:
         log.extend(_trials(variables, sorted_clauses, values))
+    solver: SolverInfo = _packaged_solver('bruteforce', 'normal-form')
     if values is None:
-        return False
-    return {
-        var: Bool.TRUE if value else Bool.FALSE
-        for var, value in zip(variables, values, strict=True)
-    }
+        return UnsatCnf(cnf_instance, solver)
+    return SatCnf(
+        cnf_instance,
+        {
+            var: Bool.TRUE if value else Bool.FALSE
+            for var, value in zip(variables, values, strict=True)
+        },
+        solver,
+    )
 
 
 def _trials(
@@ -275,7 +460,7 @@ def _trials(
             return
 
 
-def cnf_pysat_satcheck(cnf_instance: Cnf, solver: str = "minisat22") -> Assignment | bool:
+def cnf_pysat_satcheck(cnf_instance: Cnf, solver: str = "minisat22") -> SatResult:
     """Use a solver from the `pysat` library to sat-check a Cnf.
 
     The solver is created in a ``with`` block, so its memory is freed on return.
@@ -287,8 +472,8 @@ def cnf_pysat_satcheck(cnf_instance: Cnf, solver: str = "minisat22") -> Assignme
           ``pysat.solvers.SolverNames`` for every name.
 
     Return:
-       First, tautologically reduce the Cnf. Return ``True`` if it reduced to TRUE,
-       ``False`` if it is unsatisfiable, and otherwise the satisfying Assignment that
+       First, tautologically reduce the Cnf. Return an `UnsatCnf` if it is
+       unsatisfiable, and otherwise a `SatCnf` with the satisfying Assignment that
        the solver found. The Assignment covers the Variables of the reduced Cnf; any
        Variable it leaves out can take either value.
 
@@ -297,15 +482,18 @@ def cnf_pysat_satcheck(cnf_instance: Cnf, solver: str = "minisat22") -> Assignme
           solver and the Cnf does not reduce to TRUE or FALSE.
 
     """
-    cnf_reduced: Cnf | bool = _reduce_or_decide(cnf_instance)
-    if isinstance(cnf_reduced, bool):
+    cnf_reduced: Cnf | SatResult = _reduce_or_decide(cnf_instance)
+    if isinstance(cnf_reduced, SatCnf | UnsatCnf):
         return cnf_reduced
 
+    solver_info: SolverInfo = _packaged_solver(solver, 'python-sat')
     with Solver(name=solver, bootstrap_with=int_repr(cnf_reduced)) as sat_solver:
         if not sat_solver.solve():
-            return False
+            return UnsatCnf(cnf_instance, solver_info)
         model: list[int] = sat_solver.get_model()
-    return model_to_assignment(model, cnf_variables(cnf_reduced))
+    return SatCnf(
+        cnf_instance, model_to_assignment(model, cnf_variables(cnf_reduced)), solver_info
+    )
 
 
 def cnf_to_dimacs(cnf_instance: Cnf) -> str:
@@ -500,7 +688,7 @@ def minisat_executable() -> str:
     return executable
 
 
-def cnf_minisat_satcheck(cnf_instance: Cnf) -> Assignment | bool:
+def cnf_minisat_satcheck(cnf_instance: Cnf) -> SatResult:
     """Use the `subprocess` library to call minisat.c solver to sat-check a Cnf.
 
     minisat.c should be correctly installed for this to work.
@@ -509,8 +697,8 @@ def cnf_minisat_satcheck(cnf_instance: Cnf) -> Assignment | bool:
        cnf_instance: the Cnf to work on.
 
     Return:
-       First, tautologically reduce the Cnf. Return ``True`` if it reduced to TRUE,
-       ``False`` if it is unsatisfiable, and otherwise the satisfying Assignment that
+       First, tautologically reduce the Cnf. Return an `UnsatCnf` if it is
+       unsatisfiable, and otherwise a `SatCnf` with the satisfying Assignment that
        minisat wrote to its result file. The Assignment covers the Variables of the
        reduced Cnf; any Variable it leaves out can take either value. minisat is only
        called when the reduced Cnf is neither TRUE nor FALSE. Its exit code says whether
@@ -521,11 +709,12 @@ def cnf_minisat_satcheck(cnf_instance: Cnf) -> Assignment | bool:
        RuntimeError: if minisat exits with a code other than 10 (SAT) or 20 (UNSAT).
 
     """
-    cnf_reduced: Cnf | bool = _reduce_or_decide(cnf_instance)
-    if isinstance(cnf_reduced, bool):
+    cnf_reduced: Cnf | SatResult = _reduce_or_decide(cnf_instance)
+    if isinstance(cnf_reduced, SatCnf | UnsatCnf):
         return cnf_reduced
 
     executable: str = minisat_executable()
+    solver_info: SolverInfo = SolverInfo('minisat', 'minisat 2.2')
     with tempfile.TemporaryDirectory() as tmp_dir:
         input_path: Path = Path(tmp_dir) / 'input.cnf'
         result_path: Path = Path(tmp_dir) / 'result.txt'
@@ -538,7 +727,7 @@ def cnf_minisat_satcheck(cnf_instance: Cnf) -> Assignment | bool:
             check=False,
         )
         if completed.returncode == MINISAT_UNSAT_EXIT_CODE:
-            return False
+            return UnsatCnf(cnf_instance, solver_info)
         if completed.returncode != MINISAT_SAT_EXIT_CODE:
             raise RuntimeError(
                 f'minisat exited with code {completed.returncode}, expected '
@@ -549,7 +738,9 @@ def cnf_minisat_satcheck(cnf_instance: Cnf) -> Assignment | bool:
         model_line: str = result_path.read_text().split('\n')[1]
 
     model: map[int] = map(int, model_line.split())
-    return model_to_assignment(model, cnf_variables(cnf_reduced))
+    return SatCnf(
+        cnf_instance, model_to_assignment(model, cnf_variables(cnf_reduced)), solver_info
+    )
 
 
 Z3_MISSING_MESSAGE: str = (
@@ -559,7 +750,7 @@ Z3_MISSING_MESSAGE: str = (
 """The error message when the optional z3 dependency is not installed."""
 
 
-def cnf_z3_satcheck(cnf_instance: Cnf) -> Assignment | bool:
+def cnf_z3_satcheck(cnf_instance: Cnf) -> SatResult:
     """Use the z3 SMT solver to sat-check a Cnf.
 
     The reduced Cnf is passed to a fresh ``z3.Solver`` as DIMACS text, which z3 parses
@@ -570,8 +761,8 @@ def cnf_z3_satcheck(cnf_instance: Cnf) -> Assignment | bool:
        cnf_instance: the Cnf to work on.
 
     Return:
-       First, tautologically reduce the Cnf. Return ``True`` if it reduced to TRUE,
-       ``False`` if it is unsatisfiable, and otherwise the satisfying Assignment that z3
+       First, tautologically reduce the Cnf. Return an `UnsatCnf` if it is
+       unsatisfiable, and otherwise a `SatCnf` with the satisfying Assignment that z3
        found. The Assignment covers the Variables of the reduced Cnf; any Variable it
        leaves out can take either value. z3 is only called
        when the reduced Cnf is neither TRUE nor FALSE.
@@ -582,8 +773,8 @@ def cnf_z3_satcheck(cnf_instance: Cnf) -> Assignment | bool:
        RuntimeError: if z3 answers ``unknown`` instead of ``sat`` or ``unsat``.
 
     """
-    cnf_reduced: Cnf | bool = _reduce_or_decide(cnf_instance)
-    if isinstance(cnf_reduced, bool):
+    cnf_reduced: Cnf | SatResult = _reduce_or_decide(cnf_instance)
+    if isinstance(cnf_reduced, SatCnf | UnsatCnf):
         return cnf_reduced
 
     try:
@@ -596,8 +787,9 @@ def cnf_z3_satcheck(cnf_instance: Cnf) -> Assignment | bool:
     # Python z3 expression. Its parser names Variable ``v`` ``k!v`` in the model.
     solver.from_string(_reduced_cnf_to_dimacs(cnf_reduced))
     result: z3.CheckSatResult = solver.check()
+    solver_info: SolverInfo = _packaged_solver('z3', 'z3-solver')
     if result == z3.unsat:
-        return False
+        return UnsatCnf(cnf_instance, solver_info)
     if result != z3.sat:
         raise RuntimeError(f'z3 could not decide the Cnf: {solver.reason_unknown()}')
     model: z3.ModelRef = solver.model()
@@ -605,7 +797,11 @@ def cnf_z3_satcheck(cnf_instance: Cnf) -> Assignment | bool:
     values: dict[int, bool] = {
         int(decl.name().removeprefix('k!')): z3.is_true(model[decl]) for decl in model.decls()
     }
-    return {variable(var): Bool.TRUE if values[var] else Bool.FALSE for var in sorted(values)}
+    return SatCnf(
+        cnf_instance,
+        {variable(var): Bool.TRUE if values[var] else Bool.FALSE for var in sorted(values)},
+        solver_info,
+    )
 
 
 if __name__ == '__main__':  # pragma: no cover
