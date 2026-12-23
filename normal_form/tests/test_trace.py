@@ -174,7 +174,7 @@ def test_bruteforce_steps_are_the_assignments_tried(cnf1: Cnf) -> None:
     lines: list[str]
     result, lines = run(cnf_bruteforce_satcheck, cnf1)
     assert isinstance(result, SatCnf | UnsatCnf)
-    if not result or not result.sat_assignment:
+    if not result or tauto_reduce(cnf1) == TRUE_CNF:
         assert lines.pop() == ("Result: ⊤" if result else "Result: ⊥")
     trials: list[tuple[str, str]] = [
         split_reason(line) for line in lines if re.search("falsifies|satisfies", line)

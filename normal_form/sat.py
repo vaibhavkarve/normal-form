@@ -77,8 +77,9 @@ class SatCnf:
     """The result of sat-checking a satisfiable Cnf. It counts as true.
 
     Attributes:
-       sat_assignment: an Assignment that satisfies the Cnf. Any Variable that it leaves
-          out can take either value. So it is empty if every Assignment satisfies the Cnf.
+       sat_assignment: one Assignment that satisfies the Cnf. It is never empty. Any
+          Variable that it leaves out can take either value. If the Cnf reduces to TRUE,
+          then every Assignment works, and this one makes all its Variables TRUE.
     """
 
     sat_assignment: Assignment
@@ -282,7 +283,9 @@ def _reduce_or_decide(cnf_instance: Cnf, log: trace.Log = None) -> Cnf | SatResu
     """
     cnf_reduced: Cnf = reduce_and_log(cnf_instance, log)
     if cnf_reduced == TRUE_CNF:
-        return SatCnf({})
+        # Every Assignment works, so pick one. A Cnf without Variables gets Variable 1.
+        variables: list[Variable] = sorted(cnf_variables(cnf_instance)) or [variable(1)]
+        return SatCnf(dict.fromkeys(variables, Bool.TRUE))
     if cnf_reduced == FALSE_CNF:
         return UnsatCnf(cnf_instance)
     return cnf_reduced
@@ -317,7 +320,8 @@ def cnf_bruteforce_satcheck(cnf_instance: Cnf, *, steps: trace.Steps = False) ->
     decided: Cnf | None = None
     if not result:
         decided = FALSE_CNF
-    elif not result.sat_assignment:
+    elif not any(isinstance(step, trace.Trial) for step in log or ()):
+        # Reducing the Cnf was enough, so no Assignment was tried.
         decided = TRUE_CNF
     trace.print_steps(steps, log, decided)
     return result

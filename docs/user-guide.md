@@ -207,11 +207,11 @@ So you can use the result directly in an `if`:
 A type checker follows this too: after `if result:`, it knows that there is a `sat_assignment`.
 Don't compare the result with `True`, `False` or a dictionary, because it is never equal to them.
 
-If every assignment works, then the dictionary is empty:
+The dictionary is never empty. If every assignment works, then you get one of them:
 
 ```pycon
 >>> cnf_pysat_satcheck(cnf([[1, -1]]))
-SatCnf(sat_assignment={})
+SatCnf(sat_assignment={1: <Bool.TRUE: 'T'>})
 
 ```
 

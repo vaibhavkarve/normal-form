@@ -74,10 +74,10 @@ def test_generate_assignments() -> None:
 
 @pytest.mark.parametrize("satchecker", SATCHECKERS)
 def test_satcheck_examples(satchecker: Satchecker) -> None:
-    # The assignment is empty only for a Cnf that reduces to TRUE.
-    assert satchecker(cnf([[Bool.TRUE]])) == SatCnf({})
-    assert satchecker(cnf([[1, -1]])) == SatCnf({})
-    assert satchecker(cnf([[1, -1], [2, Bool.TRUE]])) == SatCnf({})
+    # If every assignment works, the result still holds one, even without any Variables.
+    assert satchecker(cnf([[Bool.TRUE]])) == SatCnf({1: Bool.TRUE})
+    assert satchecker(cnf([[1, -1]])) == SatCnf({1: Bool.TRUE})
+    assert satchecker(cnf([[1, -1], [-2, Bool.TRUE]])) == SatCnf({1: Bool.TRUE, 2: Bool.TRUE})
     assert satchecker(cnf([[Bool.FALSE]])) == UnsatCnf(cnf([[Bool.FALSE]]))
     assert satchecker(cnf([[1]])) == SatCnf({1: Bool.TRUE})
     assert satchecker(cnf([[-1]])) == SatCnf({1: Bool.FALSE})
@@ -110,11 +110,10 @@ def test_satcheck_returns_satisfying_assignment(
     result: SatResult = satchecker(cnf_instance)
     # All solvers agree on satisfiability, and the truth value of the result says it.
     assert bool(result) == bool(cnf_bruteforce_satcheck(cnf_instance))
-    # Empty if and only if the Cnf reduces to TRUE.
-    assert (result == SatCnf({})) == (tauto_reduce(cnf_instance) == TRUE_CNF)
     if result:
+        assert result.sat_assignment
         assert assign(cnf_instance, result.sat_assignment) == TRUE_CNF
-        assert set(result.sat_assignment) <= cnf_variables(cnf_instance)
+        assert set(result.sat_assignment) <= (cnf_variables(cnf_instance) or {1})
     else:
         assert result == UnsatCnf(cnf_instance)
 
@@ -124,7 +123,6 @@ def test_pysat_and_minisat_agree(cnf_instance: Cnf) -> None:
     pysat_result: SatResult = cnf_pysat_satcheck(cnf_instance)
     minisat_result: SatResult = cnf_minisat_satcheck(cnf_instance)
     assert bool(pysat_result) == bool(minisat_result)
-    assert (pysat_result == SatCnf({})) == (minisat_result == SatCnf({}))
     for result in (pysat_result, minisat_result):
         if result:
             assert assign(cnf_instance, result.sat_assignment) == TRUE_CNF
@@ -140,32 +138,29 @@ def test_pysat_solvers_agree(solver: str, cnf_instance: Cnf) -> None:
     result: SatResult = cnf_pysat_satcheck(cnf_instance, solver=solver)
     default_result: SatResult = cnf_pysat_satcheck(cnf_instance)
     assert bool(result) == bool(default_result)
-    assert (result == SatCnf({})) == (default_result == SatCnf({}))
     if result:
         assert assign(cnf_instance, result.sat_assignment) == TRUE_CNF
-        assert set(result.sat_assignment) <= cnf_variables(cnf_instance)
+        assert set(result.sat_assignment) <= (cnf_variables(cnf_instance) or {1})
 
 
 def test_pysat_unknown_solver() -> None:
     with pytest.raises(NoSuchSolverError):
         cnf_pysat_satcheck(cnf([[1]]), solver="no-such-solver")
     # A Cnf that reduces to TRUE or FALSE never reaches the solver.
-    assert cnf_pysat_satcheck(cnf([[Bool.TRUE]]), solver="no-such-solver") == SatCnf({})
+    assert cnf_pysat_satcheck(cnf([[Bool.TRUE]]), solver="no-such-solver")
     assert cnf_pysat_satcheck(cnf([[Bool.FALSE]]), solver="no-such-solver") == UnsatCnf(
         cnf([[Bool.FALSE]])
     )
 
 
 def test_results_have_a_truth_value() -> None:
-    # Even an empty assignment counts as true.
-    assert bool(SatCnf({})) is True
+    assert bool(SatCnf({1: Bool.FALSE})) is True
     assert bool(UnsatCnf(cnf([[1], [-1]]))) is False
-    assert SatCnf({}) != UnsatCnf(TRUE_CNF)
 
 
 def test_results_cannot_be_changed() -> None:
     with pytest.raises(FrozenInstanceError):
-        setattr(SatCnf({}), "sat_assignment", {1: Bool.TRUE})  # noqa: B010
+        setattr(SatCnf({1: Bool.TRUE}), "sat_assignment", {})  # noqa: B010
     with pytest.raises(FrozenInstanceError):
         setattr(UnsatCnf(cnf([[1], [-1]])), "cnf", TRUE_CNF)  # noqa: B010
 
@@ -176,7 +171,7 @@ def test_results_are_shown_in_a_fixed_order() -> None:
         "UnsatCnf(cnf=Cnf({Clause({Bool.FALSE, 1}), Clause({-2, 1}), Clause({-1}), "
         "Clause({2})}))"
     )
-    assert repr(SatCnf({})) == "SatCnf(sat_assignment={})"
+    assert repr(SatCnf({1: Bool.TRUE})) == "SatCnf(sat_assignment={1: <Bool.TRUE: 'T'>})"
 
 
 # Unsatisfiable cores
@@ -385,7 +380,7 @@ def test_minisat_missing(monkeypatch: pytest.MonkeyPatch) -> None:
     with pytest.raises(FileNotFoundError):
         cnf_minisat_satcheck(cnf([[1, 2]]))
     # minisat is not needed for a Cnf that reduces to TRUE or FALSE.
-    assert cnf_minisat_satcheck(cnf([[1, -1]])) == SatCnf({})
+    assert cnf_minisat_satcheck(cnf([[1, -1]]))
     assert cnf_minisat_satcheck(cnf([[Bool.FALSE]])) == UnsatCnf(cnf([[Bool.FALSE]]))
 
 
@@ -403,10 +398,9 @@ def test_z3_agrees_with_pysat(cnf_instance: Cnf) -> None:
     z3_result: SatResult = cnf_z3_satcheck(cnf_instance)
     pysat_result: SatResult = cnf_pysat_satcheck(cnf_instance)
     assert bool(z3_result) == bool(pysat_result)
-    assert (z3_result == SatCnf({})) == (pysat_result == SatCnf({}))
     if z3_result:
         assert assign(cnf_instance, z3_result.sat_assignment) == TRUE_CNF
-        assert set(z3_result.sat_assignment) <= cnf_variables(cnf_instance)
+        assert set(z3_result.sat_assignment) <= (cnf_variables(cnf_instance) or {1})
 
 
 def test_z3_missing(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -415,7 +409,7 @@ def test_z3_missing(monkeypatch: pytest.MonkeyPatch) -> None:
     with pytest.raises(ImportError, match=r'normal-form\[z3\]'):
         cnf_z3_satcheck(cnf([[1, 2]]))
     # z3 is not needed for a Cnf that reduces to TRUE or FALSE.
-    assert cnf_z3_satcheck(cnf([[1, -1]])) == SatCnf({})
+    assert cnf_z3_satcheck(cnf([[1, -1]]))
     assert cnf_z3_satcheck(cnf([[Bool.FALSE]])) == UnsatCnf(cnf([[Bool.FALSE]]))
 
 
