@@ -85,6 +85,25 @@ To get started on using this package,
        print(unsat.unsat_core())  # prints: Cnf({Clause({-1}), Clause({1})})
    ```
 
+To see a result, draw it with `plotting.plot_matrix`. This continues the example above:
+
+```python
+from normal_form.plotting import plot_matrix
+
+plot_matrix(x1, result).savefig("satisfiable.svg")
+plot_matrix(unsat.cnf, unsat).savefig("unsatisfiable.svg")
+```
+
+<p align="center">
+  <img src="https://github.com/vaibhavkarve/normal-form/raw/main/docs/assets/figures/readme-satisfiable.svg" width="270" alt="A grid with a row for each of the three clauses. The variables a, b, c and d are false, and every clause is true.">
+  <img src="https://github.com/vaibhavkarve/normal-form/raw/main/docs/assets/figures/readme-unsatisfiable.svg" width="383" alt="A grid with a row for each of the three clauses. The clauses a and not a are highlighted, because they conflict.">
+</p>
+
+Each row is one clause, and each column is one variable. A plus marks a variable, and a minus
+marks its negation. In the first plot, true literals are green and false ones are red. In the
+second, the highlighted clauses can't all be true. [Plotting CNFs](https://vaibhavkarve.github.io/normal-form/plots/)
+shows more.
+
 `sat.cnf_minisat_satcheck` also needs the `minisat` executable on your `PATH` (for example,
 `sudo apt-get install minisat` or `brew install minisat`).
 `sat.cnf_z3_satcheck` needs the optional z3 solver:

@@ -18,6 +18,22 @@ GraphSAT asks whether *every* CNF on a given graph is
 <figcaption><strong>Figure 1. Two CNFs, one graph.</strong> Each variable becomes a vertex and each clause becomes an edge. The negations are ignored, so both CNFs give the same triangle.</figcaption>
 </figure>
 
+[Plots](plots.md) of the two CNFs, with variables 1 to 3 as the letters a to c, show what they share:
+
+<figure class="fig">
+<div class="plots">
+<div>
+<p>First CNF</p>
+--8<-- "docs/assets/figures/plot-triangle-1.svg"
+</div>
+<div>
+<p>Second CNF</p>
+--8<-- "docs/assets/figures/plot-triangle-2.svg"
+</div>
+</div>
+<figcaption><strong>Figure 2. Same places, different signs.</strong> Each row has tiles in the columns of the two vertices that its edge joins. Only the signs differ.</figcaption>
+</figure>
+
 The theory soon led me to computer searches for small unsatisfiable CNFs. I wanted to do those
 searches in Python, with a clear view of everything inside: the CNFs, their literals, their
 assignments, their satisfiability, and every intermediate step of a calculation. The result was

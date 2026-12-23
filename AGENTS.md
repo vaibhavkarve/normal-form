@@ -83,6 +83,11 @@ whatever makes it.
 - `docs/assets/figures/generate.py` draws the figures of the guide pages. After you change
   it, or a table in `docs/benchmarks.md`, run `just figures` and commit the SVG files. A
   test fails if they are out of date.
+- When a guide page discusses an example CNF, show a plot of it. Add the CNF to `PLOTS` in
+  `generate.py`, and run `just figures`. Plots name variables with letters, so say which
+  letters stand for which numbers if the page uses numbers.
+- A plot of an unsatisfiable CNF always has its unsatisfiable core highlighted. `generate.py`
+  does this by itself.
 
 ## Contributions
 

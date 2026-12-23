@@ -130,3 +130,31 @@
 .fig .line-orange { stroke: var(--fig-orange); }
 .fig .line-teal { stroke: var(--fig-teal); }
 .fig .line-neutral { stroke: var(--fig-muted); stroke-dasharray: 6 5; }
+
+/* The plots of normal_form.plotting have their own width, so that they all have the same
+   scale. Several plots in one figure sit side by side if there is room. */
+.fig svg[style] { max-width: 100%; }
+
+.fig .plots {
+  align-items: flex-start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.4rem 1rem;
+  justify-content: space-evenly;
+}
+
+.fig .plots > div { max-width: 100%; }
+
+/* Plots of the same width go in two equal columns, and shrink to fit them. */
+.fig .plots.even {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14.5rem, 1fr));
+}
+
+.md-typeset .fig .plots p {
+  color: var(--fig-ink);
+  font-size: 0.75rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem;
+  text-align: center;
+}

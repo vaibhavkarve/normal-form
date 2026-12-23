@@ -19,6 +19,22 @@ answer it did.
 Each line is [equivalent](theory.md#truth-assignments-and-satisfiability) to the one above it, and the reason is on the right. Variables 1 to 26
 are shown as the letters a to z. Variable 27 is shown as x₂₇, and so on.
 
+[`plot_matrix`](plots.md) draws the first and the last CNF with the same letters:
+
+<figure class="fig">
+<div class="plots">
+<div>
+<p>The CNF</p>
+--8<-- "docs/assets/figures/plot-negate-before.svg"
+</div>
+<div>
+<p>Its negation</p>
+--8<-- "docs/assets/figures/plot-negate-after.svg"
+</div>
+</div>
+<figcaption><strong>Figure 1. A CNF and its negation.</strong> Each clause of the negation takes one literal from each clause of the CNF, and flips its sign. The ± marks a clause that has both a and its negation.</figcaption>
+</figure>
+
 The steps are only printed. The function still returns its usual result:
 
 ```pycon
@@ -103,6 +119,20 @@ Result: a ∧ (d ∨ e)
 
 ```
 
+<figure class="fig">
+<div class="plots">
+<div>
+<p>Before</p>
+--8<-- "docs/assets/figures/plot-six-clauses.svg"
+</div>
+<div>
+<p>After</p>
+--8<-- "docs/assets/figures/plot-six-clauses-after.svg"
+</div>
+</div>
+<figcaption><strong>Figure 2. From six clauses to two.</strong> The variables b, c and f are gone, because the value of the CNF never depended on them.</figcaption>
+</figure>
+
 A clause that equals ⊤ ([`TRUE`](theory.md#the-constants-true-and-false)) adds nothing, so it disappears. Theory explains
 [merging](theory.md#distance-one-merging) and [subsumption](theory.md#subsumption).
 
@@ -121,6 +151,24 @@ a = ⊥, b = ⊤  satisfies every clause
 SatCnf(sat_assignment={1: <Bool.FALSE: 'F'>, 2: <Bool.TRUE: 'T'>})
 
 ```
+
+<figure class="fig">
+<div class="plots">
+<div>
+<p>First step</p>
+--8<-- "docs/assets/figures/plot-search-1.svg"
+</div>
+<div>
+<p>Second step</p>
+--8<-- "docs/assets/figures/plot-search-2.svg"
+</div>
+<div>
+<p>Third step</p>
+--8<-- "docs/assets/figures/plot-search-3.svg"
+</div>
+</div>
+<figcaption><strong>Figure 3. The three steps of the search.</strong> The first two assignments each make one clause false, which has a cross. The third makes every clause true.</figcaption>
+</figure>
 
 If no assignment works, the last line is `Result: ⊥`. Keep to a few variables here, since the
 number of steps can double with each one.

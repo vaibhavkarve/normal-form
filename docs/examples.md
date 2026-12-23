@@ -78,6 +78,14 @@ True
 
 ```
 
+[`plot_matrix`](plots.md) shows this assignment on the original six clauses, with variables 1 to 6 as the letters
+a to f:
+
+<figure class="fig">
+--8<-- "docs/assets/figures/plot-six-clauses-solved.svg"
+<figcaption><strong>Figure 2. The answer, checked on the original CNF.</strong> Every clause has a tick, so every clause is true. The grey variables have no value, and none is needed.</figcaption>
+</figure>
+
 ## 2. Prove a CNF unsatisfiable by merging
 
 These are the four clauses that hold each of two variables once:
@@ -89,7 +97,7 @@ contradict each other, so the CNF is unsatisfiable.
 
 <figure class="fig">
 --8<-- "docs/assets/figures/refutation.svg"
-<figcaption><strong>Figure 2. A proof by merging.</strong> The four clauses merge into <span class="arithmatex">\(1\)</span> and <span class="arithmatex">\(\neg 1\)</span>, which can’t both be true.</figcaption>
+<figcaption><strong>Figure 3. A proof by merging.</strong> The four clauses merge into <span class="arithmatex">\(1\)</span> and <span class="arithmatex">\(\neg 1\)</span>, which can’t both be true.</figcaption>
 </figure>
 
 The simplifier [`reduce_distance_one_clauses`](cnf_simplify.md#normal_form.cnf_simplify.reduce_distance_one_clauses) alone proves it:
@@ -102,6 +110,11 @@ Cnf({Clause({Bool.FALSE})})
 False
 
 ```
+
+<figure class="fig">
+--8<-- "docs/assets/figures/plot-all-signs.svg"
+<figcaption><strong>Figure 4. All four clauses conflict.</strong> The rows are the four ways to choose the signs of a and b, which stand for variables 1 and 2. Whatever values you choose, one of the rows is false.</figcaption>
+</figure>
 
 ## 3. Prove a CNF unsatisfiable by cases
 
@@ -126,6 +139,11 @@ each pigeon sits somewhere. The other six say that no two pigeons share a hole.
 ... )
 
 ```
+
+<figure class="fig">
+--8<-- "docs/assets/figures/plot-pigeons.svg"
+<figcaption><strong>Figure 5. Three pigeons and two holes.</strong> Pigeon 0 has the columns a and b, pigeon 1 has c and d, and pigeon 2 has e and f. In each pair, the first column is hole 1 and the second is hole 2. The rows with plus signs give each pigeon a hole, and the rows with minus signs keep two pigeons apart. All nine rows are highlighted, because together they conflict and none of them can be left out.</figcaption>
+</figure>
 
 Simplification finds nothing to do here:
 
@@ -181,7 +199,7 @@ Cnf({Clause({-5}), Clause({5})})
 
 <figure class="fig">
 --8<-- "docs/assets/figures/pigeons.svg"
-<figcaption><strong>Figure 3. The two cases.</strong> Wherever pigeon 0 sits, pigeons 1 and 2 must share the other hole (outlined in red).</figcaption>
+<figcaption><strong>Figure 6. The two cases.</strong> Wherever pigeon 0 sits, pigeons 1 and 2 must share the other hole (outlined in red).</figcaption>
 </figure>
 
 Both cases fail, so there is no way to put the pigeons in the holes. [Testing SAT code](testing-sat-code.md#known-answers)
@@ -259,7 +277,14 @@ own colour.
 
 <figure class="fig">
 --8<-- "docs/assets/figures/triangle.svg"
-<figcaption><strong>Figure 4. Colouring a triangle.</strong> The number in each corner is its colour. With only two colours, some edge always joins two corners of the same colour.</figcaption>
+<figcaption><strong>Figure 7. Colouring a triangle.</strong> The number in each corner is its colour. With only two colours, some edge always joins two corners of the same colour.</figcaption>
+</figure>
+
+The same answer, on the CNF itself:
+
+<figure class="fig">
+--8<-- "docs/assets/figures/plot-colouring.svg"
+<figcaption><strong>Figure 8. The colouring as an assignment.</strong> Each corner has three columns, one for each colour: a to c, d to f, and g to i. The three rows with plus signs give each corner a colour. The other nine rows say that neighbours have different colours. All twelve are true.</figcaption>
 </figure>
 
 ## 5. Check that an argument is valid
@@ -292,3 +317,17 @@ grass is wet.
 SatCnf(sat_assignment={1: <Bool.FALSE: 'F'>, 3: <Bool.TRUE: 'T'>})
 
 ```
+
+<figure class="fig">
+<div class="plots">
+<div>
+<p>The argument</p>
+--8<-- "docs/assets/figures/plot-argument.svg"
+</div>
+<div>
+<p>The converse</p>
+--8<-- "docs/assets/figures/plot-converse.svg"
+</div>
+</div>
+<figcaption><strong>Figure 9. A valid argument and one that is not.</strong> The letters a, b and c stand for rain, wet grass and muddy shoes. For the argument, the premises conflict with the negation of the conclusion. For the converse, a is false and c is true, and every clause is true.</figcaption>
+</figure>
