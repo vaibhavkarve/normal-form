@@ -16,7 +16,7 @@
         <link rel="prev" href="../theory/">
       
       
-        <link rel="next" href="../dimacs/">
+        <link rel="next" href="../smallest-cnfs/">
       
       
         
@@ -781,6 +781,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../smallest-cnfs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Smallest CNFs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../dimacs/" class="md-nav__link">
         
   
@@ -1097,6 +1125,34 @@
     
   
     isomorphism
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../minimization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    minimization
   
 
     
@@ -13301,13 +13357,15 @@ clauses matters. Just one of them is satisfiable: the one where that number is 0
   give 15, 2,397, 3,049,713 and 28,694,311,447 for <span class="arithmatex">\(n = 2, 3, 4, 5\)</span>. Those agree with the table.
   For example, <span class="arithmatex">\(2354 + 3 \cdot 14 + 1 = 2397\)</span>. The row for <span class="arithmatex">\(k = 2\)</span> and <span class="arithmatex">\(n = 6\)</span> uses their value,
   2,034,602,766,692,687.</li>
-<li><strong>Boolean functions.</strong> When <span class="arithmatex">\(k = n\)</span>, a CNF is the same thing as a Boolean function that is not
+<li><strong>Boolean functions.</strong> When <span class="arithmatex">\(k = n\)</span>, a CNF is the same thing as a <a href="../theory/#boolean-functions">Boolean function</a> that is not
   always true: the clauses match the assignments that make it false. So the numbers of classes,
   5, 21, 401 and 1,228,157, are one less than the numbers of Boolean functions up to renaming and
   flipping inputs, which are 6, 22, 402 and 1,228,158 [2].</li>
 </ul>
 <h2 id="related-results">Related results</h2>
 <ul>
+<li><strong>Smallest CNFs.</strong> <a href="../smallest-cnfs/">Smallest CNFs</a> finds one for each Boolean function, instead
+  of counting all the CNFs for it.</li>
 <li><strong>Functions instead of formulas.</strong> Different CNFs can be equivalent, so there are fewer Boolean
   functions with a <span class="arithmatex">\(k\)</span>-CNF than there are <span class="arithmatex">\(k\)</span>-CNFs. Balogh, Dong, Lidický, Mani and Zhao [3] prove
   that, for each fixed <span class="arithmatex">\(k\)</span>, almost all of these functions are <em>unate</em>: they become monotone after
@@ -13347,7 +13405,7 @@ clauses matters. Just one of them is satisfiable: the one where that number is 0
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 23, 2026 18:33:56 UTC">December 23, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 23, 2026 20:03:16 UTC">December 23, 2026</span>
   </span>
 
     
