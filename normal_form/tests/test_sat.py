@@ -170,19 +170,23 @@ def test_results_have_a_truth_value() -> None:
 
 
 @pytest.mark.parametrize(
-    ("satchecker", "name", "package"),
+    ("satchecker", "name", "solver_version"),
     [
-        (cnf_bruteforce_satcheck, "bruteforce", "normal-form"),
-        (cnf_pysat_satcheck, "minisat22", "python-sat"),
-        (ft.partial(cnf_pysat_satcheck, solver="cadical195"), "cadical195", "python-sat"),
-        (cnf_minisat_satcheck, "minisat", None),
-        (cnf_z3_satcheck, "z3", "z3-solver"),
+        (cnf_bruteforce_satcheck, "bruteforce", f"normal-form {version('normal-form')}"),
+        (cnf_pysat_satcheck, "minisat22", f"python-sat {version('python-sat')}"),
+        (
+            ft.partial(cnf_pysat_satcheck, solver="cadical195"),
+            "cadical195",
+            f"python-sat {version('python-sat')}",
+        ),
+        (cnf_minisat_satcheck, "minisat", "minisat 2.2"),
+        (cnf_z3_satcheck, "z3", f"z3-solver {version('z3-solver')}"),
     ],
 )
 def test_results_name_the_solver(
-    satchecker: Satchecker, name: str, package: str | None
+    satchecker: Satchecker, name: str, solver_version: str
 ) -> None:
-    solver: SolverInfo = SolverInfo(name, package and f"{package} {version(package)}")
+    solver: SolverInfo = SolverInfo(name, solver_version)
     assert satchecker(cnf([[1]])).solver == solver
     assert satchecker(cnf([[1], [-1]])).solver == solver
     # Reducing these Cnfs is enough, so no solver runs.

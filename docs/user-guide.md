@@ -228,7 +228,8 @@ True
 ```
 
 `solver.version` is the package that the solver comes from and its version, such as
-`python-sat 1.8.dev13`. It is `None` for the `minisat` program, which can't report its version. If
+`python-sat 1.8.dev13`. The `minisat` program can't report its version, so it is always shown as
+`minisat 2.2`. If
 simplifying the CNF was enough to decide it, then no solver ran, and `solver` is `None`.
 
 An assignment can leave out some variables: those that disappeared when the CNF was reduced,

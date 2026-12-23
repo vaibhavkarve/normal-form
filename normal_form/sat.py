@@ -81,8 +81,9 @@ class SolverInfo:
     Attributes:
        name: the name of the solver, such as ``"minisat22"``, ``"z3"`` or ``"bruteforce"``.
        version: the package that the solver comes from and its version, such as
-          ``"python-sat 1.8.dev13"``. It is ``None`` if that is unknown, as it is for the
-          minisat executable, which can't report its version.
+          ``"python-sat 1.8.dev13"``. It is ``None`` if that is unknown. The minisat
+          executable can't report its version, so it is always ``"minisat 2.2"``, the
+          version that this package is written for.
     """
 
     name: str
@@ -713,7 +714,7 @@ def cnf_minisat_satcheck(cnf_instance: Cnf) -> SatResult:
         return cnf_reduced
 
     executable: str = minisat_executable()
-    solver_info: SolverInfo = SolverInfo('minisat', None)
+    solver_info: SolverInfo = SolverInfo('minisat', 'minisat 2.2')
     with tempfile.TemporaryDirectory() as tmp_dir:
         input_path: Path = Path(tmp_dir) / 'input.cnf'
         result_path: Path = Path(tmp_dir) / 'result.txt'
