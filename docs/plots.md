@@ -13,7 +13,6 @@ python3 -m pip install "normal-form[plot]"
 | Which variables are in which clauses | [`plot_matrix`](#draw-a-cnf-as-a-grid) |
 | What an assignment does to each clause | [`plot_matrix`](#show-an-assignment) with the assignment |
 | Which clauses make a CNF unsatisfiable | [`plot_matrix`](#show-a-conflict) with `False` |
-| The same as a graph | [`plot_incidence`](#draw-a-cnf-as-a-graph) |
 | Which variables depend on each other | [`plot_interaction`](#show-how-variables-interact) |
 
 The plots choose their own colours and sizes, so there is nothing to set.
@@ -25,7 +24,7 @@ column for each variable. It is the clearest plot for most CNFs, so start with i
 
 ```pycon
 >>> from normal_form.cnf import Bool, Cnf, cnf, variable
->>> from normal_form.plotting import Plot, plot_incidence, plot_interaction, plot_matrix
+>>> from normal_form.plotting import Plot, plot_interaction, plot_matrix
 >>> x: Cnf = cnf([[1, 2, -3], [-2, 3, -4], [-1, 4], [2, 3]])
 >>> plot: Plot = plot_matrix(x)
 
@@ -88,24 +87,6 @@ False
 Every highlighted clause is needed: without any one of them, the others can all be true. A CNF can
 have several such sets of clauses. The plot shows one of them, which need not be the smallest.
 
-## Draw a CNF as a graph
-
-[`plot_incidence`](plotting.md#normal_form.plotting.plot_incidence) puts the variables on the left and
-the clauses on the right. A line joins each variable to each clause that it is in. It takes the same
-second argument as `plot_matrix`.
-
-```pycon
->>> plot = plot_incidence(x)
-
-```
-
-<figure class="fig">
---8<-- "docs/assets/figures/plot-incidence.svg"
-<figcaption><strong>Figure 4. The CNF of Figure 1 as a graph.</strong> A dashed line means that the variable is negated in that clause.</figcaption>
-</figure>
-
-With more than about 20 clauses the lines are hard to follow, and the grid is easier to read.
-
 ## Show how variables interact
 
 [`plot_interaction`](plotting.md#normal_form.plotting.plot_interaction) joins two variables if some
@@ -119,7 +100,7 @@ clause has both. It shows which parts of a CNF are closely connected and which a
 
 <figure class="fig">
 --8<-- "docs/assets/figures/plot-interaction.svg"
-<figcaption><strong>Figure 5. Variables that share a clause.</strong> Only the clause with d and e links the two groups on the left. Variables h and i share no clause with the others, so they can be solved separately.</figcaption>
+<figcaption><strong>Figure 4. Variables that share a clause.</strong> Only the clause with d and e links the two groups on the left. Variables h and i share no clause with the others, so they can be solved separately.</figcaption>
 </figure>
 
 ## Large CNFs

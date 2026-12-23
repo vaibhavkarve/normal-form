@@ -2,18 +2,17 @@
 
 * `plot_matrix` draws a grid with one row per Clause and one column per Variable. It is the
   clearest picture of most Cnfs, so start with it.
-* `plot_incidence` draws a line from each Variable to each Clause that it is in.
 * `plot_interaction` joins two Variables when they share a Clause.
 
-The first two take the result of a solver as an optional second argument. Given an
-assignment, they show which Lits and Clauses it makes true and false. Given ``False``, they
-highlight a set of Clauses that can't all be true.
+`plot_matrix` takes the result of a solver as an optional second argument. Given an assignment,
+it shows which Lits and Clauses the assignment makes true and false. Given ``False``, it
+highlights a set of Clauses that can't all be true.
 
 Each function returns a `Plot`, which a notebook shows by itself. Elsewhere, save it with
 ``plot.savefig("name.svg")``, or as a PNG or PDF.
 
 There are no options for colours or sizes. People with colour blindness can tell the colours
-apart, and a sign, a symbol or the style of a line always repeats what a colour says. The plots
+apart, and a sign, a symbol or a label always repeats what a colour says. The plots
 get larger with the Cnf, up to a limit, and text that would be too small to read is left out.
 
 Variables have the same names as in `trace`: 1 to 26 are the letters a to z, and 27 onwards are
@@ -28,7 +27,7 @@ import io
 import itertools as it
 import math
 from collections import defaultdict
-from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from enum import Enum
 from typing import NamedTuple, TypeAlias
 
@@ -90,27 +89,25 @@ MAX_FORMULA_LITS: int = 6
 
 
 class Look(NamedTuple):
-    """How to draw one kind of Lit, as a tile in a matrix or as a line in a graph."""
+    """How to draw the tile of one kind of Lit."""
 
     label: str
     fill: str
     ink: str
     border: str
-    line: str
-    width: float
 
 
 class Kind(Enum):
-    """The kinds of Lit that the plots tell apart."""
+    """The kinds of Lit that `plot_matrix` tells apart."""
 
-    POSITIVE = Look("variable", BLUE, ON, BLUE, BLUE, 1.6)
-    NEGATED = Look("negated variable", ORANGE, ON, ORANGE, ORANGE, 1.6)
-    BOTH = Look("both", MUTED, ON, MUTED, MUTED, 1.6)
-    TRUE = Look("true", TEAL, ON, TEAL, TEAL, 2.2)
-    FALSE = Look("false", RED_TINT, RED, RED, RED, 0.8)
-    OPEN = Look("no value", BLANK, INK, EDGE, EDGE, 1.2)
-    BROKEN = Look("in a false clause", RED, ON, RED, RED, 2.2)
-    FADED = Look("not in the conflict", BLANK, MUTED, GRID, GRID, 1.2)
+    POSITIVE = Look("variable", BLUE, ON, BLUE)
+    NEGATED = Look("negated variable", ORANGE, ON, ORANGE)
+    BOTH = Look("both", MUTED, ON, MUTED)
+    TRUE = Look("true", TEAL, ON, TEAL)
+    FALSE = Look("false", RED_TINT, RED, RED)
+    OPEN = Look("no value", BLANK, INK, EDGE)
+    BROKEN = Look("in a false clause", RED, ON, RED)
+    FADED = Look("not in the conflict", BLANK, MUTED, GRID)
 
 
 STATUS: dict[bool | None, tuple[str, str]] = {
@@ -391,66 +388,27 @@ def _shapes(
     )
 
 
-def _lines(
-    axes: Axes, lines: Sequence[tuple[Point, Point]], color: str, width: float, dashed: bool
-) -> None:
-    """Draw lines that share their style. Coloured lines go on top of grey ones."""
-    axes.add_collection(
-        LineCollection(
-            lines,
-            colors=color,
-            linewidths=width,
-            linestyles=[(0, (4, 2))] if dashed else "solid",
-            clip_on=False,
-            zorder=1 if color in (GRID, EDGE) else 2,
-        ),
-        autolim=False,
-    )
-
-
-Key: TypeAlias = tuple[Callable[[Axes, float, float], None], str]
-"""One entry of a legend: how to draw its sample at a point, and its label."""
-
-
-def _tile_key(kind: Kind, sign: str) -> Key:
-    """Explain a kind of tile."""
-    look: Look = kind.value
-
-    def draw(axes: Axes, x: float, y: float) -> None:
-        _shapes(axes, [_square((x + 0.1, y), 0.2)], look.fill, look.border)
-        _text(axes, (x + 0.1, y), sign, look.ink, SMALL_FONT, bold=True)
-
-    return draw, look.label
-
-
-def _line_key(kind: Kind, dashed: bool = False, label: str = "") -> Key:
-    """Explain a kind of line."""
-    look: Look = kind.value
-
-    def draw(axes: Axes, x: float, y: float) -> None:
-        _lines(axes, [((x, y), (x + 0.23, y))], look.line, look.width, dashed)
-
-    return draw, label or look.label
-
-
-def _header(axes: Axes, title: str, keys: Iterable[Key], corner: Point) -> None:
-    """Write a title and a legend, so that they end just above the plot.
+def _header(axes: Axes, title: str, kinds: Collection[Kind], bottom: float) -> None:
+    """Write a title and a legend, so that they end just above ``bottom``.
 
     Args:
        axes: where to draw.
        title: the title. It is left out if it is empty.
-       keys: the entries of the legend, which go in one row.
-       corner: the top left corner of the plot.
+       kinds: the kinds of tile to explain in the legend, which is one row.
+       bottom: where the plot starts.
     """
-    x: float = corner[0]
-    y: float = corner[1] - 0.2
+    signs: dict[Kind, str] = {Kind.POSITIVE: "+", Kind.NEGATED: "−", Kind.BOTH: "±"}
+    x: float = 0
+    y: float = bottom - 0.2
     pixels: float = axes.figure.dpi
-    for draw, label in keys:
-        draw(axes, x, y)
-        words: Text = _text(axes, (x + 0.29, y), label, MUTED, SMALL_FONT, "left")
+    for kind in filter(kinds.__contains__, Kind):
+        look: Look = kind.value
+        _shapes(axes, [_square((x + 0.1, y), 0.2)], look.fill, look.border)
+        _text(axes, (x + 0.1, y), signs.get(kind, ""), look.ink, SMALL_FONT, bold=True)
+        words: Text = _text(axes, (x + 0.29, y), look.label, MUTED, SMALL_FONT, "left")
         x += 0.29 + words.get_window_extent().width / pixels + 0.3
     if title:
-        _text(axes, (corner[0], y - 0.34), title, INK, FONT, "left", bold=True)
+        _text(axes, (0, y - 0.34), title, INK, FONT, "left", bold=True)
 
 
 # Plots
@@ -513,7 +471,7 @@ def plot_matrix(cnf_instance: Cnf, result: Model | bool | None = None) -> Plot:
         if labelled:
             _label_rows(axes, view, cell)
         kinds: set[Kind] = {kind for kind in tiles if kind is not None}
-        _header(axes, _title(view), _matrix_keys(kinds), (0, -0.5 if view.values else -0.3))
+        _header(axes, _title(view), kinds, -0.5 if view.values else -0.3)
         return _crop(plot, axes)
 
 
@@ -533,114 +491,6 @@ def _label_rows(axes: Axes, view: View, cell: float) -> None:
         if formulas:
             faded: bool = view.core is not None and clause not in view.core
             _text(axes, (left, y), _formula(clause), MUTED if faded else INK, FONT + 1, "left")
-
-
-def _matrix_keys(kinds: Collection[Kind]) -> list[Key]:
-    """Explain the kinds of tile that are in a matrix."""
-    signs: dict[Kind, str] = {Kind.POSITIVE: "+", Kind.NEGATED: "−", Kind.BOTH: "±"}
-    return [_tile_key(kind, signs.get(kind, "")) for kind in Kind if kind in kinds]
-
-
-def plot_incidence(cnf_instance: Cnf, result: Model | bool | None = None) -> Plot:
-    """Draw a Cnf as a graph, with Variables on the left and Clauses on the right.
-
-    A line joins each Variable to each Clause that it is in. The line is solid, or dashed if
-    the Variable is negated there. Clauses are placed close to their Variables, so that fewer
-    lines cross. `plot_matrix` is easier to read when there are many lines.
-
-    Args:
-       cnf_instance: the Cnf to draw. Nothing is simplified first.
-       result: what a solver returned, or an assignment, as in `plot_matrix`.
-
-    Return:
-       The plot.
-
-    Raises:
-       ValueError: as in `plot_matrix`.
-       TypeError: as in `plot_matrix`.
-    """
-    view: View = _view(cnf_instance, result)
-    place: dict[Column, int] = {column: i for i, column in enumerate(view.columns)}
-
-    def mean_place(clause: Clause) -> float:
-        return sum(place[_column(literal)] for literal in clause) / len(clause)
-
-    clauses: list[Clause] = sorted(view.clauses, key=mean_place)
-    pitch: float = min(0.45, MAX_HEIGHT / max(len(clauses), len(view.columns)))
-    height: float = pitch * max(len(clauses), len(view.columns))
-    right: float = min(5, max(2.4, 0.6 * height))
-    left_ys: list[float] = _spread(len(view.columns), height)
-    right_ys: list[float] = _spread(len(clauses), height)
-    radius: float = min(0.17, 0.4 * pitch)
-    left: float = -0.36 if view.values and pitch >= MIN_LABELLED_CELL else -radius
-    thinner: float = min(1, max(0.4, pitch / 0.3))  # So that many lines don't become a blot.
-
-    with matplotlib.style.context("default"):
-        plot: Plot
-        axes: Axes
-        plot, axes = _new_plot()
-        lines: dict[tuple[Kind, bool], list[tuple[Point, Point]]] = defaultdict(list)
-        for clause, y in zip(clauses, right_ys, strict=True):
-            for literal in clause:
-                column: Column = _column(literal)
-                dashed: bool = literal != column
-                # Move the lines of a Variable and its negation apart.
-                both: bool = isinstance(literal, int) and -literal in clause
-                shift: float = (radius / 3 if dashed else -radius / 3) if both else 0
-                start: Point = (0, left_ys[place[column]] + shift)
-                lines[_kind(view, clause, literal), dashed].append((start, (right, y + shift)))
-        for (kind, dashed), group in lines.items():
-            _lines(axes, group, kind.value.line, thinner * kind.value.width, dashed)
-
-        in_core: set[Column] = {_column(x) for clause in view.core or () for x in clause}
-        for column, y in zip(view.columns, left_ys, strict=True):
-            faded: bool = view.core is not None and column not in in_core
-            _shapes(axes, [Circle((0, y), radius)], BLANK, GRID if faded else EDGE)
-            if pitch >= MIN_LABELLED_CELL:
-                _text(axes, (0, y), _column_name(column), MUTED if faded else INK)
-                _text(axes, (-0.3, y), _value_name(view, column), MUTED, bold=True)
-        for clause, y in zip(clauses, right_ys, strict=True):
-            _draw_clause(axes, view, clause, (right, y), pitch)
-        _header(axes, _title(view), _incidence_keys(lines), (left, -0.05))
-        return _crop(plot, axes)
-
-
-def _column(literal: Lit) -> Column:
-    """Return the Variable or the constant that a Lit is about."""
-    return abs(literal) if isinstance(literal, int) else literal
-
-
-def _spread(count: int, height: float) -> list[float]:
-    """Place a column of nodes evenly around the middle of ``height``."""
-    pitch: float = min(height / count, 0.9)
-    return [height / 2 + (i - (count - 1) / 2) * pitch for i in range(count)]
-
-
-def _draw_clause(axes: Axes, view: View, clause: Clause, at: Point, pitch: float) -> None:
-    """Draw the node of a Clause, with its formula if there is room."""
-    faded: bool = view.core is not None and clause not in view.core
-    symbol: str = ""
-    color: str = GRID if faded else MUTED
-    if view.values is not None:
-        symbol, color = STATUS[_clause_value(clause, view.values)]
-    size: float = min(0.24 if symbol else 0.16, 0.6 * pitch)
-    _shapes(axes, [_square(at, size)], color)
-    if pitch >= MIN_LABELLED_CELL:
-        _text(axes, at, symbol, ON, SMALL_FONT, bold=True)
-        if len(clause) <= MAX_FORMULA_LITS:
-            ink: str = MUTED if faded else INK
-            _text(axes, (at[0] + 0.22, at[1]), _formula(clause), ink, FONT + 1, "left")
-
-
-def _incidence_keys(lines: Iterable[tuple[Kind, bool]]) -> list[Key]:
-    """Explain the kinds of line that are in an incidence graph."""
-    kinds: set[Kind] = {kind for kind, _ in lines}
-    keys: list[Key] = [
-        _line_key(kind, dashed=kind is Kind.NEGATED) for kind in Kind if kind in kinds
-    ]
-    if Kind.NEGATED not in kinds and any(dashed for _, dashed in lines):
-        keys.append(_line_key(Kind.OPEN, dashed=True, label="negated"))
-    return keys
 
 
 def plot_interaction(cnf_instance: Cnf) -> Plot:
@@ -679,7 +529,10 @@ def plot_interaction(cnf_instance: Cnf) -> Plot:
         ends: list[tuple[Point, Point]] = [(places[a], places[b]) for a, b in graph.edges]
         if ends:
             width: float = 1.4 if radius > 0.1 else 0.6
-            _lines(axes, ends, EDGE, width, dashed=False)
+            axes.add_collection(
+                LineCollection(ends, colors=EDGE, linewidths=width, clip_on=False),
+                autolim=False,
+            )
         circles: list[Patch] = [Circle(places[var], radius) for var in variables]
         _shapes(axes, circles, BLUE, SURFACE)
         for var in variables if radius >= MIN_NAMED_RADIUS else ():

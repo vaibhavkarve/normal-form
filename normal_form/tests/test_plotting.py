@@ -11,7 +11,7 @@ from matplotlib.colors import to_hex
 
 from normal_form import oracle, plotting
 from normal_form.cnf import Bool, Clause, Cnf, clause, cnf
-from normal_form.plotting import Plot, plot_incidence, plot_interaction, plot_matrix
+from normal_form.plotting import Plot, plot_interaction, plot_matrix
 from normal_form.sat import cnf_bruteforce_satcheck, cnf_variables
 from normal_form.tests.conftest import cnfs, lits_up_to
 from normal_form.trace import clause_order
@@ -65,42 +65,39 @@ def test_matrix_shows_a_variable_next_to_its_negation() -> None:
 
 def test_constants_have_their_own_columns() -> None:
     constants: Cnf = cnf([[Bool.TRUE, 1], [Bool.FALSE, 30]])
-    for shown in (words(plot_matrix(constants)), words(plot_incidence(constants))):
-        assert {r"$\mathrm{T}$", r"$\mathrm{F}$", "$x_{30}$"} <= set(shown)
-        assert r"$\mathrm{F} \vee x_{30}$" in shown
+    shown: list[str] = words(plot_matrix(constants))
+    assert {r"$\mathrm{T}$", r"$\mathrm{F}$", "$x_{30}$"} <= set(shown)
+    assert r"$\mathrm{F} \vee x_{30}$" in shown
     assert "Clauses: 1 true, 1 undecided" in words(plot_matrix(constants, {}))
 
 
-@pytest.mark.parametrize("draw", [plot_matrix, plot_incidence])
-def test_assignment_marks_each_clause(draw: Callable[..., Plot]) -> None:
-    plot: Plot = draw(EXAMPLE, {1: Bool.TRUE, 4: Bool.FALSE})
+def test_assignment_marks_each_clause() -> None:
+    plot: Plot = plot_matrix(EXAMPLE, {1: Bool.TRUE, 4: Bool.FALSE})
     shown: list[str] = words(plot)
     assert "Clauses: 2 true, 1 false, 1 undecided" in shown
     assert [shown.count(symbol) for symbol in "✓✗?"] == [2, 1, 1]
     assert [shown.count(value) for value in "TF"] == [1, 1]
     assert {"true", "in a false clause", "no value"} <= set(shown)
     assert {plotting.TEAL, plotting.RED} <= fills(plot)
-    assert "false" in words(draw(EXAMPLE, [1, 2, 3, 4]))
+    assert "false" in words(plot_matrix(EXAMPLE, [1, 2, 3, 4]))
 
 
-@pytest.mark.parametrize("draw", [plot_matrix, plot_incidence])
-def test_false_highlights_a_conflict(draw: Callable[..., Plot]) -> None:
-    shown: list[str] = words(draw(UNSAT, False))
+def test_false_highlights_a_conflict() -> None:
+    shown: list[str] = words(plot_matrix(UNSAT, False))
     assert "Unsatisfiable: the highlighted clauses conflict" in shown
     assert "not in the conflict" in shown
     assert "Unsatisfiable: the highlighted clause is never true" in words(
-        draw(cnf([[Bool.FALSE], [Bool.TRUE], [1]]), False)
+        plot_matrix(cnf([[Bool.FALSE], [Bool.TRUE], [1]]), False)
     )
 
 
-@pytest.mark.parametrize("draw", [plot_matrix, plot_incidence])
-def test_wrong_results_are_rejected(draw: Callable[..., Plot]) -> None:
+def test_wrong_results_are_rejected() -> None:
     with pytest.raises(ValueError, match="the Cnf is satisfiable"):
-        draw(EXAMPLE, False)
+        plot_matrix(EXAMPLE, False)
     with pytest.raises(ValueError, match="some assignments don't satisfy"):
-        draw(EXAMPLE, True)
+        plot_matrix(EXAMPLE, True)
     with pytest.raises(ValueError):
-        draw(EXAMPLE, {0: True})
+        plot_matrix(EXAMPLE, {0: True})
 
 
 def test_interaction_joins_variables_that_share_a_clause() -> None:
@@ -154,19 +151,19 @@ def test_unsat_core_drops_clauses_that_the_solver_did_not_need() -> None:
 @given(small_cnfs)
 def test_every_solver_result_can_be_drawn(cnf_instance: Cnf) -> None:
     result: object = cnf_bruteforce_satcheck(cnf_instance)
-    for draw in (plot_matrix, plot_incidence):
-        plot: Plot = draw(cnf_instance, result)
-        title: str = next(
-            word for word in words(plot) if word.startswith(("Clauses", "Unsatisfiable"))
-        )
-        assert title.startswith("Clauses") == (result is not False)
-        assert "false" not in title and "undecided" not in title
+    title: str = next(
+        word
+        for word in words(plot_matrix(cnf_instance, result))
+        if word.startswith(("Clauses", "Unsatisfiable"))
+    )
+    assert title.startswith("Clauses") == (result is not False)
+    assert "false" not in title and "undecided" not in title
 
 
 @few_examples
 @given(cnfs(lits_up_to(100), max_clause_size=8, max_clauses=30))
 def test_nothing_is_cut_off(cnf_instance: Cnf) -> None:
-    plots: list[Plot] = [plot_matrix(cnf_instance), plot_incidence(cnf_instance)]
+    plots: list[Plot] = [plot_matrix(cnf_instance)]
     if cnf_variables(cnf_instance):
         plots.append(plot_interaction(cnf_instance))
     for plot in plots:
@@ -181,20 +178,18 @@ def test_large_plots_leave_out_small_text() -> None:
     large: Cnf = cycle(plotting.MAX_SIZE)
     assert "$a$" in words(plot_matrix(large))
     assert "$b$" not in words(plot_matrix(large))
-    assert "$a$" not in words(plot_incidence(large))
     assert not words(plot_interaction(cycle(120)))
-    for draw in (plot_matrix, plot_incidence, plot_interaction):
+    for draw in (plot_matrix, plot_interaction):
         with pytest.raises(ValueError, match="at most 300 clauses and 300 variables"):
             draw(cycle(plotting.MAX_SIZE + 1))
 
 
-@pytest.mark.parametrize("draw", [plot_matrix, plot_incidence])
-def test_long_clauses_have_no_formula(draw: Callable[..., Plot]) -> None:
+def test_long_clauses_have_no_formula() -> None:
     long: Clause = clause(range(1, 8))
-    assert not any("vee" in word for word in words(draw(cnf([long]))))
+    assert not any("vee" in word for word in words(plot_matrix(cnf([long]))))
 
 
-@pytest.mark.parametrize("draw", [plot_matrix, plot_incidence, plot_interaction])
+@pytest.mark.parametrize("draw", [plot_matrix, plot_interaction])
 def test_plots_ignore_the_users_matplotlib_style(
     draw: Callable[..., Plot], tmp_path: Path
 ) -> None:

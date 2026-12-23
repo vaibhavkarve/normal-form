@@ -739,14 +739,6 @@ def plot_conflict() -> str:
     )
 
 
-def plot_incidence() -> str:
-    """Draw the incidence graph of a small Cnf."""
-    return inline_plot(
-        plotting.plot_incidence(SMALL_CNF),
-        "The variables a to d on the left, joined by lines to the four clauses on the right.",
-    )
-
-
 def plot_interaction() -> str:
     """Draw the interaction graph of a Cnf with two separate parts."""
     return inline_plot(
@@ -767,7 +759,6 @@ FIGURES: dict[str, Callable[[], str]] = {
     "pigeons": pigeons,
     "plot-assignment": plot_assignment,
     "plot-conflict": plot_conflict,
-    "plot-incidence": plot_incidence,
     "plot-interaction": plot_interaction,
     "plot-matrix": plot_matrix,
     "refutation": refutation,
