@@ -2087,8 +2087,8 @@ the same Variables. Flipping the same Variables twice gives back the old Cnf.</p
 <p>The assignment may be partial. It satisfies the Cnf if every way of filling in the
 Variables it leaves out does, which is when each Clause holds a Lit that it makes
 true, the TRUE Lit, or both <code>v</code> and <code>-v</code> for a Variable <code>v</code> that it leaves
-out. So the Assignment that <code>sat.cnf_bruteforce_satcheck</code> returns, which leaves out
-the Variables that tautological reduction removed, passes.</p>
+out. So the <code>sat_assignment</code> of an <code>sat.SatCnf</code>, which leaves out the Variables that
+tautological reduction removed, passes.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -2210,8 +2210,8 @@ the Variables that tautological reduction removed, passes.</p>
 <a id="normal_form.oracle.is_model--source--__codelineno-0-112" name="normal_form.oracle.is_model--source--__codelineno-0-112"></a><span class="sd">    The assignment may be partial. It satisfies the Cnf if every way of filling in the</span>
 <a id="normal_form.oracle.is_model--source--__codelineno-0-113" name="normal_form.oracle.is_model--source--__codelineno-0-113"></a><span class="sd">    Variables it leaves out does, which is when each Clause holds a Lit that it makes</span>
 <a id="normal_form.oracle.is_model--source--__codelineno-0-114" name="normal_form.oracle.is_model--source--__codelineno-0-114"></a><span class="sd">    true, the TRUE Lit, or both ``v`` and ``-v`` for a Variable ``v`` that it leaves</span>
-<a id="normal_form.oracle.is_model--source--__codelineno-0-115" name="normal_form.oracle.is_model--source--__codelineno-0-115"></a><span class="sd">    out. So the Assignment that `sat.cnf_bruteforce_satcheck` returns, which leaves out</span>
-<a id="normal_form.oracle.is_model--source--__codelineno-0-116" name="normal_form.oracle.is_model--source--__codelineno-0-116"></a><span class="sd">    the Variables that tautological reduction removed, passes.</span>
+<a id="normal_form.oracle.is_model--source--__codelineno-0-115" name="normal_form.oracle.is_model--source--__codelineno-0-115"></a><span class="sd">    out. So the ``sat_assignment`` of an `sat.SatCnf`, which leaves out the Variables that</span>
+<a id="normal_form.oracle.is_model--source--__codelineno-0-116" name="normal_form.oracle.is_model--source--__codelineno-0-116"></a><span class="sd">    tautological reduction removed, passes.</span>
 <a id="normal_form.oracle.is_model--source--__codelineno-0-117" name="normal_form.oracle.is_model--source--__codelineno-0-117"></a>
 <a id="normal_form.oracle.is_model--source--__codelineno-0-118" name="normal_form.oracle.is_model--source--__codelineno-0-118"></a><span class="sd">    Args:</span>
 <a id="normal_form.oracle.is_model--source--__codelineno-0-119" name="normal_form.oracle.is_model--source--__codelineno-0-119"></a><span class="sd">       cnf_instance: the Cnf to check against.</span>
