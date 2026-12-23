@@ -1,64 +1,21 @@
-# Logo candidates
+# Logo and banner
 
-Nothing uses these yet.
+Nothing uses these yet. The logo is chosen (B1, an and of ors in bold). The banner is not.
 
-Variations on “an and of ors”: the `∧` sign means “and”, and `∨` means “or”.
+![The six banners in light and dark mode](previews/banners.png)
 
-![All variations in light and dark mode, at large and favicon sizes](previews/overview.png)
-
-## B0. Original
-
-The one you picked, unchanged, for comparison.
-
-![Original as banner, favicon and docs header](previews/b0-original.png)
-
-## B1. Bold
-
-Thicker strokes and a wider ∧. It holds up better as a favicon.
-
-![Bold as banner, favicon and docs header](previews/b1-bold.png)
-
-## B2. Solid
-
-The same three signs as filled triangles. Very clear at small sizes, but they read less as logic signs.
-
-![Solid as banner, favicon and docs header](previews/b2-solid.png)
-
-## B3. Tile
-
-The signs cut out of a rounded square. The most visible in a row of browser tabs, though the inner detail is small at 16 px.
-
-![Tile as banner, favicon and docs header](previews/b3-tile.png)
-
-## B4. Diamond
-
-One ∧ over one ∨. The simplest and sharpest, but it no longer shows two clauses.
-
-![Diamond as banner, favicon and docs header](previews/b4-diamond.png)
-
-## B5. Nested
-
-A small ∨ inside a large ∧: a clause inside a CNF. It can read as the letter A.
-
-![Nested as banner, favicon and docs header](previews/b5-nested.png)
-
-## B6. In a row
-
-∨ ∧ ∨, in the order a CNF is written. At 16 px it reads as a W.
-
-![In a row as banner, favicon and docs header](previews/b6-row.png)
-
-## B7. Gates
-
-The same CNF as a circuit: two OR gates into an AND gate.
-
-![Gates as banner, favicon and docs header](previews/b7-gates.png)
+| Banner | What changes |
+| --- | --- |
+| 1. Side by side | Logo, name and one line of description. |
+| 2. Stacked | The same three parts, centred. It is the tallest. |
+| 3. With a formula | A small CNF takes the place of the description. |
+| 4. Two-tone name | A larger name with “-form” in blue, and no description. |
+| 5. Card | A dark panel that looks the same in light mode, dark mode and on PyPI. |
+| 6. Pattern | A centred name, with faint copies of the logo at both ends. |
 
 ## Files
 
-The colours are the blue and orange of the docs figures, with a contrast of at least 5:1 with the
-page in light and dark mode. The shapes differ too, so nothing depends on telling the colours apart.
-
-Each folder has `banner-light.svg`, `banner-dark.svg`, `favicon.svg` (follows the system's light or
-dark mode) and `logo-white.svg` (for the docs header). The banner text is the
-[Inter](https://rsms.me/inter/) font drawn as outlines.
+- `favicon.svg`: the browser tab icon. It follows the system's light or dark mode.
+- `logo-white.svg`: one colour, for the header of the docs site.
+- `banners/`: each banner in light and dark. The text is drawn as outlines, from the
+  [Inter](https://rsms.me/inter/) font, with the ∧ and ∨ of banner 3 from DejaVu Sans.
