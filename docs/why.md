@@ -43,6 +43,7 @@ False
 | --- | --- |
 | Test a solver, an encoding or a simplifier | **normal-form** ([guide](testing-sat-code.md)) |
 | Compare, simplify or combine small CNFs exactly | **normal-form** ([guide](user-guide.md)) |
+| Find a smallest equivalent CNF | **normal-form** ([guide](smallest-cnfs.md)) |
 | Compare or list small CNFs up to renaming | **normal-form** ([guide](user-guide.md#compare-cnfs-up-to-renaming)) |
 | Draw small CNFs, and what an assignment does to them | **normal-form** ([guide](plots.md)) |
 | Find which clauses make a CNF unsatisfiable | **normal-form** ([guide](user-guide.md#find-out-why-a-cnf-is-unsatisfiable)) |
@@ -80,6 +81,7 @@ Done:
   satisfying assignment
 - [Canonical forms](user-guide.md#compare-cnfs-up-to-renaming), to tell whether two CNFs are the
   same up to renaming variables and flipping signs
+- [Smallest CNFs](smallest-cnfs.md) equivalent to a given one
 
 Open, with no dates promised:
 

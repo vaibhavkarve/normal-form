@@ -72,6 +72,7 @@ bench-compare base="origin/main" *compare_flags:
 mains:
     uv run python -m normal_form.cnf
     uv run python -m normal_form.cnf_simplify
+    uv run python -m normal_form.minimization
     uv run python -m normal_form.prop
     uv run python -m normal_form.sat
 

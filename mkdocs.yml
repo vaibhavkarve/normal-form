@@ -78,6 +78,7 @@ nav:
     - Explanation:
         - Theory: theory.md
         - Counting CNFs: counting.md
+        - Smallest CNFs: smallest-cnfs.md
         - The DIMACS format: dimacs.md
         - Why normal-form?: why.md
         - Background: background.md
@@ -88,6 +89,7 @@ nav:
         - cnf: cnf.md
         - cnf_simplify: cnf_simplify.md
         - isomorphism: isomorphism.md
+        - minimization: minimization.md
         - oracle: oracle.md
         - plotting: plotting.md
         - prop: prop.md

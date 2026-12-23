@@ -99,6 +99,53 @@ False
 <figcaption><strong>Figure 3. Equivalent and equisatisfiable CNFs.</strong> Each column is one truth assignment. T means that the CNF is true there, and F that it is false.</figcaption>
 </figure>
 
+### Boolean functions
+
+A **[Boolean function](https://en.wikipedia.org/wiki/Boolean_function)** of $n$ variables gives an
+answer, true or false, for each of the $2^n$ truth assignments. Its
+[truth table](https://mathworld.wolfram.com/TruthTable.html) lists those answers. There are two
+choices for each assignment, so there are $2^{2^n}$ Boolean functions of $n$ variables: 4 for one
+variable, 16 for two and 256 for three.
+
+These are functions in the mathematical sense, not Python functions such as `reduce_cnf`.
+
+Every CNF describes one Boolean function: the one that is true exactly on the models of the CNF.
+Equivalent CNFs describe the same function. For example, $(1)$ and
+$(1 \vee 2) \wedge (1 \vee \neg 2)$ are different CNFs, but as functions of the variables 1 and 2
+they are the same.
+
+Every Boolean function has a CNF too. For each assignment that should give false, add the clause
+that only that assignment makes false. If there is no such assignment, use `TRUE_CNF`.
+
+For example, take the function "exactly one of 1 and 2 is true". It is false for two of the four
+assignments, so its CNF has two clauses:
+
+| 1 | 2 | Exactly one is true | Clause to add |
+| --- | --- | --- | --- |
+| true | true | false | $\neg 1 \vee \neg 2$ |
+| true | false | true | |
+| false | true | true | |
+| false | false | false | $1 \vee 2$ |
+
+The CNF is $(1 \vee 2) \wedge (\neg 1 \vee \neg 2)$. The first clause says that at least one of the
+variables is true, and the second says that they are not both true. It gives the same answers as the
+table, in the same order:
+
+```pycon
+>>> exactly_one: Cnf = cnf([[1, 2], [-1, -2]])
+>>> [oracle.is_model(exactly_one, model) for model in ([1, 2], [1, -2], [-1, 2], [-1, -2])]
+[False, True, True, False]
+
+```
+
+<figure class="fig">
+--8<-- "docs/assets/figures/plot-exactly-one.svg"
+<figcaption><strong>Figure 4. The CNF of "exactly one is true".</strong> The variables 1 and 2 are shown as a and b.</figcaption>
+</figure>
+
+This method can give a longer CNF than needed. [Smallest CNFs](smallest-cnfs.md) shows how to find
+a smallest one.
+
 ## The constants TRUE and FALSE
 
 normal-form lets the [constants](https://en.wikipedia.org/wiki/Logical_constant) true ($\top$, [`Bool.TRUE`](cnf.md#normal_form.cnf.Bool)) and false ($\bot$, [`Bool.FALSE`](cnf.md#normal_form.cnf.Bool))
@@ -146,7 +193,7 @@ Cnf({Clause({3})})
 --8<-- "docs/assets/figures/plot-tauto-after.svg"
 </div>
 </div>
-<figcaption><strong>Figure 4. Tautological reduction.</strong> The columns T and F are the constants. The clauses with T, or with both a and its negation (±), are always true, so they disappear. The constant F disappears from its clause, which leaves c, and c subsumes the last clause.</figcaption>
+<figcaption><strong>Figure 5. Tautological reduction.</strong> The columns T and F are the constants. The clauses with T, or with both a and its negation (±), are always true, so they disappear. The constant F disappears from its clause, which leaves c, and c subsumes the last clause.</figcaption>
 </figure>
 
 ### Subsumption
@@ -173,7 +220,7 @@ You can also see it by looking at the assignments that each clause rules out:
 
 <figure class="fig">
 --8<-- "docs/assets/figures/merging.svg"
-<figcaption><strong>Figure 5. Why merging is safe.</strong> Each cell is one assignment of variables 1 and 2. T means that the clause is true there, and F that it is false. The two clauses on the left are false in the same two cells as the merged clause 1.</figcaption>
+<figcaption><strong>Figure 6. Why merging is safe.</strong> Each cell is one assignment of variables 1 and 2. T means that the clause is true there, and F that it is false. The two clauses on the left are false in the same two cells as the merged clause 1.</figcaption>
 </figure>
 
 This is one step of **[resolution](https://en.wikipedia.org/wiki/Resolution_(logic))**: from $C \vee x$ and $C \vee \neg x$, conclude $C$. After
@@ -203,7 +250,7 @@ Cnf({Clause({1})})
 --8<-- "docs/assets/figures/plot-merge-after.svg"
 </div>
 </div>
-<figcaption><strong>Figure 6. Repeated merging.</strong> The two clauses with three literals differ only in the sign of c, so they merge into a or b. That merges with the clause a or not b, which leaves a. The clause a then subsumes the last clause.</figcaption>
+<figcaption><strong>Figure 7. Repeated merging.</strong> The two clauses with three literals differ only in the sign of c, so they merge into a or b. That merges with the clause a or not b, which leaves a. The clause a then subsumes the last clause.</figcaption>
 </figure>
 
 When $C$ is empty, the pair is $(x) \wedge (\neg x)$, and the whole CNF is `FALSE_CNF`. Merging
@@ -212,7 +259,7 @@ can prove that a CNF is unsatisfiable in this way. See the
 
 ### What simplification does not do
 
-Neither function finds the smallest equivalent CNF, and neither decides satisfiability.
+Neither function always finds the smallest equivalent CNF, and neither decides satisfiability.
 $(1) \wedge (\neg 1 \vee 2)$ is equivalent to the shorter $(1) \wedge (2)$, but its clauses are
 over different variables, so no rule above applies:
 
@@ -221,6 +268,9 @@ over different variables, so no rule above applies:
 Cnf({Clause({-1, 2}), Clause({1})})
 
 ```
+
+[Smallest CNFs](smallest-cnfs.md) shows how to find the smallest one, and
+[how close `reduce_cnf` gets](smallest-cnfs.md#how-close-the-simplifiers-get).
 
 If the result is `TRUE_CNF` or `FALSE_CNF`, you have your answer. Otherwise the CNF may still be
 unsatisfiable, and you need a [SAT check](user-guide.md#check-satisfiability).
@@ -242,7 +292,7 @@ Cnf({Clause({-4, -2, 3}), Clause({4})})
 
 <figure class="fig">
 --8<-- "docs/assets/figures/plot-three-clauses-assign.svg"
-<figcaption><strong>Figure 7. Assigning a variable.</strong> Variable a is true, so the clause with a tick is true and disappears. The false literal (red) disappears from its clause. What is still grey is the result.</figcaption>
+<figcaption><strong>Figure 8. Assigning a variable.</strong> Variable a is true, so the clause with a tick is true and disappears. The false literal (red) disappears from its clause. What is still grey is the result.</figcaption>
 </figure>
 
 ## Combining CNFs, and why it can blow up
@@ -284,7 +334,7 @@ $k = 2$:
 
 <figure class="fig">
 --8<-- "docs/assets/figures/blow-up.svg"
-<figcaption><strong>Figure 8. How negation grows.</strong> Each clause of two literals that you add doubles the number of clauses in the negation.</figcaption>
+<figcaption><strong>Figure 9. How negation grows.</strong> Each clause of two literals that you add doubles the number of clauses in the negation.</figcaption>
 </figure>
 
 The time grows in the same way, as the [benchmarks](benchmarks.md#negation) show.
@@ -318,6 +368,7 @@ links to a longer explanation on Wolfram MathWorld or Wikipedia, where there is 
 | Satisfiable, unsatisfiable | Satisfiable: having at least one model. Unsatisfiable: having no model | [MathWorld](https://mathworld.wolfram.com/Satisfiable.html), [Wikipedia](https://en.wikipedia.org/wiki/Satisfiability) |
 | Tautology, contradiction | Tautology: true under every assignment. Contradiction: false under every assignment | [MathWorld](https://mathworld.wolfram.com/Tautology.html), [Wikipedia](https://en.wikipedia.org/wiki/Tautology_(logic)) |
 | Equivalent | Having the same truth value under every assignment | [MathWorld](https://mathworld.wolfram.com/Equivalent.html), [Wikipedia](https://en.wikipedia.org/wiki/Logical_equivalence) |
+| Boolean function | A rule that gives true or false for each truth assignment of some variables. See [above](#boolean-functions) | [MathWorld](https://mathworld.wolfram.com/BooleanFunction.html), [Wikipedia](https://en.wikipedia.org/wiki/Boolean_function) |
 | Resolution | From $C \vee x$ and $D \vee \neg x$, conclude $C \vee D$ | [MathWorld](https://mathworld.wolfram.com/ResolutionPrinciple.html), [Wikipedia](https://en.wikipedia.org/wiki/Resolution_(logic)) |
 | Subsumption | $C$ subsumes $D$ if every literal of $C$ is in $D$ | [Above](#subsumption) |
 | DIMACS | The usual text format for CNFs, with integers for literals and `0` ending each clause | [The DIMACS format](dimacs.md) |
@@ -334,6 +385,8 @@ normal-form. The links go to Wikipedia, or to the page of these docs that uses t
 | `TRUE` and `FALSE` literals | The constants $\top$ and $\bot$, allowed inside clauses | Normally constants are not literals. See [above](#the-constants-true-and-false) |
 | `Clause`, `Cnf` | *Nonempty* sets of literals and of clauses | The usual definitions allow empty ones |
 | Tautological reduction | The rules in the [table above](#tautological-reduction), applied by [`tauto_reduce`](cnf.md#normal_form.cnf.tauto_reduce) | Our name. Each rule is standard, but the set of rules has no common name |
+| Smallest CNF | An equivalent CNF with as few clauses, or as few literals, as possible. See [Smallest CNFs](smallest-cnfs.md) | "Minimal" and "minimum" are used for this too, and not always with the same meaning |
+| [Prime implicate](smallest-cnfs.md#how-it-works) | A clause that a CNF implies, such that no shorter clause inside it is implied | Standard. The mirror image of a [prime implicant](https://en.wikipedia.org/wiki/Implicant) |
 | [Distance-one merging](#distance-one-merging) | Replacing $(C \vee x) \wedge (C \vee \neg x)$ by $C$ | Our name for a standard step, the same one that the [Quine–McCluskey algorithm](https://en.wikipedia.org/wiki/Quine%E2%80%93McCluskey_algorithm) uses to combine terms |
 | Reduced | Left unchanged by `tauto_reduce` | Our use. "Reduced" means different things in different papers |
 | Isomorphic | Two CNFs are isomorphic if renaming variables and flipping their signs turns one into the other. A *canonical form* is one chosen CNF from each class of isomorphic CNFs. See [`isomorphism`](isomorphism.md) | Common, but some authors allow renaming only |
