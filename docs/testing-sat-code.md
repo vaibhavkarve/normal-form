@@ -204,6 +204,22 @@ clause is always true, and so is the CNF. But the merged clause $(1 \vee 2)$ is 
 variables are false. The two literals that differ, $\neg 2$ and $\neg 1$, belong to different
 variables, so these clauses should never have been merged.
 
+[`plot_matrix`](plots.md) shows this, with variables 1 and 2 as the letters a and b:
+
+<figure class="fig">
+<div class="plots">
+<div>
+<p>The counterexample</p>
+--8<-- "docs/assets/figures/plot-bug-before.svg"
+</div>
+<div>
+<p>After the wrong merge</p>
+--8<-- "docs/assets/figures/plot-bug-after.svg"
+</div>
+</div>
+<figcaption><strong>Figure 2. One assignment tells them apart.</strong> Both variables are false. The two clauses of the counterexample are true, because each has a variable and its negation (±). The merged clause is false.</figcaption>
+</figure>
+
 The fix was to drop clauses that are always true before merging:
 
 ```pycon

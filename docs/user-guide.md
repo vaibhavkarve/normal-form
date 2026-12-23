@@ -55,6 +55,23 @@ UnsatCnf(cnf=Cnf({Clause({-2, -1}), Clause({-2, 1}), Clause({-1, 2}), Clause({1,
 
 ```
 
+[`plot_matrix`](plots.md) draws both answers. Each row is one clause, and variables 1 and 2 are shown as the
+letters a and b:
+
+<figure class="fig">
+<div class="plots">
+<div>
+<p>Three clauses</p>
+--8<-- "docs/assets/figures/plot-quickstart-sat.svg"
+</div>
+<div>
+<p>Four clauses</p>
+--8<-- "docs/assets/figures/plot-all-signs.svg"
+</div>
+</div>
+<figcaption><strong>Figure 2. The two answers.</strong> For the three clauses, a and b are true, and every clause has a true literal (green). For the four clauses, no assignment works, because the highlighted clauses conflict.</figcaption>
+</figure>
+
 ## Build CNFs
 
 [`cnf`](cnf.md#normal_form.cnf.cnf) takes any iterable of clauses, and each clause is any iterable of literals. The result is
@@ -111,6 +128,13 @@ To give some variables a value, use [`assign`](cnf.md#normal_form.cnf.assign)
 Cnf({Clause({4})})
 
 ```
+
+The plot shows why only one clause is left:
+
+<figure class="fig">
+--8<-- "docs/assets/figures/plot-assign.svg"
+<figcaption><strong>Figure 3. Variable 1 is true.</strong> The first clause is now true, so it disappears. In the second clause, the negation of a is false, so only d is left.</figcaption>
+</figure>
 
 ## Read and write DIMACS
 
@@ -170,6 +194,20 @@ Cnf({Clause({-3, 1, 2}), Clause({1, 2, 3}), Clause({1, 2, 4}), Clause({5})})
 Cnf({Clause({1, 2}), Clause({5})})
 
 ```
+
+<figure class="fig">
+<div class="plots">
+<div>
+<p>Before</p>
+--8<-- "docs/assets/figures/plot-simplify-before.svg"
+</div>
+<div>
+<p>After</p>
+--8<-- "docs/assets/figures/plot-simplify-after.svg"
+</div>
+</div>
+<figcaption><strong>Figure 4. Simplifying a CNF.</strong> The column F is the constant <code>FALSE</code>. The three clauses with a and b become one, and the constant disappears.</figcaption>
+</figure>
 
 The SAT checks below call `tauto_reduce` themselves, so you don't have to simplify before
 solving. To follow each step on a real formula, see
@@ -254,6 +292,11 @@ Cnf({Clause({-3, -1}), Clause({-2, 3}), Clause({-1, 2}), Clause({1})})
 
 ```
 
+<figure class="fig">
+--8<-- "docs/assets/figures/plot-core.svg"
+<figcaption><strong>Figure 5. An unsatisfiable core.</strong> The four highlighted clauses are the core. The first makes a true. Then b must be true, and then c, but the last one says that a and c can’t both be true.</figcaption>
+</figure>
+
 The core is *minimal*: without any one of its clauses, the others can all be true. A CNF can have
 several minimal cores, and `unsat_core` returns the first one that it finds. The CNF above has a
 smaller one. To get a core with as few clauses as possible, ask for it:
@@ -310,6 +353,20 @@ True
 
 ```
 
+<figure class="fig">
+<div class="plots">
+<div>
+<p>First CNF</p>
+--8<-- "docs/assets/figures/plot-isomorphic-a.svg"
+</div>
+<div>
+<p>Second CNF</p>
+--8<-- "docs/assets/figures/plot-isomorphic-b.svg"
+</div>
+</div>
+<figcaption><strong>Figure 6. Two isomorphic CNFs.</strong> Swap the columns b and c of the first CNF, and then flip every sign in the columns a and c. The result is the second CNF.</figcaption>
+</figure>
+
 [`canonical_form`](isomorphism.md#normal_form.isomorphism.canonical_form) picks one CNF from each class of isomorphic
 CNFs, and [`canonical_key`](isomorphism.md#normal_form.isomorphism.canonical_key) gives it as bytes. Use them to
 remove duplicates:
@@ -346,6 +403,8 @@ Cnf({Clause({-2}), Clause({-1, 2}), Clause({1, 2})})
 Cnf({Clause({-2, -1}), Clause({-2, 1}), Clause({-1, 2}), Clause({1, 2})})
 
 ```
+
+[Counting CNFs](counting.md#minimally-unsatisfiable-cnfs) has plots of these three.
 
 The lists grow quickly. There are 39 minimally unsatisfiable CNFs on three variables, and 42,220
 on four, which take under a minute to list. [Counting CNFs](counting.md)

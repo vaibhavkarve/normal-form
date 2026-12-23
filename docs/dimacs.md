@@ -31,6 +31,13 @@ p cnf 3 2
 <figcaption><strong>Figure 1. A DIMACS file, line by line.</strong> The 0 at the end of a line is not a literal. It marks the end of a clause.</figcaption>
 </figure>
 
+[`plot_matrix`](plots.md) draws this CNF as a grid, with variables 1 to 3 as the letters a to c:
+
+<figure class="fig">
+--8<-- "docs/assets/figures/plot-dimacs.svg"
+<figcaption><strong>Figure 2. The CNF in the file.</strong> Each row is one clause of the file, and each sign is one of its integers.</figcaption>
+</figure>
+
 - **Comments** start with `c`. Programs ignore them.
 - **The problem line**, `p cnf 3 2`, says that this is a CNF with 3 variables and 2 clauses. It
   comes before every clause.

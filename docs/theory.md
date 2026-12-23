@@ -27,6 +27,13 @@ to some CNF, and CNFs are what [SAT solvers](https://en.wikipedia.org/wiki/SAT_s
 <figcaption><strong>Figure 1. The parts of a CNF.</strong> A CNF is true when every clause is true. A clause is true when at least one of its literals is true.</figcaption>
 </figure>
 
+[`plot_matrix`](plots.md) draws the same CNF as a grid, with variables 1 to 4 as the letters a to d:
+
+<figure class="fig">
+--8<-- "docs/assets/figures/plot-three-clauses.svg"
+<figcaption><strong>Figure 2. The same CNF as a grid.</strong> Each row is a clause and each column is a variable. A plus marks a variable, a minus marks its negation, and a dot means that the variable is not in the clause.</figcaption>
+</figure>
+
 The order of clauses, the order of literals in a clause, and repeats of either don't change
 what a CNF means. So normal-form stores a clause as a frozen set of literals ([`Clause`](cnf.md#normal_form.cnf.Clause)), and a CNF as a
 frozen set of clauses ([`Cnf`](cnf.md#normal_form.cnf.Cnf)). Two CNFs that differ only in order are therefore equal:
@@ -89,7 +96,7 @@ False
 
 <figure class="fig">
 --8<-- "docs/assets/figures/agreement.svg"
-<figcaption><strong>Figure 2. Equivalent and equisatisfiable CNFs.</strong> Each column is one truth assignment. T means that the CNF is true there, and F that it is false.</figcaption>
+<figcaption><strong>Figure 3. Equivalent and equisatisfiable CNFs.</strong> Each column is one truth assignment. T means that the CNF is true there, and F that it is false.</figcaption>
 </figure>
 
 ## The constants TRUE and FALSE
@@ -128,6 +135,20 @@ Cnf({Clause({3})})
 
 ```
 
+<figure class="fig">
+<div class="plots">
+<div>
+<p>Before</p>
+--8<-- "docs/assets/figures/plot-tauto-before.svg"
+</div>
+<div>
+<p>After</p>
+--8<-- "docs/assets/figures/plot-tauto-after.svg"
+</div>
+</div>
+<figcaption><strong>Figure 4. Tautological reduction.</strong> The columns T and F are the constants. The clauses with T, or with both a and its negation (±), are always true, so they disappear. The constant F disappears from its clause, which leaves c, and c subsumes the last clause.</figcaption>
+</figure>
+
 ### Subsumption
 
 A clause $C$ **subsumes** a clause $D$ if every literal of $C$ is also in $D$. Whenever $C$ is
@@ -152,7 +173,7 @@ You can also see it by looking at the assignments that each clause rules out:
 
 <figure class="fig">
 --8<-- "docs/assets/figures/merging.svg"
-<figcaption><strong>Figure 3. Why merging is safe.</strong> Each cell is one assignment of variables 1 and 2. T means that the clause is true there, and F that it is false. The two clauses on the left are false in the same two cells as the merged clause 1.</figcaption>
+<figcaption><strong>Figure 5. Why merging is safe.</strong> Each cell is one assignment of variables 1 and 2. T means that the clause is true there, and F that it is false. The two clauses on the left are false in the same two cells as the merged clause 1.</figcaption>
 </figure>
 
 This is one step of **[resolution](https://en.wikipedia.org/wiki/Resolution_(logic))**: from $C \vee x$ and $C \vee \neg x$, conclude $C$. After
@@ -170,6 +191,20 @@ Cnf({Clause({1}), Clause({1, 4})})
 Cnf({Clause({1})})
 
 ```
+
+<figure class="fig">
+<div class="plots">
+<div>
+<p>Before merging</p>
+--8<-- "docs/assets/figures/plot-merge-before.svg"
+</div>
+<div>
+<p>After merging</p>
+--8<-- "docs/assets/figures/plot-merge-after.svg"
+</div>
+</div>
+<figcaption><strong>Figure 6. Repeated merging.</strong> The two clauses with three literals differ only in the sign of c, so they merge into a or b. That merges with the clause a or not b, which leaves a. The clause a then subsumes the last clause.</figcaption>
+</figure>
 
 When $C$ is empty, the pair is $(x) \wedge (\neg x)$, and the whole CNF is `FALSE_CNF`. Merging
 can prove that a CNF is unsatisfiable in this way. See the
@@ -204,6 +239,11 @@ It is satisfiable exactly when the input has a model that agrees with them. This
 Cnf({Clause({-4, -2, 3}), Clause({4})})
 
 ```
+
+<figure class="fig">
+--8<-- "docs/assets/figures/plot-three-clauses-assign.svg"
+<figcaption><strong>Figure 7. Assigning a variable.</strong> Variable a is true, so the clause with a tick is true and disappears. The false literal (red) disappears from its clause. What is still grey is the result.</figcaption>
+</figure>
 
 ## Combining CNFs, and why it can blow up
 
@@ -244,7 +284,7 @@ $k = 2$:
 
 <figure class="fig">
 --8<-- "docs/assets/figures/blow-up.svg"
-<figcaption><strong>Figure 4. How negation grows.</strong> Each clause of two literals that you add doubles the number of clauses in the negation.</figcaption>
+<figcaption><strong>Figure 8. How negation grows.</strong> Each clause of two literals that you add doubles the number of clauses in the negation.</figcaption>
 </figure>
 
 The time grows in the same way, as the [benchmarks](benchmarks.md#negation) show.

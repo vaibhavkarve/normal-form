@@ -276,9 +276,63 @@ class:
 
 ```
 
+[`plot_matrix`](plots.md) draws them as grids. Each row is one clause, and variables 1, 2 and 3 are shown as the
+letters a, b and c. These are all the classes on one and two variables:
+
+<figure class="fig">
+<div class="plots">
+<div>
+<p><span class="arithmatex">\(n = 1\)</span></p>
+--8<-- "docs/assets/figures/plot-minimal-1-any-1.svg"
+</div>
+<div>
+<p><span class="arithmatex">\(n = 2\)</span>, first</p>
+--8<-- "docs/assets/figures/plot-minimal-2-any-1.svg"
+</div>
+<div>
+<p><span class="arithmatex">\(n = 2\)</span>, second</p>
+--8<-- "docs/assets/figures/plot-minimal-2-any-2.svg"
+</div>
+<div>
+<p><span class="arithmatex">\(n = 2\)</span>, third</p>
+--8<-- "docs/assets/figures/plot-minimal-2-any-3.svg"
+</div>
+</div>
+<figcaption><strong>Figure 2. Every minimally unsatisfiable CNF on one or two variables.</strong> There is one CNF from each class. The others in the class come from renaming the variables and flipping their signs.</figcaption>
+</figure>
+
+With three variables and exactly two literals in each clause, there are four classes:
+
+<figure class="fig">
+<div class="plots">
+<div>
+<p>Four clauses</p>
+--8<-- "docs/assets/figures/plot-minimal-3-2-1.svg"
+</div>
+<div>
+<p>Five clauses</p>
+--8<-- "docs/assets/figures/plot-minimal-3-2-2.svg"
+</div>
+<div>
+<p>Five clauses</p>
+--8<-- "docs/assets/figures/plot-minimal-3-2-3.svg"
+</div>
+<div>
+<p>Six clauses</p>
+--8<-- "docs/assets/figures/plot-minimal-3-2-4.svg"
+</div>
+</div>
+<figcaption><strong>Figure 3. Every minimally unsatisfiable CNF with <span class="arithmatex">\(k = 2\)</span> and <span class="arithmatex">\(n = 3\)</span>.</strong> In the first one, c must be true because of the clauses with a, and false because of the clauses with b.</figcaption>
+</figure>
+
 Two cases have a short proof. For $k = 1$, the only one is $(1) \wedge (\neg 1)$, because an
 unsatisfiable CNF must have both clauses of some variable, and those two are enough. For $k = n$,
 the only one is the CNF with all $2^n$ clauses, since that is the only unsatisfiable one.
+
+<figure class="fig">
+--8<-- "docs/assets/figures/plot-minimal-3-3-1.svg"
+<figcaption><strong>Figure 4. All eight clauses on three variables.</strong> This is the only unsatisfiable CNF with <span class="arithmatex">\(k = n = 3\)</span>. Each assignment makes exactly one of the rows false.</figcaption>
+</figure>
 
 ### All the classes
 

@@ -15,14 +15,17 @@ import itertools as it
 import json
 import math
 import re
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterable, Sequence
+from functools import partial
 from pathlib import Path
-from typing import TypeAlias
+from typing import NamedTuple, TypeAlias
 
 import matplotlib
 
-from normal_form import plotting
-from normal_form.cnf import Bool, Cnf, cnf, variable
+from normal_form import plotting, trace
+from normal_form.cnf import Bool, Cnf, Lit, cnf
+from normal_form.isomorphism import enumerate_cnfs
+from normal_form.oracle import Model, model_values
 from normal_form.sat import UnsatCnf
 
 HERE: Path = Path(__file__).resolve().parent
@@ -671,7 +674,7 @@ def unsat_share() -> str:
 
 # Plots
 # =====
-# These figures are the output of `normal_form.plotting`, for the Cnfs in ``docs/plots.md``.
+# These figures are the output of `normal_form.plotting`, for the example Cnfs of the pages.
 # Only their colours change, to those of the page, so that they work in dark mode too.
 PLOT_COLOURS: dict[str, str] = {
     plotting.ON: "on",
@@ -683,16 +686,161 @@ PLOT_COLOURS: dict[str, str] = {
     plotting.RED: "bad",
     plotting.RED_TINT: "bad-tint",
 }
-SMALL_CNF: Cnf = cnf([[1, 2, -3], [-2, 3, -4], [-1, 4], [2, 3]])
-UNSAT_CNF: Cnf = cnf([[1, 2], [1, -2], [-1, 2], [-1, -2], [1, -3], [3, 4]])
+PLOT_SCALE: float = 0.065
+"""The size of a plot's units in rem, so that every plot of a page has the same scale."""
 
 
-def inline_plot(plot: plotting.Plot, label: str) -> str:
-    """Turn a plot into an ``<svg>`` that takes its colours from the page."""
+class Example(NamedTuple):
+    """A Cnf to plot, and the assignment to plot it with.
+
+    Attributes:
+       cnf: the Cnf.
+       model: an assignment, or ``None`` to show none.
+       conflict: whether to highlight an unsatisfiable core.
+    """
+
+    cnf: Cnf
+    model: Model | None = None
+    conflict: bool = False
+
+
+FOUR_CLAUSES: Cnf = cnf([[1, 2, -3], [-2, 3, -4], [-1, 4], [2, 3]])
+THREE_CLAUSES: Cnf = cnf([[1, 2, -3], [-2, 3, -4], [-1, 4]])
+SIX_CLAUSES: Cnf = cnf([[1, 2, 3], [1, 2, -3], [1, -2], [4, 5], [4, 5, -6], [6, -6]])
+SEARCHED: Cnf = cnf([[1, 2], [-1, 2], [-1, -2]])
+
+
+def colouring(corners: int, colours: int) -> Cnf:
+    """Make the CNF of ``docs/examples.md`` that colours corners which are all neighbours.
+
+    With one colour fewer than corners, it is also the pigeonhole formula of that page.
+    """
+    names: list[range] = [
+        range(1 + colours * i, 1 + colours * (i + 1)) for i in range(corners)
+    ]
+    return cnf(
+        [
+            *names,
+            *(
+                [-u, -v]
+                for first, second in it.combinations(names, 2)
+                for u, v in zip(first, second, strict=True)
+            ),
+        ]
+    )
+
+
+def numbered(prefix: str, cnfs: Iterable[Cnf]) -> dict[str, Example]:
+    """Name some Cnfs with a prefix and a number, starting from 1."""
+    return {f"{prefix}-{i}": Example(x) for i, x in enumerate(cnfs, start=1)}
+
+
+PLOTS: dict[str, Example] = {
+    # plots.md
+    "plot-matrix": Example(FOUR_CLAUSES),
+    "plot-assignment": Example(FOUR_CLAUSES, [1, -4]),
+    "plot-conflict": Example(
+        cnf([[1, 2], [1, -2], [-1, 2], [-1, -2], [1, -3], [3, 4]]), conflict=True
+    ),
+    # user-guide.md
+    "plot-quickstart-sat": Example(cnf([[1, 2], [-1, 2], [1, -2]]), [1, 2]),
+    "plot-all-signs": Example(cnf([[1, 2], [-1, 2], [1, -2], [-1, -2]]), conflict=True),
+    "plot-assign": Example(cnf([[1, 2, -3], [-1, 4]]), [1]),
+    "plot-simplify-before": Example(cnf([[1, 2, 3], [1, 2, -3], [1, 2, 4], [Bool.FALSE, 5]])),
+    "plot-simplify-after": Example(cnf([[1, 2], [5]])),
+    "plot-core": Example(
+        cnf([[1], [-1, 2], [-2, 3], [-1, -3], [4, 5], [4, -5], [-4]]), conflict=True
+    ),
+    "plot-isomorphic-a": Example(cnf([[1, 2], [-1, 3]])),
+    "plot-isomorphic-b": Example(cnf([[-1, -3], [1, 2]])),
+    # examples.md
+    "plot-six-clauses-solved": Example(SIX_CLAUSES, [1, 4, 5]),
+    "plot-pigeons": Example(colouring(3, 2)),
+    "plot-colouring": Example(colouring(3, 3), [1, -2, -3, -4, 5, -6, -7, -8, 9]),
+    "plot-argument": Example(cnf([[-1, 2], [-2, 3], [1], [-3]]), conflict=True),
+    "plot-converse": Example(cnf([[-1, 2], [-2, 3], [3], [-1]]), [-1, 3]),
+    # theory.md
+    "plot-three-clauses": Example(THREE_CLAUSES),
+    "plot-three-clauses-assign": Example(THREE_CLAUSES, [1]),
+    "plot-tauto-before": Example(cnf([[1, -1, 2], [Bool.FALSE, 3], [Bool.TRUE, 4], [3, 5]])),
+    "plot-tauto-after": Example(cnf([[3]])),
+    "plot-merge-before": Example(cnf([[1, 2, 3], [1, 2, -3], [1, -2], [1, 4]])),
+    "plot-merge-after": Example(cnf([[1], [1, 4]])),
+    # explanations.md
+    "plot-negate-before": Example(cnf([[1, 2], [-1, 3]])),
+    "plot-negate-after": Example(cnf([[1, -1], [1, -2], [-1, -3], [-2, -3]])),
+    "plot-six-clauses": Example(SIX_CLAUSES),
+    "plot-six-clauses-after": Example(cnf([[1], [4, 5]])),
+    "plot-search-1": Example(SEARCHED, [1, 2]),
+    "plot-search-2": Example(SEARCHED, [1, -2]),
+    "plot-search-3": Example(SEARCHED, [-1, 2]),
+    # dimacs.md
+    "plot-dimacs": Example(cnf([[1, -3], [-1, 2, 3]])),
+    # testing-sat-code.md
+    "plot-bug-before": Example(cnf([[-2, 1, 2], [-1, 1, 2]]), [-1, -2]),
+    "plot-bug-after": Example(cnf([[1, 2]]), [-1, -2]),
+    # background.md
+    "plot-triangle-1": Example(cnf([[1, 2], [2, 3], [1, 3]])),
+    "plot-triangle-2": Example(cnf([[1, -2], [-2, 3], [-1, -3]])),
+    # counting.md
+    **numbered("plot-minimal-1-any", enumerate_cnfs(1, minimally_unsat=True)),
+    **numbered("plot-minimal-2-any", enumerate_cnfs(2, minimally_unsat=True)),
+    **numbered("plot-minimal-3-2", enumerate_cnfs(3, k=2, minimally_unsat=True)),
+    **numbered("plot-minimal-3-3", enumerate_cnfs(3, k=3, minimally_unsat=True)),
+    # README.md
+    "readme-satisfiable": Example(THREE_CLAUSES, [-1, -2, -3, -4]),
+    "readme-unsatisfiable": Example(cnf([[1], [-1], [2, 3]]), conflict=True),
+}
+"""The example that each plot shows, by file name."""
+
+
+def in_words(x: Cnf) -> str:
+    """Describe the clauses of a Cnf in words, with the letters of its plot."""
+
+    def literal(lit: Lit) -> str:
+        if isinstance(lit, Bool):
+            return lit.name.lower()
+        return f"{'not ' if lit < 0 else ''}{chr(96 + abs(lit))}"
+
+    def variable_first(lit: Lit) -> tuple[int, bool]:
+        return (0, False) if isinstance(lit, Bool) else (abs(lit), lit < 0)
+
+    return ", ".join(
+        " or ".join(map(literal, sorted(clause, key=variable_first)))
+        for clause in sorted(x, key=trace.clause_order)
+    )
+
+
+def plot_svg(example: Example, transparent: bool) -> tuple[str, str]:
+    """Plot an example.
+
+    Return:
+       matplotlib's SVG file, and a description of the plot for screen readers.
+    """
+    result: UnsatCnf | Model | None = (
+        UnsatCnf(example.cnf) if example.conflict else example.model
+    )
+    plot: plotting.Plot = plotting.plot_matrix(example.cnf, result)
     file: io.StringIO = io.StringIO()
     with matplotlib.rc_context({"svg.hashsalt": "normal-form"}):
-        plot.savefig(file, format="svg", transparent=True, metadata={"Date": None})
-    drawing: str = file.getvalue()
+        plot.savefig(file, format="svg", transparent=transparent, metadata={"Date": None})
+    label: str = f"A grid with a row for each clause: {in_words(example.cnf)}."
+    if isinstance(result, UnsatCnf):
+        label += f" Highlighted: {in_words(result.unsat_core())}."
+    elif result is not None:
+        values: list[str] = [
+            f"{chr(96 + int(var))} is {'true' if value else 'false'}"
+            for var, value in model_values(result).items()
+        ]
+        label += f" Here, {', '.join(values)}."
+    return file.getvalue(), label
+
+
+def inline_plot(example: Example) -> str:
+    """Draw a plot as an ``<svg>`` that takes its colours from the page."""
+    drawing: str
+    label: str
+    drawing, label = plot_svg(example, transparent=True)
     # matplotlib's style sheet would change the other figures of the page too.
     unwanted: str = r"<metadata>.*?</metadata>|<style.*?</style>|<!--.*?-->"
     drawing = re.sub(unwanted, "", drawing, flags=re.DOTALL)
@@ -702,38 +850,23 @@ def inline_plot(plot: plotting.Plot, label: str) -> str:
         drawing,
     )
     view_box: str = re.findall(r'viewBox="[^"]*"', drawing)[0]
+    width: float = PLOT_SCALE * float(view_box.split()[2])
     body: str = drawing[drawing.index(">", drawing.index("<svg")) + 1 :]
     lines: str = "\n".join(filter(None, map(str.strip, body.splitlines())))
     return (
-        f'<svg {view_box} role="img" aria-label="{label}" stroke-linejoin="round" '
-        'xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">\n'
-        f"{lines}\n"
+        f'<svg {view_box} style="width: {width:.1f}rem" role="img" aria-label="{label}" '
+        'stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" '
+        f'xmlns:xlink="http://www.w3.org/1999/xlink">\n{lines}\n'
     )
 
 
-def plot_matrix() -> str:
-    """Draw the matrix of a small Cnf."""
-    return inline_plot(
-        plotting.plot_matrix(SMALL_CNF),
-        "A grid with four rows for the clauses and four columns for the variables a to d.",
-    )
+def readme_plot(example: Example) -> str:
+    """Draw a plot as a file of its own, with a white background.
 
-
-def plot_assignment() -> str:
-    """Draw the matrix of a small Cnf under a partial assignment."""
-    return inline_plot(
-        plotting.plot_matrix(SMALL_CNF, {variable(1): Bool.TRUE, variable(4): Bool.FALSE}),
-        "The same grid when a is true and d is false. Two clauses are true, the clause "
-        "not a or d is false, and the clause b or c is undecided.",
-    )
-
-
-def plot_conflict() -> str:
-    """Draw the matrix of an unsatisfiable Cnf."""
-    return inline_plot(
-        plotting.plot_matrix(UNSAT_CNF, UnsatCnf(UNSAT_CNF)),
-        "A grid with six rows. The four clauses on the variables a and b are highlighted.",
-    )
+    GitHub and PyPI show the README's plots as images, which can't use the page's colours.
+    """
+    lines: list[str] = plot_svg(example, transparent=False)[0].splitlines()
+    return "\n".join(map(str.rstrip, lines)) + "\n"
 
 
 FIGURES: dict[str, Callable[[], str]] = {
@@ -745,9 +878,6 @@ FIGURES: dict[str, Callable[[], str]] = {
     "dimacs": dimacs,
     "merging": merging,
     "pigeons": pigeons,
-    "plot-assignment": plot_assignment,
-    "plot-conflict": plot_conflict,
-    "plot-matrix": plot_matrix,
     "refutation": refutation,
     "simplify-steps": simplify_steps,
     "solver-times": solver_times,
@@ -755,6 +885,10 @@ FIGURES: dict[str, Callable[[], str]] = {
     "triangle": triangle,
     "unsat-share": unsat_share,
     "workflow": workflow,
+    **{
+        name: partial(readme_plot if name.startswith("readme-") else inline_plot, example)
+        for name, example in PLOTS.items()
+    },
 }
 """The function that draws each figure, by file name."""
 
