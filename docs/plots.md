@@ -56,6 +56,9 @@ assignment can leave out some variables:
 <figcaption><strong>Figure 2. What an assignment does.</strong> Variable a is true and d is false. True literals turn green, false ones turn red, and those without a value stay grey. A tick marks a true clause, a cross marks a false one, and a question mark means that it depends on variables without a value.</figcaption>
 </figure>
 
+The title says what the plot shows about the whole CNF. It is "Satisfiable" if every clause is true.
+Otherwise it is "SAT-status unknown", because another assignment might make every clause true.
+
 The functions that [check satisfiability](user-guide.md#check-satisfiability) find an assignment
 if there is one, and you can pass their result directly:
 

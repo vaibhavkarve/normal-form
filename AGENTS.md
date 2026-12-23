@@ -84,7 +84,8 @@ whatever makes it.
 ## Docs
 
 - `README.md` is the single source for the docs home page
-  (`docs/index.md` includes it).
+  (`docs/index.md` includes it, except the banner and the plots, which it replaces with
+  versions that follow the site's light or dark switch). Change those in both files.
 - A new module needs a page: run `just _write_md` and add it to the API
   Reference in `mkdocs.yml`. CI builds the docs with `mkdocs build --strict`.
   Link the page to the guides that use the module. The build fails on a link to a heading

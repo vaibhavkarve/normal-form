@@ -31,6 +31,7 @@ from normal_form.sat import UnsatCnf
 HERE: Path = Path(__file__).resolve().parent
 BENCHMARKS: Path = HERE.parents[1] / "benchmarks.md"
 COUNTING: Path = HERE.parents[1] / "counting.md"
+STYLESHEET: Path = HERE.parents[1] / "stylesheets" / "figures.css"
 WIDTH: int = 400
 Point: TypeAlias = tuple[float, float]
 
@@ -783,11 +784,13 @@ PLOTS: dict[str, Example] = {
     **numbered("plot-minimal-2-any", enumerate_cnfs(2, minimally_unsat=True)),
     **numbered("plot-minimal-3-2", enumerate_cnfs(3, k=2, minimally_unsat=True)),
     **numbered("plot-minimal-3-3", enumerate_cnfs(3, k=3, minimally_unsat=True)),
-    # README.md
+}
+"""The example that each plot of the guide pages shows, by file name."""
+README_PLOTS: dict[str, Example] = {
     "readme-satisfiable": Example(THREE_CLAUSES, [-1, -2, -3, -4]),
     "readme-unsatisfiable": Example(cnf([[1], [-1], [2, 3]])),
 }
-"""The example that each plot shows, by file name."""
+"""The example that each plot of the README shows, by file name."""
 
 
 def in_words(x: Cnf) -> str:
@@ -807,7 +810,7 @@ def in_words(x: Cnf) -> str:
     )
 
 
-def plot_svg(example: Example, transparent: bool) -> tuple[str, str]:
+def plot_svg(example: Example, *, transparent: bool) -> tuple[str, str]:
     """Plot an example.
 
     Return:
@@ -856,12 +859,22 @@ def inline_plot(example: Example) -> str:
     )
 
 
-def readme_plot(example: Example) -> str:
-    """Draw a plot as a file of its own, with a white background.
+def readme_plot(example: Example, *, dark: bool) -> str:
+    """Draw a plot as a file of its own, for light or dark mode.
 
-    GitHub and PyPI show the README's plots as images, which can't use the page's colours.
+    GitHub and PyPI show the README's plots as images, which can't use the page's colours. The
+    dark colours are those of ``figures.css``.
     """
-    lines: list[str] = plot_svg(example, transparent=False)[0].splitlines()
+    drawing: str = plot_svg(example, transparent=dark)[0]
+    if dark:
+        css: str = STYLESHEET.read_text().split('[data-md-color-scheme="slate"]')[1]
+        colours: dict[str, str] = dict(re.findall(r"--fig-([\w-]+): (#\w{6});", css))
+        drawing = re.sub(
+            r"#[0-9a-f]{6}(?=[;\"])",
+            lambda colour: colours[PLOT_COLOURS[colour.group()]],
+            drawing,
+        )
+    lines: list[str] = drawing.splitlines()
     return "\n".join(map(str.rstrip, lines)) + "\n"
 
 
@@ -881,9 +894,11 @@ FIGURES: dict[str, Callable[[], str]] = {
     "triangle": triangle,
     "unsat-share": unsat_share,
     "workflow": workflow,
+    **{name: partial(inline_plot, example) for name, example in PLOTS.items()},
     **{
-        name: partial(readme_plot if name.startswith("readme-") else inline_plot, example)
-        for name, example in PLOTS.items()
+        f"{name}{suffix}": partial(readme_plot, example, dark=dark)
+        for name, example in README_PLOTS.items()
+        for suffix, dark in (("", False), ("-dark", True))
     },
 }
 """The function that draws each figure, by file name."""

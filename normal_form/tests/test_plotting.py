@@ -102,8 +102,8 @@ def test_only_values_have_a_colour() -> None:
 def test_matrix_shows_a_variable_next_to_its_negation() -> None:
     always_true: Cnf = cnf([[1, -1, 2]])
     assert "both" in words(plot_matrix(always_true))
-    assert "Clauses: 1 true" in words(plot_matrix(always_true, {}))
-    assert "Clauses: 1 true" in words(
+    assert "Satisfiable" in words(plot_matrix(always_true, {}))
+    assert "Satisfiable" in words(
         plot_matrix(always_true, SatCnf(always_true, {1: Bool.TRUE}))
     )
     assert plotting.TEAL in fills(plot_matrix(always_true, {1: False}))
@@ -114,13 +114,13 @@ def test_constants_have_their_own_columns() -> None:
     shown: list[str] = words(plot_matrix(constants))
     assert {r"$\mathrm{T}$", r"$\mathrm{F}$", "$x_{30}$"} <= set(shown)
     assert r"$\mathrm{F} \vee x_{30}$" in shown
-    assert "Clauses: 1 true, 1 undecided" in words(plot_matrix(constants, {}))
+    assert "SAT-status unknown" in words(plot_matrix(constants, {}))
 
 
 def test_assignment_marks_each_clause() -> None:
     plot: Plot = plot_matrix(EXAMPLE, {1: Bool.TRUE, 4: Bool.FALSE})
     shown: list[str] = words(plot)
-    assert "Clauses: 2 true, 1 false, 1 undecided" in shown
+    assert "SAT-status unknown" in shown
     assert [shown.count(symbol) for symbol in "✓✗?"] == [2, 1, 1]
     assert [shown.count(value) for value in "TF"] == [1, 1]
     assert {"true", "in a false clause", "no value"} <= set(shown)
@@ -169,10 +169,9 @@ def test_every_solver_result_can_be_drawn(cnf_instance: Cnf) -> None:
     title: str = next(
         word
         for word in words(plot_matrix(cnf_instance, result))
-        if word.startswith(("Clauses", "Unsatisfiable"))
+        if word.startswith(("Satisfiable", "Unsatisfiable", "SAT-status"))
     )
-    assert title.startswith("Clauses") == bool(result)
-    assert "false" not in title and "undecided" not in title
+    assert title.startswith("Satisfiable" if result else "Unsatisfiable")
 
 
 @few_examples
