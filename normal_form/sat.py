@@ -31,12 +31,14 @@ TODO: Add a function for equisatisfiability of Cnfs
 """
 
 # Imports from standard library
+import functools as ft
 import itertools as it
 import shutil
 import subprocess
 import tempfile
 from collections.abc import Callable, Iterable, Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from typing import Literal, TypeAlias, cast
 
@@ -73,16 +75,55 @@ from normal_form.cnf import (
 
 
 @dataclass(frozen=True, slots=True)
+class SolverInfo:
+    """Which solver gave a result.
+
+    Attributes:
+       name: the name of the solver, such as ``"minisat22"``, ``"z3"`` or ``"bruteforce"``.
+       version: the package that the solver comes from and its version, such as
+          ``"python-sat 1.8.dev13"``. It is ``None`` if that is unknown, as it is for the
+          minisat executable, which can't report its version.
+    """
+
+    name: str
+    version: str | None
+
+
+@ft.cache
+def _packaged_solver(name: str, package: str) -> SolverInfo:
+    """Describe a solver that comes from a Python package.
+
+    The answer is cached, since looking up a version takes longer than solving a small Cnf.
+
+    Args:
+       name: the name of the solver.
+       package: the name of the package on PyPI.
+
+    Return:
+       The solver's name, and the package with its version if it is known.
+    """
+    try:
+        return SolverInfo(name, f'{package} {version(package)}')
+    except PackageNotFoundError:  # The package was copied here, not installed.
+        return SolverInfo(name, None)
+
+
+@dataclass(frozen=True, slots=True)
 class SatCnf:
     """The result of sat-checking a satisfiable Cnf. It counts as true.
 
     Attributes:
+       cnf: the satisfiable Cnf, as it was before any reduction.
        sat_assignment: one Assignment that satisfies the Cnf. It is never empty. Any
           Variable that it leaves out can take either value. If the Cnf reduces to TRUE,
           then every Assignment works, and this one makes all its Variables TRUE.
+       solver: the solver that found the Assignment, or ``None`` if reducing the Cnf was
+          enough. Results that differ only in this are equal.
     """
 
+    cnf: Cnf = field(repr=False)
     sat_assignment: Assignment
+    solver: SolverInfo | None = field(default=None, repr=False, compare=False)
 
     def __bool__(self) -> Literal[True]:
         """Return ``True``, since the Cnf is satisfiable."""
@@ -98,9 +139,12 @@ class UnsatCnf:
 
     Attributes:
        cnf: the unsatisfiable Cnf, as it was before any reduction.
+       solver: the solver that gave the answer, or ``None`` if reducing the Cnf was
+          enough. Results that differ only in this are equal.
     """
 
     cnf: Cnf
+    solver: SolverInfo | None = field(default=None, compare=False)
 
     def __bool__(self) -> Literal[False]:
         """Return ``False``, since the Cnf is unsatisfiable."""
@@ -285,7 +329,7 @@ def _reduce_or_decide(cnf_instance: Cnf, log: trace.Log = None) -> Cnf | SatResu
     if cnf_reduced == TRUE_CNF:
         # Every Assignment works, so pick one. A Cnf without Variables gets Variable 1.
         variables: list[Variable] = sorted(cnf_variables(cnf_instance)) or [variable(1)]
-        return SatCnf(dict.fromkeys(variables, Bool.TRUE))
+        return SatCnf(cnf_instance, dict.fromkeys(variables, Bool.TRUE))
     if cnf_reduced == FALSE_CNF:
         return UnsatCnf(cnf_instance)
     return cnf_reduced
@@ -371,13 +415,16 @@ def _bruteforce(cnf_instance: Cnf, log: trace.Log) -> SatResult:
     values: tuple[bool, ...] | None = next(satisfying, None)
     if log is not None:
         log.extend(_trials(variables, sorted_clauses, values))
+    solver: SolverInfo = _packaged_solver('bruteforce', 'normal-form')
     if values is None:
-        return UnsatCnf(cnf_instance)
+        return UnsatCnf(cnf_instance, solver)
     return SatCnf(
+        cnf_instance,
         {
             var: Bool.TRUE if value else Bool.FALSE
             for var, value in zip(variables, values, strict=True)
-        }
+        },
+        solver,
     )
 
 
@@ -438,11 +485,14 @@ def cnf_pysat_satcheck(cnf_instance: Cnf, solver: str = "minisat22") -> SatResul
     if isinstance(cnf_reduced, SatCnf | UnsatCnf):
         return cnf_reduced
 
+    solver_info: SolverInfo = _packaged_solver(solver, 'python-sat')
     with Solver(name=solver, bootstrap_with=int_repr(cnf_reduced)) as sat_solver:
         if not sat_solver.solve():
-            return UnsatCnf(cnf_instance)
+            return UnsatCnf(cnf_instance, solver_info)
         model: list[int] = sat_solver.get_model()
-    return SatCnf(model_to_assignment(model, cnf_variables(cnf_reduced)))
+    return SatCnf(
+        cnf_instance, model_to_assignment(model, cnf_variables(cnf_reduced)), solver_info
+    )
 
 
 def cnf_to_dimacs(cnf_instance: Cnf) -> str:
@@ -663,6 +713,7 @@ def cnf_minisat_satcheck(cnf_instance: Cnf) -> SatResult:
         return cnf_reduced
 
     executable: str = minisat_executable()
+    solver_info: SolverInfo = SolverInfo('minisat', None)
     with tempfile.TemporaryDirectory() as tmp_dir:
         input_path: Path = Path(tmp_dir) / 'input.cnf'
         result_path: Path = Path(tmp_dir) / 'result.txt'
@@ -675,7 +726,7 @@ def cnf_minisat_satcheck(cnf_instance: Cnf) -> SatResult:
             check=False,
         )
         if completed.returncode == MINISAT_UNSAT_EXIT_CODE:
-            return UnsatCnf(cnf_instance)
+            return UnsatCnf(cnf_instance, solver_info)
         if completed.returncode != MINISAT_SAT_EXIT_CODE:
             raise RuntimeError(
                 f'minisat exited with code {completed.returncode}, expected '
@@ -686,7 +737,9 @@ def cnf_minisat_satcheck(cnf_instance: Cnf) -> SatResult:
         model_line: str = result_path.read_text().split('\n')[1]
 
     model: map[int] = map(int, model_line.split())
-    return SatCnf(model_to_assignment(model, cnf_variables(cnf_reduced)))
+    return SatCnf(
+        cnf_instance, model_to_assignment(model, cnf_variables(cnf_reduced)), solver_info
+    )
 
 
 Z3_MISSING_MESSAGE: str = (
@@ -733,8 +786,9 @@ def cnf_z3_satcheck(cnf_instance: Cnf) -> SatResult:
     # Python z3 expression. Its parser names Variable ``v`` ``k!v`` in the model.
     solver.from_string(_reduced_cnf_to_dimacs(cnf_reduced))
     result: z3.CheckSatResult = solver.check()
+    solver_info: SolverInfo = _packaged_solver('z3', 'z3-solver')
     if result == z3.unsat:
-        return UnsatCnf(cnf_instance)
+        return UnsatCnf(cnf_instance, solver_info)
     if result != z3.sat:
         raise RuntimeError(f'z3 could not decide the Cnf: {solver.reason_unknown()}')
     model: z3.ModelRef = solver.model()
@@ -743,7 +797,9 @@ def cnf_z3_satcheck(cnf_instance: Cnf) -> SatResult:
         int(decl.name().removeprefix('k!')): z3.is_true(model[decl]) for decl in model.decls()
     }
     return SatCnf(
-        {variable(var): Bool.TRUE if values[var] else Bool.FALSE for var in sorted(values)}
+        cnf_instance,
+        {variable(var): Bool.TRUE if values[var] else Bool.FALSE for var in sorted(values)},
+        solver_info,
     )
 
 

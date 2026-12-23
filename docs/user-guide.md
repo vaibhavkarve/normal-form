@@ -215,6 +215,22 @@ SatCnf(sat_assignment={1: <Bool.TRUE: 'T'>})
 
 ```
 
+Both kinds of result also keep the CNF that you passed in, as `cnf`, and the
+[`solver`](sat.md#normal_form.sat.SolverInfo) that gave the answer:
+
+```pycon
+>>> if result.solver:
+...     print(result.solver.name)
+minisat22
+>>> result.cnf == x
+True
+
+```
+
+`solver.version` is the package that the solver comes from and its version, such as
+`python-sat 1.8.dev13`. It is `None` for the `minisat` program, which can't report its version. If
+simplifying the CNF was enough to decide it, then no solver ran, and `solver` is `None`.
+
 An assignment can leave out some variables: those that disappeared when the CNF was reduced,
 and those that z3 found it didn't need. A variable that is left out can take either value. When
 a CNF has several satisfying assignments, different functions can return different ones.

@@ -1,7 +1,9 @@
+import functools as ft
 import itertools as it
 import sys
 from collections.abc import Callable
 from dataclasses import FrozenInstanceError
+from importlib.metadata import version
 from pathlib import Path
 from typing import TypeAlias
 
@@ -23,7 +25,9 @@ from normal_form.cnf import (
 from normal_form.sat import (
     SatCnf,
     SatResult,
+    SolverInfo,
     UnsatCnf,
+    _packaged_solver,
     _reduced_cnf_to_dimacs,
     cnf_bruteforce_satcheck,
     cnf_from_dimacs,
@@ -75,20 +79,26 @@ def test_generate_assignments() -> None:
 @pytest.mark.parametrize("satchecker", SATCHECKERS)
 def test_satcheck_examples(satchecker: Satchecker) -> None:
     # If every assignment works, the result still holds one, even without any Variables.
-    assert satchecker(cnf([[Bool.TRUE]])) == SatCnf({1: Bool.TRUE})
-    assert satchecker(cnf([[1, -1]])) == SatCnf({1: Bool.TRUE})
-    assert satchecker(cnf([[1, -1], [-2, Bool.TRUE]])) == SatCnf({1: Bool.TRUE, 2: Bool.TRUE})
+    assert satchecker(cnf([[Bool.TRUE]])) == SatCnf(cnf([[Bool.TRUE]]), {1: Bool.TRUE})
+    assert satchecker(cnf([[1, -1]])) == SatCnf(cnf([[1, -1]]), {1: Bool.TRUE})
+    assert satchecker(cnf([[1, -1], [-2, Bool.TRUE]])) == SatCnf(
+        cnf([[1, -1], [-2, Bool.TRUE]]), {1: Bool.TRUE, 2: Bool.TRUE}
+    )
     assert satchecker(cnf([[Bool.FALSE]])) == UnsatCnf(cnf([[Bool.FALSE]]))
-    assert satchecker(cnf([[1]])) == SatCnf({1: Bool.TRUE})
-    assert satchecker(cnf([[-1]])) == SatCnf({1: Bool.FALSE})
-    assert satchecker(cnf([[1], [Bool.TRUE]])) == SatCnf({1: Bool.TRUE})
+    assert satchecker(cnf([[1]])) == SatCnf(cnf([[1]]), {1: Bool.TRUE})
+    assert satchecker(cnf([[-1]])) == SatCnf(cnf([[-1]]), {1: Bool.FALSE})
+    assert satchecker(cnf([[1], [Bool.TRUE]])) == SatCnf(
+        cnf([[1], [Bool.TRUE]]), {1: Bool.TRUE}
+    )
     assert satchecker(cnf([[1], [Bool.FALSE]])) == UnsatCnf(cnf([[1], [Bool.FALSE]]))
-    assert satchecker(cnf([[1, Bool.FALSE]])) == SatCnf({1: Bool.TRUE})
-    assert satchecker(cnf([[1, -2], [2]])) == SatCnf({1: Bool.TRUE, 2: Bool.TRUE})
+    assert satchecker(cnf([[1, Bool.FALSE]])) == SatCnf(cnf([[1, Bool.FALSE]]), {1: Bool.TRUE})
+    assert satchecker(cnf([[1, -2], [2]])) == SatCnf(
+        cnf([[1, -2], [2]]), {1: Bool.TRUE, 2: Bool.TRUE}
+    )
     # Variables that only occur in tautological Clauses are left out.
-    assert satchecker(cnf([[1, -1], [-2]])) == SatCnf({2: Bool.FALSE})
+    assert satchecker(cnf([[1, -1], [-2]])) == SatCnf(cnf([[1, -1], [-2]]), {2: Bool.FALSE})
     # Solvers report every Variable up to the largest; only those in the Cnf are kept.
-    assert satchecker(cnf([[5]])) == SatCnf({5: Bool.TRUE})
+    assert satchecker(cnf([[5]])) == SatCnf(cnf([[5]]), {5: Bool.TRUE})
     assert satchecker(cnf([[1], [-1]])) == UnsatCnf(cnf([[1], [-1]]))
     assert satchecker(cnf([[1, 2], [1, -2], [-1, 2], [-1, -2]])) == UnsatCnf(
         cnf([[1, 2], [1, -2], [-1, 2], [-1, -2]])
@@ -111,6 +121,7 @@ def test_satcheck_returns_satisfying_assignment(
     # All solvers agree on satisfiability, and the truth value of the result says it.
     assert bool(result) == bool(cnf_bruteforce_satcheck(cnf_instance))
     if result:
+        assert result.cnf == cnf_instance
         assert result.sat_assignment
         assert assign(cnf_instance, result.sat_assignment) == TRUE_CNF
         assert set(result.sat_assignment) <= (cnf_variables(cnf_instance) or {1})
@@ -154,13 +165,46 @@ def test_pysat_unknown_solver() -> None:
 
 
 def test_results_have_a_truth_value() -> None:
-    assert bool(SatCnf({1: Bool.FALSE})) is True
+    assert bool(SatCnf(cnf([[1, -1]]), {1: Bool.FALSE})) is True
     assert bool(UnsatCnf(cnf([[1], [-1]]))) is False
+
+
+@pytest.mark.parametrize(
+    ("satchecker", "name", "package"),
+    [
+        (cnf_bruteforce_satcheck, "bruteforce", "normal-form"),
+        (cnf_pysat_satcheck, "minisat22", "python-sat"),
+        (ft.partial(cnf_pysat_satcheck, solver="cadical195"), "cadical195", "python-sat"),
+        (cnf_minisat_satcheck, "minisat", None),
+        (cnf_z3_satcheck, "z3", "z3-solver"),
+    ],
+)
+def test_results_name_the_solver(
+    satchecker: Satchecker, name: str, package: str | None
+) -> None:
+    solver: SolverInfo = SolverInfo(name, package and f"{package} {version(package)}")
+    assert satchecker(cnf([[1]])).solver == solver
+    assert satchecker(cnf([[1], [-1]])).solver == solver
+    # Reducing these Cnfs is enough, so no solver runs.
+    assert satchecker(cnf([[1, -1]])).solver is None
+    assert satchecker(cnf([[Bool.FALSE]])).solver is None
+
+
+def test_solver_of_a_package_that_is_not_installed() -> None:
+    assert _packaged_solver("some-solver", "no-such-package") == SolverInfo(
+        "some-solver", None
+    )
+
+
+def test_results_from_different_solvers_are_equal() -> None:
+    for instance in (cnf([[1]]), cnf([[1], [-1]])):
+        assert cnf_pysat_satcheck(instance) == cnf_z3_satcheck(instance)
+    assert cnf_pysat_satcheck(cnf([[1]])) != cnf_pysat_satcheck(cnf([[1], [1, 2]]))
 
 
 def test_results_cannot_be_changed() -> None:
     with pytest.raises(FrozenInstanceError):
-        setattr(SatCnf({1: Bool.TRUE}), "sat_assignment", {})  # noqa: B010
+        setattr(SatCnf(cnf([[1, -1]]), {1: Bool.TRUE}), "sat_assignment", {})  # noqa: B010
     with pytest.raises(FrozenInstanceError):
         setattr(UnsatCnf(cnf([[1], [-1]])), "cnf", TRUE_CNF)  # noqa: B010
 
@@ -171,7 +215,10 @@ def test_results_are_shown_in_a_fixed_order() -> None:
         "UnsatCnf(cnf=Cnf({Clause({Bool.FALSE, 1}), Clause({-2, 1}), Clause({-1}), "
         "Clause({2})}))"
     )
-    assert repr(SatCnf({1: Bool.TRUE})) == "SatCnf(sat_assignment={1: <Bool.TRUE: 'T'>})"
+    assert (
+        repr(SatCnf(cnf([[1, -1]]), {1: Bool.TRUE}))
+        == "SatCnf(sat_assignment={1: <Bool.TRUE: 'T'>})"
+    )
 
 
 # Unsatisfiable cores
