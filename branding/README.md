@@ -1,48 +1,64 @@
 # Logo candidates
 
-Four ideas for the normal-form logo, to choose one from. Nothing uses them yet.
+Nothing uses these yet.
 
-## 1. The letter N
+Variations on “an and of ors”: the `∧` sign means “and”, and `∨` means “or”.
 
-An and sign (∧) and an or sign (∨) share their middle stroke, and together they make the N of normal-form.
+![All variations in light and dark mode, at large and favicon sizes](previews/overview.png)
 
-It is the only one that is also a letter, and it keeps its shape at 16 px. People who don't know the two signs will see only the N.
+## B0. Original
 
-![The letter N, in light and dark mode](previews/1-monogram.png)
+The one you picked, unchanged, for comparison.
 
-## 2. An and of ors
+![Original as banner, favicon and docs header](previews/b0-original.png)
 
-One ∧ above two ∨ signs. This is the definition of a CNF: clauses made with “or”, joined by “and”.
+## B1. Bold
 
-It says the most about the package. At 16 px the strokes are thin, and the shape is harder to name.
+Thicker strokes and a wider ∧. It holds up better as a favicon.
 
-![An and of ors, in light and dark mode](previews/2-and-of-ors.png)
+![Bold as banner, favicon and docs header](previews/b1-bold.png)
 
-## 3. A truth table
+## B2. Solid
 
-The four assignments of the clause 1 ∨ 2. It is true for three of them (filled) and false for one (outlined), as in the figures on the Theory page.
+The same three signs as filled triangles. Very clear at small sizes, but they read less as logic signs.
 
-It is the sharpest at 16 px. Four squares in a grid are also a common shape for app menus and logos.
+![Solid as banner, favicon and docs header](previews/b2-solid.png)
 
-![A truth table, in light and dark mode](previews/3-truth-table.png)
+## B3. Tile
 
-## 4. Two clauses
+The signs cut out of a rounded square. The most visible in a row of browser tabs, though the inner detail is small at 16 px.
 
-Each bar is a clause. A plain hole is a variable, and a hole with a dot is a negated one, so this is (1 ∨ ¬2) ∧ (¬1 ∨ 2).
+![Tile as banner, favicon and docs header](previews/b3-tile.png)
 
-It shows a whole CNF. At 16 px the dots blur, and the bars can look like switches in a settings page.
+## B4. Diamond
 
-![Two clauses, in light and dark mode](previews/4-clauses.png)
+One ∧ over one ∨. The simplest and sharpest, but it no longer shows two clauses.
+
+![Diamond as banner, favicon and docs header](previews/b4-diamond.png)
+
+## B5. Nested
+
+A small ∨ inside a large ∧: a clause inside a CNF. It can read as the letter A.
+
+![Nested as banner, favicon and docs header](previews/b5-nested.png)
+
+## B6. In a row
+
+∨ ∧ ∨, in the order a CNF is written. At 16 px it reads as a W.
+
+![In a row as banner, favicon and docs header](previews/b6-row.png)
+
+## B7. Gates
+
+The same CNF as a circuit: two OR gates into an AND gate.
+
+![Gates as banner, favicon and docs header](previews/b7-gates.png)
 
 ## Files
 
-The colours are the blue and orange of the docs figures. Each has a contrast of at least 5:1 with
-the page, in light and dark mode. In every logo the shapes also differ, so nothing depends on
-telling the two colours apart.
+The colours are the blue and orange of the docs figures, with a contrast of at least 5:1 with the
+page in light and dark mode. The shapes differ too, so nothing depends on telling the colours apart.
 
-Each folder has the same four files:
-
-- `banner-light.svg` and `banner-dark.svg`: the README banner. The text is drawn as outlines of
-  the [Inter](https://rsms.me/inter/) font, so it looks the same everywhere.
-- `favicon.svg`: the browser tab icon. It follows the light or dark mode of the system.
-- `logo-white.svg`: one colour, for the header of the docs site.
+Each folder has `banner-light.svg`, `banner-dark.svg`, `favicon.svg` (follows the system's light or
+dark mode) and `logo-white.svg` (for the docs header). The banner text is the
+[Inter](https://rsms.me/inter/) font drawn as outlines.
