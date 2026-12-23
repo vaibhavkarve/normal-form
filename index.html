@@ -546,6 +546,34 @@
   
   
     <li class="md-nav__item">
+      <a href="plots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plotting CNFs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="testing-sat-code/" class="md-nav__link">
         
   
@@ -1050,6 +1078,34 @@
   
   
     <li class="md-nav__item">
+      <a href="plotting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    plotting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="prop/" class="md-nav__link">
         
   
@@ -1364,7 +1420,9 @@ property-based tests, with the goal of reproducible computational research.</p>
 <code>sat.cnf_z3_satcheck</code> needs the optional z3 solver:
 <code>python3 -m pip install "normal-form[z3]"</code>.
 <code>normal_form.isomorphism</code> needs the optional canonaut package:
-<code>python3 -m pip install "normal-form[isomorphism]"</code>.</p>
+<code>python3 -m pip install "normal-form[isomorphism]"</code>.
+<code>normal_form.plotting</code> needs the optional matplotlib package:
+<code>python3 -m pip install "normal-form[plot]"</code>.</p>
 <h2 id="documentation">Documentation</h2>
 <ul>
 <li><a href="https://vaibhavkarve.github.io/normal-form/user-guide/">User guide</a>: install, build, simplify
@@ -1373,6 +1431,8 @@ property-based tests, with the goal of reproducible computational research.</p>
   worked from start to finish.</li>
 <li><a href="https://vaibhavkarve.github.io/normal-form/explanations/">Step-by-step explanations</a>: print the
   steps to a result with <code>steps=True</code>, for teaching or debugging.</li>
+<li><a href="https://vaibhavkarve.github.io/normal-form/plots/">Plotting CNFs</a>: draw a CNF, what an assignment does to it, or why
+  it is unsatisfiable.</li>
 <li><a href="https://vaibhavkarve.github.io/normal-form/testing-sat-code/">Testing SAT code</a>: random
   formulas with known answers, and exact checks.</li>
 <li><a href="https://vaibhavkarve.github.io/normal-form/theory/">Theory</a>: what the simplifications do, why
@@ -1454,6 +1514,10 @@ keeps a formula's meaning. Tests like these found a bug in <code>normal-form</co
 <tr>
 <td><a href="https://vaibhavkarve.github.io/normal-form/trace/"><code>trace.py</code></a></td>
 <td>The <code>steps</code> argument of the functions above, which prints each step as text or LaTeX</td>
+</tr>
+<tr>
+<td><a href="https://vaibhavkarve.github.io/normal-form/plotting/"><code>plotting.py</code></a></td>
+<td>Plots of Cnfs, and of what an assignment or a solver's answer does to them</td>
 </tr>
 <tr>
 <td><strong>Modules concerning SAT</strong></td>
