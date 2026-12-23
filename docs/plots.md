@@ -1,8 +1,8 @@
 # Plotting CNFs
 
-[`normal_form.plotting`](plotting.md) draws pictures of small CNFs. Use them to see how a formula is
-built, which clauses an assignment breaks, or why a formula is unsatisfiable. The plots need a few
-extra packages:
+[`normal_form.plotting`](plotting.md) draws a small CNF as a grid. Use it to see how a formula is
+built, which clauses an assignment breaks, or why a formula is unsatisfiable. It needs one
+extra package:
 
 ```shell
 python3 -m pip install "normal-form[plot]"
@@ -13,19 +13,17 @@ python3 -m pip install "normal-form[plot]"
 | Which variables are in which clauses | [`plot_matrix`](#draw-a-cnf-as-a-grid) |
 | What an assignment does to each clause | [`plot_matrix`](#show-an-assignment) with the assignment |
 | Which clauses make a CNF unsatisfiable | [`plot_matrix`](#show-a-conflict) with `False` |
-| Which variables depend on each other | [`plot_interaction`](#show-how-variables-interact) |
 
-The plots choose their own colours and sizes, so there is nothing to set.
+The plot chooses its own colours and sizes, so there is nothing to set.
 
 ## Draw a CNF as a grid
 
 [`plot_matrix`](plotting.md#normal_form.plotting.plot_matrix) has one row for each clause and one
-column for each variable. Read it from left to right: each band is one clause. It is the clearest
-plot for most CNFs, so start with it.
+column for each variable. Read it from left to right: each row is one clause.
 
 ```pycon
 >>> from normal_form.cnf import Bool, Cnf, cnf, variable
->>> from normal_form.plotting import Plot, plot_interaction, plot_matrix
+>>> from normal_form.plotting import Plot, plot_matrix
 >>> x: Cnf = cnf([[1, 2, -3], [-2, 3, -4], [-1, 4], [2, 3]])
 >>> plot: Plot = plot_matrix(x)
 
@@ -33,7 +31,7 @@ plot for most CNFs, so start with it.
 
 <figure class="fig">
 --8<-- "docs/assets/figures/plot-matrix.svg"
-<figcaption><strong>Figure 1. A CNF as a grid.</strong> Each band is one clause. A plus marks a variable, and a minus marks its negation. The grid is grey, because nothing has a value yet.</figcaption>
+<figcaption><strong>Figure 1. A CNF as a grid.</strong> Each row is one clause. A plus marks a variable, and a minus marks its negation.</figcaption>
 </figure>
 
 Variables 1 to 26 are shown as the letters a to z. Variable 27 is shown as x₂₇, and so on. These are
@@ -86,27 +84,14 @@ False
 </figure>
 
 Every highlighted clause is needed: without any one of them, the others can all be true. A CNF can
-have several such sets of clauses. The plot shows one of them, which need not be the smallest.
-
-## Show how variables interact
-
-[`plot_interaction`](plotting.md#normal_form.plotting.plot_interaction) joins two variables if some
-clause has both. It shows which parts of a CNF are closely connected and which are separate:
-
-```pycon
->>> z: Cnf = cnf([[1, 2, -3], [-1, 3, 4], [4, -5], [5, 6], [-6, 7], [5, -7], [8, 9]])
->>> plot = plot_interaction(z)
-
-```
-
-<figure class="fig">
---8<-- "docs/assets/figures/plot-interaction.svg"
-<figcaption><strong>Figure 4. Variables that share a clause.</strong> Only the clause with d and e links the two groups on the left. Variables h and i share no clause with the others, so they can be solved separately.</figcaption>
-</figure>
+have several such sets of clauses. The plot shows one of them, which need not be the smallest. The
+solvers only say that a CNF is unsatisfiable, so the plot finds these clauses itself, by solving the
+CNF again with PySAT. This is usually quick for a CNF that is small
+enough to plot.
 
 ## Large CNFs
 
-The plots leave out names and formulas that would be too small to read. A plot of more than 300
+The plot leaves out names and formulas that would be too small to read. A plot of more than 300
 clauses or 300 variables would not be readable, so it raises a `ValueError`.
 
 ## Formulas in a notebook

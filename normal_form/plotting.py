@@ -1,26 +1,23 @@
 """Pictures of Cnfs, and of what an assignment or a solver's answer does to them.
 
-* `plot_matrix` draws a grid with one row per Clause and one column per Variable. It is the
-  clearest picture of most Cnfs, so start with it.
-* `plot_interaction` joins two Variables when they share a Clause.
+`plot_matrix` draws a grid with one row per Clause and one column per Variable. It takes the
+result of a solver as an optional second argument. Given an assignment, it shows which Lits and
+Clauses the assignment makes true and false. Given ``False``, it highlights a set of Clauses
+that can't all be true.
 
-`plot_matrix` takes the result of a solver as an optional second argument. Given an assignment,
-it shows which Lits and Clauses the assignment makes true and false. Given ``False``, it
-highlights a set of Clauses that can't all be true.
-
-Each function returns a `Plot`, which a notebook shows by itself. Elsewhere, save it with
+It returns a `Plot`, which a notebook shows by itself. Elsewhere, save it with
 ``plot.savefig("name.svg")``, or as a PNG or PDF.
 
 There are no options for colours or sizes. People with colour blindness can tell the colours
-apart, and a sign, a symbol or a label always repeats what a colour says. The plots
-get larger with the Cnf, up to a limit, and text that would be too small to read is left out.
+apart, and a sign, a symbol or a label always repeats what a colour says. The plot gets larger
+with the Cnf, up to a limit, and names and formulas that would be too small to read are left
+out.
 
 Variables have the same names as in `trace`: 1 to 26 are the letters a to z, and 27 onwards are
 x₂₇, x₂₈ and so on.
 
-The plots are drawn with [matplotlib](https://matplotlib.org/), and
-[networkx](https://networkx.org/) places the Variables in `plot_interaction`. Both are
-optional: install them with ``pip install "normal-form[plot]"``.
+The plot is drawn with [matplotlib](https://matplotlib.org/), which is optional: install it
+with ``pip install "normal-form[plot]"``.
 """
 
 import io
@@ -33,16 +30,15 @@ from typing import NamedTuple, TypeAlias
 
 try:
     import matplotlib.style
-    import networkx as nx
     from matplotlib.axes import Axes
     from matplotlib.collections import LineCollection, PatchCollection
     from matplotlib.figure import Figure
-    from matplotlib.patches import Circle, FancyBboxPatch, Patch
+    from matplotlib.patches import FancyBboxPatch, Patch
     from matplotlib.text import Text
     from matplotlib.transforms import Bbox
 except ImportError as error:
     raise ImportError(
-        'normal_form.plotting needs matplotlib and networkx: pip install "normal-form[plot]"'
+        'normal_form.plotting needs matplotlib: pip install "normal-form[plot]"'
     ) from error
 
 from pysat.solvers import Solver
@@ -70,7 +66,6 @@ INK: str = "#1f2933"
 MUTED: str = "#52606d"
 EDGE: str = "#7b8794"
 GRID: str = "#dde2e8"
-BLUE: str = "#1f69c4"
 TEAL: str = "#0a7f5f"
 RED: str = "#b3261e"
 RED_TINT: str = "#fdecea"
@@ -80,7 +75,6 @@ ON: str = "#ffffff"
 CELL: float = 0.36
 ROW_PITCH: float = 1.36  # The height of a row of a matrix, as a multiple of its columns.
 MIN_LABELLED_CELL: float = 0.2
-MIN_NAMED_RADIUS: float = 0.1
 MAX_HEIGHT: float = 16
 MARGIN: float = 0.15
 FONT: float = 11
@@ -100,17 +94,16 @@ class Look(NamedTuple):
 class Kind(Enum):
     """The kinds of Lit that `plot_matrix` tells apart.
 
-    A Lit without a value is grey, so the only colours on a matrix are green for true and red
-    for false.
+    A Lit without a value is light grey, and only its sign says whether it is negated. So the
+    only colours on a matrix are green for true and red for false.
     """
 
-    POSITIVE = Look("variable", MUTED, ON, MUTED)
-    NEGATED = Look("negated variable", GRID, INK, MUTED)
-    BOTH = Look("both", MUTED, ON, MUTED)
+    POSITIVE = Look("variable", GRID, INK, EDGE)
+    NEGATED = Look("negated variable", GRID, INK, EDGE)
+    BOTH = Look("both", GRID, INK, EDGE)
     TRUE = Look("true", TEAL, ON, TEAL)
     FALSE = Look("false", RED_TINT, RED, RED)
     BROKEN = Look("in a false clause", RED, ON, RED)
-    FADED = Look("not in the conflict", BLANK, MUTED, GRID)
 
 
 SIGNS: dict[Kind, str] = {Kind.POSITIVE: "+", Kind.NEGATED: "−", Kind.BOTH: "±"}
@@ -250,8 +243,6 @@ def _clause_value(clause: Clause, values: Mapping[int, bool]) -> bool | None:
 
 def _kind(view: View, clause: Clause, literal: Lit) -> Kind:
     """Say how to draw a Lit of a Clause."""
-    if view.core is not None and clause not in view.core:
-        return Kind.FADED
     value: bool | None = None if view.values is None else _lit_value(literal, view.values)
     if view.values is None or value is None:
         negated: bool = isinstance(literal, int) and literal < 0
@@ -390,7 +381,15 @@ def _shapes(
     )
 
 
-def _legend(view: View, kinds: Collection[Kind]) -> list[tuple[list[Kind], str]]:
+def _lines(axes: Axes, lines: Sequence[tuple[Point, Point]], width: float) -> None:
+    """Draw grey lines."""
+    axes.add_collection(
+        LineCollection(lines, colors=EDGE, linewidths=width, clip_on=False, zorder=3),
+        autolim=False,
+    )
+
+
+def _legend(view: View, kinds: Collection[Kind]) -> list[tuple[Kind, str, str]]:
     """Choose the entries of the legend of a matrix.
 
     Args:
@@ -398,41 +397,40 @@ def _legend(view: View, kinds: Collection[Kind]) -> list[tuple[list[Kind], str]]
        kinds: the kinds of tile that are in the matrix.
 
     Return:
-       The sample tiles and the label of each entry. Under an assignment, the grey tiles
-       share one entry, which says that they have no value.
+       The kind of tile, the sign and the label of each entry. Under an assignment, the grey
+       tiles share one entry, which says that they have no value.
     """
     shown: list[Kind] = [kind for kind in Kind if kind in kinds]
     if view.values is None:
-        return [([kind], kind.value.label) for kind in shown]
-    grey: list[Kind] = [kind for kind in shown if kind in SIGNS]
-    valued: list[Kind] = [kind for kind in shown if kind not in SIGNS]
-    return [([kind], kind.value.label) for kind in valued] + (
-        [(grey, "no value")] if grey else []
-    )
+        return [(kind, SIGNS[kind], kind.value.label) for kind in shown]
+    entries: list[tuple[Kind, str, str]] = [
+        (kind, "", kind.value.label) for kind in shown if kind not in SIGNS
+    ]
+    if not SIGNS.keys().isdisjoint(shown):
+        entries.append((Kind.POSITIVE, "", "no value"))
+    return entries
 
 
 def _header(
-    axes: Axes, title: str, legend: Iterable[tuple[list[Kind], str]], bottom: float
+    axes: Axes, title: str, legend: Iterable[tuple[Kind, str, str]], bottom: float
 ) -> None:
     """Write a title and a legend, so that they end just above ``bottom``.
 
     Args:
        axes: where to draw.
        title: the title. It is left out if it is empty.
-       legend: the sample tiles and the label of each entry, which go in one row.
+       legend: the kind of tile, sign and label of each entry, which go in one row.
        bottom: where the plot starts.
     """
     x: float = 0
     y: float = bottom - 0.2
     pixels: float = axes.figure.dpi
-    for kinds, label in legend:
-        for kind in kinds:
-            look: Look = kind.value
-            _shapes(axes, [_square((x + 0.1, y), 0.2)], look.fill, look.border)
-            _text(axes, (x + 0.1, y), SIGNS.get(kind, ""), look.ink, SMALL_FONT, bold=True)
-            x += 0.23
-        words: Text = _text(axes, (x + 0.06, y), label, MUTED, SMALL_FONT, "left")
-        x += 0.06 + words.get_window_extent().width / pixels + 0.3
+    for kind, sign, label in legend:
+        look: Look = kind.value
+        _shapes(axes, [_square((x + 0.1, y), 0.2)], look.fill, look.border)
+        _text(axes, (x + 0.1, y), sign, look.ink, SMALL_FONT, bold=True)
+        words: Text = _text(axes, (x + 0.29, y), label, MUTED, SMALL_FONT, "left")
+        x += 0.29 + words.get_window_extent().width / pixels + 0.3
     if title:
         _text(axes, (0, y - 0.34), title, INK, FONT, "left", bold=True)
 
@@ -442,8 +440,8 @@ def _header(
 def plot_matrix(cnf_instance: Cnf, result: Model | bool | None = None) -> Plot:
     """Draw a Cnf as a grid, with a row for each Clause and a column for each Variable.
 
-    Read it from left to right, one Clause at a time. Each Clause is a band that holds its
-    Lits and its formula. The formulas are left out if some Clause has more than 6 Lits.
+    Read it from left to right, one Clause at a time. A line runs through the Lits of each
+    Clause to its formula. The formulas are left out if some Clause has more than 6 Lits.
 
     A cell has a ``+`` if the Variable is in the Clause, a ``−`` if its negation is, and a
     ``±`` if both are. If the Cnf holds ``TRUE`` or ``FALSE``, then they get columns of their
@@ -455,7 +453,7 @@ def plot_matrix(cnf_instance: Cnf, result: Model | bool | None = None) -> Plot:
           `oracle.is_model` takes. It can be partial.
 
           * An assignment colours each Lit that it gives a value: green for true and red
-            for false. The others stay grey. Each Clause is marked as true (``✓``), false
+            for false. The others stay light grey. Each Clause is marked as true (``✓``), false
             (``✗``) or undecided (``?``).
           * ``False`` highlights Clauses that can't all be true. There are no more of them
             than needed: without any one of them, the others can all be true.
@@ -476,22 +474,16 @@ def plot_matrix(cnf_instance: Cnf, result: Model | bool | None = None) -> Plot:
         plot: Plot
         axes: Axes
         plot, axes = _new_plot()
-        _draw_bands(axes, view, cell, _label_rows(axes, view, cell) if labelled else 0)
+        _draw_rows(axes, view, cell, _label_rows(axes, view, cell) if labelled else 0)
         tiles: dict[Kind, list[Patch]] = defaultdict(list)
-        blanks: list[Patch] = []
         for (row, clause), (number, column) in it.product(
             enumerate(view.clauses), enumerate(view.columns)
         ):
             at: Point = ((number + 0.5) * cell, _row_middle(row, cell))
             tile: tuple[Kind, str] | None = _tile(view, clause, column)
-            if tile is None:
-                blanks.append(Circle(at, 0.05 * cell))
-                continue
-            tiles[tile[0]].append(_square(at, 0.86 * cell))
-            if labelled:
+            if tile is not None:
+                tiles[tile[0]].append(_square(at, 0.86 * cell))
                 _text(axes, at, tile[1], tile[0].value.ink, 36 * cell, bold=True)
-        if labelled and blanks:
-            _shapes(axes, blanks, EDGE)
         for kind, shapes in tiles.items():
             _shapes(axes, shapes, kind.value.fill, kind.value.border, min(1, 4 * cell))
 
@@ -501,7 +493,7 @@ def plot_matrix(cnf_instance: Cnf, result: Model | bool | None = None) -> Plot:
             x: float = (number + 0.5) * cell
             _text(axes, (x, -0.16), _column_name(shown), size=FONT + 1)
             _text(axes, (x, -0.38), _value_name(view, shown), MUTED, SMALL_FONT, bold=True)
-        legend: list[tuple[list[Kind], str]] = _legend(view, tiles)
+        legend: list[tuple[Kind, str, str]] = _legend(view, tiles)
         _header(axes, _title(view), legend, -0.5 if view.values else -0.3)
         return _crop(plot, axes)
 
@@ -511,18 +503,21 @@ def _row_middle(row: int, cell: float) -> float:
     return (row + 0.5) * ROW_PITCH * cell
 
 
-def _draw_bands(axes: Axes, view: View, cell: float, labels_end: float) -> None:
-    """Draw a band behind each row, so that the matrix is read one Clause at a time.
+def _draw_rows(axes: Axes, view: View, cell: float, labels_end: float) -> None:
+    """Draw a line behind each row, so that the matrix is read one Clause at a time.
+
+    Clauses that conflict are highlighted with a band too.
 
     Args:
        axes: where to draw.
-       view: what the matrix shows. Clauses that aren't in the conflict get no band.
+       view: what the matrix shows.
        cell: the width of a column.
        labels_end: where the labels of the rows end, or 0 if there are none.
     """
-    left: float = -0.1 * cell
-    right: float = max(len(view.columns) * cell, labels_end) - left
-    height: float = 1.06 * cell
+    left: float = -0.12 * cell
+    columns_end: float = len(view.columns) * cell - left
+    right: float = max(columns_end, labels_end)
+    height: float = 1.12 * cell
     bands: list[Patch] = [
         FancyBboxPatch(
             (left, _row_middle(row, cell) - height / 2),
@@ -531,9 +526,12 @@ def _draw_bands(axes: Axes, view: View, cell: float, labels_end: float) -> None:
             boxstyle=f"round,pad=0,rounding_size={0.2 * cell}",
         )
         for row, clause in enumerate(view.clauses)
-        if view.core is None or clause in view.core
+        if view.core is not None and clause in view.core
     ]
-    _shapes(axes, bands, BLANK)
+    if bands:
+        _shapes(axes, bands, BLANK, MUTED, min(1.2, 4 * cell))
+    middles: list[float] = [_row_middle(row, cell) for row in range(len(view.clauses))]
+    _lines(axes, [((0, y), (len(view.columns) * cell, y)) for y in middles], min(1, 4 * cell))
 
 
 def _label_rows(axes: Axes, view: View, cell: float) -> float:
@@ -556,104 +554,6 @@ def _label_rows(axes: Axes, view: View, cell: float) -> float:
             left += 0.27
             end = max(end, left)
         if formulas:
-            faded: bool = view.core is not None and clause not in view.core
-            ink: str = MUTED if faded else INK
-            words: Text = _text(axes, (left, y), _formula(clause), ink, FONT + 1, "left")
+            words: Text = _text(axes, (left, y), _formula(clause), INK, FONT + 1, "left")
             end = max(end, left + words.get_window_extent().width / axes.figure.dpi + 0.1)
     return end
-
-
-def plot_interaction(cnf_instance: Cnf) -> Plot:
-    """Draw a graph of the Variables of a Cnf, joined when they share a Clause.
-
-    It shows how a Cnf is built. Variables that are joined are close together, and parts of
-    the Cnf that share no Variables are drawn apart. The signs of the Lits play no role, and
-    neither do ``TRUE`` and ``FALSE``.
-
-    Args:
-       cnf_instance: the Cnf to draw. Nothing is simplified first.
-
-    Return:
-       The plot.
-
-    Raises:
-       ValueError: if the Cnf has no Variables, or if it has more than 300 Clauses or
-          Variables.
-    """
-    view: View = _view(cnf_instance, None)
-    variables: list[int] = [column for column in view.columns if isinstance(column, int)]
-    if not variables:
-        raise ValueError("The Cnf has no variables to draw.")
-    graph: nx.Graph = nx.Graph()
-    graph.add_nodes_from(variables)
-    for clause in view.clauses:
-        names: set[int] = {abs(literal) for literal in clause if isinstance(literal, int)}
-        graph.add_edges_from(it.combinations(sorted(names), 2))
-
-    places: dict[int, Point] = _layout(graph)
-    radius: float = min(0.19, 0.3 * _closest(list(places.values())))
-    with matplotlib.style.context("default"):
-        plot: Plot
-        axes: Axes
-        plot, axes = _new_plot()
-        ends: list[tuple[Point, Point]] = [(places[a], places[b]) for a, b in graph.edges]
-        if ends:
-            width: float = 1.4 if radius > 0.1 else 0.6
-            axes.add_collection(
-                LineCollection(ends, colors=EDGE, linewidths=width, clip_on=False),
-                autolim=False,
-            )
-        circles: list[Patch] = [Circle(places[var], radius) for var in variables]
-        _shapes(axes, circles, BLUE, SURFACE)
-        for var in variables if radius >= MIN_NAMED_RADIUS else ():
-            _text(axes, places[var], _column_name(var), ON, 60 * radius)
-        return _crop(plot, axes)
-
-
-def _layout(graph: nx.Graph) -> dict[int, Point]:
-    """Place the nodes of a graph, with its connected components side by side in rows.
-
-    In each component, the distance between two nodes is close to the number of steps between
-    them along the edges (the Kamada-Kawai layout). The result depends only on the graph.
-    """
-    groups: list[dict[int, Point]] = [
-        _place_component(graph.subgraph(sorted(nodes)))
-        for nodes in sorted(nx.connected_components(graph), key=lambda c: (-len(c), min(c)))
-    ]
-    sizes: list[Point] = [
-        (max(x for x, _ in group.values()), max(y for _, y in group.values()))
-        for group in groups
-    ]
-    gap: float = 0.7
-    area: float = sum((width + gap) * (height + gap) for width, height in sizes)
-    row_width: float = max(sizes[0][0] + gap, 1.5 * math.sqrt(area))
-    places: dict[int, Point] = {}
-    left: float = 0
-    top: float = 0
-    row_height: float = 0
-    for group, (width, height) in zip(groups, sizes, strict=True):
-        if left and left + width + gap > row_width:
-            left, top, row_height = 0, top + row_height + gap, 0
-        places |= {node: (left + x, top + y) for node, (x, y) in group.items()}
-        left += width + gap
-        row_height = max(row_height, height)
-    return places
-
-
-def _place_component(graph: nx.Graph) -> dict[int, Point]:
-    """Place the nodes of a connected graph, from the point (0, 0) to the right and down."""
-    # Without weights, networkx takes every edge to have length 1.
-    found: dict[int, Point] = {
-        node: (float(x), float(y)) for node, (x, y) in nx.kamada_kawai_layout(graph).items()
-    }
-    left: float = min(x for x, _ in found.values())
-    top: float = min(y for _, y in found.values())
-    extent: float = max(max(x - left, y - top) for x, y in found.values())
-    # Keep nodes 0.7 inches apart, unless that makes the plot too large.
-    scale: float = min(0.7 / _closest(list(found.values())), 8 / extent) if extent else 1
-    return {node: ((x - left) * scale, (y - top) * scale) for node, (x, y) in found.items()}
-
-
-def _closest(points: Sequence[Point]) -> float:
-    """Return the distance between the two closest points, or infinity if there is one."""
-    return min(it.starmap(math.dist, it.combinations(points, 2)), default=math.inf)

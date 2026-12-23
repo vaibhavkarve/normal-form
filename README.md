@@ -85,7 +85,7 @@ To get started on using this package,
 `python3 -m pip install "normal-form[z3]"`.
 `normal_form.isomorphism` needs the optional canonaut package:
 `python3 -m pip install "normal-form[isomorphism]"`.
-`normal_form.plotting` needs matplotlib and networkx:
+`normal_form.plotting` needs the optional matplotlib package:
 `python3 -m pip install "normal-form[plot]"`.
 
 ## Documentation

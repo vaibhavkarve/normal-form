@@ -86,22 +86,6 @@ def test_guide_variables_are_annotated(page: str) -> None:
     assert not unannotated_variables(source)
 
 
-NUMBER: re.Pattern[str] = re.compile(r"-?\d+(?:\.\d+)?(?:e-?\d+)?")
-
-
-def same_drawing(drawing1: str, drawing2: str) -> bool:
-    """Whether two SVG files are equal, up to rounding errors in their coordinates.
-
-    The numerical libraries behind the plots can round differently on another computer.
-    """
-    # matplotlib names shapes by a hash of their coordinates.
-    texts: list[str] = [re.sub(r"\b[mC][0-9a-f_]{10,}", "id", d) for d in (drawing1, drawing2)]
-    numbers: list[list[float]] = [list(map(float, NUMBER.findall(t))) for t in texts]
-    return NUMBER.sub("0", texts[0]) == NUMBER.sub("0", texts[1]) and numbers[
-        0
-    ] == pytest.approx(numbers[1], abs=0.05)
-
-
 def test_figures_are_up_to_date() -> None:
     folder: Path = DOCS / "assets" / "figures"
     figures: dict[str, Callable[[], str]] = runpy.run_path(str(folder / "generate.py"))[
@@ -109,9 +93,7 @@ def test_figures_are_up_to_date() -> None:
     ]
     assert {path.stem for path in folder.glob("*.svg")} == set(figures)
     for name, draw in figures.items():
-        assert same_drawing((folder / f"{name}.svg").read_text(), draw()), (
-            f"{name}: run `just figures`"
-        )
+        assert (folder / f"{name}.svg").read_text() == draw(), "run `just figures`"
 
 
 def luminance(colour: str) -> float:

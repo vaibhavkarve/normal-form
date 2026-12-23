@@ -1,19 +1,18 @@
 import importlib
-import itertools as it
 import struct
 import sys
-from collections.abc import Callable
 from pathlib import Path
 
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
+from matplotlib.collections import PatchCollection
 from matplotlib.colors import to_hex
 from matplotlib.transforms import Bbox
 
 from normal_form import oracle, plotting
 from normal_form.cnf import Bool, Clause, Cnf, clause, cnf
-from normal_form.plotting import Plot, plot_interaction, plot_matrix
+from normal_form.plotting import Plot, plot_matrix
 from normal_form.sat import cnf_bruteforce_satcheck, cnf_variables
 from normal_form.tests.conftest import cnfs, lits_up_to
 from normal_form.trace import clause_order
@@ -63,13 +62,24 @@ def test_matrix_shows_signs_names_and_formulas() -> None:
     assert {"variable", "negated variable"} <= set(shown)
 
 
-def test_each_clause_is_a_wide_band() -> None:
-    bands: list[Bbox] = [
-        path.get_extents() for path in plot_matrix(EXAMPLE).axes[0].collections[0].get_paths()
-    ]
-    assert len(bands) == len(EXAMPLE)
-    assert all(band.width > 4 * band.height for band in bands)
-    assert all(low.ymax < high.ymin for low, high in it.pairwise(bands))
+def test_only_conflicting_clauses_are_highlighted() -> None:
+    def bands(plot: Plot) -> list[Bbox]:
+        shapes: list[Bbox] = [
+            path.get_extents()
+            for collection in plot.axes[0].collections
+            if isinstance(collection, PatchCollection)
+            for path in collection.get_paths()
+        ]
+        return [shape for shape in shapes if shape.width > 2 * shape.height]
+
+    assert not bands(plot_matrix(EXAMPLE))
+    assert not bands(plot_matrix(EXAMPLE, {1: True}))
+    assert not bands(plot_matrix(UNSAT))
+    assert len(bands(plot_matrix(UNSAT, False))) == 4
+
+
+def test_only_the_sign_tells_negated_variables_apart() -> None:
+    assert fills(plot_matrix(cnf([[1]]))) == fills(plot_matrix(cnf([[-1]])))
 
 
 def test_only_values_have_a_colour() -> None:
@@ -113,7 +123,6 @@ def test_assignment_marks_each_clause() -> None:
 def test_false_highlights_a_conflict() -> None:
     shown: list[str] = words(plot_matrix(UNSAT, False))
     assert "Unsatisfiable: the highlighted clauses conflict" in shown
-    assert "not in the conflict" in shown
     assert "Unsatisfiable: the highlighted clause is never true" in words(
         plot_matrix(cnf([[Bool.FALSE], [Bool.TRUE], [1]]), False)
     )
@@ -126,16 +135,6 @@ def test_wrong_results_are_rejected() -> None:
         plot_matrix(EXAMPLE, True)
     with pytest.raises(ValueError):
         plot_matrix(EXAMPLE, {0: True})
-
-
-def test_interaction_joins_variables_that_share_a_clause() -> None:
-    plot: Plot = plot_interaction(cnf([[1, -2, 3], [3, 4], [5, 6], [7], [Bool.TRUE, 8]]))
-    lines: int = sum(len(c.get_paths()) for c in plot.axes[0].collections[:1])
-    assert lines == 5
-    assert sorted(words(plot)) == [f"${name}$" for name in "abcdefgh"]
-    assert words(plot_interaction(cnf([[1]]))) == ["$a$"]
-    with pytest.raises(ValueError, match="no variables"):
-        plot_interaction(cnf([[Bool.TRUE]]))
 
 
 # Values and conflicts
@@ -191,25 +190,20 @@ def test_every_solver_result_can_be_drawn(cnf_instance: Cnf) -> None:
 @few_examples
 @given(cnfs(lits_up_to(100), max_clause_size=8, max_clauses=30))
 def test_nothing_is_cut_off(cnf_instance: Cnf) -> None:
-    plots: list[Plot] = [plot_matrix(cnf_instance)]
-    if cnf_variables(cnf_instance):
-        plots.append(plot_interaction(cnf_instance))
-    for plot in plots:
-        assert max(plot.get_size_inches()) < 25
-        for text in plot.axes[0].texts:
-            if text.get_text():
-                assert plot.bbox.contains(*text.get_window_extent().min)
-                assert plot.bbox.contains(*text.get_window_extent().max)
+    plot: Plot = plot_matrix(cnf_instance)
+    assert max(plot.get_size_inches()) < 25
+    for text in plot.axes[0].texts:
+        if text.get_text():
+            assert plot.bbox.contains(*text.get_window_extent().min)
+            assert plot.bbox.contains(*text.get_window_extent().max)
 
 
 def test_large_plots_leave_out_small_text() -> None:
     large: Cnf = cycle(plotting.MAX_SIZE)
     assert "$a$" in words(plot_matrix(large))
     assert "$b$" not in words(plot_matrix(large))
-    assert not words(plot_interaction(cycle(120)))
-    for draw in (plot_matrix, plot_interaction):
-        with pytest.raises(ValueError, match="at most 300 clauses and 300 variables"):
-            draw(cycle(plotting.MAX_SIZE + 1))
+    with pytest.raises(ValueError, match="at most 300 clauses and 300 variables"):
+        plot_matrix(cycle(plotting.MAX_SIZE + 1))
 
 
 def test_long_clauses_have_no_formula() -> None:
@@ -217,13 +211,10 @@ def test_long_clauses_have_no_formula() -> None:
     assert not any("vee" in word for word in words(plot_matrix(cnf([long]))))
 
 
-@pytest.mark.parametrize("draw", [plot_matrix, plot_interaction])
-def test_plots_ignore_the_users_matplotlib_style(
-    draw: Callable[..., Plot], tmp_path: Path
-) -> None:
-    usual: Plot = draw(EXAMPLE)
+def test_plots_ignore_the_users_matplotlib_style(tmp_path: Path) -> None:
+    usual: Plot = plot_matrix(EXAMPLE)
     with plotting.matplotlib.rc_context({"font.size": 30, "axes.facecolor": "black"}):
-        styled: Plot = draw(EXAMPLE)
+        styled: Plot = plot_matrix(EXAMPLE)
     assert tuple(styled.get_size_inches()) == tuple(usual.get_size_inches())
     usual.savefig(tmp_path / "plot.svg")
     assert (tmp_path / "plot.svg").stat().st_size > 0

@@ -679,14 +679,12 @@ PLOT_COLOURS: dict[str, str] = {
     plotting.MUTED: "muted",
     plotting.EDGE: "edge",
     plotting.GRID: "grid",
-    plotting.BLUE: "blue",
     plotting.TEAL: "teal",
     plotting.RED: "bad",
     plotting.RED_TINT: "bad-tint",
 }
 SMALL_CNF: Cnf = cnf([[1, 2, -3], [-2, 3, -4], [-1, 4], [2, 3]])
 UNSAT_CNF: Cnf = cnf([[1, 2], [1, -2], [-1, 2], [-1, -2], [1, -3], [3, 4]])
-LINKED_CNF: Cnf = cnf([[1, 2, -3], [-1, 3, 4], [4, -5], [5, 6], [-6, 7], [5, -7], [8, 9]])
 
 
 def inline_plot(plot: plotting.Plot, label: str) -> str:
@@ -738,15 +736,6 @@ def plot_conflict() -> str:
     )
 
 
-def plot_interaction() -> str:
-    """Draw the interaction graph of a Cnf with two separate parts."""
-    return inline_plot(
-        plotting.plot_interaction(LINKED_CNF),
-        "A graph where the variables a to d are joined to each other, d is joined to e, and "
-        "e, f and g form a triangle. The variables h and i are joined only to each other.",
-    )
-
-
 FIGURES: dict[str, Callable[[], str]] = {
     "agreement": agreement,
     "anatomy": anatomy,
@@ -758,7 +747,6 @@ FIGURES: dict[str, Callable[[], str]] = {
     "pigeons": pigeons,
     "plot-assignment": plot_assignment,
     "plot-conflict": plot_conflict,
-    "plot-interaction": plot_interaction,
     "plot-matrix": plot_matrix,
     "refutation": refutation,
     "simplify-steps": simplify_steps,
