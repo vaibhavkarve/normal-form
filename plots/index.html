@@ -1335,7 +1335,7 @@ column for each variable. Read it from left to right: each row is one clause.</p
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">plot</span><span class="p">:</span> <span class="n">Plot</span> <span class="o">=</span> <span class="n">plot_matrix</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
 </code></pre></div>
 <figure class="fig">
-<svg viewBox="0 0 213.84 199.3248" role="img" aria-label="A grid with four rows for the clauses and four columns for the variables a to d." stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<svg viewBox="0 0 213.84 199.3248" style="width: 13.9rem" role="img" aria-label="A grid with a row for each clause: a or b or not c, not a or d, b or c, not b or c or not d." stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <defs>
 </defs>
 <g id="figure_1">
@@ -2196,7 +2196,7 @@ assignment can leave out some variables:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">plot</span> <span class="o">=</span> <span class="n">plot_matrix</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="p">{</span><span class="n">variable</span><span class="p">(</span><span class="mi">1</span><span class="p">):</span> <span class="n">Bool</span><span class="o">.</span><span class="n">TRUE</span><span class="p">,</span> <span class="n">variable</span><span class="p">(</span><span class="mi">4</span><span class="p">):</span> <span class="n">Bool</span><span class="o">.</span><span class="n">FALSE</span><span class="p">})</span>
 </code></pre></div>
 <figure class="fig">
-<svg viewBox="0 0 274.32 235.183511" role="img" aria-label="The same grid when a is true and d is false. Two clauses are true, the clause not a or d is false, and the clause b or c is undecided." stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<svg viewBox="0 0 274.32 235.183511" style="width: 17.8rem" role="img" aria-label="A grid with a row for each clause: a or b or not c, not a or d, b or c, not b or c or not d. Here, a is true, d is false." stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <defs>
 </defs>
 <g id="figure_1">
@@ -3646,7 +3646,7 @@ then highlights clauses that can't all be true:</p>
 <a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">plot</span> <span class="o">=</span> <span class="n">plot_matrix</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">cnf_pysat_satcheck</span><span class="p">(</span><span class="n">y</span><span class="p">))</span>
 </code></pre></div>
 <figure class="fig">
-<svg viewBox="0 0 303.3504 291.285911" role="img" aria-label="A grid with six rows. The four clauses on the variables a and b are highlighted." stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<svg viewBox="0 0 303.3504 291.285911" style="width: 19.7rem" role="img" aria-label="A grid with a row for each clause: a or b, a or not b, a or not c, not a or b, not a or not b, c or d. Highlighted: a or b, a or not b, not a or b, not a or not b." stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <defs>
 </defs>
 <g id="figure_1">
