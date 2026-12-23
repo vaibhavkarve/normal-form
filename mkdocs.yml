@@ -9,6 +9,8 @@ repo_name: vaibhavkarve/normal-form
 
 theme:
   name: material
+  logo: assets/brand/logo-white.svg
+  favicon: assets/brand/favicon.svg
   palette:
     - scheme: default
       primary: blue grey
