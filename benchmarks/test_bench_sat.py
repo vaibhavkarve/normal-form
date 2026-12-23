@@ -8,7 +8,7 @@ from instances import random_3sat
 from pysat.solvers import Minisat22
 from pytest_benchmark.fixture import BenchmarkFixture
 
-from normal_form.cnf import Assignment, Cnf
+from normal_form.cnf import Cnf
 from normal_form.sat import (
     cnf_bruteforce_satcheck,
     cnf_from_dimacs,
@@ -19,7 +19,7 @@ from normal_form.sat import (
 )
 from normal_form.strategies import DimacsClauses, dimacs_clauses
 
-Satchecker: TypeAlias = Callable[[Cnf], Assignment | bool]
+Satchecker: TypeAlias = Callable[[Cnf], object]
 
 # Brute force is exponential in the number of Variables, so it gets its own small
 # sizes. The other solvers are compared on the same, larger instances.

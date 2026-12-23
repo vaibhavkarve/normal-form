@@ -10,7 +10,7 @@ The examples use these imports:
 >>> from normal_form.cnf import Bool, Cnf, assign, cnf, tauto_reduce, variable
 >>> from normal_form.cnf_simplify import reduce_cnf, reduce_distance_one_clauses
 >>> from normal_form.prop import cnf_and_cnf, neg_cnf
->>> from normal_form.sat import cnf_bruteforce_satcheck
+>>> from normal_form.sat import SatResult, cnf_bruteforce_satcheck
 
 ```
 
@@ -59,8 +59,9 @@ Here are both steps in one picture:
 true.
 
 ```pycon
->>> cnf_bruteforce_satcheck(step2)
-{1: <Bool.TRUE: 'T'>, 4: <Bool.TRUE: 'T'>, 5: <Bool.TRUE: 'T'>}
+>>> answer: SatResult = cnf_bruteforce_satcheck(step2)
+>>> answer
+SatCnf(sat_assignment={1: <Bool.TRUE: 'T'>, 4: <Bool.TRUE: 'T'>, 5: <Bool.TRUE: 'T'>})
 
 ```
 
@@ -71,7 +72,8 @@ original CNF. Variables 2, 3 and 6 can take either value.
 ```pycon
 >>> oracle.equivalent(x, step2)
 True
->>> oracle.is_model(x, cnf_bruteforce_satcheck(step2))
+>>> if answer:
+...     oracle.is_model(x, answer.sat_assignment)
 True
 
 ```
@@ -96,7 +98,7 @@ The simplifier [`reduce_distance_one_clauses`](cnf_simplify.md#normal_form.cnf_s
 >>> y: Cnf = cnf([[1, 2], [1, -2], [-1, 2], [-1, -2]])
 >>> print(reduce_distance_one_clauses(y))
 Cnf({Clause({Bool.FALSE})})
->>> cnf_bruteforce_satcheck(y)
+>>> bool(cnf_bruteforce_satcheck(y))
 False
 
 ```
@@ -186,8 +188,20 @@ Both cases fail, so there is no way to put the pigeons in the holes. [Testing SA
 uses larger formulas of this kind to test solvers:
 
 ```pycon
->>> cnf_bruteforce_satcheck(pigeons)
+>>> result: SatResult = cnf_bruteforce_satcheck(pigeons)
+>>> bool(result)
 False
+
+```
+
+Is there a clause that the proof doesn't need? The
+[unsatisfiable core](user-guide.md#find-out-why-a-cnf-is-unsatisfiable) holds all nine clauses, so
+the answer is no. If you drop any one of them, the pigeons fit:
+
+```pycon
+>>> if not result:
+...     result.unsat_core() == pigeons
+True
 
 ```
 
@@ -223,7 +237,7 @@ Two colours aren't enough. In fact, the CNF is the same as the pigeonhole formul
 with corners instead of pigeons and colours instead of holes:
 
 ```pycon
->>> cnf_bruteforce_satcheck(colouring(TRIANGLE, corners=3, colours=2))
+>>> bool(cnf_bruteforce_satcheck(colouring(TRIANGLE, corners=3, colours=2)))
 False
 >>> colouring(TRIANGLE, corners=3, colours=2) == pigeons
 True
@@ -233,8 +247,9 @@ True
 Three colours are enough:
 
 ```pycon
->>> answer: dict[int, Bool] = cnf_bruteforce_satcheck(colouring(TRIANGLE, corners=3, colours=3))
->>> [v for v, value in answer.items() if value is Bool.TRUE]
+>>> answer = cnf_bruteforce_satcheck(colouring(TRIANGLE, corners=3, colours=3))
+>>> if answer:
+...     [v for v, value in answer.sat_assignment.items() if value is Bool.TRUE]
 [1, 5, 9]
 
 ```
@@ -261,12 +276,12 @@ the *negation* of the conclusion ([`neg_cnf`](prop.md#normal_form.prop.neg_cnf))
 >>> conclusion: Cnf = cnf([[-1, 3]])
 >>> print(neg_cnf(conclusion))
 Cnf({Clause({-3}), Clause({1})})
->>> cnf_bruteforce_satcheck(cnf_and_cnf(premises, neg_cnf(conclusion)))
+>>> bool(cnf_bruteforce_satcheck(cnf_and_cnf(premises, neg_cnf(conclusion))))
 False
 
 ```
 
-The result is `False`, so the argument is valid. The [converse](https://en.wikipedia.org/wiki/Converse_(logic)), "if my shoes get muddy, it
+The CNF is unsatisfiable, so the argument is valid. The [converse](https://en.wikipedia.org/wiki/Converse_(logic)), "if my shoes get muddy, it
 rains", does not follow from the premises. The satisfying assignment below is a counterexample:
 muddy shoes without rain. Variable 2 is missing from it, so it makes no difference whether the
 grass is wet.
@@ -274,6 +289,6 @@ grass is wet.
 ```pycon
 >>> converse: Cnf = cnf([[-3, 1]])
 >>> cnf_bruteforce_satcheck(cnf_and_cnf(premises, neg_cnf(converse)))
-{1: <Bool.FALSE: 'F'>, 3: <Bool.TRUE: 'T'>}
+SatCnf(sat_assignment={1: <Bool.FALSE: 'F'>, 3: <Bool.TRUE: 'T'>})
 
 ```

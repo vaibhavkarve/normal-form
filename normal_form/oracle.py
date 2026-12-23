@@ -112,8 +112,8 @@ def is_model(cnf_instance: Cnf, model: Model) -> bool:
     The assignment may be partial. It satisfies the Cnf if every way of filling in the
     Variables it leaves out does, which is when each Clause holds a Lit that it makes
     true, the TRUE Lit, or both ``v`` and ``-v`` for a Variable ``v`` that it leaves
-    out. So the Assignment that `sat.cnf_bruteforce_satcheck` returns, which leaves out
-    the Variables that tautological reduction removed, passes.
+    out. So the ``sat_assignment`` of an `sat.SatCnf`, which leaves out the Variables that
+    tautological reduction removed, passes.
 
     Args:
        cnf_instance: the Cnf to check against.
