@@ -1,7 +1,11 @@
-# normal-form
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://github.com/vaibhavkarve/normal-form/raw/main/docs/assets/brand/banner-dark.svg">
+    <img src="https://github.com/vaibhavkarve/normal-form/raw/main/docs/assets/brand/banner-light.svg" width="720" alt="normal-form: Conjunctive normal form and SAT in Python">
+  </picture>
+</h1>
 
-**A Python package for working with Conjunctive Normal Form (CNFs) and Boolean Satisfiability (SAT)**
-
+<!-- --8<-- [start:docs] -->
 <p>
   <a href="https://pypi.org/project/normal-form/"><img src="https://img.shields.io/pypi/v/normal-form?color=2a9d8f" alt="PyPI version"></a>
   <a href="https://pypi.org/project/normal-form/"><img src="https://img.shields.io/pypi/pyversions/normal-form" alt="Supported Python versions"></a>
@@ -218,3 +222,4 @@ principles in mind.
 Bug reports and feature requests are welcome as
 [issues](https://github.com/vaibhavkarve/normal-form/issues/new/choose). See
 [CONTRIBUTING.md](https://github.com/vaibhavkarve/normal-form/blob/main/CONTRIBUTING.md) for details.
+<!-- --8<-- [end:docs] -->
