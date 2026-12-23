@@ -280,7 +280,7 @@ class:
 letters a, b and c. These are all the classes on one and two variables:
 
 <figure class="fig">
-<div class="plots">
+<div class="plots even">
 <div>
 <p><span class="arithmatex">\(n = 1\)</span></p>
 --8<-- "docs/assets/figures/plot-minimal-1-any-1.svg"
@@ -298,13 +298,13 @@ letters a, b and c. These are all the classes on one and two variables:
 --8<-- "docs/assets/figures/plot-minimal-2-any-3.svg"
 </div>
 </div>
-<figcaption><strong>Figure 2. Every minimally unsatisfiable CNF on one or two variables.</strong> There is one CNF from each class. The others in the class come from renaming the variables and flipping their signs.</figcaption>
+<figcaption><strong>Figure 2. Every minimally unsatisfiable CNF on one or two variables.</strong> Every clause is highlighted, because removing any of them makes the CNF satisfiable. There is one CNF from each class. The others in the class come from renaming the variables and flipping their signs.</figcaption>
 </figure>
 
 With three variables and exactly two literals in each clause, there are four classes:
 
 <figure class="fig">
-<div class="plots">
+<div class="plots even">
 <div>
 <p>Four clauses</p>
 --8<-- "docs/assets/figures/plot-minimal-3-2-1.svg"
@@ -331,7 +331,7 @@ the only one is the CNF with all $2^n$ clauses, since that is the only unsatisfi
 
 <figure class="fig">
 --8<-- "docs/assets/figures/plot-minimal-3-3-1.svg"
-<figcaption><strong>Figure 4. All eight clauses on three variables.</strong> This is the only unsatisfiable CNF with <span class="arithmatex">\(k = n = 3\)</span>. Each assignment makes exactly one of the rows false.</figcaption>
+<figcaption><strong>Figure 4. All eight clauses on three variables.</strong> This is the only unsatisfiable CNF with <span class="arithmatex">\(k = n = 3\)</span>. Each assignment makes exactly one of the rows false, so all eight are highlighted.</figcaption>
 </figure>
 
 ### All the classes

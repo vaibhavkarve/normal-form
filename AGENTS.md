@@ -86,6 +86,8 @@ whatever makes it.
 - When a guide page discusses an example CNF, show a plot of it. Add the CNF to `PLOTS` in
   `generate.py`, and run `just figures`. Plots name variables with letters, so say which
   letters stand for which numbers if the page uses numbers.
+- A plot of an unsatisfiable CNF always has its unsatisfiable core highlighted. `generate.py`
+  does this by itself.
 
 ## Contributions
 

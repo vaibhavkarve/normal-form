@@ -145,6 +145,12 @@
 
 .fig .plots > div { max-width: 100%; }
 
+/* Plots of the same width go in two equal columns, and shrink to fit them. */
+.fig .plots.even {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14.5rem, 1fr));
+}
+
 .md-typeset .fig .plots p {
   color: var(--fig-ink);
   font-size: 0.75rem;

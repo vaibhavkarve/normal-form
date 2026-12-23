@@ -25,7 +25,7 @@ import matplotlib
 from normal_form import plotting, trace
 from normal_form.cnf import Bool, Cnf, Lit, cnf
 from normal_form.isomorphism import enumerate_cnfs
-from normal_form.oracle import Model, model_values
+from normal_form.oracle import Model, is_satisfiable, model_values
 from normal_form.sat import UnsatCnf
 
 HERE: Path = Path(__file__).resolve().parent
@@ -693,15 +693,15 @@ PLOT_SCALE: float = 0.065
 class Example(NamedTuple):
     """A Cnf to plot, and the assignment to plot it with.
 
+    An unsatisfiable Cnf always has its unsatisfiable core highlighted.
+
     Attributes:
        cnf: the Cnf.
-       model: an assignment, or ``None`` to show none.
-       conflict: whether to highlight an unsatisfiable core.
+       model: an assignment for a satisfiable Cnf, or ``None`` to show none.
     """
 
     cnf: Cnf
     model: Model | None = None
-    conflict: bool = False
 
 
 FOUR_CLAUSES: Cnf = cnf([[1, 2, -3], [-2, 3, -4], [-1, 4], [2, 3]])
@@ -739,25 +739,21 @@ PLOTS: dict[str, Example] = {
     # plots.md
     "plot-matrix": Example(FOUR_CLAUSES),
     "plot-assignment": Example(FOUR_CLAUSES, [1, -4]),
-    "plot-conflict": Example(
-        cnf([[1, 2], [1, -2], [-1, 2], [-1, -2], [1, -3], [3, 4]]), conflict=True
-    ),
+    "plot-conflict": Example(cnf([[1, 2], [1, -2], [-1, 2], [-1, -2], [1, -3], [3, 4]])),
     # user-guide.md
     "plot-quickstart-sat": Example(cnf([[1, 2], [-1, 2], [1, -2]]), [1, 2]),
-    "plot-all-signs": Example(cnf([[1, 2], [-1, 2], [1, -2], [-1, -2]]), conflict=True),
+    "plot-all-signs": Example(cnf([[1, 2], [-1, 2], [1, -2], [-1, -2]])),
     "plot-assign": Example(cnf([[1, 2, -3], [-1, 4]]), [1]),
     "plot-simplify-before": Example(cnf([[1, 2, 3], [1, 2, -3], [1, 2, 4], [Bool.FALSE, 5]])),
     "plot-simplify-after": Example(cnf([[1, 2], [5]])),
-    "plot-core": Example(
-        cnf([[1], [-1, 2], [-2, 3], [-1, -3], [4, 5], [4, -5], [-4]]), conflict=True
-    ),
+    "plot-core": Example(cnf([[1], [-1, 2], [-2, 3], [-1, -3], [4, 5], [4, -5], [-4]])),
     "plot-isomorphic-a": Example(cnf([[1, 2], [-1, 3]])),
     "plot-isomorphic-b": Example(cnf([[-1, -3], [1, 2]])),
     # examples.md
     "plot-six-clauses-solved": Example(SIX_CLAUSES, [1, 4, 5]),
     "plot-pigeons": Example(colouring(3, 2)),
     "plot-colouring": Example(colouring(3, 3), [1, -2, -3, -4, 5, -6, -7, -8, 9]),
-    "plot-argument": Example(cnf([[-1, 2], [-2, 3], [1], [-3]]), conflict=True),
+    "plot-argument": Example(cnf([[-1, 2], [-2, 3], [1], [-3]])),
     "plot-converse": Example(cnf([[-1, 2], [-2, 3], [3], [-1]]), [-1, 3]),
     # theory.md
     "plot-three-clauses": Example(THREE_CLAUSES),
@@ -789,7 +785,7 @@ PLOTS: dict[str, Example] = {
     **numbered("plot-minimal-3-3", enumerate_cnfs(3, k=3, minimally_unsat=True)),
     # README.md
     "readme-satisfiable": Example(THREE_CLAUSES, [-1, -2, -3, -4]),
-    "readme-unsatisfiable": Example(cnf([[1], [-1], [2, 3]]), conflict=True),
+    "readme-unsatisfiable": Example(cnf([[1], [-1], [2, 3]])),
 }
 """The example that each plot shows, by file name."""
 
@@ -818,7 +814,7 @@ def plot_svg(example: Example, transparent: bool) -> tuple[str, str]:
        matplotlib's SVG file, and a description of the plot for screen readers.
     """
     result: UnsatCnf | Model | None = (
-        UnsatCnf(example.cnf) if example.conflict else example.model
+        example.model if is_satisfiable(example.cnf) else UnsatCnf(example.cnf)
     )
     plot: plotting.Plot = plotting.plot_matrix(example.cnf, result)
     file: io.StringIO = io.StringIO()

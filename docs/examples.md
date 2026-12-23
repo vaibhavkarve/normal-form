@@ -142,7 +142,7 @@ each pigeon sits somewhere. The other six say that no two pigeons share a hole.
 
 <figure class="fig">
 --8<-- "docs/assets/figures/plot-pigeons.svg"
-<figcaption><strong>Figure 5. Three pigeons and two holes.</strong> Pigeon 0 has the columns a and b, pigeon 1 has c and d, and pigeon 2 has e and f. In each pair, the first column is hole 1 and the second is hole 2. The rows with plus signs give each pigeon a hole, and the rows with minus signs keep two pigeons apart.</figcaption>
+<figcaption><strong>Figure 5. Three pigeons and two holes.</strong> Pigeon 0 has the columns a and b, pigeon 1 has c and d, and pigeon 2 has e and f. In each pair, the first column is hole 1 and the second is hole 2. The rows with plus signs give each pigeon a hole, and the rows with minus signs keep two pigeons apart. All nine rows are highlighted, because together they conflict and none of them can be left out.</figcaption>
 </figure>
 
 Simplification finds nothing to do here:
