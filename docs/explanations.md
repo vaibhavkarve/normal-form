@@ -118,7 +118,7 @@ the first assignment that makes every clause true.
 a = ⊤, b = ⊤  falsifies ¬a ∨ ¬b
 a = ⊤, b = ⊥  falsifies ¬a ∨ b
 a = ⊥, b = ⊤  satisfies every clause
-{1: <Bool.FALSE: 'F'>, 2: <Bool.TRUE: 'T'>}
+SatCnf(sat_assignment={1: <Bool.FALSE: 'F'>, 2: <Bool.TRUE: 'T'>})
 
 ```
 

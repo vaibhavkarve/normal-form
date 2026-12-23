@@ -23,6 +23,7 @@ import matplotlib
 
 from normal_form import plotting
 from normal_form.cnf import Bool, Cnf, cnf, variable
+from normal_form.sat import UnsatCnf
 
 HERE: Path = Path(__file__).resolve().parent
 BENCHMARKS: Path = HERE.parents[1] / "benchmarks.md"
@@ -730,7 +731,7 @@ def plot_assignment() -> str:
 def plot_conflict() -> str:
     """Draw the matrix of an unsatisfiable Cnf."""
     return inline_plot(
-        plotting.plot_matrix(UNSAT_CNF, False),
+        plotting.plot_matrix(UNSAT_CNF, UnsatCnf(UNSAT_CNF)),
         "A grid with six rows. The four clauses on the variables a and b are highlighted.",
     )
 

@@ -71,12 +71,14 @@ To get started on using this package,
    # This is the CNF (a ∨ b ∨ ¬c) ∧ (¬b ∨ c ∨ ¬d) ∧ (¬a ∨ d).
    x1: cnf.Cnf = cnf.cnf([[1, 2, -3], [-2, 3, -4], [-1, 4]])
 
-   sat_x1 = sat.cnf_bruteforce_satcheck(x1)
-   print(sat_x1)  # prints a satisfying assignment, such as {1: <Bool.TRUE: 'T'>, ...}
+   result: sat.SatResult = sat.cnf_pysat_satcheck(x1)
+   if result:
+       print(result.sat_assignment)  # prints an assignment, such as {1: <Bool.FALSE: 'F'>, ...}
 
-   # An unsatisfiable Cnf gives False; one that reduces to TRUE gives True.
-   print(sat.cnf_bruteforce_satcheck(cnf.cnf([[1], [-1]])))  # prints: False
-   print(sat.cnf_bruteforce_satcheck(cnf.cnf([[1, -1]])))  # prints: True
+   # The result for an unsatisfiable CNF counts as false. It can say which clauses conflict.
+   unsat: sat.SatResult = sat.cnf_pysat_satcheck(cnf.cnf([[1], [-1], [2, 3]]))
+   if not unsat:
+       print(unsat.unsat_core())  # prints: Cnf({Clause({-1}), Clause({1})})
    ```
 
 `sat.cnf_minisat_satcheck` also needs the `minisat` executable on your `PATH` (for example,

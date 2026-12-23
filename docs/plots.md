@@ -12,7 +12,7 @@ python3 -m pip install "normal-form[plot]"
 | --- | --- |
 | Which variables are in which clauses | [`plot_matrix`](#draw-a-cnf-as-a-grid) |
 | What an assignment does to each clause | [`plot_matrix`](#show-an-assignment) with the assignment |
-| Which clauses make a CNF unsatisfiable | [`plot_matrix`](#show-a-conflict) with `False` |
+| Which clauses make a CNF unsatisfiable | [`plot_matrix`](#show-a-conflict) with the result of a solver |
 
 The plot chooses its own colours and sizes, so there is nothing to set.
 
@@ -56,8 +56,8 @@ assignment can leave out some variables:
 <figcaption><strong>Figure 2. What an assignment does.</strong> Variable a is true and d is false. True literals turn green, false ones turn red, and those without a value stay grey. A tick marks a true clause, a cross marks a false one, and a question mark means that it depends on variables without a value.</figcaption>
 </figure>
 
-The functions that [check satisfiability](user-guide.md#check-satisfiability) return an assignment
-if there is one, so you can pass their result directly:
+The functions that [check satisfiability](user-guide.md#check-satisfiability) find an assignment
+if there is one, and you can pass their result directly:
 
 ```pycon
 >>> from normal_form.sat import cnf_pysat_satcheck
@@ -67,12 +67,12 @@ if there is one, so you can pass their result directly:
 
 ## Show a conflict
 
-If the CNF is unsatisfiable, then those functions return `False`. The plot then highlights clauses
-that can't all be true:
+If the CNF is unsatisfiable, then those functions return an [`UnsatCnf`](sat.md#normal_form.sat.UnsatCnf). The plot
+then highlights clauses that can't all be true:
 
 ```pycon
 >>> y: Cnf = cnf([[1, 2], [1, -2], [-1, 2], [-1, -2], [1, -3], [3, 4]])
->>> cnf_pysat_satcheck(y)
+>>> bool(cnf_pysat_satcheck(y))
 False
 >>> plot = plot_matrix(y, cnf_pysat_satcheck(y))
 
@@ -84,10 +84,9 @@ False
 </figure>
 
 Every highlighted clause is needed: without any one of them, the others can all be true. A CNF can
-have several such sets of clauses. The plot shows one of them, which need not be the smallest. The
-solvers only say that a CNF is unsatisfiable, so the plot finds these clauses itself, by solving the
-CNF again with PySAT. This is usually quick for a CNF that is small
-enough to plot.
+have several such sets of clauses. The plot shows one of them, which need not be the smallest. To get
+the clauses themselves,
+[call `unsat_core`](user-guide.md#find-out-why-a-cnf-is-unsatisfiable).
 
 ## Large CNFs
 

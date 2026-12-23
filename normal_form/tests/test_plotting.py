@@ -13,9 +13,14 @@ from matplotlib.transforms import Bbox
 from normal_form import oracle, plotting
 from normal_form.cnf import Bool, Clause, Cnf, clause, cnf
 from normal_form.plotting import Plot, plot_matrix
-from normal_form.sat import cnf_bruteforce_satcheck, cnf_variables
+from normal_form.sat import (
+    SatCnf,
+    SatResult,
+    UnsatCnf,
+    cnf_bruteforce_satcheck,
+    cnf_variables,
+)
 from normal_form.tests.conftest import cnfs, lits_up_to
-from normal_form.trace import clause_order
 
 EXAMPLE: Cnf = cnf([[1, 2, -3], [-2, 3, -4], [-1, 4], [2, 3]])
 UNSAT: Cnf = cnf([[1, 2], [1, -2], [-1, 2], [-1, -2], [1, -3], [3, 4]])
@@ -75,7 +80,7 @@ def test_only_conflicting_clauses_are_highlighted() -> None:
     assert not bands(plot_matrix(EXAMPLE))
     assert not bands(plot_matrix(EXAMPLE, {1: True}))
     assert not bands(plot_matrix(UNSAT))
-    assert len(bands(plot_matrix(UNSAT, False))) == 4
+    assert len(bands(plot_matrix(UNSAT, UnsatCnf(UNSAT)))) == 4
 
 
 def test_only_the_sign_tells_negated_variables_apart() -> None:
@@ -85,7 +90,7 @@ def test_only_the_sign_tells_negated_variables_apart() -> None:
 def test_only_values_have_a_colour() -> None:
     assert all(map(is_grey, fills(plot_matrix(EXAMPLE))))
     assert all(map(is_grey, fills(plot_matrix(EXAMPLE, {}))))
-    assert {plotting.RED, plotting.RED_TINT} <= fills(plot_matrix(UNSAT, False))
+    assert {plotting.RED, plotting.RED_TINT} <= fills(plot_matrix(UNSAT, UnsatCnf(UNSAT)))
     assert fills(plot_matrix(UNSAT)).isdisjoint({plotting.RED, plotting.RED_TINT})
     colours: set[str] = fills(plot_matrix(EXAMPLE, {1: True, 4: False}))
     assert {colour for colour in colours if not is_grey(colour)} == {
@@ -98,7 +103,9 @@ def test_matrix_shows_a_variable_next_to_its_negation() -> None:
     always_true: Cnf = cnf([[1, -1, 2]])
     assert "both" in words(plot_matrix(always_true))
     assert "Clauses: 1 true" in words(plot_matrix(always_true, {}))
-    assert "Clauses: 1 true" in words(plot_matrix(always_true, True))
+    assert "Clauses: 1 true" in words(
+        plot_matrix(always_true, SatCnf(always_true, {1: Bool.TRUE}))
+    )
     assert plotting.TEAL in fills(plot_matrix(always_true, {1: False}))
 
 
@@ -121,19 +128,20 @@ def test_assignment_marks_each_clause() -> None:
     assert "false" in words(plot_matrix(EXAMPLE, [1, 2, 3, 4]))
 
 
-def test_false_highlights_a_conflict() -> None:
-    shown: list[str] = words(plot_matrix(UNSAT, False))
+def test_unsat_result_highlights_a_conflict() -> None:
+    shown: list[str] = words(plot_matrix(UNSAT, UnsatCnf(UNSAT)))
     assert "Unsatisfiable: the highlighted clauses conflict" in shown
+    never: Cnf = cnf([[Bool.FALSE], [Bool.TRUE], [1]])
     assert "Unsatisfiable: the highlighted clause is never true" in words(
-        plot_matrix(cnf([[Bool.FALSE], [Bool.TRUE], [1]]), False)
+        plot_matrix(never, UnsatCnf(never))
     )
 
 
 def test_wrong_results_are_rejected() -> None:
-    with pytest.raises(ValueError, match="the Cnf is satisfiable"):
-        plot_matrix(EXAMPLE, False)
-    with pytest.raises(ValueError, match="some assignments don't satisfy"):
-        plot_matrix(EXAMPLE, True)
+    with pytest.raises(ValueError, match="for a different Cnf"):
+        plot_matrix(EXAMPLE, UnsatCnf(UNSAT))
+    with pytest.raises(ValueError, match="for a different Cnf"):
+        plot_matrix(EXAMPLE, SatCnf(cnf([[1]]), {1: Bool.TRUE}))
     with pytest.raises(ValueError):
         plot_matrix(EXAMPLE, {0: True})
 
@@ -152,39 +160,18 @@ def test_clause_value_agrees_with_the_oracle(
         assert None not in found
 
 
-@given(small_cnfs)
-def test_unsat_core_is_minimal(cnf_instance: Cnf) -> None:
-    clauses: list[Clause] = list(cnf_instance)
-    if oracle.is_satisfiable(cnf_instance):
-        with pytest.raises(ValueError, match="satisfiable"):
-            plotting._unsat_core(clauses)
-        return
-    core: frozenset[Clause] = plotting._unsat_core(clauses)
-    assert core <= cnf_instance
-    assert not oracle.is_satisfiable(Cnf(core))
-    assert all(len(core) == 1 or oracle.is_satisfiable(Cnf(core - {c})) for c in core)
-
-
-def test_unsat_core_drops_clauses_that_the_solver_did_not_need() -> None:
-    # MiniSat answers with all six Clauses, but five of them already conflict.
-    clauses: list[Clause] = sorted(
-        cnf([[-1, -2, -3], [1, -3], [-2, 3], [-1, 2], [-1, 3], [1, 2, 3]]), key=clause_order
-    )
-    assert len(plotting._unsat_core(clauses)) == 5
-
-
 # Drawing
 # =======
 @few_examples
 @given(small_cnfs)
 def test_every_solver_result_can_be_drawn(cnf_instance: Cnf) -> None:
-    result: object = cnf_bruteforce_satcheck(cnf_instance)
+    result: SatResult = cnf_bruteforce_satcheck(cnf_instance)
     title: str = next(
         word
         for word in words(plot_matrix(cnf_instance, result))
         if word.startswith(("Clauses", "Unsatisfiable"))
     )
-    assert title.startswith("Clauses") == (result is not False)
+    assert title.startswith("Clauses") == bool(result)
     assert "false" not in title and "undecided" not in title
 
 

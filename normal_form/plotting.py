@@ -2,8 +2,8 @@
 
 `plot_matrix` draws a grid with one row per Clause and one column per Variable. It takes the
 result of a solver as an optional second argument. Given an assignment, it shows which Lits and
-Clauses the assignment makes true and false. Given ``False``, it highlights a set of Clauses
-that can't all be true.
+Clauses the assignment makes true and false. Given an `sat.UnsatCnf`, it highlights a set of
+Clauses that can't all be true.
 
 It returns a `Plot`, which a notebook shows by itself. Elsewhere, save it with
 ``plot.savefig("name.svg")``, or as a PNG or PDF.
@@ -41,12 +41,10 @@ except ImportError as error:
         'normal_form.plotting needs matplotlib: pip install "normal-form[plot]"'
     ) from error
 
-from pysat.solvers import Solver
-
 from normal_form import trace
 from normal_form.cnf import FALSE_LIT, TRUE_LIT, Bool, Clause, Cnf, Lit
 from normal_form.oracle import Model, model_values
-from normal_form.sat import cnf_variables
+from normal_form.sat import SatCnf, UnsatCnf, cnf_variables
 
 MAX_SIZE: int = 300
 """The most Clauses, and the most Variables, that a plot can have."""
@@ -145,15 +143,15 @@ class View(NamedTuple):
     clauses: list[Clause]
     columns: list[Column]
     values: Mapping[int, bool] | None
-    core: frozenset[Clause] | None
+    core: Cnf | None
 
 
-def _view(cnf_instance: Cnf, result: Model | bool | None) -> View:
+def _view(cnf_instance: Cnf, result: SatCnf | UnsatCnf | Model | None) -> View:
     """Work out what to show for a Cnf and a solver's result.
 
     Args:
        cnf_instance: the Cnf.
-       result: what a solver returned, or ``None``.
+       result: what a solver returned, an assignment, or ``None``.
 
     Return:
        The view.
@@ -174,50 +172,15 @@ def _view(cnf_instance: Cnf, result: Model | bool | None) -> View:
         if isinstance(constant, Bool) and any(constant in clause for clause in clauses)
     ]
     values: Mapping[int, bool] | None = None
-    core: frozenset[Clause] | None = None
-    if result is False:
-        core = _unsat_core(clauses)
-    elif result is True:
-        values = {}
-        if not all(_clause_value(clause, values) for clause in clauses):
-            raise ValueError("The result is True, but some assignments don't satisfy the Cnf.")
+    core: Cnf | None = None
+    if isinstance(result, SatCnf | UnsatCnf) and result.cnf != cnf_instance:
+        raise ValueError("The result is for a different Cnf.")
+    if isinstance(result, UnsatCnf):
+        core = result.unsat_core()
     elif result is not None:
-        values = {int(var): value for var, value in model_values(result).items()}
+        model: Model = result.sat_assignment if isinstance(result, SatCnf) else result
+        values = {int(var): value for var, value in model_values(model).items()}
     return View(clauses, [*variables, *constants], values, core)
-
-
-def _unsat_core(clauses: Sequence[Clause]) -> frozenset[Clause]:
-    """Find Clauses that can't all be true, such that any fewer of them can.
-
-    Each Clause gets a Variable of its own that switches it on. The solver says which
-    switches clash, and then each of them is dropped if the rest still clash.
-
-    Args:
-       clauses: the Clauses of a Cnf.
-
-    Return:
-       A minimal unsatisfiable set of Clauses. It need not be the smallest one.
-
-    Raises:
-       ValueError: if the Clauses are satisfiable.
-    """
-    first_switch: int = 1 + max(
-        (abs(literal) for clause in clauses for literal in clause if isinstance(literal, int)),
-        default=0,
-    )
-    switched: dict[int, Clause] = dict(enumerate(clauses, first_switch))
-    with Solver(name="minisat22") as solver:
-        for switch, clause in switched.items():
-            if TRUE_LIT not in clause:
-                solver.add_clause([-switch, *(x for x in clause if isinstance(x, int))])
-        if solver.solve(assumptions=list(switched)):
-            raise ValueError("The result is False, but the Cnf is satisfiable.")
-        core: list[int] = sorted(solver.get_core())
-        for switch in tuple(core):
-            rest: list[int] = [other for other in core if other != switch]
-            if not solver.solve(assumptions=rest):
-                core = rest
-    return frozenset(switched[switch] for switch in core)
 
 
 def _lit_value(literal: Lit, values: Mapping[int, bool]) -> bool | None:
@@ -428,7 +391,7 @@ def _header(
 
 # Plots
 # =====
-def plot_matrix(cnf_instance: Cnf, result: Model | bool | None = None) -> Plot:
+def plot_matrix(cnf_instance: Cnf, result: SatCnf | UnsatCnf | Model | None = None) -> Plot:
     """Draw a Cnf as a grid, with a row for each Clause and a column for each Variable.
 
     Read it from left to right, one Clause at a time. The formula of each Clause is at the
@@ -443,19 +406,19 @@ def plot_matrix(cnf_instance: Cnf, result: Model | bool | None = None) -> Plot:
        result: what a solver from `sat` returned, or any assignment in a form that
           `oracle.is_model` takes. It can be partial.
 
-          * An assignment colours each Lit that it gives a value: green for true and red
-            for false. The others stay light grey. Each Clause is marked as true (``✓``), false
-            (``✗``) or undecided (``?``).
-          * ``False`` highlights Clauses that can't all be true. There are no more of them
-            than needed: without any one of them, the others can all be true.
-          * ``True`` means that every assignment satisfies the Cnf.
+          * An assignment, or an `sat.SatCnf` that holds one, colours each Lit that it
+            gives a value: green for true and red for false. The others stay light
+            grey. Each Clause is marked as true (``✓``), false (``✗``) or undecided (``?``).
+          * An `sat.UnsatCnf` highlights Clauses that can't all be true: its
+            `sat.UnsatCnf.unsat_core`. There are no more of them than needed: without any
+            one of them, the others can all be true.
 
     Return:
        The plot.
 
     Raises:
        ValueError: if the Cnf has more than 300 Clauses or Variables, if ``result`` is
-          ``True`` or ``False`` and that is wrong, or if the assignment is malformed.
+          a solver's result for a different Cnf, or if the assignment is malformed.
        TypeError: if the assignment is malformed.
     """
     view: View = _view(cnf_instance, result)

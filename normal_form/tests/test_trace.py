@@ -32,7 +32,7 @@ from normal_form.cnf_simplify import (
     subclause_reduction,
 )
 from normal_form.prop import cnf_or_cnf, neg_cnf
-from normal_form.sat import cnf_bruteforce_satcheck, generate_assignments
+from normal_form.sat import SatCnf, UnsatCnf, cnf_bruteforce_satcheck, generate_assignments
 from normal_form.tests.conftest import cnfs, lits_up_to
 
 T: Bool = Bool.TRUE
@@ -173,7 +173,8 @@ def test_bruteforce_steps_are_the_assignments_tried(cnf1: Cnf) -> None:
     result: object
     lines: list[str]
     result, lines = run(cnf_bruteforce_satcheck, cnf1)
-    if isinstance(result, bool):
+    assert isinstance(result, SatCnf | UnsatCnf)
+    if not result or tauto_reduce(cnf1) == TRUE_CNF:
         assert lines.pop() == ("Result: ⊤" if result else "Result: ⊥")
     trials: list[tuple[str, str]] = [
         split_reason(line) for line in lines if re.search("falsifies|satisfies", line)
@@ -191,10 +192,10 @@ def test_bruteforce_steps_are_the_assignments_tried(cnf1: Cnf) -> None:
     ]
     every: list[object] = list(generate_assignments(cnf1))
     assert tried == every[: len(tried)]
-    if result is False:
+    if not result:
         assert len(tried) == len(every)
     else:
-        assert tried[-1] == result
+        assert tried[-1] == result.sat_assignment
         assert trials.pop()[1] == "satisfies every clause"
     for (_, outcome), assignment in zip(trials, tried, strict=False):
         falsified: Clause = next(iter(parse(outcome.removeprefix("falsifies "))))
