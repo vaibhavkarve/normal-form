@@ -228,3 +228,8 @@ def test_enumeration_progress_bar(
     listed: list[Cnf] = list(isomorphism.enumerate_cnfs(2, progress=progress))
     assert listed == list(isomorphism.enumerate_cnfs(2, progress=False))
     assert ("Clauses" in capsys.readouterr().err) is progress
+
+
+def test_enumeration_options_are_keyword_only() -> None:
+    with pytest.raises(TypeError, match="positional argument"):
+        isomorphism.enumerate_cnfs(2, None, None, False, False)  # ty: ignore[too-many-positional-arguments]

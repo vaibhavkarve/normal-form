@@ -497,3 +497,8 @@ def test_bruteforce_progress_bar(
 def test_bruteforce_progress_does_not_change_the_result(cnf_instance: Cnf) -> None:
     hidden: SatResult = cnf_bruteforce_satcheck(cnf_instance, progress=False)
     assert hidden == cnf_bruteforce_satcheck(cnf_instance)
+
+
+def test_progress_is_keyword_only() -> None:
+    with pytest.raises(TypeError, match="positional argument"):
+        cnf_bruteforce_satcheck(cnf([[1]]), False)  # ty: ignore[too-many-positional-arguments]

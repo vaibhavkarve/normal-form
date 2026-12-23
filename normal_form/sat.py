@@ -367,7 +367,7 @@ def cnf_bruteforce_satcheck(
 
     """
     log: trace.Log = trace.new_log(steps)
-    result: SatResult = _bruteforce(cnf_instance, log, progress)
+    result: SatResult = _bruteforce(cnf_instance, log, progress=progress)
     decided: Cnf | None = None
     if not result:
         decided = FALSE_CNF
@@ -378,7 +378,7 @@ def cnf_bruteforce_satcheck(
     return result
 
 
-def _bruteforce(cnf_instance: Cnf, log: trace.Log, progress: bool) -> SatResult:
+def _bruteforce(cnf_instance: Cnf, log: trace.Log, *, progress: bool) -> SatResult:
     """Do the work of `cnf_bruteforce_satcheck`, and record the steps.
 
     Args:
@@ -418,7 +418,9 @@ def _bruteforce(cnf_instance: Cnf, log: trace.Log, progress: bool) -> SatResult:
             for clause_pairs in clauses
         )
 
-    values: tuple[bool, ...] | None = _first_satisfying(satisfies, len(variables), progress)
+    values: tuple[bool, ...] | None = _first_satisfying(
+        satisfies, len(variables), progress=progress
+    )
     if log is not None:
         log.extend(_trials(variables, sorted_clauses, values))
     solver: SolverInfo = _packaged_solver('bruteforce', 'normal-form')
@@ -439,7 +441,7 @@ _CHUNK: Final[int] = 1 << 12
 
 
 def _first_satisfying(
-    satisfies: Callable[[tuple[bool, ...]], bool], count: int, progress: bool
+    satisfies: Callable[[tuple[bool, ...]], bool], count: int, *, progress: bool
 ) -> tuple[bool, ...] | None:
     """Find the first of the :math:`2^n` truth-assignments that satisfies a Cnf.
 

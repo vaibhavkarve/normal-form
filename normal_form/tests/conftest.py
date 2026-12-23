@@ -19,7 +19,7 @@ settings.load_profile("default")
 st.register_type_strategy(Variable, st.integers(min_value=1, max_value=100).map(variable))
 
 
-def lits_up_to(max_variable: int, bools: bool = True) -> st.SearchStrategy[Lit]:
+def lits_up_to(max_variable: int, *, bools: bool = True) -> st.SearchStrategy[Lit]:
     """Lits over Variables 1 to ``max_variable``, and TRUE and FALSE if ``bools``."""
     ints: st.SearchStrategy[int] = st.integers(-max_variable, max_variable).filter(bool)
     return st.one_of(ints, st.sampled_from(Bool)) if bools else ints

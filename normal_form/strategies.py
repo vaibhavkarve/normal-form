@@ -129,6 +129,7 @@ def dimacs_clauses(cnf_instance: Cnf) -> DimacsClauses:
 def _formula(
     clauses: Collection[Sequence[int]],
     num_vars: int,
+    *,
     satisfiable: bool | None,
     model: tuple[int, ...] | None = None,
 ) -> Formula:
@@ -203,7 +204,7 @@ def _check_sizes(
 # Random Clauses
 # ==============
 def _clause_strategy(
-    num_vars: int, min_size: int, max_size: int, polarity: Callable[[int, bool], bool]
+    num_vars: int, min_size: int, max_size: int, polarity: Callable[[int], int]
 ) -> st.SearchStrategy[tuple[int, ...]]:
     """Clauses of distinct Variables from 1 to ``num_vars``.
 
@@ -211,8 +212,8 @@ def _clause_strategy(
        num_vars: the largest Variable.
        min_size: the fewest Lits in a Clause.
        max_size: the most Lits in a Clause (capped at ``num_vars``).
-       polarity: given a Variable and a drawn sign (``True`` for positive), the sign to
-          use. `satisfiable_cnfs` uses it to make one Lit agree with its planted model.
+       polarity: given a drawn Lit, the Lit to use instead, with the same Variable.
+          `satisfiable_cnfs` uses it to make one Lit agree with its planted model.
 
     Return:
        A strategy for one Clause, as a tuple of nonzero integers.
@@ -232,23 +233,25 @@ def _clause_strategy(
             st.lists(st.booleans(), min_size=len(variables), max_size=len(variables))
         )
         witness: int = draw(st.integers(0, len(variables) - 1))
-        signs[witness] = polarity(variables[witness], signs[witness])
-        return tuple(var if sign else -var for var, sign in zip(variables, signs, strict=True))
+        lits: list[int] = [
+            var if sign else -var for var, sign in zip(variables, signs, strict=True)
+        ]
+        lits[witness] = polarity(lits[witness])
+        return tuple(lits)
 
     return clauses()
 
 
-def _keep_sign(_variable: int, sign: bool) -> bool:
-    """Keep a drawn sign as it is.
+def _keep_sign(literal: int) -> int:
+    """Keep a drawn Lit as it is.
 
     Args:
-       _variable: the Variable (unused).
-       sign: the drawn sign.
+       literal: the drawn Lit.
 
     Return:
-       ``sign``.
+       ``literal``.
     """
-    return sign
+    return literal
 
 
 def _clause_lists(
@@ -310,7 +313,7 @@ def cnfs(
             num_vars, min_clause_size, max_clause_size, _keep_sign
         )
         rows: list[tuple[int, ...]] = draw(_clause_lists(clause, min_clauses, max_clauses))
-        return _formula(rows, num_vars, None)
+        return _formula(rows, num_vars, satisfiable=None)
 
     return formulas()
 
@@ -358,8 +361,8 @@ def satisfiable_cnfs(
             st.lists(st.booleans(), min_size=num_vars, max_size=num_vars)
         )
 
-        def agree(var: int, _sign: bool) -> bool:
-            return planted[var - 1]
+        def agree(literal: int) -> int:
+            return abs(literal) if planted[abs(literal) - 1] else -abs(literal)
 
         clause: st.SearchStrategy[tuple[int, ...]] = _clause_strategy(
             num_vars, min_clause_size, max_clause_size, agree
@@ -368,7 +371,7 @@ def satisfiable_cnfs(
         model: tuple[int, ...] = tuple(
             var if value else -var for var, value in enumerate(planted, start=1)
         )
-        return _formula(rows, num_vars, True, model)
+        return _formula(rows, num_vars, satisfiable=True, model=model)
 
     return formulas()
 
@@ -512,6 +515,6 @@ def unsatisfiable_cnfs(
             max_vars, 1, max_clause_size, _keep_sign
         )
         extra: list[tuple[int, ...]] = draw(st.lists(clause, max_size=max_extra_clauses))
-        return _formula([*base, *extra], max_vars, False)
+        return _formula([*base, *extra], max_vars, satisfiable=False)
 
     return formulas()

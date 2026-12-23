@@ -250,7 +250,13 @@ def enumerate_cnfs(
     if any(limit is not None and limit < 1 for limit in (n_vars, k, max_clauses)):
         raise ValueError("n_vars, k and max_clauses must be at least 1.")
     _check_variable_count(n_vars)
-    return _grow(n_vars, _candidates(n_vars, k), max_clauses, minimally_unsat, progress)
+    return _grow(
+        n_vars,
+        _candidates(n_vars, k),
+        max_clauses,
+        minimally_unsat=minimally_unsat,
+        progress=progress,
+    )
 
 
 def _candidates(n_vars: int, k: int | None) -> list[_Candidate]:
@@ -289,6 +295,7 @@ def _grow(
     n_vars: int,
     candidates: list[_Candidate],
     max_clauses: int | None,
+    *,
     minimally_unsat: bool,
     progress: bool,
 ) -> Iterator[Cnf]:
