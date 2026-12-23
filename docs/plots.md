@@ -20,7 +20,8 @@ The plots choose their own colours and sizes, so there is nothing to set.
 ## Draw a CNF as a grid
 
 [`plot_matrix`](plotting.md#normal_form.plotting.plot_matrix) has one row for each clause and one
-column for each variable. It is the clearest plot for most CNFs, so start with it.
+column for each variable. Read it from left to right: each band is one clause. It is the clearest
+plot for most CNFs, so start with it.
 
 ```pycon
 >>> from normal_form.cnf import Bool, Cnf, cnf, variable
@@ -32,7 +33,7 @@ column for each variable. It is the clearest plot for most CNFs, so start with i
 
 <figure class="fig">
 --8<-- "docs/assets/figures/plot-matrix.svg"
-<figcaption><strong>Figure 1. A CNF as a grid.</strong> A plus marks a variable, and a minus marks its negation.</figcaption>
+<figcaption><strong>Figure 1. A CNF as a grid.</strong> Each band is one clause. A plus marks a variable, and a minus marks its negation. The grid is grey, because nothing has a value yet.</figcaption>
 </figure>
 
 Variables 1 to 26 are shown as the letters a to z. Variable 27 is shown as x₂₇, and so on. These are
@@ -54,7 +55,7 @@ assignment can leave out some variables:
 
 <figure class="fig">
 --8<-- "docs/assets/figures/plot-assignment.svg"
-<figcaption><strong>Figure 2. What an assignment does.</strong> Variable a is true and d is false. A tick marks a true clause, a cross marks a false one, and a question mark means that it depends on variables without a value.</figcaption>
+<figcaption><strong>Figure 2. What an assignment does.</strong> Variable a is true and d is false. True literals turn green, false ones turn red, and those without a value stay grey. A tick marks a true clause, a cross marks a false one, and a question mark means that it depends on variables without a value.</figcaption>
 </figure>
 
 The functions that [check satisfiability](user-guide.md#check-satisfiability) return an assignment

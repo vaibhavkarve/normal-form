@@ -27,7 +27,7 @@ import io
 import itertools as it
 import math
 from collections import defaultdict
-from collections.abc import Callable, Collection, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from enum import Enum
 from typing import NamedTuple, TypeAlias
 
@@ -71,7 +71,6 @@ MUTED: str = "#52606d"
 EDGE: str = "#7b8794"
 GRID: str = "#dde2e8"
 BLUE: str = "#1f69c4"
-ORANGE: str = "#b8480a"
 TEAL: str = "#0a7f5f"
 RED: str = "#b3261e"
 RED_TINT: str = "#fdecea"
@@ -79,6 +78,7 @@ ON: str = "#ffffff"
 
 # Lengths are in inches, and font sizes in points.
 CELL: float = 0.36
+ROW_PITCH: float = 1.36  # The height of a row of a matrix, as a multiple of its columns.
 MIN_LABELLED_CELL: float = 0.2
 MIN_NAMED_RADIUS: float = 0.1
 MAX_HEIGHT: float = 16
@@ -98,17 +98,23 @@ class Look(NamedTuple):
 
 
 class Kind(Enum):
-    """The kinds of Lit that `plot_matrix` tells apart."""
+    """The kinds of Lit that `plot_matrix` tells apart.
 
-    POSITIVE = Look("variable", BLUE, ON, BLUE)
-    NEGATED = Look("negated variable", ORANGE, ON, ORANGE)
+    A Lit without a value is grey, so the only colours on a matrix are green for true and red
+    for false.
+    """
+
+    POSITIVE = Look("variable", MUTED, ON, MUTED)
+    NEGATED = Look("negated variable", GRID, INK, MUTED)
     BOTH = Look("both", MUTED, ON, MUTED)
     TRUE = Look("true", TEAL, ON, TEAL)
     FALSE = Look("false", RED_TINT, RED, RED)
-    OPEN = Look("no value", BLANK, INK, EDGE)
     BROKEN = Look("in a false clause", RED, ON, RED)
     FADED = Look("not in the conflict", BLANK, MUTED, GRID)
 
+
+SIGNS: dict[Kind, str] = {Kind.POSITIVE: "+", Kind.NEGATED: "−", Kind.BOTH: "±"}
+"""The kinds of Lit without a value, and the sign in their tiles."""
 
 STATUS: dict[bool | None, tuple[str, str]] = {
     True: ("✓", TEAL),
@@ -246,17 +252,13 @@ def _kind(view: View, clause: Clause, literal: Lit) -> Kind:
     """Say how to draw a Lit of a Clause."""
     if view.core is not None and clause not in view.core:
         return Kind.FADED
-    if view.values is None:
+    value: bool | None = None if view.values is None else _lit_value(literal, view.values)
+    if view.values is None or value is None:
         negated: bool = isinstance(literal, int) and literal < 0
         return Kind.NEGATED if negated else Kind.POSITIVE
-    match _lit_value(literal, view.values):
-        case True:
-            return Kind.TRUE
-        case None:
-            return Kind.OPEN
-        case _:
-            broken: bool = _clause_value(clause, view.values) is False
-            return Kind.BROKEN if broken else Kind.FALSE
+    if value:
+        return Kind.TRUE
+    return Kind.BROKEN if _clause_value(clause, view.values) is False else Kind.FALSE
 
 
 def _tile(view: View, clause: Clause, column: Column) -> tuple[Kind, str] | None:
@@ -388,25 +390,49 @@ def _shapes(
     )
 
 
-def _header(axes: Axes, title: str, kinds: Collection[Kind], bottom: float) -> None:
+def _legend(view: View, kinds: Collection[Kind]) -> list[tuple[list[Kind], str]]:
+    """Choose the entries of the legend of a matrix.
+
+    Args:
+       view: what the matrix shows.
+       kinds: the kinds of tile that are in the matrix.
+
+    Return:
+       The sample tiles and the label of each entry. Under an assignment, the grey tiles
+       share one entry, which says that they have no value.
+    """
+    shown: list[Kind] = [kind for kind in Kind if kind in kinds]
+    if view.values is None:
+        return [([kind], kind.value.label) for kind in shown]
+    grey: list[Kind] = [kind for kind in shown if kind in SIGNS]
+    valued: list[Kind] = [kind for kind in shown if kind not in SIGNS]
+    return [([kind], kind.value.label) for kind in valued] + (
+        [(grey, "no value")] if grey else []
+    )
+
+
+def _header(
+    axes: Axes, title: str, legend: Iterable[tuple[list[Kind], str]], bottom: float
+) -> None:
     """Write a title and a legend, so that they end just above ``bottom``.
 
     Args:
        axes: where to draw.
        title: the title. It is left out if it is empty.
-       kinds: the kinds of tile to explain in the legend, which is one row.
+       legend: the sample tiles and the label of each entry, which go in one row.
        bottom: where the plot starts.
     """
-    signs: dict[Kind, str] = {Kind.POSITIVE: "+", Kind.NEGATED: "−", Kind.BOTH: "±"}
     x: float = 0
     y: float = bottom - 0.2
     pixels: float = axes.figure.dpi
-    for kind in filter(kinds.__contains__, Kind):
-        look: Look = kind.value
-        _shapes(axes, [_square((x + 0.1, y), 0.2)], look.fill, look.border)
-        _text(axes, (x + 0.1, y), signs.get(kind, ""), look.ink, SMALL_FONT, bold=True)
-        words: Text = _text(axes, (x + 0.29, y), look.label, MUTED, SMALL_FONT, "left")
-        x += 0.29 + words.get_window_extent().width / pixels + 0.3
+    for kinds, label in legend:
+        for kind in kinds:
+            look: Look = kind.value
+            _shapes(axes, [_square((x + 0.1, y), 0.2)], look.fill, look.border)
+            _text(axes, (x + 0.1, y), SIGNS.get(kind, ""), look.ink, SMALL_FONT, bold=True)
+            x += 0.23
+        words: Text = _text(axes, (x + 0.06, y), label, MUTED, SMALL_FONT, "left")
+        x += 0.06 + words.get_window_extent().width / pixels + 0.3
     if title:
         _text(axes, (0, y - 0.34), title, INK, FONT, "left", bold=True)
 
@@ -416,9 +442,11 @@ def _header(axes: Axes, title: str, kinds: Collection[Kind], bottom: float) -> N
 def plot_matrix(cnf_instance: Cnf, result: Model | bool | None = None) -> Plot:
     """Draw a Cnf as a grid, with a row for each Clause and a column for each Variable.
 
+    Read it from left to right, one Clause at a time. Each Clause is a band that holds its
+    Lits and its formula. The formulas are left out if some Clause has more than 6 Lits.
+
     A cell has a ``+`` if the Variable is in the Clause, a ``−`` if its negation is, and a
-    ``±`` if both are. The formula of each Clause is next to its row, unless some Clause has
-    more than 6 Lits. If the Cnf holds ``TRUE`` or ``FALSE``, then they get columns of their
+    ``±`` if both are. If the Cnf holds ``TRUE`` or ``FALSE``, then they get columns of their
     own, named T and F.
 
     Args:
@@ -426,8 +454,9 @@ def plot_matrix(cnf_instance: Cnf, result: Model | bool | None = None) -> Plot:
        result: what a solver from `sat` returned, or any assignment in a form that
           `oracle.is_model` takes. It can be partial.
 
-          * An assignment colours each Lit by its value, and marks each Clause as true
-            (``✓``), false (``✗``) or undecided (``?``).
+          * An assignment colours each Lit that it gives a value: green for true and red
+            for false. The others stay grey. Each Clause is marked as true (``✓``), false
+            (``✗``) or undecided (``?``).
           * ``False`` highlights Clauses that can't all be true. There are no more of them
             than needed: without any one of them, the others can all be true.
           * ``True`` means that every assignment satisfies the Cnf.
@@ -441,26 +470,30 @@ def plot_matrix(cnf_instance: Cnf, result: Model | bool | None = None) -> Plot:
        TypeError: if the assignment is malformed.
     """
     view: View = _view(cnf_instance, result)
-    cell: float = min(CELL, MAX_HEIGHT / max(len(view.clauses), len(view.columns)))
+    cell: float = min(CELL, MAX_HEIGHT / max(ROW_PITCH * len(view.clauses), len(view.columns)))
     labelled: bool = cell >= MIN_LABELLED_CELL
     with matplotlib.style.context("default"):
         plot: Plot
         axes: Axes
         plot, axes = _new_plot()
-        tiles: dict[Kind | None, list[Patch]] = defaultdict(list)
+        _draw_bands(axes, view, cell, _label_rows(axes, view, cell) if labelled else 0)
+        tiles: dict[Kind, list[Patch]] = defaultdict(list)
+        blanks: list[Patch] = []
         for (row, clause), (number, column) in it.product(
             enumerate(view.clauses), enumerate(view.columns)
         ):
-            at: Point = ((number + 0.5) * cell, (row + 0.5) * cell)
+            at: Point = ((number + 0.5) * cell, _row_middle(row, cell))
             tile: tuple[Kind, str] | None = _tile(view, clause, column)
-            tiles[tile and tile[0]].append(_square(at, 0.9 * cell))
-            if tile is not None and labelled:
+            if tile is None:
+                blanks.append(Circle(at, 0.05 * cell))
+                continue
+            tiles[tile[0]].append(_square(at, 0.86 * cell))
+            if labelled:
                 _text(axes, at, tile[1], tile[0].value.ink, 36 * cell, bold=True)
+        if labelled and blanks:
+            _shapes(axes, blanks, EDGE)
         for kind, shapes in tiles.items():
-            if kind is None:
-                _shapes(axes, shapes, BLANK)
-            else:
-                _shapes(axes, shapes, kind.value.fill, kind.value.border, min(1, 4 * cell))
+            _shapes(axes, shapes, kind.value.fill, kind.value.border, min(1, 4 * cell))
 
         # Small cells have room for the names of only some Variables.
         for number in range(0, len(view.columns), math.ceil(0.3 / cell) if cell < 0.3 else 1):
@@ -468,19 +501,52 @@ def plot_matrix(cnf_instance: Cnf, result: Model | bool | None = None) -> Plot:
             x: float = (number + 0.5) * cell
             _text(axes, (x, -0.16), _column_name(shown), size=FONT + 1)
             _text(axes, (x, -0.38), _value_name(view, shown), MUTED, SMALL_FONT, bold=True)
-        if labelled:
-            _label_rows(axes, view, cell)
-        kinds: set[Kind] = {kind for kind in tiles if kind is not None}
-        _header(axes, _title(view), kinds, -0.5 if view.values else -0.3)
+        legend: list[tuple[list[Kind], str]] = _legend(view, tiles)
+        _header(axes, _title(view), legend, -0.5 if view.values else -0.3)
         return _crop(plot, axes)
 
 
-def _label_rows(axes: Axes, view: View, cell: float) -> None:
-    """Write the value and the formula of each Clause next to its row."""
+def _row_middle(row: int, cell: float) -> float:
+    """Return the height at which a row of the matrix is centred."""
+    return (row + 0.5) * ROW_PITCH * cell
+
+
+def _draw_bands(axes: Axes, view: View, cell: float, labels_end: float) -> None:
+    """Draw a band behind each row, so that the matrix is read one Clause at a time.
+
+    Args:
+       axes: where to draw.
+       view: what the matrix shows. Clauses that aren't in the conflict get no band.
+       cell: the width of a column.
+       labels_end: where the labels of the rows end, or 0 if there are none.
+    """
+    left: float = -0.1 * cell
+    right: float = max(len(view.columns) * cell, labels_end) - left
+    height: float = 1.06 * cell
+    bands: list[Patch] = [
+        FancyBboxPatch(
+            (left, _row_middle(row, cell) - height / 2),
+            right - left,
+            height,
+            boxstyle=f"round,pad=0,rounding_size={0.2 * cell}",
+        )
+        for row, clause in enumerate(view.clauses)
+        if view.core is None or clause in view.core
+    ]
+    _shapes(axes, bands, BLANK)
+
+
+def _label_rows(axes: Axes, view: View, cell: float) -> float:
+    """Write the value and the formula of each Clause next to its row.
+
+    Return:
+       Where the longest label ends.
+    """
     x: float = len(view.columns) * cell + 0.15
+    end: float = 0
     formulas: bool = max(map(len, view.clauses)) <= MAX_FORMULA_LITS
     for row, clause in enumerate(view.clauses):
-        y: float = (row + 0.5) * cell
+        y: float = _row_middle(row, cell)
         left: float = x
         if view.values is not None:
             symbol: str
@@ -488,9 +554,13 @@ def _label_rows(axes: Axes, view: View, cell: float) -> None:
             symbol, color = STATUS[_clause_value(clause, view.values)]
             _text(axes, (x + 0.07, y), symbol, color, FONT + 1, bold=True)
             left += 0.27
+            end = max(end, left)
         if formulas:
             faded: bool = view.core is not None and clause not in view.core
-            _text(axes, (left, y), _formula(clause), MUTED if faded else INK, FONT + 1, "left")
+            ink: str = MUTED if faded else INK
+            words: Text = _text(axes, (left, y), _formula(clause), ink, FONT + 1, "left")
+            end = max(end, left + words.get_window_extent().width / axes.figure.dpi + 0.1)
+    return end
 
 
 def plot_interaction(cnf_instance: Cnf) -> Plot:

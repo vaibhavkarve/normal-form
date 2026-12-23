@@ -680,7 +680,6 @@ PLOT_COLOURS: dict[str, str] = {
     plotting.EDGE: "edge",
     plotting.GRID: "grid",
     plotting.BLUE: "blue",
-    plotting.ORANGE: "orange",
     plotting.TEAL: "teal",
     plotting.RED: "bad",
     plotting.RED_TINT: "bad-tint",

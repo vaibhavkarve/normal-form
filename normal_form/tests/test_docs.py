@@ -142,6 +142,7 @@ def test_figure_colours_have_enough_contrast(selector: str) -> None:
     fills: list[str] = ["blue", "orange", "teal", "bad"]
     text_pairs: list[tuple[str, str]] = [
         *[(ink, under) for ink in ("ink", "muted") for under in ("surface", "node")],
+        ("ink", "grid"),
         *[("on", fill) for fill in [*fills, "muted"]],
         ("bad", "bad-tint"),
         ("bad", "surface"),

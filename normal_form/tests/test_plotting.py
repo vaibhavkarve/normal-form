@@ -1,4 +1,5 @@
 import importlib
+import itertools as it
 import struct
 import sys
 from collections.abc import Callable
@@ -8,6 +9,7 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 from matplotlib.colors import to_hex
+from matplotlib.transforms import Bbox
 
 from normal_form import oracle, plotting
 from normal_form.cnf import Bool, Clause, Cnf, clause, cnf
@@ -45,6 +47,12 @@ def cycle(length: int) -> Cnf:
     return cnf([[var, var % length + 1] for var in range(1, length + 1)])
 
 
+def is_grey(colour: str) -> bool:
+    """Whether the channels of a ``#rrggbb`` colour are close to each other."""
+    channels: list[int] = [int(colour[i : i + 2], 16) for i in (1, 3, 5)]
+    return max(channels) - min(channels) <= 32
+
+
 # What the plots say
 # ==================
 def test_matrix_shows_signs_names_and_formulas() -> None:
@@ -53,6 +61,26 @@ def test_matrix_shows_signs_names_and_formulas() -> None:
     assert shown.count("−") == 4 + 1
     assert {"$a$", "$b$", "$c$", "$d$", r"$\neg a \vee d$"} <= set(shown)
     assert {"variable", "negated variable"} <= set(shown)
+
+
+def test_each_clause_is_a_wide_band() -> None:
+    bands: list[Bbox] = [
+        path.get_extents() for path in plot_matrix(EXAMPLE).axes[0].collections[0].get_paths()
+    ]
+    assert len(bands) == len(EXAMPLE)
+    assert all(band.width > 4 * band.height for band in bands)
+    assert all(low.ymax < high.ymin for low, high in it.pairwise(bands))
+
+
+def test_only_values_have_a_colour() -> None:
+    assert all(map(is_grey, fills(plot_matrix(EXAMPLE))))
+    assert all(map(is_grey, fills(plot_matrix(EXAMPLE, {}))))
+    assert all(map(is_grey, fills(plot_matrix(UNSAT, False))))
+    colours: set[str] = fills(plot_matrix(EXAMPLE, {1: True, 4: False}))
+    assert {colour for colour in colours if not is_grey(colour)} == {
+        plotting.TEAL,
+        plotting.RED,
+    }
 
 
 def test_matrix_shows_a_variable_next_to_its_negation() -> None:
