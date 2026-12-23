@@ -40,13 +40,14 @@ from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, field
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
-from typing import Literal, TypeAlias, cast
+from typing import Final, Literal, TypeAlias, cast
 
 # Imports from third-party modules.
 from loguru import logger
 from pysat.examples.optux import OptUx
 from pysat.formula import WCNF
 from pysat.solvers import Solver
+from tqdm.auto import tqdm
 
 # Imports from local modules.
 from normal_form import trace
@@ -336,7 +337,9 @@ def _reduce_or_decide(cnf_instance: Cnf, log: trace.Log = None) -> Cnf | SatResu
     return cnf_reduced
 
 
-def cnf_bruteforce_satcheck(cnf_instance: Cnf, *, steps: trace.Steps = False) -> SatResult:
+def cnf_bruteforce_satcheck(
+    cnf_instance: Cnf, *, steps: trace.Steps = False, progress: bool = True
+) -> SatResult:
     """Use brute force to check satisfiability of Cnf.
 
     The reduced Cnf is converted once into Clauses of ``(index, polarity)`` pairs,
@@ -352,6 +355,9 @@ def cnf_bruteforce_satcheck(cnf_instance: Cnf, *, steps: trace.Steps = False) ->
        cnf_instance: the Cnf to work on.
        steps: ``True`` to print each step, or ``"latex"`` to print them as LaTeX. See
           `trace`.
+       progress: ``True`` to show a progress bar of the assignments tried, ``False`` to
+          hide it. The bar appears only once the search has run for a second, and is
+          removed when it ends.
 
     Return:
        First, tautologically reduce the Cnf. Return an `UnsatCnf` if it is
@@ -361,7 +367,7 @@ def cnf_bruteforce_satcheck(cnf_instance: Cnf, *, steps: trace.Steps = False) ->
 
     """
     log: trace.Log = trace.new_log(steps)
-    result: SatResult = _bruteforce(cnf_instance, log)
+    result: SatResult = _bruteforce(cnf_instance, log, progress=progress)
     decided: Cnf | None = None
     if not result:
         decided = FALSE_CNF
@@ -372,12 +378,13 @@ def cnf_bruteforce_satcheck(cnf_instance: Cnf, *, steps: trace.Steps = False) ->
     return result
 
 
-def _bruteforce(cnf_instance: Cnf, log: trace.Log) -> SatResult:
+def _bruteforce(cnf_instance: Cnf, log: trace.Log, *, progress: bool) -> SatResult:
     """Do the work of `cnf_bruteforce_satcheck`, and record the steps.
 
     Args:
        cnf_instance: the Cnf to work on.
        log: the log to add the steps to, or ``None`` to record nothing.
+       progress: whether to show a progress bar.
 
     Return:
        What `cnf_bruteforce_satcheck` returns.
@@ -411,9 +418,9 @@ def _bruteforce(cnf_instance: Cnf, log: trace.Log) -> SatResult:
             for clause_pairs in clauses
         )
 
-    satisfying: Iterator[tuple[bool, ...]]
-    satisfying = filter(satisfies, it.product((True, False), repeat=len(variables)))
-    values: tuple[bool, ...] | None = next(satisfying, None)
+    values: tuple[bool, ...] | None = _first_satisfying(
+        satisfies, len(variables), progress=progress
+    )
     if log is not None:
         log.extend(_trials(variables, sorted_clauses, values))
     solver: SolverInfo = _packaged_solver('bruteforce', 'normal-form')
@@ -427,6 +434,51 @@ def _bruteforce(cnf_instance: Cnf, log: trace.Log) -> SatResult:
         },
         solver,
     )
+
+
+_CHUNK: Final[int] = 1 << 12
+"""How many assignments `_first_satisfying` checks between updates of its progress bar."""
+
+
+def _first_satisfying(
+    satisfies: Callable[[tuple[bool, ...]], bool], count: int, *, progress: bool
+) -> tuple[bool, ...] | None:
+    """Find the first of the :math:`2^n` truth-assignments that satisfies a Cnf.
+
+    The assignments are checked in chunks of `_CHUNK`, and the progress bar moves once per
+    chunk, so that it costs almost nothing per assignment. A search that fits in one
+    chunk takes a few milliseconds at most, and gets no bar.
+
+    Args:
+       satisfies: whether an assignment, as one Python bool per Variable, satisfies the Cnf.
+       count: the number of Variables.
+       progress: whether to show a progress bar.
+
+    Return:
+       The first satisfying assignment, in the order of ``it.product([True, False], ...)``,
+       or ``None`` if there is none.
+    """
+    total: int = 1 << count
+    assignments: Iterator[tuple[bool, ...]] = it.product((True, False), repeat=count)
+    if total <= _CHUNK:
+        return next(filter(satisfies, assignments), None)
+    with tqdm(
+        total=total,
+        desc="Brute force",
+        unit=" assignments",
+        unit_scale=True,
+        delay=1,
+        leave=False,
+        disable=not progress,
+    ) as bar:
+        for _ in range(total // _CHUNK):
+            values: tuple[bool, ...] | None = next(
+                filter(satisfies, it.islice(assignments, _CHUNK)), None
+            )
+            if values is not None:
+                return values
+            bar.update(_CHUNK)
+    return None
 
 
 def _trials(

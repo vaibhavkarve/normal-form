@@ -163,7 +163,7 @@ def step(x: float, y: float, width: float, title: str, note: str, css: str = "no
     )
 
 
-def truth(x: float, y: float, value: bool, width: float = 44, height: float = 34) -> str:
+def truth(x: float, y: float, *, value: bool, width: float = 44, height: float = 34) -> str:
     """Draw one cell of a truth table: a filled T or an outlined F."""
     return rect(
         x - width / 2, y - height / 2, width, height, "blue" if value else "node", 5
@@ -217,7 +217,7 @@ def agreement() -> str:
             row: int = rule + 28 + 40 * i
             parts.append(formula(144, row, symbols, anchor="end"))
             parts.extend(
-                truth(184 + 54 * j, row, value == "T") for j, value in enumerate(values)
+                truth(184 + 54 * j, row, value=value == "T") for j, value in enumerate(values)
             )
         return "".join(parts)
 
@@ -251,9 +251,9 @@ def merging() -> str:
                     truth(
                         left + 21 + 46 * column,
                         73 + 46 * row,
-                        (row, column) not in false_cells,
-                        42,
-                        42,
+                        value=(row, column) not in false_cells,
+                        width=42,
+                        height=42,
                     )
                 )
         for column, value in enumerate("TF"):

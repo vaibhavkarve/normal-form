@@ -25,6 +25,7 @@ classifiers = [
 dependencies = [
   "loguru>=0.7,<0.9",
   "python-sat>=1.8.dev0,<2",
+  "tqdm>=4.66,<5",
 ]
 
 [project.urls]
@@ -93,12 +94,15 @@ target-version = "py311"
 quote-style = "preserve"
 
 [tool.ruff.lint]
-# pycodestyle, pyflakes, isort, bugbear, pyupgrade, pydocstyle, annotations.
-select = ["E", "F", "W", "I", "B", "UP", "D", "ANN"]
+# pycodestyle, pyflakes, isort, bugbear, pyupgrade, pydocstyle, annotations, and
+# boolean traps (a bool parameter must be keyword-only).
+select = ["E", "F", "W", "I", "B", "UP", "D", "ANN", "FBT"]
 
 [tool.ruff.lint.per-file-ignores]
 # Tests and benchmarks are the only code that does not need docstrings.
-"normal_form/tests/**" = ["D"]
+# pytest passes parametrized bools by name, and tests call with positional bools to
+# check that they are refused.
+"normal_form/tests/**" = ["D", "FBT001", "FBT003"]
 "benchmarks/test_*.py" = ["D"]
 
 [tool.ruff.lint.pydocstyle]

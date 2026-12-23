@@ -87,7 +87,7 @@ def model_values(model: Model) -> dict[Variable, bool]:
     return values
 
 
-def _truth_value(value: Bool | bool) -> bool:
+def _truth_value(value: Bool | bool) -> bool:  # noqa: FBT001 (the bool is the data)
     """Convert a Bool or a bool to a bool.
 
     Args:

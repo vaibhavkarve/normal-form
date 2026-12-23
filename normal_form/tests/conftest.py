@@ -1,5 +1,9 @@
 """Shared Hypothesis settings and strategies for the test suite."""
 
+from collections.abc import Callable
+from types import ModuleType
+
+import pytest
 from hypothesis import settings
 from hypothesis import strategies as st
 
@@ -15,7 +19,7 @@ settings.load_profile("default")
 st.register_type_strategy(Variable, st.integers(min_value=1, max_value=100).map(variable))
 
 
-def lits_up_to(max_variable: int, bools: bool = True) -> st.SearchStrategy[Lit]:
+def lits_up_to(max_variable: int, *, bools: bool = True) -> st.SearchStrategy[Lit]:
     """Lits over Variables 1 to ``max_variable``, and TRUE and FALSE if ``bools``."""
     ints: st.SearchStrategy[int] = st.integers(-max_variable, max_variable).filter(bool)
     return st.one_of(ints, st.sampled_from(Bool)) if bools else ints
@@ -38,3 +42,13 @@ st.register_type_strategy(
     Clause, st.frozensets(lit_strategy, min_size=1, max_size=10).map(clause)
 )
 st.register_type_strategy(Cnf, cnfs(lit_strategy, max_clause_size=10, max_clauses=6))
+
+
+def show_bars_at_once(monkeypatch: pytest.MonkeyPatch, module: ModuleType) -> None:
+    """Make a module's tqdm progress bars appear at once, instead of after their delay."""
+    real_tqdm: Callable[..., object] = module.tqdm
+
+    def tqdm_without_delay(*args: object, **kwargs: object) -> object:
+        return real_tqdm(*args, **{**kwargs, "delay": 0})
+
+    monkeypatch.setattr(module, "tqdm", tqdm_without_delay)

@@ -307,6 +307,7 @@ def _text(
     color: str = INK,
     size: float = FONT,
     align: str = "center",
+    *,
     bold: bool = False,
 ) -> Text:
     """Write text that is centred vertically on a point. Math is in TeX's font."""

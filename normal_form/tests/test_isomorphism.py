@@ -10,7 +10,7 @@ from hypothesis import strategies as st
 from normal_form import isomorphism, oracle
 from normal_form.cnf import Bool, Clause, Cnf, cnf
 from normal_form.sat import cnf_variables
-from normal_form.tests.conftest import cnfs, lits_up_to
+from normal_form.tests.conftest import cnfs, lits_up_to, show_bars_at_once
 
 small_cnfs: st.SearchStrategy[Cnf] = cnfs(lits_up_to(3), max_clause_size=3, max_clauses=4)
 
@@ -218,3 +218,18 @@ def test_import_without_canonaut_says_how_to_install(monkeypatch: pytest.MonkeyP
     monkeypatch.delitem(sys.modules, "normal_form.isomorphism")
     with pytest.raises(ImportError, match=r"normal-form\[isomorphism\]"):
         importlib.import_module("normal_form.isomorphism")
+
+
+@pytest.mark.parametrize("progress", [True, False])
+def test_enumeration_progress_bar(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], progress: bool
+) -> None:
+    show_bars_at_once(monkeypatch, isomorphism)
+    listed: list[Cnf] = list(isomorphism.enumerate_cnfs(2, progress=progress))
+    assert listed == list(isomorphism.enumerate_cnfs(2, progress=False))
+    assert ("Clauses" in capsys.readouterr().err) is progress
+
+
+def test_enumeration_options_are_keyword_only() -> None:
+    with pytest.raises(TypeError, match="positional argument"):
+        isomorphism.enumerate_cnfs(2, None, None, False, False)  # ty: ignore[too-many-positional-arguments]
