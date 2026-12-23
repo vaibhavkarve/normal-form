@@ -759,6 +759,7 @@ PLOTS: dict[str, Example] = {
     # theory.md
     "plot-three-clauses": Example(THREE_CLAUSES),
     "plot-three-clauses-assign": Example(THREE_CLAUSES, [1]),
+    "plot-exactly-one": Example(cnf([[1, 2], [-1, -2]])),
     "plot-tauto-before": Example(cnf([[1, -1, 2], [Bool.FALSE, 3], [Bool.TRUE, 4], [3, 5]])),
     "plot-tauto-after": Example(cnf([[3]])),
     "plot-merge-before": Example(cnf([[1, 2, 3], [1, 2, -3], [1, -2], [1, 4]])),

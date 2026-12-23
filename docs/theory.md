@@ -107,6 +107,8 @@ answer, true or false, for each of the $2^n$ truth assignments. Its
 choices for each assignment, so there are $2^{2^n}$ Boolean functions of $n$ variables: 4 for one
 variable, 16 for two and 256 for three.
 
+These are functions in the mathematical sense, not Python functions such as `reduce_cnf`.
+
 Every CNF describes one Boolean function: the one that is true exactly on the models of the CNF.
 Equivalent CNFs describe the same function. For example, $(1)$ and
 $(1 \vee 2) \wedge (1 \vee \neg 2)$ are different CNFs, but as functions of the variables 1 and 2
@@ -114,9 +116,35 @@ they are the same.
 
 Every Boolean function has a CNF too. For each assignment that should give false, add the clause
 that only that assignment makes false. If there is no such assignment, use `TRUE_CNF`.
-[Smallest CNFs](smallest-cnfs.md) shows how to find a shorter one.
 
-These are functions in the mathematical sense, not Python functions such as `reduce_cnf`.
+For example, take the function "exactly one of 1 and 2 is true". It is false for two of the four
+assignments, so its CNF has two clauses:
+
+| 1 | 2 | Exactly one is true | Clause to add |
+| --- | --- | --- | --- |
+| true | true | false | $\neg 1 \vee \neg 2$ |
+| true | false | true | |
+| false | true | true | |
+| false | false | false | $1 \vee 2$ |
+
+The CNF is $(1 \vee 2) \wedge (\neg 1 \vee \neg 2)$. The first clause says that at least one of the
+variables is true, and the second says that they are not both true. It gives the same answers as the
+table, in the same order:
+
+```pycon
+>>> exactly_one: Cnf = cnf([[1, 2], [-1, -2]])
+>>> [oracle.is_model(exactly_one, model) for model in ([1, 2], [1, -2], [-1, 2], [-1, -2])]
+[False, True, True, False]
+
+```
+
+<figure class="fig">
+--8<-- "docs/assets/figures/plot-exactly-one.svg"
+<figcaption><strong>Figure 4. The CNF of "exactly one is true".</strong> The variables 1 and 2 are shown as a and b.</figcaption>
+</figure>
+
+This method can give a longer CNF than needed. [Smallest CNFs](smallest-cnfs.md) shows how to find
+a smallest one.
 
 ## The constants TRUE and FALSE
 
@@ -165,7 +193,7 @@ Cnf({Clause({3})})
 --8<-- "docs/assets/figures/plot-tauto-after.svg"
 </div>
 </div>
-<figcaption><strong>Figure 4. Tautological reduction.</strong> The columns T and F are the constants. The clauses with T, or with both a and its negation (±), are always true, so they disappear. The constant F disappears from its clause, which leaves c, and c subsumes the last clause.</figcaption>
+<figcaption><strong>Figure 5. Tautological reduction.</strong> The columns T and F are the constants. The clauses with T, or with both a and its negation (±), are always true, so they disappear. The constant F disappears from its clause, which leaves c, and c subsumes the last clause.</figcaption>
 </figure>
 
 ### Subsumption
@@ -192,7 +220,7 @@ You can also see it by looking at the assignments that each clause rules out:
 
 <figure class="fig">
 --8<-- "docs/assets/figures/merging.svg"
-<figcaption><strong>Figure 5. Why merging is safe.</strong> Each cell is one assignment of variables 1 and 2. T means that the clause is true there, and F that it is false. The two clauses on the left are false in the same two cells as the merged clause 1.</figcaption>
+<figcaption><strong>Figure 6. Why merging is safe.</strong> Each cell is one assignment of variables 1 and 2. T means that the clause is true there, and F that it is false. The two clauses on the left are false in the same two cells as the merged clause 1.</figcaption>
 </figure>
 
 This is one step of **[resolution](https://en.wikipedia.org/wiki/Resolution_(logic))**: from $C \vee x$ and $C \vee \neg x$, conclude $C$. After
@@ -222,7 +250,7 @@ Cnf({Clause({1})})
 --8<-- "docs/assets/figures/plot-merge-after.svg"
 </div>
 </div>
-<figcaption><strong>Figure 6. Repeated merging.</strong> The two clauses with three literals differ only in the sign of c, so they merge into a or b. That merges with the clause a or not b, which leaves a. The clause a then subsumes the last clause.</figcaption>
+<figcaption><strong>Figure 7. Repeated merging.</strong> The two clauses with three literals differ only in the sign of c, so they merge into a or b. That merges with the clause a or not b, which leaves a. The clause a then subsumes the last clause.</figcaption>
 </figure>
 
 When $C$ is empty, the pair is $(x) \wedge (\neg x)$, and the whole CNF is `FALSE_CNF`. Merging
@@ -264,7 +292,7 @@ Cnf({Clause({-4, -2, 3}), Clause({4})})
 
 <figure class="fig">
 --8<-- "docs/assets/figures/plot-three-clauses-assign.svg"
-<figcaption><strong>Figure 7. Assigning a variable.</strong> Variable a is true, so the clause with a tick is true and disappears. The false literal (red) disappears from its clause. What is still grey is the result.</figcaption>
+<figcaption><strong>Figure 8. Assigning a variable.</strong> Variable a is true, so the clause with a tick is true and disappears. The false literal (red) disappears from its clause. What is still grey is the result.</figcaption>
 </figure>
 
 ## Combining CNFs, and why it can blow up
@@ -306,7 +334,7 @@ $k = 2$:
 
 <figure class="fig">
 --8<-- "docs/assets/figures/blow-up.svg"
-<figcaption><strong>Figure 8. How negation grows.</strong> Each clause of two literals that you add doubles the number of clauses in the negation.</figcaption>
+<figcaption><strong>Figure 9. How negation grows.</strong> Each clause of two literals that you add doubles the number of clauses in the negation.</figcaption>
 </figure>
 
 The time grows in the same way, as the [benchmarks](benchmarks.md#negation) show.
