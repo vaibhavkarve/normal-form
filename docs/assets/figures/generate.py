@@ -10,6 +10,7 @@ still about 12 pixels tall there, and larger on a computer.
 """
 
 import html
+import io
 import itertools as it
 import json
 import math
@@ -17,6 +18,11 @@ import re
 from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import TypeAlias
+
+import matplotlib
+
+from normal_form import plotting
+from normal_form.cnf import Bool, Cnf, cnf, variable
 
 HERE: Path = Path(__file__).resolve().parent
 BENCHMARKS: Path = HERE.parents[1] / "benchmarks.md"
@@ -662,6 +668,94 @@ def unsat_share() -> str:
     )
 
 
+# Plots
+# =====
+# These figures are the output of `normal_form.plotting`, for the Cnfs in ``docs/plots.md``.
+# Only their colours change, to those of the page, so that they work in dark mode too.
+PLOT_COLOURS: dict[str, str] = {
+    plotting.ON: "on",
+    plotting.BLANK: "node",
+    plotting.INK: "ink",
+    plotting.MUTED: "muted",
+    plotting.EDGE: "edge",
+    plotting.GRID: "grid",
+    plotting.BLUE: "blue",
+    plotting.ORANGE: "orange",
+    plotting.TEAL: "teal",
+    plotting.RED: "bad",
+    plotting.RED_TINT: "bad-tint",
+}
+SMALL_CNF: Cnf = cnf([[1, 2, -3], [-2, 3, -4], [-1, 4], [2, 3]])
+UNSAT_CNF: Cnf = cnf([[1, 2], [1, -2], [-1, 2], [-1, -2], [1, -3], [3, 4]])
+LINKED_CNF: Cnf = cnf([[1, 2, -3], [-1, 3, 4], [4, -5], [5, 6], [-6, 7], [5, -7], [8, 9]])
+
+
+def inline_plot(plot: plotting.Plot, label: str) -> str:
+    """Turn a plot into an ``<svg>`` that takes its colours from the page."""
+    file: io.StringIO = io.StringIO()
+    with matplotlib.rc_context({"svg.hashsalt": "normal-form"}):
+        plot.savefig(file, format="svg", transparent=True, metadata={"Date": None})
+    drawing: str = file.getvalue()
+    # matplotlib's style sheet would change the other figures of the page too.
+    unwanted: str = r"<metadata>.*?</metadata>|<style.*?</style>|<!--.*?-->"
+    drawing = re.sub(unwanted, "", drawing, flags=re.DOTALL)
+    drawing = re.sub(
+        r"#[0-9a-f]{6}(?=[;\"])",
+        lambda colour: f"var(--fig-{PLOT_COLOURS[colour.group()]})",
+        drawing,
+    )
+    view_box: str = re.findall(r'viewBox="[^"]*"', drawing)[0]
+    body: str = drawing[drawing.index(">", drawing.index("<svg")) + 1 :]
+    lines: str = "\n".join(filter(None, map(str.strip, body.splitlines())))
+    return (
+        f'<svg {view_box} role="img" aria-label="{label}" stroke-linejoin="round" '
+        'xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">\n'
+        f"{lines}\n"
+    )
+
+
+def plot_matrix() -> str:
+    """Draw the matrix of a small Cnf."""
+    return inline_plot(
+        plotting.plot_matrix(SMALL_CNF),
+        "A grid with four rows for the clauses and four columns for the variables a to d.",
+    )
+
+
+def plot_assignment() -> str:
+    """Draw the matrix of a small Cnf under a partial assignment."""
+    return inline_plot(
+        plotting.plot_matrix(SMALL_CNF, {variable(1): Bool.TRUE, variable(4): Bool.FALSE}),
+        "The same grid when a is true and d is false. Two clauses are true, the clause "
+        "not a or d is false, and the clause b or c is undecided.",
+    )
+
+
+def plot_conflict() -> str:
+    """Draw the matrix of an unsatisfiable Cnf."""
+    return inline_plot(
+        plotting.plot_matrix(UNSAT_CNF, False),
+        "A grid with six rows. The four clauses on the variables a and b are highlighted.",
+    )
+
+
+def plot_incidence() -> str:
+    """Draw the incidence graph of a small Cnf."""
+    return inline_plot(
+        plotting.plot_incidence(SMALL_CNF),
+        "The variables a to d on the left, joined by lines to the four clauses on the right.",
+    )
+
+
+def plot_interaction() -> str:
+    """Draw the interaction graph of a Cnf with two separate parts."""
+    return inline_plot(
+        plotting.plot_interaction(LINKED_CNF),
+        "A graph where the variables a to d are joined to each other, d is joined to e, and "
+        "e, f and g form a triangle. The variables h and i are joined only to each other.",
+    )
+
+
 FIGURES: dict[str, Callable[[], str]] = {
     "agreement": agreement,
     "anatomy": anatomy,
@@ -671,6 +765,11 @@ FIGURES: dict[str, Callable[[], str]] = {
     "dimacs": dimacs,
     "merging": merging,
     "pigeons": pigeons,
+    "plot-assignment": plot_assignment,
+    "plot-conflict": plot_conflict,
+    "plot-incidence": plot_incidence,
+    "plot-interaction": plot_interaction,
+    "plot-matrix": plot_matrix,
     "refutation": refutation,
     "simplify-steps": simplify_steps,
     "solver-times": solver_times,

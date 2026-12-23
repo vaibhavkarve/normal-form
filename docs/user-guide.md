@@ -20,13 +20,14 @@ normal-form needs Python 3.11 or newer.
 python3 -m pip install normal-form
 ```
 
-That is enough for everything except the four optional parts below.
+That is enough for everything except the five optional parts below.
 
 | To use | You also need |
 | --- | --- |
 | [`sat.cnf_z3_satcheck`](sat.md#normal_form.sat.cnf_z3_satcheck) | `python3 -m pip install "normal-form[z3]"` |
 | [`normal_form.strategies`](strategies.md) | `python3 -m pip install "normal-form[hypothesis]"` |
 | [`normal_form.isomorphism`](isomorphism.md) | `python3 -m pip install "normal-form[isomorphism]"` |
+| [`normal_form.plotting`](plotting.md) | `python3 -m pip install "normal-form[plot]"` |
 | [`sat.cnf_minisat_satcheck`](sat.md#normal_form.sat.cnf_minisat_satcheck) | The `minisat` program on your `PATH`: `sudo apt-get install minisat` or `brew install minisat` |
 
 ## Quickstart
@@ -209,6 +210,9 @@ False
 An assignment can leave out some variables: those that disappeared when the CNF was reduced,
 and those that z3 found it didn't need. A variable that is left out can take either value. When
 a CNF has several satisfying assignments, different functions can return different ones.
+
+To see what an assignment does to each clause, or which clauses make a CNF unsatisfiable,
+[plot the result](plots.md).
 
 ## Check the results
 

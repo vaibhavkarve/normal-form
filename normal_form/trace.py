@@ -153,6 +153,67 @@ def _show_clauses(clauses: Iterable[Clause], notation: _Notation) -> str:
     )
 
 
+# The widest row of a formula in a notebook, counted in Unicode characters, and the most Lits
+# that a notebook shows as math. MathJax takes seconds to typeset a much longer formula.
+_MAX_ROW_WIDTH: int = 80
+_MAX_NOTEBOOK_LITS: int = 200
+
+
+def latex_clause(clause_instance: Clause) -> str:
+    r"""Show a Clause as LaTeX, without parentheses or dollar signs around it.
+
+    Args:
+       clause_instance: the Clause to show.
+
+    Return:
+       The LaTeX code, such as ``a \vee \neg b``.
+    """
+    return _show_clause(clause_instance, _LATEX)
+
+
+def latex_variable(number: int) -> str:
+    """Show a Variable as LaTeX, without dollar signs around it.
+
+    Args:
+       number: the Variable.
+
+    Return:
+       The LaTeX code: a letter, or ``x`` with a subscript if the letters run out.
+    """
+    return _show_variable(number, _LATEX)
+
+
+def notebook_latex(clauses: Iterable[Clause]) -> str | None:
+    """Show a conjunction of Clauses as LaTeX for a notebook, in rows that fit the page.
+
+    Args:
+       clauses: the Clauses to show.
+
+    Return:
+       LaTeX code between dollar signs. ``None`` if there is nothing to show or the formula
+       is too long to typeset, which makes a notebook show the ``repr`` instead.
+    """
+    shown: list[Clause] = sorted(clauses, key=clause_order)
+    if not 0 < sum(map(len, shown)) <= _MAX_NOTEBOOK_LITS:
+        return None
+    rows: list[list[str]] = [[]]
+    width: int = 0
+    for clause_instance in shown:
+        added: int = len(_show_clause(clause_instance, _UNICODE)) + 5
+        if rows[-1] and width + added > _MAX_ROW_WIDTH:
+            rows.append([])
+            width = 0
+        width += added
+        formula: str = latex_clause(clause_instance)
+        needs_parentheses: bool = len(shown) > 1 and len(clause_instance) > 1
+        rows[-1].append(_parenthesise(formula) if needs_parentheses else formula)
+    lines: list[str] = [_LATEX.conjunction.join(row) for row in rows]
+    if len(lines) == 1:
+        return f"${lines[0]}$"
+    body: str = " \\wedge \\\\\n".join(f"& {line}" for line in lines)
+    return f"$\\begin{{aligned}}\n{body}\n\\end{{aligned}}$"
+
+
 def _parenthesise(formula: str) -> str:
     """Put parentheses around a formula."""
     return f"({formula})"

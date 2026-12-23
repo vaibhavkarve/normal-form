@@ -44,6 +44,7 @@ False
 | Test a solver, an encoding or a simplifier | **normal-form** ([guide](testing-sat-code.md)) |
 | Compare, simplify or combine small CNFs exactly | **normal-form** ([guide](user-guide.md)) |
 | Compare or list small CNFs up to renaming | **normal-form** ([guide](user-guide.md#compare-cnfs-up-to-renaming)) |
+| Draw small CNFs, and what an assignment does to them | **normal-form** ([guide](plots.md)) |
 | Solve large formulas, or solve step by step | [PySAT](https://pysathq.github.io/) |
 | Encode cardinality constraints, or convert big formulas to CNF | [PySAT](https://pysathq.github.io/) |
 | Reason about integers, arrays or other theories | [z3](https://github.com/Z3Prover/z3) |
@@ -73,6 +74,7 @@ Done:
 - [Strategies and an oracle](testing-sat-code.md) for testing SAT code
 - [z3 as a solver](user-guide.md#check-satisfiability)
 - [Step-by-step explanations](explanations.md), for teaching
+- [Plots](plots.md) of CNFs, assignments and conflicts
 - [Canonical forms](user-guide.md#compare-cnfs-up-to-renaming), to tell whether two CNFs are the
   same up to renaming variables and flipping signs
 

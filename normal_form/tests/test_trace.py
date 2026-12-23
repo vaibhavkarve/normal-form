@@ -343,3 +343,24 @@ def test_unknown_steps_value_is_rejected(
 def test_steps_is_keyword_only(function: Callable[..., object], args: list[object]) -> None:
     with pytest.raises(TypeError, match="positional argument"):
         function(*args, True)
+
+
+# Notebooks
+# =========
+def test_notebooks_show_formulas_as_latex() -> None:
+    assert clause([2, -1])._repr_latex_() == r"$\neg a \vee b$"
+    assert cnf([[1, -2]])._repr_latex_() == r"$a \vee \neg b$"
+    assert cnf([[3], [1, -2]])._repr_latex_() == r"$(a \vee \neg b) \wedge c$"
+
+
+def test_notebooks_break_long_formulas_into_rows() -> None:
+    formula: str | None = cnf([[v, v + 1, v + 2] for v in range(1, 11)])._repr_latex_()
+    assert formula is not None
+    assert formula.startswith("$\\begin{aligned}\n& (a")
+    assert formula.count(r"\wedge \\") == 1
+    assert formula.count(r"\wedge") == 9
+
+
+def test_notebooks_show_very_long_formulas_as_text() -> None:
+    assert cnf([[v] for v in range(1, 202)])._repr_latex_() is None
+    assert clause(range(1, 202))._repr_latex_() is None
