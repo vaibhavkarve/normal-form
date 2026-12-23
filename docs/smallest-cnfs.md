@@ -48,7 +48,7 @@ You can choose what to make as small as possible, with `cost`:
 - `cost="literals"` finds the fewest literals in total. If there is a tie, it finds the fewest
   clauses.
 
-The two costs give the same sizes for every Boolean function of up to four variables. With five
+The two costs give the same sizes for every [Boolean function](theory.md#boolean-functions) of up to four variables. With five
 variables they can differ:
 
 ```pycon
@@ -69,8 +69,8 @@ If the CNF has the same value under every assignment, the answer is `TRUE_CNF` o
 
 ## List a smallest CNF for every function
 
-A CNF on $n$ variables describes a [Boolean function](https://en.wikipedia.org/wiki/Boolean_function):
-it gives true or false for each of the $2^n$ assignments. There are $2^{2^n}$ such functions.
+A CNF on $n$ variables describes a [Boolean function](theory.md#boolean-functions): it gives true or false
+for each of the $2^n$ assignments. There are $2^{2^n}$ such functions.
 [`minimal_cnfs`](minimization.md#normal_form.minimization.minimal_cnfs) lists a smallest CNF for each
 one:
 

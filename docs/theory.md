@@ -99,6 +99,25 @@ False
 <figcaption><strong>Figure 3. Equivalent and equisatisfiable CNFs.</strong> Each column is one truth assignment. T means that the CNF is true there, and F that it is false.</figcaption>
 </figure>
 
+### Boolean functions
+
+A **[Boolean function](https://en.wikipedia.org/wiki/Boolean_function)** of $n$ variables gives an
+answer, true or false, for each of the $2^n$ truth assignments. Its
+[truth table](https://mathworld.wolfram.com/TruthTable.html) lists those answers. There are two
+choices for each assignment, so there are $2^{2^n}$ Boolean functions of $n$ variables: 4 for one
+variable, 16 for two and 256 for three.
+
+Every CNF describes one Boolean function: the one that is true exactly on the models of the CNF.
+Equivalent CNFs describe the same function. For example, $(1)$ and
+$(1 \vee 2) \wedge (1 \vee \neg 2)$ are different CNFs, but as functions of the variables 1 and 2
+they are the same.
+
+Every Boolean function has a CNF too. For each assignment that should give false, add the clause
+that only that assignment makes false. If there is no such assignment, use `TRUE_CNF`.
+[Smallest CNFs](smallest-cnfs.md) shows how to find a shorter one.
+
+These are functions in the mathematical sense, not Python functions such as `reduce_cnf`.
+
 ## The constants TRUE and FALSE
 
 normal-form lets the [constants](https://en.wikipedia.org/wiki/Logical_constant) true ($\top$, [`Bool.TRUE`](cnf.md#normal_form.cnf.Bool)) and false ($\bot$, [`Bool.FALSE`](cnf.md#normal_form.cnf.Bool))
@@ -321,6 +340,7 @@ links to a longer explanation on Wolfram MathWorld or Wikipedia, where there is 
 | Satisfiable, unsatisfiable | Satisfiable: having at least one model. Unsatisfiable: having no model | [MathWorld](https://mathworld.wolfram.com/Satisfiable.html), [Wikipedia](https://en.wikipedia.org/wiki/Satisfiability) |
 | Tautology, contradiction | Tautology: true under every assignment. Contradiction: false under every assignment | [MathWorld](https://mathworld.wolfram.com/Tautology.html), [Wikipedia](https://en.wikipedia.org/wiki/Tautology_(logic)) |
 | Equivalent | Having the same truth value under every assignment | [MathWorld](https://mathworld.wolfram.com/Equivalent.html), [Wikipedia](https://en.wikipedia.org/wiki/Logical_equivalence) |
+| Boolean function | A rule that gives true or false for each truth assignment of some variables. See [above](#boolean-functions) | [MathWorld](https://mathworld.wolfram.com/BooleanFunction.html), [Wikipedia](https://en.wikipedia.org/wiki/Boolean_function) |
 | Resolution | From $C \vee x$ and $D \vee \neg x$, conclude $C \vee D$ | [MathWorld](https://mathworld.wolfram.com/ResolutionPrinciple.html), [Wikipedia](https://en.wikipedia.org/wiki/Resolution_(logic)) |
 | Subsumption | $C$ subsumes $D$ if every literal of $C$ is in $D$ | [Above](#subsumption) |
 | DIMACS | The usual text format for CNFs, with integers for literals and `0` ending each clause | [The DIMACS format](dimacs.md) |

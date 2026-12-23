@@ -380,7 +380,7 @@ clauses matters. Just one of them is satisfiable: the one where that number is 0
   give 15, 2,397, 3,049,713 and 28,694,311,447 for $n = 2, 3, 4, 5$. Those agree with the table.
   For example, $2354 + 3 \cdot 14 + 1 = 2397$. The row for $k = 2$ and $n = 6$ uses their value,
   2,034,602,766,692,687.
-- **Boolean functions.** When $k = n$, a CNF is the same thing as a Boolean function that is not
+- **Boolean functions.** When $k = n$, a CNF is the same thing as a [Boolean function](theory.md#boolean-functions) that is not
   always true: the clauses match the assignments that make it false. So the numbers of classes,
   5, 21, 401 and 1,228,157, are one less than the numbers of Boolean functions up to renaming and
   flipping inputs, which are 6, 22, 402 and 1,228,158 [2].
