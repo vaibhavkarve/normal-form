@@ -13,6 +13,7 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 from pysat.solvers import NoSuchSolverError
 
+import normal_form.sat
 from normal_form import oracle
 from normal_form.cnf import (
     TRUE_CNF,
@@ -41,7 +42,7 @@ from normal_form.sat import (
     minisat_executable,
     model_to_assignment,
 )
-from normal_form.tests.conftest import cnfs, lit_strategy, lits_up_to
+from normal_form.tests.conftest import cnfs, lit_strategy, lits_up_to, show_bars_at_once
 
 Satchecker: TypeAlias = Callable[[Cnf], SatResult]
 SATCHECKERS: list[Satchecker] = [
@@ -469,3 +470,30 @@ def test_z3_unknown(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(z3.Solver, "reason_unknown", lambda self: "timeout")
     with pytest.raises(RuntimeError, match="could not decide the Cnf: timeout"):
         cnf_z3_satcheck(cnf([[1, 2]]))
+
+
+# 14 Variables give 2^14 assignments, more than one chunk of `_CHUNK`.
+CHAIN: list[list[int]] = [[var, var + 1] for var in range(3, 14)]
+WIDE_UNSAT: Cnf = cnf([[1, 2], [1, -2], [-1, 2], [-1, -2], *CHAIN])
+WIDE_SAT: Cnf = cnf([[1, 2], *CHAIN])
+
+
+@pytest.mark.parametrize("progress", [True, False])
+def test_bruteforce_progress_bar(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], progress: bool
+) -> None:
+    assert 1 << len(cnf_variables(WIDE_UNSAT)) > normal_form.sat._CHUNK
+    show_bars_at_once(monkeypatch, normal_form.sat)
+    assert not cnf_bruteforce_satcheck(WIDE_UNSAT, progress=progress)
+    assert ("Brute force" in capsys.readouterr().err) is progress
+    assert cnf_bruteforce_satcheck(WIDE_SAT, progress=progress)
+    capsys.readouterr()
+    # A search that fits in one chunk gets no bar.
+    assert not cnf_bruteforce_satcheck(cnf([[1, 2], [1, -2], [-1, 2], [-1, -2]]))
+    assert "Brute force" not in capsys.readouterr().err
+
+
+@given(cnfs(lits_up_to(6), max_clause_size=3, max_clauses=6))
+def test_bruteforce_progress_does_not_change_the_result(cnf_instance: Cnf) -> None:
+    hidden: SatResult = cnf_bruteforce_satcheck(cnf_instance, progress=False)
+    assert hidden == cnf_bruteforce_satcheck(cnf_instance)

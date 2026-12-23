@@ -30,6 +30,8 @@ from collections import Counter
 from collections.abc import Callable, Hashable, Iterable, Iterator, Mapping
 from typing import NamedTuple, cast
 
+from tqdm.auto import tqdm
+
 try:
     import canonaut
 except ImportError as error:
@@ -215,6 +217,7 @@ def enumerate_cnfs(
     k: int | None = None,
     max_clauses: int | None = None,
     minimally_unsat: bool = False,
+    progress: bool = True,
 ) -> Iterator[Cnf]:
     """List the Cnfs on exactly ``n_vars`` Variables, one per isomorphism class.
 
@@ -231,6 +234,10 @@ def enumerate_cnfs(
        max_clauses: if given, list only the Cnfs with at most this many Clauses.
        minimally_unsat: if ``True``, list only the minimally unsatisfiable Cnfs. These are
           unsatisfiable, but removing any Clause makes them satisfiable.
+       progress: ``True`` to show a progress bar, ``False`` to hide it. For each number of
+          Clauses in turn, the bar counts the smaller Cnfs extended so far, and shows how
+          many Cnfs were listed. It appears only once the search has run for a second, and
+          is removed when the iterator is used up or closed.
 
     Return:
        An iterator over the canonical forms of the Cnfs, in an order that is the same on
@@ -243,7 +250,7 @@ def enumerate_cnfs(
     if any(limit is not None and limit < 1 for limit in (n_vars, k, max_clauses)):
         raise ValueError("n_vars, k and max_clauses must be at least 1.")
     _check_variable_count(n_vars)
-    return _grow(n_vars, _candidates(n_vars, k), max_clauses, minimally_unsat)
+    return _grow(n_vars, _candidates(n_vars, k), max_clauses, minimally_unsat, progress)
 
 
 def _candidates(n_vars: int, k: int | None) -> list[_Candidate]:
@@ -283,6 +290,7 @@ def _grow(
     candidates: list[_Candidate],
     max_clauses: int | None,
     minimally_unsat: bool,
+    progress: bool,
 ) -> Iterator[Cnf]:
     """Grow Cnfs one Clause at a time, keeping one per isomorphism class at each step.
 
@@ -291,6 +299,7 @@ def _grow(
        candidates: the Clauses to build Cnfs from.
        max_clauses: the most Clauses in a Cnf, or ``None`` for no limit.
        minimally_unsat: whether to list only the minimally unsatisfiable Cnfs.
+       progress: whether to show a progress bar.
 
     Return:
        An iterator over canonical forms, those with fewer Clauses first.
@@ -303,19 +312,27 @@ def _grow(
         else ft.partial(_extensions, falsified=falsified)
     )
     level: list[Cnf] = [Cnf()]
-    for _ in it.count() if max_clauses is None else range(max_clauses):
-        level = sorted(
-            {canonical_form(child) for parent in level for child in extend(parent)},
-            key=int_repr,
-        )
-        if not level:
-            return
-        for cnf_instance in level:
-            if len(cnf_variables(cnf_instance)) == n_vars and (
-                not minimally_unsat
-                or ft.reduce(operator.or_, map(falsified.__getitem__, cnf_instance)) == full
-            ):
-                yield cnf_instance
+    listed: int = 0
+    with tqdm(unit=" Cnfs", delay=1, leave=False, disable=not progress) as bar:
+        for size in it.count(1) if max_clauses is None else range(1, max_clauses + 1):
+            bar.reset(total=len(level))
+            bar.set_description(f"{size} Clauses")
+            bar.set_postfix(listed=listed, refresh=False)
+            children: set[Cnf] = set()
+            for parent in level:
+                children.update(map(canonical_form, extend(parent)))
+                bar.update()
+            level = sorted(children, key=int_repr)
+            if not level:
+                return
+            for cnf_instance in level:
+                if len(cnf_variables(cnf_instance)) == n_vars and (
+                    not minimally_unsat
+                    or ft.reduce(operator.or_, map(falsified.__getitem__, cnf_instance))
+                    == full
+                ):
+                    listed += 1
+                    yield cnf_instance
 
 
 def _extensions(cnf_instance: Cnf, falsified: Mapping[Clause, int]) -> Iterator[Cnf]:

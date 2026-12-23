@@ -1,5 +1,9 @@
 """Shared Hypothesis settings and strategies for the test suite."""
 
+from collections.abc import Callable
+from types import ModuleType
+
+import pytest
 from hypothesis import settings
 from hypothesis import strategies as st
 
@@ -38,3 +42,13 @@ st.register_type_strategy(
     Clause, st.frozensets(lit_strategy, min_size=1, max_size=10).map(clause)
 )
 st.register_type_strategy(Cnf, cnfs(lit_strategy, max_clause_size=10, max_clauses=6))
+
+
+def show_bars_at_once(monkeypatch: pytest.MonkeyPatch, module: ModuleType) -> None:
+    """Make a module's tqdm progress bars appear at once, instead of after their delay."""
+    real_tqdm: Callable[..., object] = module.tqdm
+
+    def tqdm_without_delay(*args: object, **kwargs: object) -> object:
+        return real_tqdm(*args, **{**kwargs, "delay": 0})
+
+    monkeypatch.setattr(module, "tqdm", tqdm_without_delay)
