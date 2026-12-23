@@ -14,8 +14,6 @@
   <a href="https://vaibhavkarve.github.io/normal-form/"><img src="https://img.shields.io/badge/docs-mkdocs-3a7bd5" alt="Documentation"></a>
   <a href="https://github.com/vaibhavkarve/normal-form/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-6c5ce7" alt="License: GPL-3.0-or-later"></a>
   <br>
-  <a href="https://pypistats.org/packages/normal-form"><img src="https://img.shields.io/pypi/dm/normal-form?color=e9b949" alt="Monthly downloads"></a>
-  <a href="https://pepy.tech/projects/normal-form"><img src="https://static.pepy.tech/badge/normal-form" alt="Total downloads"></a>
   <a href="https://peps.python.org/pep-0561/"><img src="https://img.shields.io/badge/types-typed-2a9d8f" alt="Typed (PEP 561)"></a>
   <a href="https://github.com/astral-sh/ty"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ty/main/assets/badge/v0.json" alt="Checked with ty"></a>
   <a href="https://github.com/astral-sh/ruff"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json" alt="Linted with Ruff"></a>
