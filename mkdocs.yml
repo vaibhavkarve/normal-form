@@ -71,6 +71,7 @@ nav:
         - User guide: user-guide.md
         - Solved examples: examples.md
         - Step-by-step explanations: explanations.md
+        - Plotting CNFs: plots.md
         - Testing SAT code: testing-sat-code.md
     - Explanation:
         - Theory: theory.md
@@ -86,6 +87,7 @@ nav:
         - cnf_simplify: cnf_simplify.md
         - isomorphism: isomorphism.md
         - oracle: oracle.md
+        - plotting: plotting.md
         - prop: prop.md
         - sat: sat.md
         - strategies: strategies.md

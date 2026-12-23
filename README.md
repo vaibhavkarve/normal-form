@@ -87,6 +87,8 @@ To get started on using this package,
 `python3 -m pip install "normal-form[z3]"`.
 `normal_form.isomorphism` needs the optional canonaut package:
 `python3 -m pip install "normal-form[isomorphism]"`.
+`normal_form.plotting` needs the optional matplotlib package:
+`python3 -m pip install "normal-form[plot]"`.
 
 ## Documentation
 
@@ -96,6 +98,8 @@ To get started on using this package,
   worked from start to finish.
 - [Step-by-step explanations](https://vaibhavkarve.github.io/normal-form/explanations/): print the
   steps to a result with `steps=True`, for teaching or debugging.
+- [Plotting CNFs](https://vaibhavkarve.github.io/normal-form/plots/): draw a CNF, what an assignment does to it, or why
+  it is unsatisfiable.
 - [Testing SAT code](https://vaibhavkarve.github.io/normal-form/testing-sat-code/): random
   formulas with known answers, and exact checks.
 - [Theory](https://vaibhavkarve.github.io/normal-form/theory/): what the simplifications do, why
@@ -164,6 +168,7 @@ The package consists of the following modules.
 | [`prop.py`](https://vaibhavkarve.github.io/normal-form/prop/) | Functions for propositional calculus: conjunction, disjunction and negation |
 | [`isomorphism.py`](https://vaibhavkarve.github.io/normal-form/isomorphism/) | Canonical forms and symmetries of Cnfs up to renaming and flipping Variables, and lists of small Cnfs |
 | [`trace.py`](https://vaibhavkarve.github.io/normal-form/trace/) | The `steps` argument of the functions above, which prints each step as text or LaTeX |
+| [`plotting.py`](https://vaibhavkarve.github.io/normal-form/plotting/) | Plots of Cnfs, and of what an assignment or a solver's answer does to them |
 | **Modules concerning SAT** | |
 | [`sat.py`](https://vaibhavkarve.github.io/normal-form/sat/) | Functions for sat-checking Cnfs |
 | **Modules for testing SAT code** | |

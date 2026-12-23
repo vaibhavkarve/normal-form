@@ -61,6 +61,10 @@ class Clause(frozenset[Lit]):
         sorted_lit_values: Iterator[str] = map(str, sorted(self))
         return f"Clause({{{', '.join(sorted_lit_values)}}})"
 
+    def _repr_latex_(self) -> str | None:
+        """Show the Clause as math in a notebook. See `trace.notebook_latex`."""
+        return trace.notebook_latex([self])
+
 
 class Cnf(frozenset[Clause]):
     """`Cnf` is a subclass of `frozenset[Clause]`."""
@@ -69,6 +73,10 @@ class Cnf(frozenset[Clause]):
         """Pretty print a Cnf, with its Clauses in the order of `sorted_values`."""
         sorted_clause_values: Iterator[str] = map(str, sorted(self, key=sorted_values))
         return f"Cnf({{{', '.join(sorted_clause_values)}}})"
+
+    def _repr_latex_(self) -> str | None:
+        """Show the Cnf as math in a notebook. See `trace.notebook_latex`."""
+        return trace.notebook_latex(self)
 
 
 Assignment: TypeAlias = Mapping[Variable, Bool]  # defines a type alias

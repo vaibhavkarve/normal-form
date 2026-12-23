@@ -20,6 +20,7 @@ GUIDES: list[str] = [
     "dimacs.md",
     "examples.md",
     "explanations.md",
+    "plots.md",
     "testing-sat-code.md",
     "theory.md",
     "user-guide.md",
@@ -123,7 +124,11 @@ def test_figure_colours_have_enough_contrast(selector: str) -> None:
     fills: list[str] = ["blue", "orange", "teal", "bad"]
     text_pairs: list[tuple[str, str]] = [
         *[(ink, under) for ink in ("ink", "muted") for under in ("surface", "node")],
-        *[("on", fill) for fill in fills],
+        ("ink", "grid"),
+        *[("on", fill) for fill in [*fills, "muted"]],
+        ("bad", "bad-tint"),
+        ("bad", "surface"),
+        ("teal", "surface"),
         ("ink", "bad-tint"),
         ("blue", "node"),  # The 0s of the DIMACS figure.
     ]
@@ -132,10 +137,22 @@ def test_figure_colours_have_enough_contrast(selector: str) -> None:
         ("edge", "node"),
         ("blue", "node"),
         ("bad", "bad-tint"),
+        ("edge", "bad-tint"),
     ]
     for pairs, minimum in ((text_pairs, 4.5), (shape_pairs, 3.0)):
         for front, back in pairs:
             assert contrast(colour[front], colour[back]) >= minimum, (front, back)
+
+
+def test_plots_have_the_colours_of_the_figures() -> None:
+    css: str = (DOCS / "stylesheets" / "figures.css").read_text().split("}")[0]
+    light: dict[str, str] = {
+        name: colour for name, colour in re.findall(r"--fig-([\w-]+): (#\w{6});", css)
+    }
+    names: dict[str, str] = runpy.run_path(str(DOCS / "assets" / "figures" / "generate.py"))[
+        "PLOT_COLOURS"
+    ]
+    assert {light[name]: name for name in names.values()} == names
 
 
 def test_doctest_failures_are_reported() -> None:
