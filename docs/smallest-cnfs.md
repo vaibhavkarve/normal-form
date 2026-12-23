@@ -114,9 +114,15 @@ A clause is an *implicate* of a CNF if it is true whenever the CNF is true. It i
 implicate* if no shorter clause inside it is an implicate too. For example, the prime implicates
 of $(1) \wedge (\neg 1 \vee 2)$ are $(1)$ and $(2)$.
 
-**Some smallest CNF has only prime implicates as clauses.** Every clause of a CNF is an implicate
-of it. If a clause is not prime, replace it by a prime implicate inside it. The new CNF is still
-equivalent. It has no more clauses than before, and fewer literals.
+That is the definition. It is useful because of this fact:
+
+**Every clause of a smallest CNF is a prime implicate.** To see why, suppose that some clause is
+not prime. It is an implicate, because every clause of a CNF is. So there is a shorter implicate
+inside it. Put that one in its place. The new CNF is still equivalent, it has no more clauses than
+before, and it has fewer literals. So the CNF that we started with was not a smallest one.
+
+This means that we can ignore all other clauses when we look for a smallest CNF. The only exceptions
+are `TRUE_CNF` and `FALSE_CNF`, which `minimal_cnf` handles separately.
 
 So there are two steps:
 

@@ -9,9 +9,10 @@ Unlike `cnf_simplify.reduce_cnf`, which is fast but can stop early, these functi
 They work in two steps:
 
 1. Find the *prime implicates*. An implicate of a Cnf is a Clause that is true whenever the
-   Cnf is true. It is prime if no Clause with fewer of its Lits is an implicate too. Some
-   smallest Cnf has only prime implicates as Clauses, since replacing a Clause by a prime
-   implicate inside it never makes the Cnf larger.
+   Cnf is true. It is prime if no Clause with fewer of its Lits is an implicate too. Every
+   Clause of a smallest Cnf is a prime implicate, since replacing any other Clause by a
+   shorter implicate inside it would make the Cnf smaller. ``TRUE`` and ``FALSE`` are handled
+   separately.
 2. Choose the cheapest prime implicates that together are false wherever the Cnf is false.
    This is a set-cover problem, and [PySAT](https://pysathq.github.io/)'s MaxSAT solver RC2
    solves it exactly.
