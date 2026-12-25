@@ -42,6 +42,8 @@ hypothesis = ["hypothesis>=6.100,<7"]
 isomorphism = ["canonaut>=1.3,<2"]
 # `pip install "normal-form[plot]"` adds what `normal_form.plotting` needs.
 plot = ["matplotlib>=3.9,<4"]
+# `pip install "normal-form[sympy]"` adds SymPy for `normal_form.interop.sympy`.
+sympy = ["sympy>=1.13,<2"]
 
 [dependency-groups]
 dev = [
@@ -53,6 +55,7 @@ dev = [
   "pytest-cov",
   "pytest-xdist>=3.6,<4",
   "ruff",
+  "sympy>=1.13,<2",
   "ty",
   "z3-solver>=4.13,<6",
 ]

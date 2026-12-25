@@ -118,6 +118,8 @@ shows more.
 `python3 -m pip install "normal-form[isomorphism]"`.
 `normal_form.plotting` needs the optional matplotlib package:
 `python3 -m pip install "normal-form[plot]"`.
+`normal_form.interop.sympy` needs the optional SymPy package:
+`python3 -m pip install "normal-form[sympy]"`.
 
 ## Documentation
 
@@ -131,6 +133,8 @@ shows more.
   it is unsatisfiable.
 - [Testing SAT code](https://vaibhavkarve.github.io/normal-form/testing-sat-code/): random
   formulas with known answers, and exact checks.
+- [Using SymPy](https://vaibhavkarve.github.io/normal-form/using-sympy/): turn SymPy formulas into
+  CNFs, and back.
 - [Theory](https://vaibhavkarve.github.io/normal-form/theory/): what the simplifications do, why
   they are safe, and the terminology.
 - [Counting CNFs](https://vaibhavkarve.github.io/normal-form/counting/): how many CNFs there are on
@@ -202,6 +206,7 @@ The package consists of the following modules.
 | [`isomorphism.py`](https://vaibhavkarve.github.io/normal-form/isomorphism/) | Canonical forms and symmetries of Cnfs up to renaming and flipping Variables, and lists of small Cnfs |
 | [`trace.py`](https://vaibhavkarve.github.io/normal-form/trace/) | The `steps` argument of the functions above, which prints each step as text or LaTeX |
 | [`plotting.py`](https://vaibhavkarve.github.io/normal-form/plotting/) | Plots of Cnfs, and of what an assignment or a solver's answer does to them |
+| [`interop/sympy.py`](https://vaibhavkarve.github.io/normal-form/interop_sympy/) | Conversions between Cnfs and SymPy's Boolean expressions, and between their assignments |
 | **Modules concerning SAT** | |
 | [`sat.py`](https://vaibhavkarve.github.io/normal-form/sat/) | Functions for sat-checking Cnfs |
 | **Modules for testing SAT code** | |

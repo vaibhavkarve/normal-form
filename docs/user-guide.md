@@ -20,7 +20,7 @@ normal-form needs Python 3.11 or newer.
 python3 -m pip install normal-form
 ```
 
-That is enough for everything except the five optional parts below.
+That is enough for everything except the six optional parts below.
 
 | To use | You also need |
 | --- | --- |
@@ -28,6 +28,7 @@ That is enough for everything except the five optional parts below.
 | [`normal_form.strategies`](strategies.md) | `python3 -m pip install "normal-form[hypothesis]"` |
 | [`normal_form.isomorphism`](isomorphism.md) | `python3 -m pip install "normal-form[isomorphism]"` |
 | [`normal_form.plotting`](plotting.md) | `python3 -m pip install "normal-form[plot]"` |
+| [`normal_form.interop.sympy`](interop_sympy.md) | `python3 -m pip install "normal-form[sympy]"` |
 | [`sat.cnf_minisat_satcheck`](sat.md#normal_form.sat.cnf_minisat_satcheck) | The `minisat` program on your `PATH`: `sudo apt-get install minisat` or `brew install minisat` |
 
 ## Quickstart
@@ -102,6 +103,9 @@ Traceback (most recent call last):
 ValueError: Encountered empty input [].
 
 ```
+
+To write a formula with "implies" or other connectives, or with names for its variables, use SymPy,
+and [convert the formula to a CNF](using-sympy.md).
 
 To combine CNFs, use the functions in [`prop`](prop.md):
 

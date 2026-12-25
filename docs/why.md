@@ -46,6 +46,7 @@ False
 | Turn a small CNF into a truth table, or a truth table into a CNF | **normal-form** ([guide](user-guide.md#truth-tables)) |
 | Find a smallest equivalent CNF | **normal-form** ([guide](smallest-cnfs.md)) |
 | Compare or list small CNFs up to renaming | **normal-form** ([guide](user-guide.md#compare-cnfs-up-to-renaming)) |
+| Turn SymPy formulas into CNFs, and CNFs into SymPy formulas | **normal-form** ([guide](using-sympy.md)) |
 | Draw small CNFs, and what an assignment does to them | **normal-form** ([guide](plots.md)) |
 | Find which clauses make a CNF unsatisfiable | **normal-form** ([guide](user-guide.md#find-out-why-a-cnf-is-unsatisfiable)) |
 | Solve large formulas, or solve step by step | [PySAT](https://pysathq.github.io/) |
@@ -58,7 +59,8 @@ False
 
 These tools work well together. normal-form already
 [calls PySAT and z3](user-guide.md#check-satisfiability) to solve formulas, and
-any program that writes [DIMACS](dimacs.md) can pass formulas to normal-form.
+any program that writes [DIMACS](dimacs.md) can pass formulas to normal-form. It also
+[converts formulas to and from SymPy](using-sympy.md).
 
 ## When not to use it
 
@@ -67,7 +69,8 @@ any program that writes [DIMACS](dimacs.md) can pass formulas to normal-form.
   [equisatisfiable CNF](theory.md#staying-small-with-helper-variables) is enough. The
   [benchmarks](benchmarks.md) show what to expect.
 - **General Boolean expressions.** There is no type for expressions such as
-  $a \rightarrow (b \wedge c)$, only for literals, clauses and CNFs.
+  $a \rightarrow (b \wedge c)$, only for literals, clauses and CNFs. You can write them with SymPy and
+  [convert them](using-sympy.md).
 - **Projects that can't use the GPL.** normal-form is licensed under GPL-3.0-or-later. PySAT, for
   example, is under the MIT license.
 
@@ -88,11 +91,11 @@ Done:
 - [Truth tables](user-guide.md#truth-tables) from CNFs, and CNFs from truth tables
 - ["Or" and "not" that stay small](theory.md#staying-small-with-helper-variables), by adding new
   variables
+- [Formulas and assignments to and from SymPy](using-sympy.md)
 
 Open, with no dates promised:
 
-- Moving formulas to and from SymPy
-  ([#128](https://github.com/vaibhavkarve/normal-form/issues/128)) and SageMath
+- Moving formulas to and from SageMath
   ([#129](https://github.com/vaibhavkarve/normal-form/issues/129))
 - Finding out what pyeda's users would like from a pure-Python package
   ([#140](https://github.com/vaibhavkarve/normal-form/issues/140))
