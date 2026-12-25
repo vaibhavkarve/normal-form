@@ -124,6 +124,10 @@ So which one should you use?
   result doesn't matter. It is also the one to use if you want to see De Morgan's laws at work.
 - If you need a shorter negation, but not a smallest one, `reduce_cnf(tauto_reduce(neg_cnf(x)))` has
   no limit on variables.
+- If you only need to know whether the negation is satisfiable, use
+  [`neg_cnf_equisat`](prop.md#normal_form.prop.neg_cnf_equisat). It
+  [stays small by adding variables](theory.md#staying-small-with-helper-variables), so its result is
+  not equivalent to the negation.
 
 Here is a CNF of the second kind. It has 15 variables, but variable 1 makes no difference:
 

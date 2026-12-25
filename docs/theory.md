@@ -342,13 +342,86 @@ The time grows in the same way, as the [benchmarks](benchmarks.md#negation) show
 A better algorithm would not help with this example, because every CNF equivalent to that
 negation has at least $2^m$ clauses. The usual solution is the [*Tseitin transformation*](https://en.wikipedia.org/wiki/Tseytin_transformation). It
 adds new variables and gives a short formula, but that formula is only equisatisfiable to the
-original, not equivalent. normal-form doesn't have it yet
-([#118](https://github.com/vaibhavkarve/normal-form/issues/118)).
+original, not equivalent. The next section shows how normal-form does this.
+
+### Staying small with helper variables
+
+[`cnf_or_cnf_equisat`](prop.md#normal_form.prop.cnf_or_cnf_equisat) adds two new variables, called
+helpers: $s$ for $F$ and $t$ for $G$. The clause $s \vee t$ says that at least one helper is
+true. A true helper switches on the clauses of its CNF:
+
+$$(s \vee t) \wedge \bigwedge_i (\neg s \vee C_i) \wedge \bigwedge_j (\neg t \vee D_j)$$
+
+This has $m + n + 1$ clauses instead of $m \times n$. Here the helpers are 5 and 6:
+
+```pycon
+>>> from normal_form.prop import cnf_or_cnf_equisat
+>>> either: Cnf = cnf_or_cnf_equisat(cnf([[1], [2]]), cnf([[3], [4]]))
+>>> for c in sorted(map(sorted, either)):
+...     print(c)
+[-6, 3]
+[-6, 4]
+[-5, 1]
+[-5, 2]
+[5, 6]
+
+```
+
+<figure class="fig">
+--8<-- "docs/assets/figures/plot-helpers.svg"
+<figcaption><strong>Figure 10. An "or" with helper variables.</strong> The variables e and f stand for the helpers 5 and 6. If e is true, then a and b must be true. If f is true, then c and d must be true.</figcaption>
+</figure>
+
+[`neg_cnf_equisat`](prop.md#normal_form.prop.neg_cnf_equisat) does the same for "not", with one
+helper for each clause. For the clauses of Figure 9, the number of clauses now grows by 2 each time
+instead of doubling:
+
+```pycon
+>>> from normal_form.prop import neg_cnf_equisat
+>>> for m in range(1, 7):
+...     print(m, len(neg_cnf_equisat(cnf([[2 * i + 1, 2 * i + 2] for i in range(m)]))))
+1 3
+2 5
+3 7
+4 9
+5 11
+6 13
+
+```
+
+Every model of the small CNF, without its helpers, is a model of the original formula. Every model
+of the original formula becomes a model of the small CNF when the helpers get suitable values. But
+the small CNF is not equivalent to the original formula, so take care with two things:
+
+- **Don't negate it.** The negation of the small CNF is always satisfiable, by making all the
+  helpers false. The negation of the original formula may not be.
+- **Keep its helpers separate.** The helpers are the numbers after the largest variable. If you
+  join the result to another CNF with "and", pass that CNF as `avoid`, so that the helpers are new
+  there too.
+
+For example, a CNF $F$ implies a CNF $G$ exactly when $F \wedge \neg G$ is unsatisfiable:
+
+```pycon
+>>> from normal_form.prop import cnf_and_cnf
+>>> from normal_form.sat import cnf_pysat_satcheck
+>>> premise: Cnf = cnf([[1], [-1, 2], [-2, 3]])
+>>> goal: Cnf = cnf([[2, 4], [3]])
+>>> bool(cnf_pysat_satcheck(cnf_and_cnf(premise, neg_cnf_equisat(goal, avoid=premise))))
+False
+
+```
+
+So the premise implies the goal.
+
+<figure class="fig">
+--8<-- "docs/assets/figures/plot-implies.svg"
+<figcaption><strong>Figure 11. Checking an implication.</strong> This CNF says that the premise is true and the goal is false. The variables e and f are the helpers. The highlighted clauses are the unsatisfiable core.</figcaption>
+</figure>
 
 ### How a smallest negation is found
 
-[`neg_cnf(x, smallest=True)`](prop.md#normal_form.prop.neg_cnf) doesn't multiply clauses out. It
-reads the negation from a [truth table](https://mathworld.wolfram.com/TruthTable.html) instead. Take
+[`neg_cnf(x, smallest=True)`](prop.md#normal_form.prop.neg_cnf) doesn't multiply clauses out, and
+doesn't add variables. It reads the negation from a [truth table](https://mathworld.wolfram.com/TruthTable.html) instead. Take
 this CNF as an example, and call it $F$:
 
 $$F = (1 \vee 2) \wedge (\neg 1 \vee 3)$$
@@ -392,7 +465,7 @@ $$\neg F \equiv (1 \vee \neg 2) \wedge (\neg 1 \vee \neg 3)$$
 --8<-- "docs/assets/figures/plot-negation-smallest.svg"
 </div>
 </div>
-<figcaption><strong>Figure 10. Choosing clauses.</strong> The variables 1, 2 and 3 are shown as a, b and c. Both CNFs are equivalent to the negation of F.</figcaption>
+<figcaption><strong>Figure 12. Choosing clauses.</strong> The variables 1, 2 and 3 are shown as a, b and c. Both CNFs are equivalent to the negation of F.</figcaption>
 </figure>
 
 Choosing is easy here. In general it is a

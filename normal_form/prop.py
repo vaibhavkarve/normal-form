@@ -1,13 +1,29 @@
-"""Functions for propositional calculus -- conjunction, disjunction and negation."""
+"""Functions for propositional calculus -- conjunction, disjunction and negation.
+
+`cnf_or_cnf` and `neg_cnf` return an equivalent Cnf, which can be very large.
+`cnf_or_cnf_equisat` and `neg_cnf_equisat` add new Variables instead, and return a Cnf whose
+size grows linearly, but which is only equisatisfiable.
+"""
 
 import functools as ft
 import itertools as it
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 
 from loguru import logger
 
 from normal_form import trace
-from normal_form.cnf import Clause, Cnf, Lit, clause, cnf, neg, tauto_reduce
+from normal_form.cnf import (
+    Bool,
+    Clause,
+    Cnf,
+    Lit,
+    clause,
+    cnf,
+    lits,
+    neg,
+    sorted_values,
+    tauto_reduce,
+)
 from normal_form.minimization import _smallest_negation
 
 # Conjunction
@@ -196,7 +212,8 @@ def cnf_or_cnf(cnf1: Cnf, cnf2: Cnf, *, steps: trace.Steps = False) -> Cnf:
 
     Return:
        The Cnf ``cnf1 ∨ cnf2``, made by distributing: one clause ``c₁ ∨ c₂`` for every
-          clause ``c₁`` of ``cnf1`` and every clause ``c₂`` of ``cnf2``.
+          clause ``c₁`` of ``cnf1`` and every clause ``c₂`` of ``cnf2``. See
+          `cnf_or_cnf_equisat` for a smaller Cnf that is only equisatisfiable.
     """
     log: trace.Log = trace.new_log(steps)
     if log is not None:
@@ -206,6 +223,65 @@ def cnf_or_cnf(cnf1: Cnf, cnf2: Cnf, *, steps: trace.Steps = False) -> Cnf:
         log.extend(trace.derivation(lines))
     trace.print_steps(steps, log)
     return _distribute(cnf1, cnf2)
+
+
+def _largest_variable(cnfs: Iterable[Cnf]) -> int:
+    """Return the largest Variable in some Cnfs, or 0 if they have no Variables."""
+    literals: Iterator[Lit] = it.chain.from_iterable(map(lits, cnfs))
+    return max((abs(lit) for lit in literals if not isinstance(lit, Bool)), default=0)
+
+
+def _any_of(disjuncts: list[Cnf], *, above: int) -> Cnf:
+    """Disjunction of Cnfs, using one helper Variable for each Cnf.
+
+    Args:
+       disjuncts: at least one Cnf.
+       above: the helpers are the Variables that follow this number. It must be at least as
+          large as every Variable of ``disjuncts``.
+
+    Return:
+       The clause ``t₁ ∨ t₂ ∨ ...`` of all the helpers, and a clause ``¬tᵢ ∨ c`` for every
+          clause ``c`` of the i-th Cnf.
+    """
+    helpers: range = range(above + 1, above + 1 + len(disjuncts))
+    guarded: Iterator[Clause] = (
+        clause_or_literal(clause_, -helper)
+        for helper, disjunct in zip(helpers, disjuncts, strict=True)
+        for clause_ in disjunct
+    )
+    return cnf(it.chain([clause(helpers)], guarded))
+
+
+def cnf_or_cnf_equisat(cnf1: Cnf, cnf2: Cnf, *, avoid: Cnf | None = None) -> Cnf:
+    """Disjunction of a Cnf and a Cnf that stays small, by adding two helper Variables.
+
+    This is a Tseitin-style transformation. The result has ``len(cnf1) + len(cnf2) + 1``
+    clauses, where `cnf_or_cnf` can have ``len(cnf1) * len(cnf2)``.
+
+    The result is equisatisfiable to ``cnf1 ∨ cnf2``, not equivalent to it, because it also
+    depends on the helpers. The two are related as follows:
+
+       - Every Assignment that satisfies the result also satisfies ``cnf1 ∨ cnf2``.
+       - Every Assignment that satisfies ``cnf1 ∨ cnf2`` satisfies the result too, once the
+         helpers get suitable values.
+
+    Do not negate the result to get the negation of ``cnf1 ∨ cnf2``. The negation of the
+    result is always satisfiable, by making both helpers false.
+
+    Args:
+       cnf1: the first Cnf.
+       cnf2: the second Cnf.
+       avoid: a Cnf whose Variables must not be used as helpers. Pass the Cnf that you will
+          join to the result with `cnf_and_cnf`. If the two shared a helper, their
+          conjunction could be unsatisfiable when it should not be.
+
+    Return:
+       The clause ``t₁ ∨ t₂``, a clause ``¬t₁ ∨ c`` for every clause ``c`` of ``cnf1``, and a
+          clause ``¬t₂ ∨ c`` for every clause ``c`` of ``cnf2``. The helpers ``t₁`` and ``t₂``
+          are the two numbers after the largest Variable of ``cnf1``, ``cnf2`` and ``avoid``.
+    """
+    others: list[Cnf] = [] if avoid is None else [avoid]
+    return _any_of([cnf1, cnf2], above=_largest_variable([cnf1, cnf2, *others]))
 
 
 # Negation
@@ -250,7 +326,8 @@ def neg_cnf(cnf1: Cnf, *, smallest: bool = False, steps: trace.Steps = False) ->
           implicates, and not how the clauses are multiplied out.
 
     Return:
-       A Cnf equivalent to ``¬cnf1``.
+       A Cnf equivalent to ``¬cnf1``. See `neg_cnf_equisat` for a smaller Cnf that is only
+          equisatisfiable.
 
     Raises:
        TooManyVariablesError: if ``smallest`` is ``True`` and ``cnf1`` still has more than
@@ -265,6 +342,31 @@ def neg_cnf(cnf1: Cnf, *, smallest: bool = False, steps: trace.Steps = False) ->
         log.extend(trace.derivation(_negation_lines(cnf1)))
     trace.print_steps(steps, log)
     return ft.reduce(_distribute, map(neg_clause, cnf1))
+
+
+def neg_cnf_equisat(cnf1: Cnf, *, avoid: Cnf | None = None) -> Cnf:
+    """Negate a Cnf so that it stays small, by adding a helper Variable for each clause.
+
+    This is a Tseitin-style transformation. The result has one clause for each literal in
+    each clause of ``cnf1``, and one more, where `neg_cnf` can have exponentially many.
+
+    The result is equisatisfiable to ``¬cnf1``, not equivalent to it, because it also depends
+    on the helpers. The two are related in the same way as in `cnf_or_cnf_equisat`. Do
+    not negate twice to get back ``cnf1``: the negation of the result is always satisfiable.
+
+    Args:
+       cnf1: the Cnf to negate.
+       avoid: a Cnf whose Variables must not be used as helpers. Pass the Cnf that you will
+          join to the result with `cnf_and_cnf`, as in `cnf_or_cnf_equisat`.
+
+    Return:
+       The clause ``t₁ ∨ t₂ ∨ ...`` of all the helpers, and a clause ``¬tᵢ ∨ ¬l`` for every
+          literal ``l`` of the i-th clause of ``cnf1``, in the order of `sorted_values`. The
+          helpers are the numbers after the largest Variable of ``cnf1`` and ``avoid``.
+    """
+    others: list[Cnf] = [] if avoid is None else [avoid]
+    negated_clauses: list[Cnf] = list(map(neg_clause, sorted(cnf1, key=sorted_values)))
+    return _any_of(negated_clauses, above=_largest_variable([cnf1, *others]))
 
 
 def _negation_lines(cnf1: Cnf) -> Iterator[trace.Line]:
