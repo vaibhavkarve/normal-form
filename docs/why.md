@@ -62,7 +62,8 @@ any program that writes [DIMACS](dimacs.md) can pass formulas to normal-form.
 ## When not to use it
 
 - **Large formulas.** The exact checks stop at 20 variables, and "or" and "not" can
-  [grow exponentially](theory.md#combining-cnfs-and-why-it-can-blow-up). The
+  [grow exponentially](theory.md#combining-cnfs-and-why-it-can-blow-up), unless an
+  [equisatisfiable CNF](theory.md#staying-small-with-helper-variables) is enough. The
   [benchmarks](benchmarks.md) show what to expect.
 - **General Boolean expressions.** There is no type for expressions such as
   $a \rightarrow (b \wedge c)$, only for literals, clauses and CNFs.
@@ -82,6 +83,8 @@ Done:
 - [Canonical forms](user-guide.md#compare-cnfs-up-to-renaming), to tell whether two CNFs are the
   same up to renaming variables and flipping signs
 - [Smallest CNFs](smallest-cnfs.md) equivalent to a given one
+- ["Or" and "not" that stay small](theory.md#staying-small-with-helper-variables), by adding new
+  variables
 
 Open, with no dates promised:
 

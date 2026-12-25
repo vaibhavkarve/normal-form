@@ -26,8 +26,6 @@ reduces the Cnf, and then returns a `SatCnf`, which holds a satisfying Assignmen
    4. cnf_z3_satcheck: using the [z3](https://github.com/Z3Prover/z3) SMT solver.
       This is an independent solver for cross-checking the others. It is optional:
       install it with ``pip install "normal-form[z3]"``.
-
-TODO: Add a function for equisatisfiability of Cnfs
 """
 
 # Imports from standard library
