@@ -14,6 +14,7 @@ from normal_form.cnf import (
     Clause,
     Cnf,
     Lit,
+    Variable,
     assign,
     clause,
     cnf,
@@ -31,14 +32,16 @@ from normal_form.prop import (
     cnf_and_literal,
     cnf_or_clause,
     cnf_or_cnf,
+    cnf_or_cnf_equisat,
     cnf_or_literal,
     literal_and_literal,
     literal_or_literal,
     neg_clause,
     neg_cnf,
+    neg_cnf_equisat,
 )
-from normal_form.sat import cnf_bruteforce_satcheck, generate_assignments
-from normal_form.tests.conftest import lit_strategy
+from normal_form.sat import cnf_bruteforce_satcheck, cnf_variables, generate_assignments
+from normal_form.tests.conftest import cnfs, lit_strategy, lits_up_to
 
 
 @given(lit_strategy, lit_strategy)
@@ -305,3 +308,55 @@ def test_neg_cnf(cnf_instance: Cnf) -> None:
     # A Cnf and its negation are never true together, and one of them is always true.
     assert not cnf_bruteforce_satcheck(cnf_and_cnf(cnf_instance, negation))
     assert not cnf_bruteforce_satcheck(neg_cnf(cnf_or_cnf(cnf_instance, negation)))
+
+
+# Cnfs that also hold TRUE and FALSE, small enough to check every assignment.
+tiny_cnfs: st.SearchStrategy[Cnf] = cnfs(lits_up_to(3), max_clause_size=3, max_clauses=3)
+
+
+def extends_the_same_assignments(equisat: Cnf, equivalent_cnf: Cnf) -> bool:
+    """Check that an assignment of 1, 2 and 3 satisfies one Cnf iff it extends to the other."""
+    return all(
+        bool(cnf_bruteforce_satcheck(assign(equisat, assignment), progress=False))
+        == (assign(equivalent_cnf, assignment) == TRUE_CNF)
+        for assignment in generate_assignments(cnf([[1, 2, 3]]))
+    )
+
+
+@given(tiny_cnfs, tiny_cnfs)
+@settings(max_examples=max(10, settings().max_examples // 2))
+def test_cnf_or_cnf_equisat(cnf1: Cnf, cnf2: Cnf) -> None:
+    # Avoid 3, so that the helpers stay apart from the variables that are assigned.
+    result: Cnf = cnf_or_cnf_equisat(cnf1, cnf2, avoid=cnf([[3]]))
+    assert len(result) == len(cnf1) + len(cnf2) + 1
+    assert extends_the_same_assignments(result, cnf_or_cnf(cnf1, cnf2))
+
+
+@given(tiny_cnfs)
+@settings(max_examples=max(10, settings().max_examples // 2))
+def test_neg_cnf_equisat(cnf1: Cnf) -> None:
+    result: Cnf = neg_cnf_equisat(cnf1, avoid=cnf([[3]]))
+    assert len(result) == sum(map(len, cnf1)) + 1
+    assert extends_the_same_assignments(result, neg_cnf(cnf1))
+    # Its own negation is always satisfiable, as its docstring warns.
+    assert cnf_bruteforce_satcheck(neg_cnf_equisat(result), progress=False)
+
+
+@given(tiny_cnfs, tiny_cnfs, st.from_type(Cnf))
+def test_equisat_helpers_are_new(cnf1: Cnf, cnf2: Cnf, avoid: Cnf) -> None:
+    disjunction: Cnf = cnf_or_cnf_equisat(cnf1, cnf2, avoid=avoid)
+    old: frozenset[Variable] = cnf_variables(cnf1) | cnf_variables(avoid)
+    assert len(cnf_variables(disjunction) - old - cnf_variables(cnf2)) == 2
+    negation: Cnf = neg_cnf_equisat(cnf1, avoid=avoid)
+    assert len(cnf_variables(negation) - old) == len(cnf1)
+
+
+def test_equisat_avoid_keeps_a_conjunction_satisfiable() -> None:
+    other: Cnf = cnf([[1], [-2], [-3]])
+    # Without `avoid`, the helpers are 2 and 3, which `other` makes false.
+    assert not cnf_bruteforce_satcheck(
+        cnf_and_cnf(other, cnf_or_cnf_equisat(cnf([[1]]), cnf([[-1]])))
+    )
+    assert cnf_bruteforce_satcheck(
+        cnf_and_cnf(other, cnf_or_cnf_equisat(cnf([[1]]), cnf([[-1]]), avoid=other))
+    )

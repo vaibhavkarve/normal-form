@@ -117,7 +117,11 @@ Cnf({Clause({-1}), Clause({2})})
 ```
 
 "Or" and "not" can make very large CNFs.
-[Theory](theory.md#combining-cnfs-and-why-it-can-blow-up) explains why.
+[Theory](theory.md#combining-cnfs-and-why-it-can-blow-up) explains why. If you only need to know
+whether the result is satisfiable, use
+[`cnf_or_cnf_equisat`](prop.md#normal_form.prop.cnf_or_cnf_equisat) and
+[`neg_cnf_equisat`](prop.md#normal_form.prop.neg_cnf_equisat). They add new variables to
+[keep the CNF small](theory.md#staying-small-with-helper-variables).
 
 To give some variables a value, use [`assign`](cnf.md#normal_form.cnf.assign)
 ([what it means](theory.md#assigning-variables)):

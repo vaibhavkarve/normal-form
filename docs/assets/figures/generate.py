@@ -26,6 +26,7 @@ from normal_form import plotting, trace
 from normal_form.cnf import Bool, Cnf, Lit, cnf
 from normal_form.isomorphism import enumerate_cnfs
 from normal_form.oracle import Model, is_satisfiable, model_values
+from normal_form.prop import cnf_and_cnf, cnf_or_cnf_equisat, neg_cnf_equisat
 from normal_form.sat import UnsatCnf
 
 HERE: Path = Path(__file__).resolve().parent
@@ -708,6 +709,8 @@ class Example(NamedTuple):
 FOUR_CLAUSES: Cnf = cnf([[1, 2, -3], [-2, 3, -4], [-1, 4], [2, 3]])
 THREE_CLAUSES: Cnf = cnf([[1, 2, -3], [-2, 3, -4], [-1, 4]])
 SIX_CLAUSES: Cnf = cnf([[1, 2, 3], [1, 2, -3], [1, -2], [4, 5], [4, 5, -6], [6, -6]])
+PREMISE: Cnf = cnf([[1], [-1, 2], [-2, 3]])
+GOAL: Cnf = cnf([[2, 4], [3]])
 SEARCHED: Cnf = cnf([[1, 2], [-1, 2], [-1, -2]])
 
 
@@ -764,6 +767,8 @@ PLOTS: dict[str, Example] = {
     "plot-tauto-after": Example(cnf([[3]])),
     "plot-merge-before": Example(cnf([[1, 2, 3], [1, 2, -3], [1, -2], [1, 4]])),
     "plot-merge-after": Example(cnf([[1], [1, 4]])),
+    "plot-helpers": Example(cnf_or_cnf_equisat(cnf([[1], [2]]), cnf([[3], [4]]))),
+    "plot-implies": Example(cnf_and_cnf(PREMISE, neg_cnf_equisat(GOAL, avoid=PREMISE))),
     # explanations.md
     "plot-negate-before": Example(cnf([[1, 2], [-1, 3]])),
     "plot-negate-after": Example(cnf([[1, -1], [1, -2], [-1, -3], [-2, -3]])),
