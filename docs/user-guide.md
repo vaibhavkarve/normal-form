@@ -273,6 +273,16 @@ So you can use the result directly in an `if`:
 A type checker follows this too: after `if result:`, it knows that there is a `sat_assignment`.
 Don't compare the result with `True`, `False` or a dictionary, because it is never equal to them.
 
+Its values are the constants `Bool.TRUE` and `Bool.FALSE`. `Bool.TRUE` counts as true and
+`Bool.FALSE` counts as false, so you can use a value directly in an `if` too:
+
+```pycon
+>>> answer: SatResult = cnf_pysat_satcheck(cnf([[1], [-2]]))
+>>> [v for v, value in answer.sat_assignment.items() if value]
+[1]
+
+```
+
 The dictionary is never empty. If every assignment works, then you get one of them:
 
 ```pycon

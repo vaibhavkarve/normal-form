@@ -31,10 +31,17 @@ Variable.__doc__ = """`Variable` is a subtype of `int`."""
 @final
 @ft.total_ordering
 class Bool(Enum):
-    """The two Boolean constants, ordered before every integer."""
+    """The two Boolean constants, ordered before every integer.
+
+    ``TRUE`` is truthy and ``FALSE`` is falsy, so a Bool can be used directly in an ``if``.
+    """
 
     FALSE = "F"
     TRUE = "T"
+
+    def __bool__(self) -> bool:
+        """Say whether this is ``TRUE``."""
+        return self is Bool.TRUE
 
     def __lt__(self, other: object) -> bool:
         """Order Bools before every int, and FALSE before TRUE."""
@@ -121,7 +128,7 @@ def lit(int_or_bool: Lit) -> Lit:
        ValueError: if ``int_or_bool`` is zero.
        TypeError: if ``int_or_bool`` is neither an int nor a Bool.
     """
-    if not int_or_bool:
+    if not int_or_bool and not isinstance(int_or_bool, Bool):  # FALSE is falsy but valid.
         raise ValueError("Lit must be a nonzero integer or Bool member.")
     if isinstance(int_or_bool, (int, Bool)):
         return int_or_bool
@@ -151,7 +158,7 @@ def clause(lit_iterable: Iterable[Lit]) -> Clause:
     if not lit_set:
         raise ValueError(f"Encountered empty input {list(lit_set)}.")
     for value in lit_set:
-        if not (value and isinstance(value, (int, Bool))):
+        if not (isinstance(value, (int, Bool)) and value != 0):
             lit(value)  # Raises the error that says what is wrong with ``value``.
     return Clause(lit_set)
 

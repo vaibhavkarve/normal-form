@@ -267,7 +267,7 @@ Three colours are enough:
 ```pycon
 >>> answer = cnf_bruteforce_satcheck(colouring(TRIANGLE, corners=3, colours=3))
 >>> if answer:
-...     [v for v, value in answer.sat_assignment.items() if value is Bool.TRUE]
+...     [v for v, value in answer.sat_assignment.items() if value]
 [1, 5, 9]
 
 ```

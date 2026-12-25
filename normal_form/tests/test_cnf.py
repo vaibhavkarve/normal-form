@@ -57,6 +57,15 @@ def test_Bool(instance: Bool) -> None:
     assert instance != "T"
 
 
+def test_Bool_truthiness() -> None:
+    assert bool(Bool.TRUE) is True
+    assert bool(Bool.FALSE) is False
+    # FALSE is falsy, like zero, but unlike zero it is a valid Lit.
+    assert lit(Bool.FALSE) is Bool.FALSE
+    assert clause([Bool.FALSE]) == {Bool.FALSE}
+    assert cnf([[1, Bool.FALSE]]) == {frozenset([1, Bool.FALSE])}
+
+
 @given(st.integers())
 def test_variable(instance: int) -> None:
     # Check that ValueError is raised on invalid input.
@@ -77,7 +86,7 @@ def test_variable(instance: int) -> None:
 def test_lit_on_int_and_bool_input(instance: Lit) -> None:
     pytest.raises(ValueError, lit, 0)
     pytest.raises(TypeError, lit, "T")
-    assume(instance)
+    assume(instance != 0)
     # A Lit is the int or Bool itself, not a wrapper around it.
     assert lit(instance) is instance
     assert lit(lit(instance)) == lit(instance)  # Check for idempotence.
@@ -99,7 +108,7 @@ def test_lit_on_lit_input(instance: Lit) -> None:
 def test_clause(instance: list[Lit]) -> None:
     pytest.raises(ValueError, clause, [])
     # Invalid input: zero value in collection.
-    assume(all(instance))
+    assume(0 not in instance)
 
     assert clause(instance) == frozenset(map(lit, instance))  # Check type and value of output.
     assert clause(clause(instance)) == clause(instance)  # Check for idempotence.
@@ -145,7 +154,7 @@ def test_cnf_on_collection_input(instance: Collection[Collection[Lit]]) -> None:
     # Invalid input: at least one of the sub-collections is empty.
     assume(all(instance))
     # Invalid input: at least element in at least one sub-collection is zero.
-    assume(all(map(all, instance)))
+    assume(all(0 not in lit_values for lit_values in instance))
 
     # Check type and value of output.
     assert cnf(instance) == frozenset(map(clause, instance))
