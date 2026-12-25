@@ -197,6 +197,7 @@ The package consists of the following modules.
 | [`cnf.py`](https://vaibhavkarve.github.io/normal-form/cnf/) | Constructors and functions for sentences in conjunctive normal form |
 | [`cnf_simplify.py`](https://vaibhavkarve.github.io/normal-form/cnf_simplify/) | Functions for simplifying Cnfs, for example (a ∨ b ∨ c) ∧ (a ∨ b ∨ ¬c) ⇝ (a ∨ b) |
 | [`minimization.py`](https://vaibhavkarve.github.io/normal-form/minimization/) | A smallest Cnf equivalent to a given one, and a smallest Cnf for each Boolean function of a few Variables |
+| [`truth_table.py`](https://vaibhavkarve.github.io/normal-form/truth_table/) | Truth tables from Cnfs or from Python functions, and Cnfs from truth tables |
 | [`prop.py`](https://vaibhavkarve.github.io/normal-form/prop/) | Functions for propositional calculus: conjunction, disjunction and negation |
 | [`isomorphism.py`](https://vaibhavkarve.github.io/normal-form/isomorphism/) | Canonical forms and symmetries of Cnfs up to renaming and flipping Variables, and lists of small Cnfs |
 | [`trace.py`](https://vaibhavkarve.github.io/normal-form/trace/) | The `steps` argument of the functions above, which prints each step as text or LaTeX |

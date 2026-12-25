@@ -75,6 +75,7 @@ mains:
     uv run python -m normal_form.minimization
     uv run python -m normal_form.prop
     uv run python -m normal_form.sat
+    uv run python -m normal_form.truth_table
 
 # Remove cache and build files.
 clean:

@@ -143,6 +143,9 @@ table, in the same order:
 <figcaption><strong>Figure 4. The CNF of "exactly one is true".</strong> The variables 1 and 2 are shown as a and b.</figcaption>
 </figure>
 
+[`cnf_from_truth_table`](truth_table.md#normal_form.truth_table.cnf_from_truth_table) does this for
+you. The user guide shows how to [make a table and turn it into a CNF](user-guide.md#truth-tables).
+
 This method can give a longer CNF than needed. [Smallest CNFs](smallest-cnfs.md) shows how to find
 a smallest one.
 

@@ -28,6 +28,7 @@ from normal_form.isomorphism import enumerate_cnfs
 from normal_form.oracle import Model, is_satisfiable, model_values
 from normal_form.prop import cnf_and_cnf, cnf_or_cnf_equisat, neg_cnf, neg_cnf_equisat
 from normal_form.sat import UnsatCnf
+from normal_form.truth_table import TruthTable, cnf_from_truth_table, truth_table_from_rule
 
 HERE: Path = Path(__file__).resolve().parent
 BENCHMARKS: Path = HERE.parents[1] / "benchmarks.md"
@@ -710,6 +711,7 @@ FOUR_CLAUSES: Cnf = cnf([[1, 2, -3], [-2, 3, -4], [-1, 4], [2, 3]])
 THREE_CLAUSES: Cnf = cnf([[1, 2, -3], [-2, 3, -4], [-1, 4]])
 SIX_CLAUSES: Cnf = cnf([[1, 2, 3], [1, 2, -3], [1, -2], [4, 5], [4, 5, -6], [6, -6]])
 NEGATED: Cnf = cnf([[1, 2, 3], [-1, 4, 5], [-2, -4, 6], [-3, -5, -6], [1, -4, 5]])
+EXACTLY_TWO: TruthTable = truth_table_from_rule(lambda v: sum(v.values()) == 2, [1, 2, 3])
 PREMISE: Cnf = cnf([[1], [-1, 2], [-2, 3]])
 GOAL: Cnf = cnf([[2, 4], [3]])
 SEARCHED: Cnf = cnf([[1, 2], [-1, 2], [-1, -2]])
@@ -752,6 +754,8 @@ PLOTS: dict[str, Example] = {
     "plot-simplify-before": Example(cnf([[1, 2, 3], [1, 2, -3], [1, 2, 4], [Bool.FALSE, 5]])),
     "plot-simplify-after": Example(cnf([[1, 2], [5]])),
     "plot-core": Example(cnf([[1], [-1, 2], [-2, 3], [-1, -3], [4, 5], [4, -5], [-4]])),
+    "plot-exactly-two-rows": Example(cnf_from_truth_table(EXACTLY_TWO)),
+    "plot-exactly-two-smallest": Example(cnf_from_truth_table(EXACTLY_TWO, smallest=True)),
     "plot-isomorphic-a": Example(cnf([[1, 2], [-1, 3]])),
     "plot-isomorphic-b": Example(cnf([[-1, -3], [1, 2]])),
     # examples.md

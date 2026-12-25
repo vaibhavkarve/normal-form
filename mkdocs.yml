@@ -96,6 +96,7 @@ nav:
         - sat: sat.md
         - strategies: strategies.md
         - trace: trace.md
+        - truth_table: truth_table.md
 
 # The script that draws the figures is not part of the site.
 exclude_docs: |
