@@ -67,6 +67,102 @@ variables they can differ:
 
 If the CNF has the same value under every assignment, the answer is `TRUE_CNF` or `FALSE_CNF`.
 
+## Negate a CNF
+
+The [negation of a CNF](theory.md#combining-cnfs-and-why-it-can-blow-up) can have a very large number
+of clauses. [`neg_cnf`](prop.md#normal_form.prop.neg_cnf) with `smallest=True` returns one with as few
+clauses as possible:
+
+```pycon
+>>> from normal_form.prop import neg_cnf
+>>> clauses: list[list[int]] = [[1, 2, 3], [-1, 4, 5], [-2, -4, 6], [-3, -5, -6], [1, -4, 5]]
+>>> formula: Cnf = cnf(clauses)
+>>> len(neg_cnf(formula))
+219
+>>> len(neg_cnf(formula, smallest=True))
+8
+
+```
+
+<figure class="fig">
+<div class="plots">
+<div>
+<p>The CNF</p>
+--8<-- "docs/assets/figures/plot-negate-formula.svg"
+</div>
+<div>
+<p>A smallest negation</p>
+--8<-- "docs/assets/figures/plot-negate-smallest.svg"
+</div>
+</div>
+<figcaption><strong>Figure 2. A CNF and a smallest negation of it.</strong> The variables 1 to 6 are shown as a to f. Whatever values you give them, exactly one of the two CNFs is true.</figcaption>
+</figure>
+
+`minimal_cnf(neg_cnf(x))` gives a CNF of the same size. The difference is what happens on the way.
+`neg_cnf(x)` first builds the whole large negation, and `minimal_cnf` then makes it small again.
+`neg_cnf(x, smallest=True)` never builds it. It reads the negation from the truth table of `x`.
+[Theory](theory.md#how-a-smallest-negation-is-found) shows how, with an example.
+
+| | `neg_cnf(x)` | `neg_cnf(x, smallest=True)` | `minimal_cnf(neg_cnf(x))` |
+| --- | --- | --- | --- |
+| Clauses in the result | Up to $k^m$, for $m$ clauses of $k$ literals | As few as possible | As few as possible |
+| Large CNF built on the way | It is the result | No | Yes, all of `neg_cnf(x)` |
+| Limit | None, but the result can be too large to build | 14 variables in `tauto_reduce(x)` | 14 variables in `tauto_reduce(neg_cnf(x))`, which must not be too large to build |
+| Slow when | There are many clauses | There are many variables | Either one |
+| Can make literals the main cost | No | No | Yes, with `cost="literals"` |
+| [`steps=True`](explanations.md#find-a-smallest-negation-step-by-step) shows | De Morgan's laws and distributing | The truth table and the prime implicates | Only the steps of `neg_cnf` |
+
+So which one should you use?
+
+- **`neg_cnf(x, smallest=True)`** is the usual choice for a small negation. It does less work than
+  `minimal_cnf(neg_cnf(x))`, and the difference grows with the number of clauses.
+- **`minimal_cnf(neg_cnf(x))`** is better in two cases. The first is when you want the fewest
+  literals. The second is when `x` has more than 14 variables, but its truth value doesn't depend on
+  all of them. Multiplying out and reducing removes the variables that don't matter, so the
+  result can be within the limit.
+- **`neg_cnf(x)`** is better when `x` has only a few clauses, or many variables, and the size of the
+  result doesn't matter. It is also the one to use if you want to see De Morgan's laws at work.
+- If you need a shorter negation, but not a smallest one, `reduce_cnf(tauto_reduce(neg_cnf(x)))` has
+  no limit on variables.
+- If you only need to know whether the negation is satisfiable, use
+  [`neg_cnf_equisat`](prop.md#normal_form.prop.neg_cnf_equisat). It
+  [stays small by adding variables](theory.md#staying-small-with-helper-variables), so its result is
+  not equivalent to the negation.
+
+Here is a CNF of the second kind. It has 15 variables, but variable 1 makes no difference:
+
+```pycon
+>>> others: range = range(2, 16)
+>>> hidden: Cnf = cnf([[1, *others], [-1, *others]])
+>>> neg_cnf(hidden, smallest=True)
+Traceback (most recent call last):
+    ...
+normal_form.oracle.TooManyVariablesError: Finding smallest Cnfs here is limited to 14 Variables, not 15.
+>>> len(minimal_cnf(neg_cnf(hidden)))
+14
+
+```
+
+These are median times in milliseconds for 20 random CNFs with clauses of 3 literals, on the same kind
+of machine as [the times below](#how-long-it-takes). The last two columns are the median numbers of
+clauses:
+
+| Variables | Clauses of `x` | `neg_cnf(x)` | `neg_cnf(x, smallest=True)` | `minimal_cnf(neg_cnf(x))` | Clauses of `neg_cnf(x)` | Clauses of a smallest negation |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 8 | 4 | 0.07 | 0.38 | 0.54 | 74 | 7 |
+| 8 | 8 | 5.1 | 0.63 | 7.8 | 1,910 | 11 |
+| 8 | 10 | 23 | 0.62 | 27 | 4,790 | 11 |
+| 12 | 4 | 0.07 | 1.1 | 1.3 | 81 | 13 |
+| 12 | 8 | 7.0 | 4.9 | 16 | 3,640 | 27.5 |
+| 14 | 4 | 0.07 | 0.77 | 0.98 | 81 | 14.5 |
+| 14 | 8 | 8.3 | 13 | 29 | 4,280 | 34.5 |
+
+With 4 clauses, the two ways to get a smallest negation take about the same time. With 8 clauses,
+`smallest=True` is 2 to 12 times as fast, and for up to 12 variables it is even faster than
+`neg_cnf(x)` alone. The [hard inputs](#how-long-it-takes) for `minimal_cnf` are hard here too, since
+the last step is the same. They are now the CNFs that are *true* on most assignments, in no regular
+pattern.
+
 ## List a smallest CNF for every function
 
 A CNF on $n$ variables describes a [Boolean function](theory.md#boolean-functions): it gives true or false

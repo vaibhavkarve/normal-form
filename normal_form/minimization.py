@@ -3,6 +3,8 @@ r"""Smallest Cnfs that are equivalent to a given one.
 * `minimal_cnf` finds a smallest Cnf equivalent to a given Cnf.
 * `minimal_cnfs` lists a smallest Cnf for every Boolean function of a few Variables.
 
+`prop.neg_cnf` with ``smallest=True`` uses this module to find a smallest negation of a Cnf.
+
 A `Cost` says what *smallest* means: the fewest Clauses, or the fewest Lits in total.
 
 Unlike `cnf_simplify.reduce_cnf`, which is fast but can stop early, these functions are exact.
@@ -32,6 +34,7 @@ from pysat.examples.rc2 import RC2Stratified
 from pysat.formula import WCNF
 from tqdm.auto import tqdm
 
+from normal_form import trace
 from normal_form.cnf import (
     FALSE_CNF,
     TRUE_CNF,
@@ -235,6 +238,30 @@ def _smallest_cnf(zeros: int, variables: list[Variable], cost: Cost) -> Cnf:
     )
 
 
+def _table_of(target: Cnf, cost: Cost) -> tuple[int, list[Variable]]:
+    """Reduce a Cnf, and return its truth table.
+
+    Args:
+       target: the Cnf.
+       cost: the cost to check.
+
+    Return:
+       The assignments that make the Cnf true, as a truth table, and the Variable in each
+       position of the table.
+
+    Raises:
+       ValueError: if ``cost`` is not a `Cost`.
+       TooManyVariablesError: if more than `MAX_VARIABLES` Variables are left after
+          `cnf.tauto_reduce`.
+    """
+    reduced: Cnf = tauto_reduce(target)
+    variables: list[Variable] = sorted(cnf_variables(reduced))
+    count: int = len(variables)
+    _check_limits(count, MAX_VARIABLES, cost)
+    index: dict[Variable, int] = {var: position for position, var in enumerate(variables)}
+    return _truth_table(reduced, index, count), variables
+
+
 def minimal_cnf(target: Cnf, *, cost: Cost = "clauses") -> Cnf:
     """Find a smallest Cnf that is equivalent to a given one.
 
@@ -262,13 +289,70 @@ def minimal_cnf(target: Cnf, *, cost: Cost = "clauses") -> Cnf:
        TooManyVariablesError: if ``target`` still has more than `MAX_VARIABLES` Variables
           after `cnf.tauto_reduce`.
     """
-    reduced: Cnf = tauto_reduce(target)
-    variables: list[Variable] = sorted(cnf_variables(reduced))
-    count: int = len(variables)
-    _check_limits(count, MAX_VARIABLES, cost)
-    index: dict[Variable, int] = {var: position for position, var in enumerate(variables)}
-    zeros: int = _variable_tables(count)[0] ^ _truth_table(reduced, index, count)
+    ones: int
+    variables: list[Variable]
+    ones, variables = _table_of(target, cost)
+    zeros: int = _variable_tables(len(variables))[0] ^ ones
     return _smallest_cnf(zeros, variables, cost)
+
+
+def _smallest_negation(target: Cnf, log: trace.Log) -> Cnf:
+    """Find a smallest Cnf that is equivalent to the negation of a given one.
+
+    The negation is false exactly where ``target`` is true, so it is enough to read the truth
+    table of ``target`` the other way round. The negation is never multiplied out.
+
+    Args:
+       target: the Cnf to negate. It may contain ``TRUE`` and ``FALSE``.
+       log: where to record the steps, or ``None``.
+
+    Return:
+       A Cnf equivalent to ``¬target`` with as few Clauses as possible, and then as few Lits
+       in total as possible.
+
+    Raises:
+       TooManyVariablesError: if ``target`` still has more than `MAX_VARIABLES` Variables
+          after `cnf.tauto_reduce`.
+    """
+    zeros: int
+    variables: list[Variable]
+    zeros, variables = _table_of(target, "clauses")
+    smallest: Cnf = _smallest_cnf(zeros, variables, "clauses")
+    if log is not None:
+        lines: Iterator[trace.Line] = _negation_lines(target, zeros, variables, smallest)
+        log.extend(trace.derivation(lines))
+    return smallest
+
+
+def _negation_lines(
+    target: Cnf, zeros: int, variables: list[Variable], smallest: Cnf
+) -> Iterator[trace.Line]:
+    """Derive a smallest negation, one line at a time.
+
+    Args:
+       target: the Cnf to negate.
+       zeros: the assignments that make the negation false, as a truth table.
+       variables: the Variable in each position of the truth table.
+       smallest: the smallest negation.
+
+    Return:
+       The negation as one Clause for each assignment in ``zeros``, as all its prime
+       implicates, and as ``smallest``. If the negation is constant, only the last of these.
+    """
+    yield trace.Line((target,), negated=True)
+    if smallest in (TRUE_CNF, FALSE_CNF):
+        yield trace.Line((smallest,), rule=trace.Rule.TRUTH_TABLE)
+        return
+    count: int = len(variables)
+    falsified: Iterator[int] = (x for x in range(1 << count) if zeros >> x & 1)
+    full_clauses: list[_Implicate] = [_Implicate(0, assignment) for assignment in falsified]
+    for implicates, rule in (
+        (full_clauses, trace.Rule.TRUTH_TABLE),
+        (_prime_implicates(zeros, count), trace.Rule.PRIME_IMPLICATES),
+    ):
+        clauses: Cnf = Cnf(_implicate_clause(implicate, variables) for implicate in implicates)
+        yield trace.Line((clauses,), rule=rule)
+    yield trace.Line((smallest,), rule=trace.Rule.FEWEST_CLAUSES)
 
 
 def minimal_cnfs(

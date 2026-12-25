@@ -47,7 +47,7 @@ These functions accept `steps`:
 
 | Function | Steps |
 | --- | --- |
-| [`cnf_or_cnf`](prop.md#normal_form.prop.cnf_or_cnf), [`neg_cnf`](prop.md#normal_form.prop.neg_cnf) | The lines of the derivation |
+| [`cnf_or_cnf`](prop.md#normal_form.prop.cnf_or_cnf), [`neg_cnf`](prop.md#normal_form.prop.neg_cnf) | The lines of the derivation. `neg_cnf` can also [find a smallest negation](#find-a-smallest-negation-step-by-step) |
 | [`tauto_reduce`](cnf.md#normal_form.cnf.tauto_reduce), [`reduce_cnf`](cnf_simplify.md#normal_form.cnf_simplify.reduce_cnf), and the functions they are made of | Each clause that is removed, shortened or merged |
 | [`cnf_bruteforce_satcheck`](sat.md#normal_form.sat.cnf_bruteforce_satcheck) | Each assignment that is tried |
 
@@ -101,6 +101,28 @@ from Python's standard library:
 
 To get the steps as a string, redirect to an `io.StringIO()`. `redirect_stdout` affects the whole
 program while its block runs, so don't use it when other threads are printing.
+
+## Find a smallest negation step by step
+
+With `smallest=True`, [`neg_cnf`](prop.md#normal_form.prop.neg_cnf) finds a negation with as few
+clauses as possible. It works in a different way, so it prints different steps:
+
+```pycon
+>>> y = neg_cnf(x, smallest=True, steps=True)
+¬((a ∨ b) ∧ (¬a ∨ c))
+= (a ∨ ¬b ∨ c) ∧ (a ∨ ¬b ∨ ¬c) ∧ (¬a ∨ b ∨ ¬c) ∧ (¬a ∨ ¬b ∨ ¬c)  truth table
+= (a ∨ ¬b) ∧ (¬a ∨ ¬c) ∧ (¬b ∨ ¬c)  prime implicates
+= (a ∨ ¬b) ∧ (¬a ∨ ¬c)              fewest clauses
+
+```
+
+- *Truth table*: one clause for each assignment that makes the original CNF true.
+- *Prime implicates*: all the shortest clauses that follow from the line above.
+- *Fewest clauses*: as few of those as are enough.
+
+Each line is still equivalent to the one above it. [Theory](theory.md#how-a-smallest-negation-is-found)
+explains why the steps work. The steps don't show how the solver makes the last choice. Keep to a few
+variables, since the *truth table* line can have $2^n$ clauses for $n$ variables.
 
 ## Simplify step by step
 
