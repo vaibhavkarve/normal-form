@@ -5,6 +5,7 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
+from normal_form import oracle
 from normal_form.cnf import (
     FALSE_CLAUSE,
     FALSE_CNF,
@@ -21,6 +22,7 @@ from normal_form.cnf import (
     neg,
     tauto_reduce,
 )
+from normal_form.minimization import MAX_VARIABLES, minimal_cnf
 from normal_form.prop import (
     clause_and_clause,
     clause_and_literal,
@@ -37,8 +39,8 @@ from normal_form.prop import (
     neg_clause,
     neg_cnf,
 )
-from normal_form.sat import cnf_bruteforce_satcheck, generate_assignments
-from normal_form.tests.conftest import lit_strategy
+from normal_form.sat import cnf_bruteforce_satcheck, cnf_variables, generate_assignments
+from normal_form.tests.conftest import cnfs, lit_strategy, lits_up_to
 
 
 @given(lit_strategy, lit_strategy)
@@ -305,3 +307,35 @@ def test_neg_cnf(cnf_instance: Cnf) -> None:
     # A Cnf and its negation are never true together, and one of them is always true.
     assert not cnf_bruteforce_satcheck(cnf_and_cnf(cnf_instance, negation))
     assert not cnf_bruteforce_satcheck(neg_cnf(cnf_or_cnf(cnf_instance, negation)))
+
+
+@given(cnfs(lits_up_to(5), max_clause_size=4, max_clauses=5))
+def test_smallest_negation(cnf_instance: Cnf) -> None:
+    negation: Cnf = neg_cnf(cnf_instance)
+    smallest: Cnf = neg_cnf(cnf_instance, smallest=True)
+    assert oracle.equivalent(smallest, negation)
+    assert cnf_variables(smallest) <= cnf_variables(cnf_instance)
+    composed: Cnf = minimal_cnf(negation)
+    assert len(smallest) == len(composed)
+    assert sum(map(len, smallest)) == sum(map(len, composed))
+
+
+def test_smallest_negation_limit() -> None:
+    clause_instance: Clause = clause(range(1, MAX_VARIABLES + 1))
+    assert neg_cnf(cnf([clause_instance]), smallest=True) == neg_clause(clause_instance)
+    # Variables that tautological reduction removes don't count.
+    longer: Clause = clause(range(1, MAX_VARIABLES + 2))
+    assert neg_cnf(cnf([[1], longer]), smallest=True) == cnf([[-1]])
+    with pytest.raises(oracle.TooManyVariablesError, match="limited to 14 Variables, not 15"):
+        neg_cnf(cnf([longer]), smallest=True)
+    # Variable 1 makes no difference, but tautological reduction can't tell. Multiplying the
+    # negation out shows it.
+    hidden: Cnf = cnf([[1, *range(2, MAX_VARIABLES + 2)], [-1, *range(2, MAX_VARIABLES + 2)]])
+    with pytest.raises(oracle.TooManyVariablesError, match="limited to 14 Variables, not 15"):
+        neg_cnf(hidden, smallest=True)
+    assert minimal_cnf(neg_cnf(hidden)) == cnf([-v] for v in range(2, MAX_VARIABLES + 2))
+
+
+def test_smallest_is_keyword_only() -> None:
+    with pytest.raises(TypeError, match="positional"):
+        neg_cnf(cnf([[1]]), True)  # ty: ignore[too-many-positional-arguments]

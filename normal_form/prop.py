@@ -8,6 +8,7 @@ from loguru import logger
 
 from normal_form import trace
 from normal_form.cnf import Clause, Cnf, Lit, clause, cnf, neg, tauto_reduce
+from normal_form.minimization import _smallest_negation
 
 # Conjunction
 # ===========
@@ -223,7 +224,7 @@ def neg_clause(clause1: Clause) -> Cnf:
     return cnf(clause([neg(literal)]) for literal in clause1)
 
 
-def neg_cnf(cnf1: Cnf, *, steps: trace.Steps = False) -> Cnf:
+def neg_cnf(cnf1: Cnf, *, smallest: bool = False, steps: trace.Steps = False) -> Cnf:
     """Negate a Cnf by distributing negation across clauses and returning resulting Cnf.
 
     Example:
@@ -232,15 +233,34 @@ def neg_cnf(cnf1: Cnf, *, steps: trace.Steps = False) -> Cnf:
     Negating twice gives back a logically equivalent Cnf, but not always the same Cnf: the
     result can contain extra, subsumed clauses that `tauto_reduce` may remove.
 
+    With ``smallest=True``, the result comes from the truth table of ``cnf1`` instead, and has
+    as few clauses as possible. It is as small as
+    ``minimization.minimal_cnf(neg_cnf(cnf1))``, but the large negation in between is never
+    built. Use ``minimal_cnf`` yourself to get the fewest literals instead of the fewest
+    clauses. The guide on smallest CNFs compares the two in more detail.
+
     Args:
        cnf1: the Cnf to negate.
+       smallest: ``True`` to return a negation with as few clauses as possible, and then as
+          few literals in total as possible. There can be several, and this returns one of
+          them. It can be much slower for a Cnf with many Variables, as in
+          `minimization.minimal_cnf`.
        steps: ``True`` to print each step, or ``"latex"`` to print them as LaTeX. See
-          `trace`.
+          `trace`. With ``smallest=True``, the steps show the truth table and the prime
+          implicates, and not how the clauses are multiplied out.
 
     Return:
        A Cnf equivalent to ``¬cnf1``.
+
+    Raises:
+       TooManyVariablesError: if ``smallest`` is ``True`` and ``cnf1`` still has more than
+          `minimization.MAX_VARIABLES` Variables after `tauto_reduce`.
     """
     log: trace.Log = trace.new_log(steps)
+    if smallest:
+        smallest_negation: Cnf = _smallest_negation(cnf1, log)
+        trace.print_steps(steps, log)
+        return smallest_negation
     if log is not None:
         log.extend(trace.derivation(_negation_lines(cnf1)))
     trace.print_steps(steps, log)

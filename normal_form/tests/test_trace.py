@@ -9,6 +9,7 @@ import itertools as it
 import re
 from collections.abc import Callable, Iterator
 from contextlib import redirect_stdout
+from functools import partial
 
 import pytest
 from hypothesis import given
@@ -148,6 +149,27 @@ def test_neg_cnf_steps_derive_the_result(cnf1: Cnf) -> None:
 
 
 @given(small_cnfs)
+def test_smallest_negation_steps_derive_the_result(cnf1: Cnf) -> None:
+    result: object
+    lines: list[str]
+    result, lines = run(partial(neg_cnf, smallest=True), cnf1)
+    assert_derives(lines, result)
+
+
+@given(small_cnfs)
+def test_multiplying_out_gives_the_prime_implicates(cnf1: Cnf) -> None:
+    lines: list[str] = run(partial(neg_cnf, smallest=True), cnf1)[1]
+    # A clause that is always true would leave clauses that are longer than they need to be.
+    multiplied_out: Cnf = tauto_reduce(neg_cnf(tauto_reduce(cnf1)))
+    for line in lines:
+        formula: str
+        reason: str
+        formula, reason = split_reason(line)
+        if reason == "prime implicates":
+            assert parse(formula.removeprefix("= ")) == multiplied_out
+
+
+@given(small_cnfs)
 def test_replaying_tauto_reduce_steps_gives_the_result(cnf1: Cnf) -> None:
     result: object
     lines: list[str]
@@ -218,6 +240,18 @@ def test_bruteforce_steps_are_the_assignments_tried(cnf1: Cnf) -> None:
             [cnf([[-26], [27]])],
             ["¬(¬z ∧ x₂₇)", "= ¬¬z ∨ ¬x₂₇  De Morgan", "= z ∨ ¬x₂₇    negate literals"],
         ),
+        (
+            partial(neg_cnf, smallest=True),
+            [cnf([[1, 2], [-1, 3]])],
+            [
+                "¬((a ∨ b) ∧ (¬a ∨ c))",
+                "= (a ∨ ¬b ∨ c) ∧ (a ∨ ¬b ∨ ¬c) ∧ (¬a ∨ b ∨ ¬c) ∧ (¬a ∨ ¬b ∨ ¬c)  truth table",
+                "= (a ∨ ¬b) ∧ (¬a ∨ ¬c) ∧ (¬b ∨ ¬c)  prime implicates",
+                "= (a ∨ ¬b) ∧ (¬a ∨ ¬c)              fewest clauses",
+            ],
+        ),
+        (partial(neg_cnf, smallest=True), [cnf([[-1]])], ["¬¬a", "= a  truth table"]),
+        (partial(neg_cnf, smallest=True), [TRUE_CNF], ["¬⊤", "= ⊥  truth table"]),
         (cnf_or_cnf, [cnf([[1]]), cnf([[2]])], ["a ∨ b"]),
         (
             cnf_or_cnf,
@@ -313,6 +347,7 @@ def test_printed_latex(
 
 FUNCTIONS: list[tuple[Callable[..., object], list[object]]] = [
     (neg_cnf, [cnf([[1]])]),
+    (partial(neg_cnf, smallest=True), [cnf([[1]])]),
     (cnf_or_cnf, [cnf([[1]]), cnf([[2]])]),
     (tauto_reduce, [cnf([[1]])]),
     (tauto_reduce, [clause([1])]),

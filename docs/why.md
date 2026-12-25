@@ -81,7 +81,8 @@ Done:
   satisfying assignment
 - [Canonical forms](user-guide.md#compare-cnfs-up-to-renaming), to tell whether two CNFs are the
   same up to renaming variables and flipping signs
-- [Smallest CNFs](smallest-cnfs.md) equivalent to a given one
+- [Smallest CNFs](smallest-cnfs.md) equivalent to a given one, or to
+  [its negation](smallest-cnfs.md#negate-a-cnf)
 
 Open, with no dates promised:
 

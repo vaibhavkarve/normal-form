@@ -345,6 +345,90 @@ adds new variables and gives a short formula, but that formula is only equisatis
 original, not equivalent. normal-form doesn't have it yet
 ([#118](https://github.com/vaibhavkarve/normal-form/issues/118)).
 
+### How a smallest negation is found
+
+[`neg_cnf(x, smallest=True)`](prop.md#normal_form.prop.neg_cnf) doesn't multiply clauses out. It
+reads the negation from a [truth table](https://mathworld.wolfram.com/TruthTable.html) instead. Take
+this CNF as an example, and call it $F$:
+
+$$F = (1 \vee 2) \wedge (\neg 1 \vee 3)$$
+
+**Step 1. Swap true and false.** $\neg F$ is false exactly where $F$ is true. So the models of $F$
+are the assignments that $\neg F$ has to rule out. Here there are four, and each of them is ruled out
+by the one clause that is false only there. These four clauses are already a CNF of $\neg F$, as in
+[Boolean functions](#boolean-functions), but a long one.
+
+**Step 2. Find the short clauses.** An
+[implicate](smallest-cnfs.md#how-it-works) of $\neg F$ is a clause that is true whenever $\neg F$ is
+true. It can only be false on models of $F$. An implicate is *prime* if no shorter clause inside it is
+an implicate too. [Every clause of a smallest CNF is a prime implicate](smallest-cnfs.md#how-it-works),
+so we only need to look at those. To find them, start with the clauses from step 1, and leave out
+variables for as long as the clause stays false only on models of $F$. In the example, three clauses
+are left: $1 \vee \neg 2$, $\neg 1 \vee \neg 3$ and $\neg 2 \vee \neg 3$.
+
+**Step 3. Choose as few as possible.** Together, the chosen clauses must rule out every model of $F$.
+This table shows which models each clause rules out:
+
+| Model of $F$ | $1 \vee \neg 2$ | $\neg 1 \vee \neg 3$ | $\neg 2 \vee \neg 3$ |
+| --- | :---: | :---: | :---: |
+| $\neg 1, 2, \neg 3$ | ✓ | | |
+| $\neg 1, 2, 3$ | ✓ | | ✓ |
+| $1, \neg 2, 3$ | | ✓ | |
+| $1, 2, 3$ | | ✓ | ✓ |
+
+Every row needs a tick. The first row needs the first clause, and the third row needs the second
+clause. Those two cover all the rows, so the third clause isn't needed:
+
+$$\neg F \equiv (1 \vee \neg 2) \wedge (\neg 1 \vee \neg 3)$$
+
+<figure class="fig">
+<div class="plots">
+<div>
+<p>All the prime implicates</p>
+--8<-- "docs/assets/figures/plot-negation-primes.svg"
+</div>
+<div>
+<p>A smallest negation</p>
+--8<-- "docs/assets/figures/plot-negation-smallest.svg"
+</div>
+</div>
+<figcaption><strong>Figure 10. Choosing clauses.</strong> The variables 1, 2 and 3 are shown as a, b and c. Both CNFs are equivalent to the negation of F.</figcaption>
+</figure>
+
+Choosing is easy here. In general it is a
+[set-cover problem](https://en.wikipedia.org/wiki/Set_cover_problem), which can be hard. A MaxSAT
+solver finds an exact answer. If two choices have the same number of clauses, the one with fewer
+literals wins.
+
+`steps=True` prints the result of each step, with the letters a, b and c for 1, 2 and 3:
+
+```pycon
+>>> f: Cnf = cnf([[1, 2], [-1, 3]])
+>>> smallest: Cnf = neg_cnf(f, smallest=True, steps=True)
+¬((a ∨ b) ∧ (¬a ∨ c))
+= (a ∨ ¬b ∨ c) ∧ (a ∨ ¬b ∨ ¬c) ∧ (¬a ∨ b ∨ ¬c) ∧ (¬a ∨ ¬b ∨ ¬c)  truth table
+= (a ∨ ¬b) ∧ (¬a ∨ ¬c) ∧ (¬b ∨ ¬c)  prime implicates
+= (a ∨ ¬b) ∧ (¬a ∨ ¬c)              fewest clauses
+
+```
+
+**The two methods meet at step 2.** Remove the clauses that are always true from $F$, multiply its
+negation out, and apply `tauto_reduce`. This gives exactly the prime implicates of $\neg F$:
+
+```pycon
+>>> tauto_reduce(neg_cnf(f)) == cnf([[1, -2], [-1, -3], [-2, -3]])
+True
+
+```
+
+So `minimal_cnf(neg_cnf(x))` reaches a CNF of the same size, but it builds the multiplied-out negation
+first. That can have up to $k^m$ clauses, however few variables there are. The truth table has $2^n$
+rows for $n$ variables, however many clauses there are. [Smallest CNFs](smallest-cnfs.md#negate-a-cnf)
+says when to use which.
+
+A smallest negation can still be large. In the example of Figure 9, no clause of the negation can be
+left out, so `smallest=True` gives the same $2^m$ clauses.
+
 ## Terminology
 
 Most words on this page have their usual meaning in logic. This section lists those standard

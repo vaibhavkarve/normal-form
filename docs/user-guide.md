@@ -117,7 +117,9 @@ Cnf({Clause({-1}), Clause({2})})
 ```
 
 "Or" and "not" can make very large CNFs.
-[Theory](theory.md#combining-cnfs-and-why-it-can-blow-up) explains why.
+[Theory](theory.md#combining-cnfs-and-why-it-can-blow-up) explains why. For up to 14 variables,
+`neg_cnf(x, smallest=True)` gives a negation with
+[as few clauses as possible](smallest-cnfs.md#negate-a-cnf).
 
 To give some variables a value, use [`assign`](cnf.md#normal_form.cnf.assign)
 ([what it means](theory.md#assigning-variables)):

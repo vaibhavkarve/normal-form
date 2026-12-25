@@ -1,5 +1,7 @@
 """Benchmarks of the Cnf connectives in `normal_form.prop`, which can blow up in size."""
 
+from functools import partial
+
 import pytest
 from instances import random_ksat_ints
 from pytest_benchmark.fixture import BenchmarkFixture
@@ -28,3 +30,9 @@ def test_cnf_or_cnf(benchmark: BenchmarkFixture, m: int) -> None:
 @pytest.mark.parametrize("m", [4, 6, 8])
 def test_neg_cnf(benchmark: BenchmarkFixture, m: int) -> None:
     benchmark(neg_cnf, _instance(m, 1))
+
+
+@pytest.mark.benchmark(group="neg_cnf: smallest")
+@pytest.mark.parametrize("n", [8, 12])
+def test_smallest_neg_cnf(benchmark: BenchmarkFixture, n: int) -> None:
+    benchmark(partial(neg_cnf, smallest=True), cnf(random_ksat_ints(n, 8)))

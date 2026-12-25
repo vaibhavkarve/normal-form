@@ -3,6 +3,7 @@
 These functions take a keyword argument ``steps``:
 
    - `prop.cnf_or_cnf` and `prop.neg_cnf` print each line of the derivation.
+     With ``smallest=True``, `prop.neg_cnf` prints the truth table and the prime implicates.
    - `cnf.tauto_reduce`, `cnf_simplify.reduce_cnf` and the functions they are made of print
      an equation for each clause that is removed, shortened or merged.
    - `sat.cnf_bruteforce_satcheck` prints each assignment that it tries.
@@ -45,6 +46,9 @@ class Rule(Enum):
     FALSE_CLAUSE = "false clause"
     SUBSUMPTION = "subsumption"
     MERGE = "merge"
+    TRUTH_TABLE = "truth table"
+    PRIME_IMPLICATES = "prime implicates"
+    FEWEST_CLAUSES = "fewest clauses"
 
 
 # Notation

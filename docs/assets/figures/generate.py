@@ -26,6 +26,7 @@ from normal_form import plotting, trace
 from normal_form.cnf import Bool, Cnf, Lit, cnf
 from normal_form.isomorphism import enumerate_cnfs
 from normal_form.oracle import Model, is_satisfiable, model_values
+from normal_form.prop import neg_cnf
 from normal_form.sat import UnsatCnf
 
 HERE: Path = Path(__file__).resolve().parent
@@ -708,6 +709,7 @@ class Example(NamedTuple):
 FOUR_CLAUSES: Cnf = cnf([[1, 2, -3], [-2, 3, -4], [-1, 4], [2, 3]])
 THREE_CLAUSES: Cnf = cnf([[1, 2, -3], [-2, 3, -4], [-1, 4]])
 SIX_CLAUSES: Cnf = cnf([[1, 2, 3], [1, 2, -3], [1, -2], [4, 5], [4, 5, -6], [6, -6]])
+NEGATED: Cnf = cnf([[1, 2, 3], [-1, 4, 5], [-2, -4, 6], [-3, -5, -6], [1, -4, 5]])
 SEARCHED: Cnf = cnf([[1, 2], [-1, 2], [-1, -2]])
 
 
@@ -764,6 +766,8 @@ PLOTS: dict[str, Example] = {
     "plot-tauto-after": Example(cnf([[3]])),
     "plot-merge-before": Example(cnf([[1, 2, 3], [1, 2, -3], [1, -2], [1, 4]])),
     "plot-merge-after": Example(cnf([[1], [1, 4]])),
+    "plot-negation-primes": Example(cnf([[1, -2], [-1, -3], [-2, -3]])),
+    "plot-negation-smallest": Example(cnf([[1, -2], [-1, -3]])),
     # explanations.md
     "plot-negate-before": Example(cnf([[1, 2], [-1, 3]])),
     "plot-negate-after": Example(cnf([[1, -1], [1, -2], [-1, -3], [-2, -3]])),
@@ -783,6 +787,8 @@ PLOTS: dict[str, Example] = {
     # smallest-cnfs.md
     "plot-smallest-reduced": Example(cnf([[-2, -1, 3], [-2, 1], [-1, 2], [1, 2, 3]])),
     "plot-smallest": Example(cnf([[-2, 1], [-1, 2], [3]])),
+    "plot-negate-formula": Example(NEGATED),
+    "plot-negate-smallest": Example(neg_cnf(NEGATED, smallest=True)),
     # counting.md
     **numbered("plot-minimal-1-any", enumerate_cnfs(1, minimally_unsat=True)),
     **numbered("plot-minimal-2-any", enumerate_cnfs(2, minimally_unsat=True)),
