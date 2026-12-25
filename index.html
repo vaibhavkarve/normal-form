@@ -589,6 +589,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="using-sympy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Using SymPy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1024,6 +1052,34 @@
     
   
     cnf_simplify
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="interop_sympy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    interop.sympy
   
 
     
@@ -1518,7 +1574,9 @@ shows more.</p>
 <code>normal_form.isomorphism</code> needs the optional canonaut package:
 <code>python3 -m pip install "normal-form[isomorphism]"</code>.
 <code>normal_form.plotting</code> needs the optional matplotlib package:
-<code>python3 -m pip install "normal-form[plot]"</code>.</p>
+<code>python3 -m pip install "normal-form[plot]"</code>.
+<code>normal_form.interop.sympy</code> needs the optional SymPy package:
+<code>python3 -m pip install "normal-form[sympy]"</code>.</p>
 <h2 id="documentation">Documentation</h2>
 <ul>
 <li><a href="https://vaibhavkarve.github.io/normal-form/user-guide/">User guide</a>: install, build, simplify
@@ -1531,6 +1589,8 @@ shows more.</p>
   it is unsatisfiable.</li>
 <li><a href="https://vaibhavkarve.github.io/normal-form/testing-sat-code/">Testing SAT code</a>: random
   formulas with known answers, and exact checks.</li>
+<li><a href="https://vaibhavkarve.github.io/normal-form/using-sympy/">Using SymPy</a>: turn SymPy formulas into
+  CNFs, and back.</li>
 <li><a href="https://vaibhavkarve.github.io/normal-form/theory/">Theory</a>: what the simplifications do, why
   they are safe, and the terminology.</li>
 <li><a href="https://vaibhavkarve.github.io/normal-form/counting/">Counting CNFs</a>: how many CNFs there are on
@@ -1624,6 +1684,10 @@ keeps a formula's meaning. Tests like these found a bug in <code>normal-form</co
 <tr>
 <td><a href="https://vaibhavkarve.github.io/normal-form/plotting/"><code>plotting.py</code></a></td>
 <td>Plots of Cnfs, and of what an assignment or a solver's answer does to them</td>
+</tr>
+<tr>
+<td><a href="https://vaibhavkarve.github.io/normal-form/interop_sympy/"><code>interop/sympy.py</code></a></td>
+<td>Conversions between Cnfs and SymPy's Boolean expressions, and between their assignments</td>
 </tr>
 <tr>
 <td><strong>Modules concerning SAT</strong></td>

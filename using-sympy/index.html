@@ -1,0 +1,3172 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A Python package for working with Conjunctive Normal Form (CNFs) and Boolean Satisfiability (SAT).">
+      
+      
+      
+        <link rel="canonical" href="https://vaibhavkarve.github.io/normal-form/using-sympy/">
+      
+      
+        <link rel="prev" href="../testing-sat-code/">
+      
+      
+        <link rel="next" href="../theory/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/brand/favicon.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Using SymPy - normal-form</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../stylesheets/figures.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="teal">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#using-sympy" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="normal-form" class="md-header__button md-logo" aria-label="normal-form" data-md-component="logo">
+      
+  <img src="../assets/brand/logo-white.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            normal-form
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Using SymPy
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="teal"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="blue-grey" data-md-color-accent="teal"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/vaibhavkarve/normal-form" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    vaibhavkarve/normal-form
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="normal-form" class="md-nav__button md-logo" aria-label="normal-form" data-md-component="logo">
+      
+  <img src="../assets/brand/logo-white.svg" alt="logo">
+
+    </a>
+    normal-form
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/vaibhavkarve/normal-form" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    vaibhavkarve/normal-form
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Solved examples
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../explanations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Step-by-step explanations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../plots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plotting CNFs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testing-sat-code/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing SAT code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Using SymPy
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Using SymPy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#from-sympy-to-a-cnf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From SymPy to a CNF
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#from-a-cnf-to-sympy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From a CNF to SymPy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#convert-assignments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Convert assignments
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#convert-several-formulas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Convert several formulas
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limits
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Explanation
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Explanation
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../theory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Theory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../counting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Counting CNFs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../smallest-cnfs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Smallest CNFs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dimacs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The DIMACS format
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../why/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Why normal-form?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../background/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Background
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmarks
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Benchmarks
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../benchmarks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Performance (for developers)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cnf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    cnf
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cnf_simplify/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    cnf_simplify
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../interop_sympy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    interop.sympy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../isomorphism/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    isomorphism
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../minimization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    minimization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../oracle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    oracle
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../plotting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    plotting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../prop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    prop
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sat
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../strategies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    strategies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../trace/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    trace
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../truth_table/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    truth_table
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#from-sympy-to-a-cnf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From SymPy to a CNF
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#from-a-cnf-to-sympy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From a CNF to SymPy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#convert-assignments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Convert assignments
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#convert-several-formulas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Convert several formulas
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limits
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="using-sympy">Using SymPy</h1>
+<p><a href="https://docs.sympy.org/latest/modules/logic.html">SymPy</a> is a Python package for algebra. It can
+also write Boolean formulas, with any mix of "and", "or", "not", "implies" and so on.
+<a href="../interop_sympy/"><code>normal_form.interop.sympy</code></a> converts these formulas to CNFs, and CNFs back to
+formulas. It needs one extra package:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>python3<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"normal-form[sympy]"</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>To convert</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A SymPy formula to a CNF</td>
+<td><a href="#from-sympy-to-a-cnf"><code>from_sympy</code></a></td>
+</tr>
+<tr>
+<td>A CNF to a SymPy formula</td>
+<td><a href="#from-a-cnf-to-sympy"><code>to_sympy</code></a></td>
+</tr>
+<tr>
+<td>A satisfying assignment, either way</td>
+<td><a href="#convert-assignments"><code>assignment_to_sympy</code> and <code>assignment_from_sympy</code></a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="from-sympy-to-a-cnf">From SymPy to a CNF</h2>
+<p>SymPy names its variables, and normal-form numbers them. So
+<a href="../interop_sympy/#normal_form.interop.sympy.from_sympy"><code>from_sympy</code></a> returns two things: the CNF,
+and a dictionary with the SymPy symbol of each variable. This formula says "if a, then b, and
+otherwise c":</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">sympy</span><span class="w"> </span><span class="kn">import</span> <span class="n">Symbol</span><span class="p">,</span> <span class="n">symbols</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">normal_form.cnf</span><span class="w"> </span><span class="kn">import</span> <span class="n">Cnf</span><span class="p">,</span> <span class="n">Variable</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">normal_form.interop.sympy</span><span class="w"> </span><span class="kn">import</span> <span class="n">from_sympy</span><span class="p">,</span> <span class="n">to_sympy</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">a</span><span class="p">:</span> <span class="n">Symbol</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">b</span><span class="p">:</span> <span class="n">Symbol</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">c</span><span class="p">:</span> <span class="n">Symbol</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">c</span> <span class="o">=</span> <span class="n">symbols</span><span class="p">(</span><span class="s2">"a b c"</span><span class="p">)</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">x</span><span class="p">:</span> <span class="n">Cnf</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">names</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Variable</span><span class="p">,</span> <span class="n">Symbol</span><span class="p">]</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">x</span><span class="p">,</span> <span class="n">names</span> <span class="o">=</span> <span class="n">from_sympy</span><span class="p">((</span><span class="n">a</span> <span class="o">&amp;</span> <span class="n">b</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="o">~</span><span class="n">a</span> <span class="o">&amp;</span> <span class="n">c</span><span class="p">))</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="go">Cnf({Clause({-1, 1}), Clause({-1, 2}), Clause({1, 3}), Clause({2, 3})})</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">names</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="go">{1: a, 2: b, 3: c}</span>
+</code></pre></div>
+<p>The variables are numbered in alphabetical order of their symbols. The CNF is
+<a href="../theory/#truth-assignments-and-satisfiability">equivalent</a> to the formula, but it is not
+simplified.</p>
+<h2 id="from-a-cnf-to-sympy">From a CNF to SymPy</h2>
+<p><a href="../interop_sympy/#normal_form.interop.sympy.to_sympy"><code>to_sympy</code></a> goes the other way. Give it the
+dictionary, and the symbols get their names back. For example, find a
+<a href="../smallest-cnfs/">smallest CNF</a> for the formula above, and return it to SymPy:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">normal_form.minimization</span><span class="w"> </span><span class="kn">import</span> <span class="n">minimal_cnf</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">smallest</span><span class="p">:</span> <span class="n">Cnf</span> <span class="o">=</span> <span class="n">minimal_cnf</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">to_sympy</span><span class="p">(</span><span class="n">smallest</span><span class="p">,</span> <span class="n">names</span><span class="p">)</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="go">(a | c) &amp; (b | ~a)</span>
+</code></pre></div>
+<figure class="fig">
+<div class="plots">
+<div>
+<p>From SymPy</p>
+<svg viewBox="0 0 279.36 199.3248" style="width: 18.2rem" role="img" aria-label="A grid with a row for each clause: a or not a, a or c, not a or b, b or c." stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<defs>
+</defs>
+<g id="figure_1">
+<g id="patch_1">
+<path d="M 0 199.3248
+L 279.36 199.3248
+L 279.36 0
+L 0 0
+L 0 199.3248
+z
+" style="fill: none"/>
+</g>
+<g id="axes_1">
+<g id="PatchCollection_1">
+<path d="M 49.68 70.3296
+C 50.023703 70.3296 50.353376 70.466155 50.59641 70.70919
+C 50.839445 70.952224 50.976 71.281897 50.976 71.6256
+C 50.976 71.969303 50.839445 72.298976 50.59641 72.54201
+C 50.353376 72.785045 50.023703 72.9216 49.68 72.9216
+C 49.336297 72.9216 49.006624 72.785045 48.76359 72.54201
+C 48.520555 72.298976 48.384 71.969303 48.384 71.6256
+C 48.384 71.281897 48.520555 70.952224 48.76359 70.70919
+C 49.006624 70.466155 49.336297 70.3296 49.68 70.3296
+z
+" style="fill: var(--fig-edge)"/>
+<path d="M 75.6 70.3296
+C 75.943703 70.3296 76.273376 70.466155 76.51641 70.70919
+C 76.759445 70.952224 76.896 71.281897 76.896 71.6256
+C 76.896 71.969303 76.759445 72.298976 76.51641 72.54201
+C 76.273376 72.785045 75.943703 72.9216 75.6 72.9216
+C 75.256297 72.9216 74.926624 72.785045 74.68359 72.54201
+C 74.440555 72.298976 74.304 71.969303 74.304 71.6256
+C 74.304 71.281897 74.440555 70.952224 74.68359 70.70919
+C 74.926624 70.466155 75.256297 70.3296 75.6 70.3296
+z
+" style="fill: var(--fig-edge)"/>
+<path d="M 49.68 105.5808
+C 50.023703 105.5808 50.353376 105.717355 50.59641 105.96039
+C 50.839445 106.203424 50.976 106.533097 50.976 106.8768
+C 50.976 107.220503 50.839445 107.550176 50.59641 107.79321
+C 50.353376 108.036245 50.023703 108.1728 49.68 108.1728
+C 49.336297 108.1728 49.006624 108.036245 48.76359 107.79321
+C 48.520555 107.550176 48.384 107.220503 48.384 106.8768
+C 48.384 106.533097 48.520555 106.203424 48.76359 105.96039
+C 49.006624 105.717355 49.336297 105.5808 49.68 105.5808
+z
+" style="fill: var(--fig-edge)"/>
+<path d="M 75.6 140.832
+C 75.943703 140.832 76.273376 140.968555 76.51641 141.21159
+C 76.759445 141.454624 76.896 141.784297 76.896 142.128
+C 76.896 142.471703 76.759445 142.801376 76.51641 143.04441
+C 76.273376 143.287445 75.943703 143.424 75.6 143.424
+C 75.256297 143.424 74.926624 143.287445 74.68359 143.04441
+C 74.440555 142.801376 74.304 142.471703 74.304 142.128
+C 74.304 141.784297 74.440555 141.454624 74.68359 141.21159
+C 74.926624 140.968555 75.256297 140.832 75.6 140.832
+z
+" style="fill: var(--fig-edge)"/>
+<path d="M 23.76 176.0832
+C 24.103703 176.0832 24.433376 176.219755 24.67641 176.46279
+C 24.919445 176.705824 25.056 177.035497 25.056 177.3792
+C 25.056 177.722903 24.919445 178.052576 24.67641 178.29561
+C 24.433376 178.538645 24.103703 178.6752 23.76 178.6752
+C 23.416297 178.6752 23.086624 178.538645 22.84359 178.29561
+C 22.600555 178.052576 22.464 177.722903 22.464 177.3792
+C 22.464 177.035497 22.600555 176.705824 22.84359 176.46279
+C 23.086624 176.219755 23.416297 176.0832 23.76 176.0832
+z
+" style="fill: var(--fig-edge)"/>
+</g>
+<g id="PatchCollection_2">
+<defs>
+<path id="m493398ffb7" d="M 15.735168 -138.8448
+L 31.784832 -138.8448
+Q 34.9056 -138.8448 34.9056 -135.724032
+L 34.9056 -119.674368
+Q 34.9056 -116.5536 31.784832 -116.5536
+L 15.735168 -116.5536
+Q 12.6144 -116.5536 12.6144 -119.674368
+L 12.6144 -135.724032
+Q 12.6144 -138.8448 15.735168 -138.8448
+z
+" style="stroke: var(--fig-edge)"/>
+</defs>
+<g>
+<use xlink:href="#m493398ffb7" x="0" y="199.3248" style="fill: var(--fig-grid); stroke: var(--fig-edge)"/>
+</g>
+</g>
+<g id="PatchCollection_3">
+<path d="M 15.735168 95.7312
+L 31.784832 95.7312
+Q 34.9056 95.7312 34.9056 98.851968
+L 34.9056 114.901632
+Q 34.9056 118.0224 31.784832 118.0224
+L 15.735168 118.0224
+Q 12.6144 118.0224 12.6144 114.901632
+L 12.6144 98.851968
+Q 12.6144 95.7312 15.735168 95.7312
+z
+" style="fill: var(--fig-grid); stroke: var(--fig-edge)"/>
+<path d="M 67.575168 95.7312
+L 83.624832 95.7312
+Q 86.7456 95.7312 86.7456 98.851968
+L 86.7456 114.901632
+Q 86.7456 118.0224 83.624832 118.0224
+L 67.575168 118.0224
+Q 64.4544 118.0224 64.4544 114.901632
+L 64.4544 98.851968
+Q 64.4544 95.7312 67.575168 95.7312
+z
+" style="fill: var(--fig-grid); stroke: var(--fig-edge)"/>
+<path d="M 41.655168 130.9824
+L 57.704832 130.9824
+Q 60.8256 130.9824 60.8256 134.103168
+L 60.8256 150.152832
+Q 60.8256 153.2736 57.704832 153.2736
+L 41.655168 153.2736
+Q 38.5344 153.2736 38.5344 150.152832
+L 38.5344 134.103168
+Q 38.5344 130.9824 41.655168 130.9824
+z
+" style="fill: var(--fig-grid); stroke: var(--fig-edge)"/>
+<path d="M 41.655168 166.2336
+L 57.704832 166.2336
+Q 60.8256 166.2336 60.8256 169.354368
+L 60.8256 185.404032
+Q 60.8256 188.5248 57.704832 188.5248
+L 41.655168 188.5248
+Q 38.5344 188.5248 38.5344 185.404032
+L 38.5344 169.354368
+Q 38.5344 166.2336 41.655168 166.2336
+z
+" style="fill: var(--fig-grid); stroke: var(--fig-edge)"/>
+<path d="M 67.575168 166.2336
+L 83.624832 166.2336
+Q 86.7456 166.2336 86.7456 169.354368
+L 86.7456 185.404032
+Q 86.7456 188.5248 83.624832 188.5248
+L 67.575168 188.5248
+Q 64.4544 188.5248 64.4544 185.404032
+L 64.4544 169.354368
+Q 64.4544 166.2336 67.575168 166.2336
+z
+" style="fill: var(--fig-grid); stroke: var(--fig-edge)"/>
+</g>
+<g id="PatchCollection_4">
+<defs>
+<path id="maf7a053cfa" d="M 15.735168 -68.3424
+L 31.784832 -68.3424
+Q 34.9056 -68.3424 34.9056 -65.221632
+L 34.9056 -49.171968
+Q 34.9056 -46.0512 31.784832 -46.0512
+L 15.735168 -46.0512
+Q 12.6144 -46.0512 12.6144 -49.171968
+L 12.6144 -65.221632
+Q 12.6144 -68.3424 15.735168 -68.3424
+z
+" style="stroke: var(--fig-edge)"/>
+</defs>
+<g>
+<use xlink:href="#maf7a053cfa" x="0" y="199.3248" style="fill: var(--fig-grid); stroke: var(--fig-edge)"/>
+</g>
+</g>
+<g id="PatchCollection_5">
+<defs>
+<path id="m15932f7d45" d="M 12.816 -188.5248
+L 23.184 -188.5248
+Q 25.2 -188.5248 25.2 -186.5088
+L 25.2 -176.1408
+Q 25.2 -174.1248 23.184 -174.1248
+L 12.816 -174.1248
+Q 10.8 -174.1248 10.8 -176.1408
+L 10.8 -186.5088
+Q 10.8 -188.5248 12.816 -188.5248
+z
+" style="stroke: var(--fig-edge)"/>
+</defs>
+<g>
+<use xlink:href="#m15932f7d45" x="0" y="199.3248" style="fill: var(--fig-grid); stroke: var(--fig-edge)"/>
+</g>
+</g>
+<g id="PatchCollection_6">
+<defs>
+<path id="m00c8e50590" d="M 97.056 -188.5248
+L 107.424 -188.5248
+Q 109.44 -188.5248 109.44 -186.5088
+L 109.44 -176.1408
+Q 109.44 -174.1248 107.424 -174.1248
+L 97.056 -174.1248
+Q 95.04 -174.1248 95.04 -176.1408
+L 95.04 -186.5088
+Q 95.04 -188.5248 97.056 -188.5248
+z
+" style="stroke: var(--fig-edge)"/>
+</defs>
+<g>
+<use xlink:href="#m00c8e50590" x="0" y="199.3248" style="fill: var(--fig-grid); stroke: var(--fig-edge)"/>
+</g>
+</g>
+<g id="PatchCollection_7">
+<defs>
+<path id="mb4511ca50d" d="M 226.656 -188.5248
+L 237.024 -188.5248
+Q 239.04 -188.5248 239.04 -186.5088
+L 239.04 -176.1408
+Q 239.04 -174.1248 237.024 -174.1248
+L 226.656 -174.1248
+Q 224.64 -174.1248 224.64 -176.1408
+L 224.64 -186.5088
+Q 224.64 -188.5248 226.656 -188.5248
+z
+" style="stroke: var(--fig-edge)"/>
+</defs>
+<g>
+<use xlink:href="#mb4511ca50d" x="0" y="199.3248" style="fill: var(--fig-grid); stroke: var(--fig-edge)"/>
+</g>
+</g>
+<g id="text_1">
+<g style="fill: var(--fig-ink)" transform="translate(99.36 76.184194) scale(0.12 -0.12)">
+<defs>
+<path id="Cmmi10-79" d="M 1113 -72
+Q 709 -72 476 233
+Q 244 538 244 953
+Q 244 1363 456 1803
+Q 669 2244 1030 2536
+Q 1391 2828 1806 2828
+Q 1997 2828 2147 2725
+Q 2297 2622 2381 2444
+Q 2453 2700 2663 2700
+Q 2744 2700 2798 2651
+Q 2853 2603 2853 2522
+Q 2853 2503 2851 2493
+Q 2850 2484 2847 2472
+L 2400 684
+Q 2356 494 2356 372
+Q 2356 97 2541 97
+Q 2741 97 2845 351
+Q 2950 606 3022 941
+Q 3034 978 3072 978
+L 3150 978
+Q 3175 978 3190 956
+Q 3206 934 3206 916
+Q 3094 469 2961 198
+Q 2828 -72 2528 -72
+Q 2313 -72 2147 54
+Q 1981 181 1941 391
+Q 1528 -72 1113 -72
+z
+M 1119 97
+Q 1350 97 1567 270
+Q 1784 444 1941 678
+Q 1947 684 1947 697
+L 2291 2088
+L 2297 2106
+Q 2259 2334 2132 2498
+Q 2006 2663 1791 2663
+Q 1575 2663 1389 2486
+Q 1203 2309 1075 2069
+Q 950 1813 836 1366
+Q 722 919 722 672
+Q 722 450 817 273
+Q 913 97 1119 97
+z
+" transform="scale(0.015625)"/>
+<path id="Cmsy10-60" d="M 2016 -63
+L 372 3653
+Q 359 3669 359 3700
+Q 359 3747 396 3787
+Q 434 3828 488 3828
+Q 559 3828 609 3750
+L 2131 300
+L 3659 3750
+Q 3697 3828 3775 3828
+Q 3828 3828 3865 3790
+Q 3903 3753 3903 3700
+Q 3903 3669 3897 3653
+L 2253 -63
+Q 2213 -141 2131 -141
+Q 2047 -141 2016 -63
+z
+" transform="scale(0.015625)"/>
+<path id="Cmsy10-14" d="M 481 2022
+Q 428 2022 393 2062
+Q 359 2103 359 2150
+Q 359 2203 393 2240
+Q 428 2278 481 2278
+L 3788 2278
+Q 3834 2278 3868 2243
+Q 3903 2209 3903 2163
+L 3903 684
+Q 3903 638 3865 603
+Q 3828 569 3775 569
+Q 3728 569 3687 603
+Q 3647 638 3647 684
+L 3647 2022
+L 481 2022
+z
+" transform="scale(0.015625)"/>
+</defs>
+<use xlink:href="#Cmmi10-79" transform="translate(0 0.1875)"/>
+<use xlink:href="#Cmsy10-60" transform="translate(72.78326 0.1875)"/>
+<use xlink:href="#Cmsy10-14" transform="translate(159.38488 0.1875)"/>
+<use xlink:href="#Cmmi10-79" transform="translate(225.986443 0.1875)"/>
+</g>
+</g>
+<g id="text_2">
+<g style="fill: var(--fig-ink)" transform="translate(99.36 111.435394) scale(0.12 -0.12)">
+<defs>
+<path id="Cmmi10-7f" d="M 750 763
+Q 750 484 892 290
+Q 1034 97 1300 97
+Q 1681 97 2032 272
+Q 2384 447 2606 756
+Q 2625 775 2656 775
+Q 2688 775 2720 739
+Q 2753 703 2753 672
+Q 2753 647 2741 634
+Q 2506 306 2109 117
+Q 1713 -72 1288 -72
+Q 981 -72 747 73
+Q 513 219 384 462
+Q 256 706 256 1013
+Q 256 1444 497 1869
+Q 738 2294 1138 2561
+Q 1538 2828 1978 2828
+Q 2266 2828 2495 2689
+Q 2725 2550 2725 2278
+Q 2725 2103 2623 1979
+Q 2522 1856 2350 1856
+Q 2247 1856 2176 1920
+Q 2106 1984 2106 2088
+Q 2106 2238 2215 2344
+Q 2325 2450 2472 2450
+L 2484 2450
+Q 2409 2559 2267 2611
+Q 2125 2663 1972 2663
+Q 1597 2663 1315 2342
+Q 1034 2022 892 1576
+Q 750 1131 750 763
+z
+" transform="scale(0.015625)"/>
+</defs>
+<use xlink:href="#Cmmi10-79" transform="translate(0 0.1875)"/>
+<use xlink:href="#Cmsy10-60" transform="translate(72.78326 0.1875)"/>
+<use xlink:href="#Cmmi10-7f" transform="translate(159.38488 0.1875)"/>
+</g>
+</g>
+<g id="text_3">
+<g style="fill: var(--fig-ink)" transform="translate(99.36 146.686594) scale(0.12 -0.12)">
+<defs>
+<path id="Cmmi10-4b" d="M 1106 -72
+Q 719 -72 503 231
+Q 288 534 288 941
+Q 288 1000 317 1173
+Q 347 1347 347 1388
+L 966 3872
+Q 991 3981 997 4044
+Q 997 4147 581 4147
+Q 519 4147 519 4231
+Q 522 4247 533 4287
+Q 544 4328 561 4350
+Q 578 4372 609 4372
+L 1472 4441
+Q 1550 4441 1550 4359
+L 1075 2472
+Q 1438 2828 1806 2828
+Q 2078 2828 2273 2684
+Q 2469 2541 2566 2306
+Q 2663 2072 2663 1806
+Q 2663 1497 2542 1167
+Q 2422 838 2209 555
+Q 1997 272 1712 100
+Q 1428 -72 1106 -72
+z
+M 1119 97
+Q 1338 97 1528 280
+Q 1719 463 1838 691
+Q 1966 947 2077 1386
+Q 2188 1825 2188 2088
+Q 2188 2316 2092 2489
+Q 1997 2663 1791 2663
+Q 1559 2663 1348 2492
+Q 1138 2322 978 2088
+L 800 1363
+Q 697 959 691 716
+Q 691 475 795 286
+Q 900 97 1119 97
+z
+" transform="scale(0.015625)"/>
+</defs>
+<use xlink:href="#Cmsy10-14" transform="translate(0 0.609375)"/>
+<use xlink:href="#Cmmi10-79" transform="translate(66.601562 0.609375)"/>
+<use xlink:href="#Cmsy10-60" transform="translate(139.384823 0.609375)"/>
+<use xlink:href="#Cmmi10-4b" transform="translate(225.986443 0.609375)"/>
+</g>
+</g>
+<g id="text_4">
+<g style="fill: var(--fig-ink)" transform="translate(99.36 181.937794) scale(0.12 -0.12)">
+<use xlink:href="#Cmmi10-4b" transform="translate(0 0.609375)"/>
+<use xlink:href="#Cmsy10-60" transform="translate(62.919979 0.609375)"/>
+<use xlink:href="#Cmmi10-7f" transform="translate(149.521599 0.609375)"/>
+</g>
+</g>
+<g id="text_5">
+<g style="fill: var(--fig-ink)" transform="translate(18.329963 76.548881) scale(0.1296 -0.1296)">
+<defs>
+<path id="DejaVuSans-Bold-73" d="M 3053 4013
+L 3053 2906
+L 4684 2906
+L 4684 2169
+L 3053 2169
+L 3053 1063
+L 2309 1063
+L 2309 2169
+L 678 2169
+L 678 2906
+L 2309 2906
+L 2309 4013
+L 3053 4013
+z
+M 678 744
+L 4684 744
+L 4684 0
+L 678 0
+L 678 744
+z
+" transform="scale(0.015625)"/>
+</defs>
+<use xlink:href="#DejaVuSans-Bold-73"/>
+</g>
+</g>
+<g id="text_6">
+<g style="fill: var(--fig-ink)" transform="translate(18.329963 111.800081) scale(0.1296 -0.1296)">
+<defs>
+<path id="DejaVuSans-Bold-e" d="M 3053 4013
+L 3053 2375
+L 4684 2375
+L 4684 1638
+L 3053 1638
+L 3053 0
+L 2309 0
+L 2309 1638
+L 678 1638
+L 678 2375
+L 2309 2375
+L 2309 4013
+L 3053 4013
+z
+" transform="scale(0.015625)"/>
+</defs>
+<use xlink:href="#DejaVuSans-Bold-e"/>
+</g>
+</g>
+<g id="text_7">
+<g style="fill: var(--fig-ink)" transform="translate(70.169963 111.800081) scale(0.1296 -0.1296)">
+<use xlink:href="#DejaVuSans-Bold-e"/>
+</g>
+</g>
+<g id="text_8">
+<g style="fill: var(--fig-ink)" transform="translate(18.329963 147.051281) scale(0.1296 -0.1296)">
+<defs>
+<path id="DejaVuSans-Bold-c9c" d="M 678 2375
+L 4684 2375
+L 4684 1638
+L 678 1638
+L 678 2375
+z
+" transform="scale(0.015625)"/>
+</defs>
+<use xlink:href="#DejaVuSans-Bold-c9c"/>
+</g>
+</g>
+<g id="text_9">
+<g style="fill: var(--fig-ink)" transform="translate(44.249963 147.051281) scale(0.1296 -0.1296)">
+<use xlink:href="#DejaVuSans-Bold-e"/>
+</g>
+</g>
+<g id="text_10">
+<g style="fill: var(--fig-ink)" transform="translate(44.249963 182.302481) scale(0.1296 -0.1296)">
+<use xlink:href="#DejaVuSans-Bold-e"/>
+</g>
+</g>
+<g id="text_11">
+<g style="fill: var(--fig-ink)" transform="translate(70.169963 182.302481) scale(0.1296 -0.1296)">
+<use xlink:href="#DejaVuSans-Bold-e"/>
+</g>
+</g>
+<g id="text_12">
+<g style="fill: var(--fig-ink)" transform="translate(20.58 47.038594) scale(0.12 -0.12)">
+<use xlink:href="#Cmmi10-79" transform="translate(0 0.8125)"/>
+</g>
+</g>
+<g id="text_13">
+<g style="fill: var(--fig-ink)" transform="translate(47.1 47.038594) scale(0.12 -0.12)">
+<use xlink:href="#Cmmi10-4b" transform="translate(0 0.609375)"/>
+</g>
+</g>
+<g id="text_14">
+<g style="fill: var(--fig-ink)" transform="translate(72.96 47.038594) scale(0.12 -0.12)">
+<use xlink:href="#Cmmi10-7f" transform="translate(0 0.8125)"/>
+</g>
+</g>
+<g id="text_15">
+<g style="fill: var(--fig-ink)" transform="translate(13.810156 21.798828) scale(0.1 -0.1)">
+<use xlink:href="#DejaVuSans-Bold-e"/>
+</g>
+</g>
+<g id="text_16">
+<g style="fill: var(--fig-muted)" transform="translate(31.68 21.799219) scale(0.1 -0.1)">
+<defs>
+<path id="DejaVuSans-59" d="M 191 3500
+L 800 3500
+L 1894 563
+L 2988 3500
+L 3597 3500
+L 2284 0
+L 1503 0
+L 191 3500
+z
+" transform="scale(0.015625)"/>
+<path id="DejaVuSans-44" d="M 2194 1759
+Q 1497 1759 1228 1600
+Q 959 1441 959 1056
+Q 959 750 1161 570
+Q 1363 391 1709 391
+Q 2188 391 2477 730
+Q 2766 1069 2766 1631
+L 2766 1759
+L 2194 1759
+z
+M 3341 1997
+L 3341 0
+L 2766 0
+L 2766 531
+Q 2569 213 2275 61
+Q 1981 -91 1556 -91
+Q 1019 -91 701 211
+Q 384 513 384 1019
+Q 384 1609 779 1909
+Q 1175 2209 1959 2209
+L 2766 2209
+L 2766 2266
+Q 2766 2663 2505 2880
+Q 2244 3097 1772 3097
+Q 1472 3097 1187 3025
+Q 903 2953 641 2809
+L 641 3341
+Q 956 3463 1253 3523
+Q 1550 3584 1831 3584
+Q 2591 3584 2966 3190
+Q 3341 2797 3341 1997
+z
+" transform="scale(0.015625)"/>
+<path id="DejaVuSans-55" d="M 2631 2963
+Q 2534 3019 2420 3045
+Q 2306 3072 2169 3072
+Q 1681 3072 1420 2755
+Q 1159 2438 1159 1844
+L 1159 0
+L 581 0
+L 581 3500
+L 1159 3500
+L 1159 2956
+Q 1341 3275 1631 3429
+Q 1922 3584 2338 3584
+Q 2397 3584 2469 3576
+Q 2541 3569 2628 3553
+L 2631 2963
+z
+" transform="scale(0.015625)"/>
+<path id="DejaVuSans-4c" d="M 603 3500
+L 1178 3500
+L 1178 0
+L 603 0
+L 603 3500
+z
+M 603 4863
+L 1178 4863
+L 1178 4134
+L 603 4134
+L 603 4863
+z
+" transform="scale(0.015625)"/>
+<path id="DejaVuSans-45" d="M 3116 1747
+Q 3116 2381 2855 2742
+Q 2594 3103 2138 3103
+Q 1681 3103 1420 2742
+Q 1159 2381 1159 1747
+Q 1159 1113 1420 752
+Q 1681 391 2138 391
+Q 2594 391 2855 752
+Q 3116 1113 3116 1747
+z
+M 1159 2969
+Q 1341 3281 1617 3432
+Q 1894 3584 2278 3584
+Q 2916 3584 3314 3078
+Q 3713 2572 3713 1747
+Q 3713 922 3314 415
+Q 2916 -91 2278 -91
+Q 1894 -91 1617 61
+Q 1341 213 1159 525
+L 1159 0
+L 581 0
+L 581 4863
+L 1159 4863
+L 1159 2969
+z
+" transform="scale(0.015625)"/>
+<path id="DejaVuSans-4f" d="M 603 4863
+L 1178 4863
+L 1178 0
+L 603 0
+L 603 4863
+z
+" transform="scale(0.015625)"/>
+<path id="DejaVuSans-48" d="M 3597 1894
+L 3597 1613
+L 953 1613
+Q 991 1019 1311 708
+Q 1631 397 2203 397
+Q 2534 397 2845 478
+Q 3156 559 3463 722
+L 3463 178
+Q 3153 47 2828 -22
+Q 2503 -91 2169 -91
+Q 1331 -91 842 396
+Q 353 884 353 1716
+Q 353 2575 817 3079
+Q 1281 3584 2069 3584
+Q 2775 3584 3186 3129
+Q 3597 2675 3597 1894
+z
+M 3022 2063
+Q 3016 2534 2758 2815
+Q 2500 3097 2075 3097
+Q 1594 3097 1305 2825
+Q 1016 2553 972 2059
+L 3022 2063
+z
+" transform="scale(0.015625)"/>
+</defs>
+<use xlink:href="#DejaVuSans-59"/>
+<use xlink:href="#DejaVuSans-44" transform="translate(59.1875 0)"/>
+<use xlink:href="#DejaVuSans-55" transform="translate(120.46875 0)"/>
+<use xlink:href="#DejaVuSans-4c" transform="translate(161.578125 0)"/>
+<use xlink:href="#DejaVuSans-44" transform="translate(189.359375 0)"/>
+<use xlink:href="#DejaVuSans-45" transform="translate(250.640625 0)"/>
+<use xlink:href="#DejaVuSans-4f" transform="translate(314.125 0)"/>
+<use xlink:href="#DejaVuSans-48" transform="translate(341.90625 0)"/>
+</g>
+</g>
+<g id="text_17">
+<g style="fill: var(--fig-ink)" transform="translate(98.050156 21.798828) scale(0.1 -0.1)">
+<use xlink:href="#DejaVuSans-Bold-c9c"/>
+</g>
+</g>
+<g id="text_18">
+<g style="fill: var(--fig-muted)" transform="translate(115.92 21.799219) scale(0.1 -0.1)">
+<defs>
+<path id="DejaVuSans-51" d="M 3513 2113
+L 3513 0
+L 2938 0
+L 2938 2094
+Q 2938 2591 2744 2837
+Q 2550 3084 2163 3084
+Q 1697 3084 1428 2787
+Q 1159 2491 1159 1978
+L 1159 0
+L 581 0
+L 581 3500
+L 1159 3500
+L 1159 2956
+Q 1366 3272 1645 3428
+Q 1925 3584 2291 3584
+Q 2894 3584 3203 3211
+Q 3513 2838 3513 2113
+z
+" transform="scale(0.015625)"/>
+<path id="DejaVuSans-4a" d="M 2906 1791
+Q 2906 2416 2648 2759
+Q 2391 3103 1925 3103
+Q 1463 3103 1205 2759
+Q 947 2416 947 1791
+Q 947 1169 1205 825
+Q 1463 481 1925 481
+Q 2391 481 2648 825
+Q 2906 1169 2906 1791
+z
+M 3481 434
+Q 3481 -459 3084 -895
+Q 2688 -1331 1869 -1331
+Q 1566 -1331 1297 -1286
+Q 1028 -1241 775 -1147
+L 775 -588
+Q 1028 -725 1275 -790
+Q 1522 -856 1778 -856
+Q 2344 -856 2625 -561
+Q 2906 -266 2906 331
+L 2906 616
+Q 2728 306 2450 153
+Q 2172 0 1784 0
+Q 1141 0 747 490
+Q 353 981 353 1791
+Q 353 2603 747 3093
+Q 1141 3584 1784 3584
+Q 2172 3584 2450 3431
+Q 2728 3278 2906 2969
+L 2906 3500
+L 3481 3500
+L 3481 434
+z
+" transform="scale(0.015625)"/>
+<path id="DejaVuSans-57" d="M 1172 4494
+L 1172 3500
+L 2356 3500
+L 2356 3053
+L 1172 3053
+L 1172 1153
+Q 1172 725 1289 603
+Q 1406 481 1766 481
+L 2356 481
+L 2356 0
+L 1766 0
+Q 1100 0 847 248
+Q 594 497 594 1153
+L 594 3053
+L 172 3053
+L 172 3500
+L 594 3500
+L 594 4494
+L 1172 4494
+z
+" transform="scale(0.015625)"/>
+<path id="DejaVuSans-47" d="M 2906 2969
+L 2906 4863
+L 3481 4863
+L 3481 0
+L 2906 0
+L 2906 525
+Q 2725 213 2448 61
+Q 2172 -91 1784 -91
+Q 1150 -91 751 415
+Q 353 922 353 1747
+Q 353 2572 751 3078
+Q 1150 3584 1784 3584
+Q 2172 3584 2448 3432
+Q 2725 3281 2906 2969
+z
+M 947 1747
+Q 947 1113 1208 752
+Q 1469 391 1925 391
+Q 2381 391 2643 752
+Q 2906 1113 2906 1747
+Q 2906 2381 2643 2742
+Q 2381 3103 1925 3103
+Q 1469 3103 1208 2742
+Q 947 2381 947 1747
+z
+" transform="scale(0.015625)"/>
+<path id="DejaVuSans-3" transform="scale(0.015625)"/>
+</defs>
+<use xlink:href="#DejaVuSans-51"/>
+<use xlink:href="#DejaVuSans-48" transform="translate(63.375 0)"/>
+<use xlink:href="#DejaVuSans-4a" transform="translate(124.90625 0)"/>
+<use xlink:href="#DejaVuSans-44" transform="translate(188.390625 0)"/>
+<use xlink:href="#DejaVuSans-57" transform="translate(249.671875 0)"/>
+<use xlink:href="#DejaVuSans-48" transform="translate(288.875 0)"/>
+<use xlink:href="#DejaVuSans-47" transform="translate(350.40625 0)"/>
+<use xlink:href="#DejaVuSans-3" transform="translate(413.890625 0)"/>
+<use xlink:href="#DejaVuSans-59" transform="translate(445.671875 0)"/>
+<use xlink:href="#DejaVuSans-44" transform="translate(504.859375 0)"/>
+<use xlink:href="#DejaVuSans-55" transform="translate(566.140625 0)"/>
+<use xlink:href="#DejaVuSans-4c" transform="translate(607.25 0)"/>
+<use xlink:href="#DejaVuSans-44" transform="translate(635.03125 0)"/>
+<use xlink:href="#DejaVuSans-45" transform="translate(696.3125 0)"/>
+<use xlink:href="#DejaVuSans-4f" transform="translate(759.796875 0)"/>
+<use xlink:href="#DejaVuSans-48" transform="translate(787.578125 0)"/>
+</g>
+</g>
+<g id="text_19">
+<g style="fill: var(--fig-ink)" transform="translate(227.650156 21.798828) scale(0.1 -0.1)">
+<use xlink:href="#DejaVuSans-Bold-73"/>
+</g>
+</g>
+<g id="text_20">
+<g style="fill: var(--fig-muted)" transform="translate(245.52 21.799219) scale(0.1 -0.1)">
+<defs>
+<path id="DejaVuSans-52" d="M 1959 3097
+Q 1497 3097 1228 2736
+Q 959 2375 959 1747
+Q 959 1119 1226 758
+Q 1494 397 1959 397
+Q 2419 397 2687 759
+Q 2956 1122 2956 1747
+Q 2956 2369 2687 2733
+Q 2419 3097 1959 3097
+z
+M 1959 3584
+Q 2709 3584 3137 3096
+Q 3566 2609 3566 1747
+Q 3566 888 3137 398
+Q 2709 -91 1959 -91
+Q 1206 -91 779 398
+Q 353 888 353 1747
+Q 353 2609 779 3096
+Q 1206 3584 1959 3584
+z
+" transform="scale(0.015625)"/>
+<path id="DejaVuSans-4b" d="M 3513 2113
+L 3513 0
+L 2938 0
+L 2938 2094
+Q 2938 2591 2744 2837
+Q 2550 3084 2163 3084
+Q 1697 3084 1428 2787
+Q 1159 2491 1159 1978
+L 1159 0
+L 581 0
+L 581 4863
+L 1159 4863
+L 1159 2956
+Q 1366 3272 1645 3428
+Q 1925 3584 2291 3584
+Q 2894 3584 3203 3211
+Q 3513 2838 3513 2113
+z
+" transform="scale(0.015625)"/>
+</defs>
+<use xlink:href="#DejaVuSans-45"/>
+<use xlink:href="#DejaVuSans-52" transform="translate(63.484375 0)"/>
+<use xlink:href="#DejaVuSans-57" transform="translate(124.671875 0)"/>
+<use xlink:href="#DejaVuSans-4b" transform="translate(163.875 0)"/>
+</g>
+</g>
+</g>
+</g>
+</svg>
+
+</div>
+<div>
+<p>Smallest</p>
+<svg viewBox="0 0 213.84 128.8224" style="width: 13.9rem" role="img" aria-label="A grid with a row for each clause: a or c, not a or b." stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<defs>
+</defs>
+<g id="figure_1">
+<g id="patch_1">
+<path d="M 0 128.8224
+L 213.84 128.8224
+L 213.84 0
+L 0 0
+L 0 128.8224
+z
+" style="fill: none"/>
+</g>
+<g id="axes_1">
+<g id="PatchCollection_1">
+<path d="M 49.68 70.3296
+C 50.023703 70.3296 50.353376 70.466155 50.59641 70.70919
+C 50.839445 70.952224 50.976 71.281897 50.976 71.6256
+C 50.976 71.969303 50.839445 72.298976 50.59641 72.54201
+C 50.353376 72.785045 50.023703 72.9216 49.68 72.9216
+C 49.336297 72.9216 49.006624 72.785045 48.76359 72.54201
+C 48.520555 72.298976 48.384 71.969303 48.384 71.6256
+C 48.384 71.281897 48.520555 70.952224 48.76359 70.70919
+C 49.006624 70.466155 49.336297 70.3296 49.68 70.3296
+z
+" style="fill: var(--fig-edge)"/>
+<path d="M 75.6 105.5808
+C 75.943703 105.5808 76.273376 105.717355 76.51641 105.96039
+C 76.759445 106.203424 76.896 106.533097 76.896 106.8768
+C 76.896 107.220503 76.759445 107.550176 76.51641 107.79321
+C 76.273376 108.036245 75.943703 108.1728 75.6 108.1728
+C 75.256297 108.1728 74.926624 108.036245 74.68359 107.79321
+C 74.440555 107.550176 74.304 107.220503 74.304 106.8768
+C 74.304 106.533097 74.440555 106.203424 74.68359 105.96039
+C 74.926624 105.717355 75.256297 105.5808 75.6 105.5808
+z
+" style="fill: var(--fig-edge)"/>
+</g>
+<g id="PatchCollection_2">
+<path d="M 15.735168 60.48
+L 31.784832 60.48
+Q 34.9056 60.48 34.9056 63.600768
+L 34.9056 79.650432
+Q 34.9056 82.7712 31.784832 82.7712
+L 15.735168 82.7712
+Q 12.6144 82.7712 12.6144 79.650432
+L 12.6144 63.600768
+Q 12.6144 60.48 15.735168 60.48
+z
+" style="fill: var(--fig-grid); stroke: var(--fig-edge)"/>
+<path d="M 67.575168 60.48
+L 83.624832 60.48
+Q 86.7456 60.48 86.7456 63.600768
+L 86.7456 79.650432
+Q 86.7456 82.7712 83.624832 82.7712
+L 67.575168 82.7712
+Q 64.4544 82.7712 64.4544 79.650432
+L 64.4544 63.600768
+Q 64.4544 60.48 67.575168 60.48
+z
+" style="fill: var(--fig-grid); stroke: var(--fig-edge)"/>
+<path d="M 41.655168 95.7312
+L 57.704832 95.7312
+Q 60.8256 95.7312 60.8256 98.851968
+L 60.8256 114.901632
+Q 60.8256 118.0224 57.704832 118.0224
+L 41.655168 118.0224
+Q 38.5344 118.0224 38.5344 114.901632
+L 38.5344 98.851968
+Q 38.5344 95.7312 41.655168 95.7312
+z
+" style="fill: var(--fig-grid); stroke: var(--fig-edge)"/>
+</g>
+<g id="PatchCollection_3">
+<defs>
+<path id="mb83bcac377" d="M 15.735168 -33.0912
+L 31.784832 -33.0912
+Q 34.9056 -33.0912 34.9056 -29.970432
+L 34.9056 -13.920768
+Q 34.9056 -10.8 31.784832 -10.8
+L 15.735168 -10.8
+Q 12.6144 -10.8 12.6144 -13.920768
+L 12.6144 -29.970432
+Q 12.6144 -33.0912 15.735168 -33.0912
+z
+" style="stroke: var(--fig-edge)"/>
+</defs>
+<g>
+<use xlink:href="#mb83bcac377" x="0" y="128.8224" style="fill: var(--fig-grid); stroke: var(--fig-edge)"/>
+</g>
+</g>
+<g id="PatchCollection_4">
+<defs>
+<path id="m6891f0920e" d="M 12.816 -118.0224
+L 23.184 -118.0224
+Q 25.2 -118.0224 25.2 -116.0064
+L 25.2 -105.6384
+Q 25.2 -103.6224 23.184 -103.6224
+L 12.816 -103.6224
+Q 10.8 -103.6224 10.8 -105.6384
+L 10.8 -116.0064
+Q 10.8 -118.0224 12.816 -118.0224
+z
+" style="stroke: var(--fig-edge)"/>
+</defs>
+<g>
+<use xlink:href="#m6891f0920e" x="0" y="128.8224" style="fill: var(--fig-grid); stroke: var(--fig-edge)"/>
+</g>
+</g>
+<g id="PatchCollection_5">
+<defs>
+<path id="m7cfce7d415" d="M 97.056 -118.0224
+L 107.424 -118.0224
+Q 109.44 -118.0224 109.44 -116.0064
+L 109.44 -105.6384
+Q 109.44 -103.6224 107.424 -103.6224
+L 97.056 -103.6224
+Q 95.04 -103.6224 95.04 -105.6384
+L 95.04 -116.0064
+Q 95.04 -118.0224 97.056 -118.0224
+z
+" style="stroke: var(--fig-edge)"/>
+</defs>
+<g>
+<use xlink:href="#m7cfce7d415" x="0" y="128.8224" style="fill: var(--fig-grid); stroke: var(--fig-edge)"/>
+</g>
+</g>
+<g id="text_1">
+<g style="fill: var(--fig-ink)" transform="translate(99.36 76.184194) scale(0.12 -0.12)">
+<defs>
+<path id="Cmmi10-79" d="M 1113 -72
+Q 709 -72 476 233
+Q 244 538 244 953
+Q 244 1363 456 1803
+Q 669 2244 1030 2536
+Q 1391 2828 1806 2828
+Q 1997 2828 2147 2725
+Q 2297 2622 2381 2444
+Q 2453 2700 2663 2700
+Q 2744 2700 2798 2651
+Q 2853 2603 2853 2522
+Q 2853 2503 2851 2493
+Q 2850 2484 2847 2472
+L 2400 684
+Q 2356 494 2356 372
+Q 2356 97 2541 97
+Q 2741 97 2845 351
+Q 2950 606 3022 941
+Q 3034 978 3072 978
+L 3150 978
+Q 3175 978 3190 956
+Q 3206 934 3206 916
+Q 3094 469 2961 198
+Q 2828 -72 2528 -72
+Q 2313 -72 2147 54
+Q 1981 181 1941 391
+Q 1528 -72 1113 -72
+z
+M 1119 97
+Q 1350 97 1567 270
+Q 1784 444 1941 678
+Q 1947 684 1947 697
+L 2291 2088
+L 2297 2106
+Q 2259 2334 2132 2498
+Q 2006 2663 1791 2663
+Q 1575 2663 1389 2486
+Q 1203 2309 1075 2069
+Q 950 1813 836 1366
+Q 722 919 722 672
+Q 722 450 817 273
+Q 913 97 1119 97
+z
+" transform="scale(0.015625)"/>
+<path id="Cmsy10-60" d="M 2016 -63
+L 372 3653
+Q 359 3669 359 3700
+Q 359 3747 396 3787
+Q 434 3828 488 3828
+Q 559 3828 609 3750
+L 2131 300
+L 3659 3750
+Q 3697 3828 3775 3828
+Q 3828 3828 3865 3790
+Q 3903 3753 3903 3700
+Q 3903 3669 3897 3653
+L 2253 -63
+Q 2213 -141 2131 -141
+Q 2047 -141 2016 -63
+z
+" transform="scale(0.015625)"/>
+<path id="Cmmi10-7f" d="M 750 763
+Q 750 484 892 290
+Q 1034 97 1300 97
+Q 1681 97 2032 272
+Q 2384 447 2606 756
+Q 2625 775 2656 775
+Q 2688 775 2720 739
+Q 2753 703 2753 672
+Q 2753 647 2741 634
+Q 2506 306 2109 117
+Q 1713 -72 1288 -72
+Q 981 -72 747 73
+Q 513 219 384 462
+Q 256 706 256 1013
+Q 256 1444 497 1869
+Q 738 2294 1138 2561
+Q 1538 2828 1978 2828
+Q 2266 2828 2495 2689
+Q 2725 2550 2725 2278
+Q 2725 2103 2623 1979
+Q 2522 1856 2350 1856
+Q 2247 1856 2176 1920
+Q 2106 1984 2106 2088
+Q 2106 2238 2215 2344
+Q 2325 2450 2472 2450
+L 2484 2450
+Q 2409 2559 2267 2611
+Q 2125 2663 1972 2663
+Q 1597 2663 1315 2342
+Q 1034 2022 892 1576
+Q 750 1131 750 763
+z
+" transform="scale(0.015625)"/>
+</defs>
+<use xlink:href="#Cmmi10-79" transform="translate(0 0.1875)"/>
+<use xlink:href="#Cmsy10-60" transform="translate(72.78326 0.1875)"/>
+<use xlink:href="#Cmmi10-7f" transform="translate(159.38488 0.1875)"/>
+</g>
+</g>
+<g id="text_2">
+<g style="fill: var(--fig-ink)" transform="translate(99.36 111.435394) scale(0.12 -0.12)">
+<defs>
+<path id="Cmsy10-14" d="M 481 2022
+Q 428 2022 393 2062
+Q 359 2103 359 2150
+Q 359 2203 393 2240
+Q 428 2278 481 2278
+L 3788 2278
+Q 3834 2278 3868 2243
+Q 3903 2209 3903 2163
+L 3903 684
+Q 3903 638 3865 603
+Q 3828 569 3775 569
+Q 3728 569 3687 603
+Q 3647 638 3647 684
+L 3647 2022
+L 481 2022
+z
+" transform="scale(0.015625)"/>
+<path id="Cmmi10-4b" d="M 1106 -72
+Q 719 -72 503 231
+Q 288 534 288 941
+Q 288 1000 317 1173
+Q 347 1347 347 1388
+L 966 3872
+Q 991 3981 997 4044
+Q 997 4147 581 4147
+Q 519 4147 519 4231
+Q 522 4247 533 4287
+Q 544 4328 561 4350
+Q 578 4372 609 4372
+L 1472 4441
+Q 1550 4441 1550 4359
+L 1075 2472
+Q 1438 2828 1806 2828
+Q 2078 2828 2273 2684
+Q 2469 2541 2566 2306
+Q 2663 2072 2663 1806
+Q 2663 1497 2542 1167
+Q 2422 838 2209 555
+Q 1997 272 1712 100
+Q 1428 -72 1106 -72
+z
+M 1119 97
+Q 1338 97 1528 280
+Q 1719 463 1838 691
+Q 1966 947 2077 1386
+Q 2188 1825 2188 2088
+Q 2188 2316 2092 2489
+Q 1997 2663 1791 2663
+Q 1559 2663 1348 2492
+Q 1138 2322 978 2088
+L 800 1363
+Q 697 959 691 716
+Q 691 475 795 286
+Q 900 97 1119 97
+z
+" transform="scale(0.015625)"/>
+</defs>
+<use xlink:href="#Cmsy10-14" transform="translate(0 0.609375)"/>
+<use xlink:href="#Cmmi10-79" transform="translate(66.601562 0.609375)"/>
+<use xlink:href="#Cmsy10-60" transform="translate(139.384823 0.609375)"/>
+<use xlink:href="#Cmmi10-4b" transform="translate(225.986443 0.609375)"/>
+</g>
+</g>
+<g id="text_3">
+<g style="fill: var(--fig-ink)" transform="translate(18.329962 76.548881) scale(0.1296 -0.1296)">
+<defs>
+<path id="DejaVuSans-Bold-e" d="M 3053 4013
+L 3053 2375
+L 4684 2375
+L 4684 1638
+L 3053 1638
+L 3053 0
+L 2309 0
+L 2309 1638
+L 678 1638
+L 678 2375
+L 2309 2375
+L 2309 4013
+L 3053 4013
+z
+" transform="scale(0.015625)"/>
+</defs>
+<use xlink:href="#DejaVuSans-Bold-e"/>
+</g>
+</g>
+<g id="text_4">
+<g style="fill: var(--fig-ink)" transform="translate(70.169962 76.548881) scale(0.1296 -0.1296)">
+<use xlink:href="#DejaVuSans-Bold-e"/>
+</g>
+</g>
+<g id="text_5">
+<g style="fill: var(--fig-ink)" transform="translate(18.329962 111.800081) scale(0.1296 -0.1296)">
+<defs>
+<path id="DejaVuSans-Bold-c9c" d="M 678 2375
+L 4684 2375
+L 4684 1638
+L 678 1638
+L 678 2375
+z
+" transform="scale(0.015625)"/>
+</defs>
+<use xlink:href="#DejaVuSans-Bold-c9c"/>
+</g>
+</g>
+<g id="text_6">
+<g style="fill: var(--fig-ink)" transform="translate(44.249963 111.800081) scale(0.1296 -0.1296)">
+<use xlink:href="#DejaVuSans-Bold-e"/>
+</g>
+</g>
+<g id="text_7">
+<g style="fill: var(--fig-ink)" transform="translate(20.58 47.038594) scale(0.12 -0.12)">
+<use xlink:href="#Cmmi10-79" transform="translate(0 0.8125)"/>
+</g>
+</g>
+<g id="text_8">
+<g style="fill: var(--fig-ink)" transform="translate(47.1 47.038594) scale(0.12 -0.12)">
+<use xlink:href="#Cmmi10-4b" transform="translate(0 0.609375)"/>
+</g>
+</g>
+<g id="text_9">
+<g style="fill: var(--fig-ink)" transform="translate(72.96 47.038594) scale(0.12 -0.12)">
+<use xlink:href="#Cmmi10-7f" transform="translate(0 0.8125)"/>
+</g>
+</g>
+<g id="text_10">
+<g style="fill: var(--fig-ink)" transform="translate(13.810156 21.798828) scale(0.1 -0.1)">
+<use xlink:href="#DejaVuSans-Bold-e"/>
+</g>
+</g>
+<g id="text_11">
+<g style="fill: var(--fig-muted)" transform="translate(31.68 21.799219) scale(0.1 -0.1)">
+<defs>
+<path id="DejaVuSans-59" d="M 191 3500
+L 800 3500
+L 1894 563
+L 2988 3500
+L 3597 3500
+L 2284 0
+L 1503 0
+L 191 3500
+z
+" transform="scale(0.015625)"/>
+<path id="DejaVuSans-44" d="M 2194 1759
+Q 1497 1759 1228 1600
+Q 959 1441 959 1056
+Q 959 750 1161 570
+Q 1363 391 1709 391
+Q 2188 391 2477 730
+Q 2766 1069 2766 1631
+L 2766 1759
+L 2194 1759
+z
+M 3341 1997
+L 3341 0
+L 2766 0
+L 2766 531
+Q 2569 213 2275 61
+Q 1981 -91 1556 -91
+Q 1019 -91 701 211
+Q 384 513 384 1019
+Q 384 1609 779 1909
+Q 1175 2209 1959 2209
+L 2766 2209
+L 2766 2266
+Q 2766 2663 2505 2880
+Q 2244 3097 1772 3097
+Q 1472 3097 1187 3025
+Q 903 2953 641 2809
+L 641 3341
+Q 956 3463 1253 3523
+Q 1550 3584 1831 3584
+Q 2591 3584 2966 3190
+Q 3341 2797 3341 1997
+z
+" transform="scale(0.015625)"/>
+<path id="DejaVuSans-55" d="M 2631 2963
+Q 2534 3019 2420 3045
+Q 2306 3072 2169 3072
+Q 1681 3072 1420 2755
+Q 1159 2438 1159 1844
+L 1159 0
+L 581 0
+L 581 3500
+L 1159 3500
+L 1159 2956
+Q 1341 3275 1631 3429
+Q 1922 3584 2338 3584
+Q 2397 3584 2469 3576
+Q 2541 3569 2628 3553
+L 2631 2963
+z
+" transform="scale(0.015625)"/>
+<path id="DejaVuSans-4c" d="M 603 3500
+L 1178 3500
+L 1178 0
+L 603 0
+L 603 3500
+z
+M 603 4863
+L 1178 4863
+L 1178 4134
+L 603 4134
+L 603 4863
+z
+" transform="scale(0.015625)"/>
+<path id="DejaVuSans-45" d="M 3116 1747
+Q 3116 2381 2855 2742
+Q 2594 3103 2138 3103
+Q 1681 3103 1420 2742
+Q 1159 2381 1159 1747
+Q 1159 1113 1420 752
+Q 1681 391 2138 391
+Q 2594 391 2855 752
+Q 3116 1113 3116 1747
+z
+M 1159 2969
+Q 1341 3281 1617 3432
+Q 1894 3584 2278 3584
+Q 2916 3584 3314 3078
+Q 3713 2572 3713 1747
+Q 3713 922 3314 415
+Q 2916 -91 2278 -91
+Q 1894 -91 1617 61
+Q 1341 213 1159 525
+L 1159 0
+L 581 0
+L 581 4863
+L 1159 4863
+L 1159 2969
+z
+" transform="scale(0.015625)"/>
+<path id="DejaVuSans-4f" d="M 603 4863
+L 1178 4863
+L 1178 0
+L 603 0
+L 603 4863
+z
+" transform="scale(0.015625)"/>
+<path id="DejaVuSans-48" d="M 3597 1894
+L 3597 1613
+L 953 1613
+Q 991 1019 1311 708
+Q 1631 397 2203 397
+Q 2534 397 2845 478
+Q 3156 559 3463 722
+L 3463 178
+Q 3153 47 2828 -22
+Q 2503 -91 2169 -91
+Q 1331 -91 842 396
+Q 353 884 353 1716
+Q 353 2575 817 3079
+Q 1281 3584 2069 3584
+Q 2775 3584 3186 3129
+Q 3597 2675 3597 1894
+z
+M 3022 2063
+Q 3016 2534 2758 2815
+Q 2500 3097 2075 3097
+Q 1594 3097 1305 2825
+Q 1016 2553 972 2059
+L 3022 2063
+z
+" transform="scale(0.015625)"/>
+</defs>
+<use xlink:href="#DejaVuSans-59"/>
+<use xlink:href="#DejaVuSans-44" transform="translate(59.1875 0)"/>
+<use xlink:href="#DejaVuSans-55" transform="translate(120.46875 0)"/>
+<use xlink:href="#DejaVuSans-4c" transform="translate(161.578125 0)"/>
+<use xlink:href="#DejaVuSans-44" transform="translate(189.359375 0)"/>
+<use xlink:href="#DejaVuSans-45" transform="translate(250.640625 0)"/>
+<use xlink:href="#DejaVuSans-4f" transform="translate(314.125 0)"/>
+<use xlink:href="#DejaVuSans-48" transform="translate(341.90625 0)"/>
+</g>
+</g>
+<g id="text_12">
+<g style="fill: var(--fig-ink)" transform="translate(98.050156 21.798828) scale(0.1 -0.1)">
+<use xlink:href="#DejaVuSans-Bold-c9c"/>
+</g>
+</g>
+<g id="text_13">
+<g style="fill: var(--fig-muted)" transform="translate(115.92 21.799219) scale(0.1 -0.1)">
+<defs>
+<path id="DejaVuSans-51" d="M 3513 2113
+L 3513 0
+L 2938 0
+L 2938 2094
+Q 2938 2591 2744 2837
+Q 2550 3084 2163 3084
+Q 1697 3084 1428 2787
+Q 1159 2491 1159 1978
+L 1159 0
+L 581 0
+L 581 3500
+L 1159 3500
+L 1159 2956
+Q 1366 3272 1645 3428
+Q 1925 3584 2291 3584
+Q 2894 3584 3203 3211
+Q 3513 2838 3513 2113
+z
+" transform="scale(0.015625)"/>
+<path id="DejaVuSans-4a" d="M 2906 1791
+Q 2906 2416 2648 2759
+Q 2391 3103 1925 3103
+Q 1463 3103 1205 2759
+Q 947 2416 947 1791
+Q 947 1169 1205 825
+Q 1463 481 1925 481
+Q 2391 481 2648 825
+Q 2906 1169 2906 1791
+z
+M 3481 434
+Q 3481 -459 3084 -895
+Q 2688 -1331 1869 -1331
+Q 1566 -1331 1297 -1286
+Q 1028 -1241 775 -1147
+L 775 -588
+Q 1028 -725 1275 -790
+Q 1522 -856 1778 -856
+Q 2344 -856 2625 -561
+Q 2906 -266 2906 331
+L 2906 616
+Q 2728 306 2450 153
+Q 2172 0 1784 0
+Q 1141 0 747 490
+Q 353 981 353 1791
+Q 353 2603 747 3093
+Q 1141 3584 1784 3584
+Q 2172 3584 2450 3431
+Q 2728 3278 2906 2969
+L 2906 3500
+L 3481 3500
+L 3481 434
+z
+" transform="scale(0.015625)"/>
+<path id="DejaVuSans-57" d="M 1172 4494
+L 1172 3500
+L 2356 3500
+L 2356 3053
+L 1172 3053
+L 1172 1153
+Q 1172 725 1289 603
+Q 1406 481 1766 481
+L 2356 481
+L 2356 0
+L 1766 0
+Q 1100 0 847 248
+Q 594 497 594 1153
+L 594 3053
+L 172 3053
+L 172 3500
+L 594 3500
+L 594 4494
+L 1172 4494
+z
+" transform="scale(0.015625)"/>
+<path id="DejaVuSans-47" d="M 2906 2969
+L 2906 4863
+L 3481 4863
+L 3481 0
+L 2906 0
+L 2906 525
+Q 2725 213 2448 61
+Q 2172 -91 1784 -91
+Q 1150 -91 751 415
+Q 353 922 353 1747
+Q 353 2572 751 3078
+Q 1150 3584 1784 3584
+Q 2172 3584 2448 3432
+Q 2725 3281 2906 2969
+z
+M 947 1747
+Q 947 1113 1208 752
+Q 1469 391 1925 391
+Q 2381 391 2643 752
+Q 2906 1113 2906 1747
+Q 2906 2381 2643 2742
+Q 2381 3103 1925 3103
+Q 1469 3103 1208 2742
+Q 947 2381 947 1747
+z
+" transform="scale(0.015625)"/>
+<path id="DejaVuSans-3" transform="scale(0.015625)"/>
+</defs>
+<use xlink:href="#DejaVuSans-51"/>
+<use xlink:href="#DejaVuSans-48" transform="translate(63.375 0)"/>
+<use xlink:href="#DejaVuSans-4a" transform="translate(124.90625 0)"/>
+<use xlink:href="#DejaVuSans-44" transform="translate(188.390625 0)"/>
+<use xlink:href="#DejaVuSans-57" transform="translate(249.671875 0)"/>
+<use xlink:href="#DejaVuSans-48" transform="translate(288.875 0)"/>
+<use xlink:href="#DejaVuSans-47" transform="translate(350.40625 0)"/>
+<use xlink:href="#DejaVuSans-3" transform="translate(413.890625 0)"/>
+<use xlink:href="#DejaVuSans-59" transform="translate(445.671875 0)"/>
+<use xlink:href="#DejaVuSans-44" transform="translate(504.859375 0)"/>
+<use xlink:href="#DejaVuSans-55" transform="translate(566.140625 0)"/>
+<use xlink:href="#DejaVuSans-4c" transform="translate(607.25 0)"/>
+<use xlink:href="#DejaVuSans-44" transform="translate(635.03125 0)"/>
+<use xlink:href="#DejaVuSans-45" transform="translate(696.3125 0)"/>
+<use xlink:href="#DejaVuSans-4f" transform="translate(759.796875 0)"/>
+<use xlink:href="#DejaVuSans-48" transform="translate(787.578125 0)"/>
+</g>
+</g>
+</g>
+</g>
+</svg>
+
+</div>
+</div>
+<figcaption><strong>Figure 1. The same formula, before and after.</strong> The first CNF has a clause that is always true, with both a and its negation, and one that follows from the others.</figcaption>
+</figure>
+
+<p>Without a dictionary, the symbols are <code>x1</code>, <code>x2</code> and so on:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">to_sympy</span><span class="p">(</span><span class="n">smallest</span><span class="p">)</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="go">(x1 | x3) &amp; (x2 | ~x1)</span>
+</code></pre></div>
+<h2 id="convert-assignments">Convert assignments</h2>
+<p>Both packages can look for a
+<a href="../theory/#truth-assignments-and-satisfiability">satisfying assignment</a>. SymPy writes one as a
+dictionary from symbols to <code>True</code> or <code>False</code>.
+<a href="../interop_sympy/#normal_form.interop.sympy.assignment_to_sympy"><code>assignment_to_sympy</code></a> makes such
+a dictionary from the answer of a <a href="../user-guide/#check-satisfiability">solver</a>, and you can pass it
+to <code>subs</code> to check the answer in SymPy:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">normal_form.interop.sympy</span><span class="w"> </span><span class="kn">import</span> <span class="n">assignment_from_sympy</span><span class="p">,</span> <span class="n">assignment_to_sympy</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">normal_form.sat</span><span class="w"> </span><span class="kn">import</span> <span class="n">SatResult</span><span class="p">,</span> <span class="n">cnf_bruteforce_satcheck</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">result</span><span class="p">:</span> <span class="n">SatResult</span> <span class="o">=</span> <span class="n">cnf_bruteforce_satcheck</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="gp">&gt;&gt;&gt; </span><span class="k">if</span> <span class="n">result</span><span class="p">:</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="gp">... </span>    <span class="n">values</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Symbol</span><span class="p">,</span> <span class="nb">bool</span><span class="p">]</span> <span class="o">=</span> <span class="n">assignment_to_sympy</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">sat_assignment</span><span class="p">,</span> <span class="n">names</span><span class="p">)</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="gp">... </span>    <span class="nb">print</span><span class="p">(((</span><span class="n">a</span> <span class="o">&amp;</span> <span class="n">b</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="o">~</span><span class="n">a</span> <span class="o">&amp;</span> <span class="n">c</span><span class="p">))</span><span class="o">.</span><span class="n">subs</span><span class="p">(</span><span class="n">values</span><span class="p">))</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="go">{a: True, b: True, c: True}</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="go">True</span>
+</code></pre></div>
+<p><a href="../interop_sympy/#normal_form.interop.sympy.assignment_from_sympy"><code>assignment_from_sympy</code></a> goes the
+other way, for example with an answer from SymPy's own <code>satisfiable</code>. That function returns <code>False</code>
+if there is no satisfying assignment, so check for that first:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">sympy</span><span class="w"> </span><span class="kn">import</span> <span class="n">satisfiable</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">model</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Symbol</span><span class="p">,</span> <span class="nb">bool</span><span class="p">]</span> <span class="o">|</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">satisfiable</span><span class="p">(</span><span class="n">a</span> <span class="o">&amp;</span> <span class="o">~</span><span class="n">b</span> <span class="o">&amp;</span> <span class="n">c</span><span class="p">)</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="k">if</span> <span class="n">model</span><span class="p">:</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="gp">... </span>    <span class="n">assignment_from_sympy</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">names</span><span class="p">)</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="go">{1: &lt;Bool.TRUE: 'T'&gt;, 2: &lt;Bool.FALSE: 'F'&gt;, 3: &lt;Bool.TRUE: 'T'&gt;}</span>
+</code></pre></div>
+<h2 id="convert-several-formulas">Convert several formulas</h2>
+<p>By default, each formula gets its own numbers. In the formula <span class="arithmatex">\(b \wedge c\)</span>, variable 1 would be b. To
+use the same numbers everywhere, pass the dictionary from one call to the next. New symbols are
+numbered after the ones that are already in it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">d</span><span class="p">:</span> <span class="n">Symbol</span> <span class="o">=</span> <span class="n">Symbol</span><span class="p">(</span><span class="s2">"d"</span><span class="p">)</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">y</span><span class="p">:</span> <span class="n">Cnf</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">y</span><span class="p">,</span> <span class="n">names</span> <span class="o">=</span> <span class="n">from_sympy</span><span class="p">(</span><span class="n">b</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">c</span> <span class="o">|</span> <span class="n">d</span><span class="p">),</span> <span class="n">names</span><span class="p">)</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="go">Cnf({Clause({2}), Clause({3, 4})})</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">names</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="go">{1: a, 2: b, 3: c, 4: d}</span>
+</code></pre></div>
+<p>Now you can combine and compare the CNFs. This checks that two formulas are equivalent:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">normal_form</span><span class="w"> </span><span class="kn">import</span> <span class="n">oracle</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">first</span><span class="p">:</span> <span class="n">Cnf</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">second</span><span class="p">:</span> <span class="n">Cnf</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">first</span><span class="p">,</span> <span class="n">names</span> <span class="o">=</span> <span class="n">from_sympy</span><span class="p">(</span><span class="n">a</span> <span class="o">&gt;&gt;</span> <span class="n">b</span><span class="p">)</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">second</span><span class="p">,</span> <span class="n">names</span> <span class="o">=</span> <span class="n">from_sympy</span><span class="p">(</span><span class="o">~</span><span class="n">b</span> <span class="o">&gt;&gt;</span> <span class="o">~</span><span class="n">a</span><span class="p">,</span> <span class="n">names</span><span class="p">)</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">oracle</span><span class="o">.</span><span class="n">equivalent</span><span class="p">(</span><span class="n">first</span><span class="p">,</span> <span class="n">second</span><span class="p">)</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="go">True</span>
+</code></pre></div>
+<h2 id="limits">Limits</h2>
+<ul>
+<li><strong>Size.</strong> SymPy rewrites the formula as a CNF, and the result can be
+  <a href="../theory/#combining-cnfs-and-why-it-can-blow-up">exponentially larger</a>. An "or" of <span class="arithmatex">\(n\)</span> pairs, such
+  as <span class="arithmatex">\((a \wedge b) \vee (c \wedge d) \vee \dots\)</span>, gives <span class="arithmatex">\(2^n\)</span> clauses. A formula that is already a CNF
+  is converted as it is, which is quick.</li>
+<li><strong>Conditions.</strong> Each part of a formula must be a symbol, <code>true</code> or <code>false</code>. A condition on numbers,
+  such as <code>x &gt; 1</code>, raises a <code>ValueError</code>.</li>
+</ul>
+
+
+
+
+
+
+
+  
+    
+  
+  
+
+
+  <aside class="md-source-file">
+    
+      
+  <span class="md-source-file__fact">
+    <span class="md-icon" title="Last update">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
+    </span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 25, 2026 03:56:20 UTC">December 25, 2026</span>
+  </span>
+
+    
+    
+    
+    
+  </aside>
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2022 Vaibhav Karve
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://vaibhavkarve.github.io/" target="_blank" rel="noopener" title="Vaibhav&#39;s Website" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M351.9 280H161c2.9 64.5 17.2 123.9 37.5 167.4 11.4 24.5 23.7 41.8 35.1 52.4 11.2 10.5 18.9 12.2 22.9 12.2s11.7-1.7 22.9-12.2c11.4-10.6 23.7-28 35.1-52.4 20.3-43.5 34.6-102.9 37.5-167.4zm-191-48h190.9c-2.8-64.5-17.1-123.9-37.4-167.4-11.4-24.4-23.7-41.8-35.1-52.4C268.1 1.7 260.4 0 256.4 0s-11.7 1.7-22.9 12.2c-11.4 10.6-23.7 28-35.1 52.4-20.3 43.5-34.6 102.9-37.5 167.4m-48 0c3.5-85.6 25.6-165.1 57.9-217.3C78.7 47.3 10.9 131.2 1.5 232zM1.5 280c9.4 100.8 77.2 184.7 169.3 217.3-32.3-52.2-54.4-131.7-57.9-217.3zm398.4 0c-3.5 85.6-25.6 165.1-57.9 217.3 92.1-32.7 159.9-116.5 169.3-217.3zm111.4-48C501.9 131.2 434.1 47.3 342 14.7c32.3 52.2 54.4 131.7 57.9 217.3z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://github.com/vaibhavkarve" target="_blank" rel="noopener" title="Vaibhav&#39;s GitHub" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://www.linkedin.com/in/vaibhav-karve/" target="_blank" rel="noopener" title="Vaibhav&#39;s LinkedIn" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.expand", "navigation.top", "content.code.copy", "content.code.annotate"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../javascripts/mathjax.js"></script>
+      
+        <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

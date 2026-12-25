@@ -1,0 +1,2575 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A Python package for working with Conjunctive Normal Form (CNFs) and Boolean Satisfiability (SAT).">
+      
+      
+      
+        <link rel="canonical" href="https://vaibhavkarve.github.io/normal-form/interop_sympy/">
+      
+      
+        <link rel="prev" href="../cnf_simplify/">
+      
+      
+        <link rel="next" href="../isomorphism/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/brand/favicon.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>interop.sympy - normal-form</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../stylesheets/figures.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="teal">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#normal_form.interop.sympy" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="normal-form" class="md-header__button md-logo" aria-label="normal-form" data-md-component="logo">
+      
+  <img src="../assets/brand/logo-white.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            normal-form
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              interop.sympy
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="teal"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="blue-grey" data-md-color-accent="teal"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/vaibhavkarve/normal-form" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    vaibhavkarve/normal-form
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="normal-form" class="md-nav__button md-logo" aria-label="normal-form" data-md-component="logo">
+      
+  <img src="../assets/brand/logo-white.svg" alt="logo">
+
+    </a>
+    normal-form
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/vaibhavkarve/normal-form" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    vaibhavkarve/normal-form
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Solved examples
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../explanations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Step-by-step explanations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../plots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plotting CNFs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testing-sat-code/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing SAT code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../using-sympy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Using SymPy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Explanation
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Explanation
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../theory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Theory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../counting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Counting CNFs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../smallest-cnfs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Smallest CNFs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dimacs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The DIMACS format
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../why/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Why normal-form?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../background/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Background
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmarks
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Benchmarks
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../benchmarks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Performance (for developers)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cnf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    cnf
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cnf_simplify/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    cnf_simplify
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    interop.sympy
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    interop.sympy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#normal_form.interop.sympy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sympy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#normal_form.interop.sympy.Symbols" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Symbols
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#normal_form.interop.sympy.SympyModel" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SympyModel
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#normal_form.interop.sympy.assignment_from_sympy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        assignment_from_sympy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#normal_form.interop.sympy.assignment_to_sympy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        assignment_to_sympy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#normal_form.interop.sympy.default_symbols" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        default_symbols
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#normal_form.interop.sympy.from_sympy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        from_sympy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#normal_form.interop.sympy.to_sympy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        to_sympy
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../isomorphism/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    isomorphism
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../minimization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    minimization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../oracle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    oracle
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../plotting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    plotting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../prop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    prop
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sat
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../strategies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    strategies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../trace/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    trace
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../truth_table/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    truth_table
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#normal_form.interop.sympy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sympy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#normal_form.interop.sympy.Symbols" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Symbols
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#normal_form.interop.sympy.SympyModel" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SympyModel
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#normal_form.interop.sympy.assignment_from_sympy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        assignment_from_sympy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#normal_form.interop.sympy.assignment_to_sympy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        assignment_to_sympy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#normal_form.interop.sympy.default_symbols" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        default_symbols
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#normal_form.interop.sympy.from_sympy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        from_sympy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#normal_form.interop.sympy.to_sympy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        to_sympy
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+  <h1>interop.sympy</h1>
+
+<p><a href="../using-sympy/">Using SymPy</a> shows an example of each function, and says what can go wrong.</p>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<a id="normal_form.interop.sympy"></a>
+    <div class="doc doc-contents first">
+
+        <p>Conversions between Cnfs and SymPy's Boolean expressions.</p>
+<ul>
+<li><code>from_sympy</code> turns any Boolean expression made of Symbols into an equivalent Cnf.</li>
+<li><code>to_sympy</code> turns a Cnf into a SymPy expression.</li>
+<li><code>assignment_to_sympy</code> and <code>assignment_from_sympy</code> do the same for satisfying assignments.</li>
+</ul>
+<p>SymPy names its variables with Symbols, and normal-form numbers them. A dictionary from
+Variables to Symbols connects the two. <code>from_sympy</code> returns this dictionary, and every
+function here accepts it, so that results get their original names back.</p>
+<p>SymPy is an optional dependency: install it with <code>pip install "normal-form[sympy]"</code>.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h2 id="normal_form.interop.sympy.Symbols" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">Symbols</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+</h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">Symbols</span><span class="p">:</span> <span class="n">TypeAlias</span> <span class="o">=</span> <span class="p">(</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">Mapping</span><span class="p">[</span><span class="n">Variable</span><span class="p">,</span> <span class="n">Symbol</span><span class="p">]</span> <span class="o">|</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Symbol</span><span class="p">]</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The Symbol of each Variable. No two Variables can have the same Symbol.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h2 id="normal_form.interop.sympy.SympyModel" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">SympyModel</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+</h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">SympyModel</span><span class="p">:</span> <span class="n">TypeAlias</span> <span class="o">=</span> <span class="p">(</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">Mapping</span><span class="p">[</span><span class="n">Symbol</span><span class="p">,</span> <span class="nb">bool</span><span class="p">]</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="o">|</span> <span class="n">Mapping</span><span class="p">[</span><span class="n">Symbol</span><span class="p">,</span> <span class="n">BooleanTrue</span> <span class="o">|</span> <span class="n">BooleanFalse</span><span class="p">]</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>A truth assignment in SymPy's form, as <code>sympy.satisfiable</code> returns it.</p>
+
+    </div>
+
+</div>
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="normal_form.interop.sympy.assignment_from_sympy" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">assignment_from_sympy</span>
+
+
+</h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">assignment_from_sympy</span><span class="p">(</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">model</span><span class="p">:</span> <span class="n">SympyModel</span><span class="p">,</span> <span class="n">symbols</span><span class="p">:</span> <span class="n">Symbols</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Variable</span><span class="p">,</span> <span class="n">Bool</span><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Convert a truth assignment from SymPy to an Assignment.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>model</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="SympyModel
+
+
+  
+      module-attribute
+   (normal_form.interop.sympy.SympyModel)" href="#normal_form.interop.sympy.SympyModel">SympyModel</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>the value of each Symbol, such as a dictionary from <code>sympy.satisfiable</code>. That
+function returns <code>False</code> if there is no such dictionary, so check for that first.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>symbols</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Symbols
+
+
+  
+      module-attribute
+   (normal_form.interop.sympy.Symbols)" href="#normal_form.interop.sympy.Symbols">Symbols</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>the Symbol of each Variable.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<details class="return" open>
+  <summary>Return</summary>
+  <p>The Assignment. It is empty for <code>{true: True}</code>, which <code>sympy.satisfiable</code> returns
+for an expression that is always true.</p>
+</details>
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>if a Symbol in <code>model</code> has no Variable, if two Variables have the same
+Symbol, or if a key of <code>symbols</code> is not positive.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="TypeError">TypeError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>if a value of <code>symbols</code> is not a Symbol.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>normal_form/interop/sympy.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-233">233</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-234">234</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-235">235</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-236">236</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-237">237</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-238">238</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-239">239</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-240">240</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-241">241</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-242">242</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-243">243</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-244">244</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-245">245</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-246">246</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-247">247</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-248">248</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-249">249</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-250">250</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-251">251</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-252">252</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-253">253</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-254">254</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-255">255</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-256">256</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-257">257</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-258">258</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-259">259</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-260">260</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-261">261</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-233" name="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-233"></a><span class="k">def</span><span class="w"> </span><span class="nf">assignment_from_sympy</span><span class="p">(</span><span class="n">model</span><span class="p">:</span> <span class="n">SympyModel</span><span class="p">,</span> <span class="n">symbols</span><span class="p">:</span> <span class="n">Symbols</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Variable</span><span class="p">,</span> <span class="n">Bool</span><span class="p">]:</span>
+<a id="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-234" name="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-234"></a><span class="w">    </span><span class="sd">"""Convert a truth assignment from SymPy to an Assignment.</span>
+<a id="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-235" name="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-235"></a>
+<a id="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-236" name="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-236"></a><span class="sd">    Args:</span>
+<a id="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-237" name="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-237"></a><span class="sd">       model: the value of each Symbol, such as a dictionary from ``sympy.satisfiable``. That</span>
+<a id="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-238" name="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-238"></a><span class="sd">          function returns ``False`` if there is no such dictionary, so check for that first.</span>
+<a id="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-239" name="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-239"></a><span class="sd">       symbols: the Symbol of each Variable.</span>
+<a id="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-240" name="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-240"></a>
+<a id="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-241" name="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-241"></a><span class="sd">    Return:</span>
+<a id="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-242" name="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-242"></a><span class="sd">       The Assignment. It is empty for ``{true: True}``, which ``sympy.satisfiable`` returns</span>
+<a id="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-243" name="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-243"></a><span class="sd">       for an expression that is always true.</span>
+<a id="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-244" name="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-244"></a>
+<a id="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-245" name="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-245"></a><span class="sd">    Raises:</span>
+<a id="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-246" name="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-246"></a><span class="sd">       ValueError: if a Symbol in ``model`` has no Variable, if two Variables have the same</span>
+<a id="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-247" name="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-247"></a><span class="sd">          Symbol, or if a key of ``symbols`` is not positive.</span>
+<a id="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-248" name="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-248"></a><span class="sd">       TypeError: if a value of ``symbols`` is not a Symbol.</span>
+<a id="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-249" name="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-249"></a><span class="sd">    """</span>
+<a id="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-250" name="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-250"></a>    <span class="n">variables</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Symbol</span><span class="p">,</span> <span class="n">Variable</span><span class="p">]</span> <span class="o">=</span> <span class="n">_variables_of</span><span class="p">(</span><span class="n">symbols</span><span class="p">)</span>
+<a id="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-251" name="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-251"></a>    <span class="n">values</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">object</span><span class="p">,</span> <span class="nb">bool</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+<a id="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-252" name="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-252"></a>        <span class="n">symbol</span><span class="p">:</span> <span class="nb">bool</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="k">for</span> <span class="n">symbol</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">model</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">symbol</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">true</span>
+<a id="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-253" name="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-253"></a>    <span class="p">}</span>
+<a id="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-254" name="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-254"></a>    <span class="n">unknown</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">symbol</span><span class="p">)</span> <span class="k">for</span> <span class="n">symbol</span> <span class="ow">in</span> <span class="n">values</span> <span class="k">if</span> <span class="n">symbol</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">variables</span><span class="p">)</span>
+<a id="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-255" name="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-255"></a>    <span class="k">if</span> <span class="n">unknown</span><span class="p">:</span>
+<a id="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-256" name="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-256"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"These Symbols have no Variable: </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">unknown</span><span class="p">)</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
+<a id="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-257" name="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-257"></a>    <span class="k">return</span> <span class="p">{</span>
+<a id="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-258" name="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-258"></a>        <span class="n">var</span><span class="p">:</span> <span class="n">Bool</span><span class="o">.</span><span class="n">TRUE</span> <span class="k">if</span> <span class="n">values</span><span class="p">[</span><span class="n">symbol</span><span class="p">]</span> <span class="k">else</span> <span class="n">Bool</span><span class="o">.</span><span class="n">FALSE</span>
+<a id="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-259" name="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-259"></a>        <span class="k">for</span> <span class="n">symbol</span><span class="p">,</span> <span class="n">var</span> <span class="ow">in</span> <span class="n">variables</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+<a id="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-260" name="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-260"></a>        <span class="k">if</span> <span class="n">symbol</span> <span class="ow">in</span> <span class="n">values</span>
+<a id="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-261" name="normal_form.interop.sympy.assignment_from_sympy--source--__codelineno-0-261"></a>    <span class="p">}</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="normal_form.interop.sympy.assignment_to_sympy" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">assignment_to_sympy</span>
+
+
+</h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">assignment_to_sympy</span><span class="p">(</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">assignment</span><span class="p">:</span> <span class="n">Assignment</span><span class="p">,</span> <span class="n">symbols</span><span class="p">:</span> <span class="n">Symbols</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Symbol</span><span class="p">,</span> <span class="nb">bool</span><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Convert an Assignment to the form that SymPy uses.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>assignment</code>
+            </td>
+            <td>
+                  <code><span title="normal_form.cnf.Assignment">Assignment</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>the Assignment, such as the <code>sat_assignment</code> of a <code>sat.SatCnf</code>.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>symbols</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Symbols
+
+
+  
+      module-attribute
+   (normal_form.interop.sympy.Symbols)" href="#normal_form.interop.sympy.Symbols">Symbols</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>the Symbol of each Variable.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<details class="return" open>
+  <summary>Return</summary>
+  <p>The value of each Symbol, as <code>sympy.satisfiable</code> returns it. Pass it to an
+expression's <code>subs</code> to evaluate the expression. Variables that have no Symbol are
+left out. For example, <code>prop.neg_cnf_equisat</code> adds such Variables.</p>
+</details>
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>if two Variables have the same Symbol, or if a key of <code>symbols</code> is not
+positive.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="TypeError">TypeError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>if a value of <code>symbols</code> is not a Symbol.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>normal_form/interop/sympy.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-209">209</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-210">210</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-211">211</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-212">212</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-213">213</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-214">214</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-215">215</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-216">216</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-217">217</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-218">218</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-219">219</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-220">220</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-221">221</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-222">222</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-223">223</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-224">224</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-225">225</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-226">226</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-227">227</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-228">228</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-229">229</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-230">230</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-209" name="normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-209"></a><span class="k">def</span><span class="w"> </span><span class="nf">assignment_to_sympy</span><span class="p">(</span><span class="n">assignment</span><span class="p">:</span> <span class="n">Assignment</span><span class="p">,</span> <span class="n">symbols</span><span class="p">:</span> <span class="n">Symbols</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Symbol</span><span class="p">,</span> <span class="nb">bool</span><span class="p">]:</span>
+<a id="normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-210" name="normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-210"></a><span class="w">    </span><span class="sd">"""Convert an Assignment to the form that SymPy uses.</span>
+<a id="normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-211" name="normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-211"></a>
+<a id="normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-212" name="normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-212"></a><span class="sd">    Args:</span>
+<a id="normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-213" name="normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-213"></a><span class="sd">       assignment: the Assignment, such as the ``sat_assignment`` of a `sat.SatCnf`.</span>
+<a id="normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-214" name="normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-214"></a><span class="sd">       symbols: the Symbol of each Variable.</span>
+<a id="normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-215" name="normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-215"></a>
+<a id="normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-216" name="normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-216"></a><span class="sd">    Return:</span>
+<a id="normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-217" name="normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-217"></a><span class="sd">       The value of each Symbol, as ``sympy.satisfiable`` returns it. Pass it to an</span>
+<a id="normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-218" name="normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-218"></a><span class="sd">       expression's ``subs`` to evaluate the expression. Variables that have no Symbol are</span>
+<a id="normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-219" name="normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-219"></a><span class="sd">       left out. For example, `prop.neg_cnf_equisat` adds such Variables.</span>
+<a id="normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-220" name="normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-220"></a>
+<a id="normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-221" name="normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-221"></a><span class="sd">    Raises:</span>
+<a id="normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-222" name="normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-222"></a><span class="sd">       ValueError: if two Variables have the same Symbol, or if a key of ``symbols`` is not</span>
+<a id="normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-223" name="normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-223"></a><span class="sd">          positive.</span>
+<a id="normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-224" name="normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-224"></a><span class="sd">       TypeError: if a value of ``symbols`` is not a Symbol.</span>
+<a id="normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-225" name="normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-225"></a><span class="sd">    """</span>
+<a id="normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-226" name="normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-226"></a>    <span class="k">return</span> <span class="p">{</span>
+<a id="normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-227" name="normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-227"></a>        <span class="n">symbol</span><span class="p">:</span> <span class="n">assignment</span><span class="p">[</span><span class="n">var</span><span class="p">]</span> <span class="ow">is</span> <span class="n">Bool</span><span class="o">.</span><span class="n">TRUE</span>
+<a id="normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-228" name="normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-228"></a>        <span class="k">for</span> <span class="n">symbol</span><span class="p">,</span> <span class="n">var</span> <span class="ow">in</span> <span class="n">_variables_of</span><span class="p">(</span><span class="n">symbols</span><span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+<a id="normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-229" name="normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-229"></a>        <span class="k">if</span> <span class="n">var</span> <span class="ow">in</span> <span class="n">assignment</span>
+<a id="normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-230" name="normal_form.interop.sympy.assignment_to_sympy--source--__codelineno-0-230"></a>    <span class="p">}</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="normal_form.interop.sympy.default_symbols" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">default_symbols</span>
+
+
+</h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">default_symbols</span><span class="p">(</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">cnf_instance</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">,</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Variable</span><span class="p">,</span> <span class="n">Symbol</span><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Name each Variable of a Cnf: <code>x1</code> for 1, <code>x2</code> for 2, and so on.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>cnf_instance</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Cnf (normal_form.cnf.Cnf)" href="../cnf/#normal_form.cnf.Cnf">Cnf</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>the Cnf.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<details class="return" open>
+  <summary>Return</summary>
+  <p>The Symbol of each Variable of the Cnf, in increasing order of the Variables.</p>
+</details>
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>normal_form/interop/sympy.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.interop.sympy.default_symbols--source--__codelineno-0-50">50</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.default_symbols--source--__codelineno-0-51">51</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.default_symbols--source--__codelineno-0-52">52</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.default_symbols--source--__codelineno-0-53">53</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.default_symbols--source--__codelineno-0-54">54</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.default_symbols--source--__codelineno-0-55">55</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.default_symbols--source--__codelineno-0-56">56</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.default_symbols--source--__codelineno-0-57">57</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.default_symbols--source--__codelineno-0-58">58</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.default_symbols--source--__codelineno-0-59">59</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.interop.sympy.default_symbols--source--__codelineno-0-50" name="normal_form.interop.sympy.default_symbols--source--__codelineno-0-50"></a><span class="k">def</span><span class="w"> </span><span class="nf">default_symbols</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Variable</span><span class="p">,</span> <span class="n">Symbol</span><span class="p">]:</span>
+<a id="normal_form.interop.sympy.default_symbols--source--__codelineno-0-51" name="normal_form.interop.sympy.default_symbols--source--__codelineno-0-51"></a><span class="w">    </span><span class="sd">"""Name each Variable of a Cnf: ``x1`` for 1, ``x2`` for 2, and so on.</span>
+<a id="normal_form.interop.sympy.default_symbols--source--__codelineno-0-52" name="normal_form.interop.sympy.default_symbols--source--__codelineno-0-52"></a>
+<a id="normal_form.interop.sympy.default_symbols--source--__codelineno-0-53" name="normal_form.interop.sympy.default_symbols--source--__codelineno-0-53"></a><span class="sd">    Args:</span>
+<a id="normal_form.interop.sympy.default_symbols--source--__codelineno-0-54" name="normal_form.interop.sympy.default_symbols--source--__codelineno-0-54"></a><span class="sd">       cnf_instance: the Cnf.</span>
+<a id="normal_form.interop.sympy.default_symbols--source--__codelineno-0-55" name="normal_form.interop.sympy.default_symbols--source--__codelineno-0-55"></a>
+<a id="normal_form.interop.sympy.default_symbols--source--__codelineno-0-56" name="normal_form.interop.sympy.default_symbols--source--__codelineno-0-56"></a><span class="sd">    Return:</span>
+<a id="normal_form.interop.sympy.default_symbols--source--__codelineno-0-57" name="normal_form.interop.sympy.default_symbols--source--__codelineno-0-57"></a><span class="sd">       The Symbol of each Variable of the Cnf, in increasing order of the Variables.</span>
+<a id="normal_form.interop.sympy.default_symbols--source--__codelineno-0-58" name="normal_form.interop.sympy.default_symbols--source--__codelineno-0-58"></a><span class="sd">    """</span>
+<a id="normal_form.interop.sympy.default_symbols--source--__codelineno-0-59" name="normal_form.interop.sympy.default_symbols--source--__codelineno-0-59"></a>    <span class="k">return</span> <span class="p">{</span><span class="n">var</span><span class="p">:</span> <span class="n">Symbol</span><span class="p">(</span><span class="sa">f</span><span class="s2">"x</span><span class="si">{</span><span class="n">var</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span> <span class="k">for</span> <span class="n">var</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">cnf_variables</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">))}</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="normal_form.interop.sympy.from_sympy" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">from_sympy</span>
+
+
+</h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">from_sympy</span><span class="p">(</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">expr</span><span class="p">:</span> <span class="n">Boolean</span><span class="p">,</span> <span class="n">symbols</span><span class="p">:</span> <span class="n">Symbols</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Cnf</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Variable</span><span class="p">,</span> <span class="n">Symbol</span><span class="p">]]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Convert a SymPy expression to an equivalent Cnf.</p>
+<p>The expression can use any of SymPy's Boolean functions, such as <code>Implies</code>, <code>Xor</code> and
+<code>ITE</code>. SymPy's own <code>to_cnf</code> rewrites it as a CNF, without simplifying it. If the
+expression is already a CNF, that is quick. Otherwise it can take long, and the result can
+be exponentially larger than the expression.</p>
+<p>To convert several expressions that share Symbols, pass the dictionary from each call to
+the next one. Then a Symbol is the same Variable in all of them.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>expr</code>
+            </td>
+            <td>
+                  <code><span title="sympy.logic.boolalg.Boolean">Boolean</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>the expression. Its parts must be Symbols, <code>true</code> or <code>false</code>, and not
+conditions such as <code>x &gt; 1</code>.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>symbols</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Symbols
+
+
+  
+      module-attribute
+   (normal_form.interop.sympy.Symbols)" href="#normal_form.interop.sympy.Symbols">Symbols</a> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>the Symbols that already have a Variable. The other Symbols of <code>expr</code> are
+numbered after these, in alphabetical order. If it is <code>None</code>, the numbers start
+from 1.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<details class="return" open>
+  <summary>Return</summary>
+  <p>The Cnf, and the Symbol of each Variable. The dictionary holds everything in
+<code>symbols</code> and every Symbol of <code>expr</code>, even one that is not in the Cnf.</p>
+</details>
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="TypeError">TypeError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>if <code>expr</code> is not a SymPy Boolean expression, or if a value of <code>symbols</code>
+is not a Symbol.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>if <code>expr</code> has a part that is not a Symbol, <code>true</code> or <code>false</code>, if two
+Variables have the same Symbol, or if a key of <code>symbols</code> is not positive.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>normal_form/interop/sympy.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-152">152</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-153">153</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-154">154</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-155">155</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-156">156</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-157">157</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-158">158</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-159">159</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-160">160</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-161">161</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-162">162</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-163">163</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-164">164</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-165">165</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-166">166</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-167">167</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-168">168</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-169">169</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-170">170</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-171">171</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-172">172</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-173">173</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-174">174</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-175">175</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-176">176</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-177">177</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-178">178</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-179">179</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-180">180</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-181">181</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-182">182</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-183">183</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-184">184</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-185">185</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-186">186</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-187">187</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-188">188</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-189">189</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-190">190</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-191">191</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-192">192</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-193">193</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-194">194</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-195">195</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-196">196</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-197">197</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-198">198</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-199">199</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-200">200</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-201">201</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-202">202</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-203">203</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.from_sympy--source--__codelineno-0-204">204</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-152" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-152"></a><span class="k">def</span><span class="w"> </span><span class="nf">from_sympy</span><span class="p">(</span>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-153" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-153"></a>    <span class="n">expr</span><span class="p">:</span> <span class="n">Boolean</span><span class="p">,</span> <span class="n">symbols</span><span class="p">:</span> <span class="n">Symbols</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-154" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-154"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Cnf</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Variable</span><span class="p">,</span> <span class="n">Symbol</span><span class="p">]]:</span>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-155" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-155"></a><span class="w">    </span><span class="sd">"""Convert a SymPy expression to an equivalent Cnf.</span>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-156" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-156"></a>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-157" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-157"></a><span class="sd">    The expression can use any of SymPy's Boolean functions, such as ``Implies``, ``Xor`` and</span>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-158" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-158"></a><span class="sd">    ``ITE``. SymPy's own ``to_cnf`` rewrites it as a CNF, without simplifying it. If the</span>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-159" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-159"></a><span class="sd">    expression is already a CNF, that is quick. Otherwise it can take long, and the result can</span>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-160" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-160"></a><span class="sd">    be exponentially larger than the expression.</span>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-161" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-161"></a>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-162" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-162"></a><span class="sd">    To convert several expressions that share Symbols, pass the dictionary from each call to</span>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-163" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-163"></a><span class="sd">    the next one. Then a Symbol is the same Variable in all of them.</span>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-164" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-164"></a>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-165" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-165"></a><span class="sd">    Args:</span>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-166" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-166"></a><span class="sd">       expr: the expression. Its parts must be Symbols, ``true`` or ``false``, and not</span>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-167" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-167"></a><span class="sd">          conditions such as ``x &gt; 1``.</span>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-168" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-168"></a><span class="sd">       symbols: the Symbols that already have a Variable. The other Symbols of ``expr`` are</span>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-169" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-169"></a><span class="sd">          numbered after these, in alphabetical order. If it is ``None``, the numbers start</span>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-170" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-170"></a><span class="sd">          from 1.</span>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-171" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-171"></a>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-172" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-172"></a><span class="sd">    Return:</span>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-173" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-173"></a><span class="sd">       The Cnf, and the Symbol of each Variable. The dictionary holds everything in</span>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-174" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-174"></a><span class="sd">       ``symbols`` and every Symbol of ``expr``, even one that is not in the Cnf.</span>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-175" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-175"></a>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-176" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-176"></a><span class="sd">    Raises:</span>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-177" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-177"></a><span class="sd">       TypeError: if ``expr`` is not a SymPy Boolean expression, or if a value of ``symbols``</span>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-178" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-178"></a><span class="sd">          is not a Symbol.</span>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-179" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-179"></a><span class="sd">       ValueError: if ``expr`` has a part that is not a Symbol, ``true`` or ``false``, if two</span>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-180" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-180"></a><span class="sd">          Variables have the same Symbol, or if a key of ``symbols`` is not positive.</span>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-181" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-181"></a><span class="sd">    """</span>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-182" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-182"></a>    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">expr</span><span class="p">,</span> <span class="n">Boolean</span><span class="p">):</span>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-183" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-183"></a>        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Expected a SymPy Boolean expression, got </span><span class="si">{</span><span class="n">expr</span><span class="si">!r}</span><span class="s2">."</span><span class="p">)</span>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-184" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-184"></a>    <span class="n">variables</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Symbol</span><span class="p">,</span> <span class="n">Variable</span><span class="p">]</span> <span class="o">=</span> <span class="n">_number_symbols</span><span class="p">(</span>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-185" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-185"></a>        <span class="n">expr</span><span class="o">.</span><span class="n">atoms</span><span class="p">(</span><span class="n">Symbol</span><span class="p">),</span> <span class="p">{}</span> <span class="k">if</span> <span class="n">symbols</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">symbols</span>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-186" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-186"></a>    <span class="p">)</span>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-187" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-187"></a>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-188" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-188"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">literal_from_sympy</span><span class="p">(</span><span class="n">part</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Lit</span><span class="p">:</span>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-189" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-189"></a>        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">part</span><span class="p">,</span> <span class="n">Not</span><span class="p">):</span>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-190" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-190"></a>            <span class="k">return</span> <span class="n">neg</span><span class="p">(</span><span class="n">literal_from_sympy</span><span class="p">(</span><span class="n">part</span><span class="o">.</span><span class="n">args</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-191" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-191"></a>        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">part</span><span class="p">,</span> <span class="n">Symbol</span><span class="p">):</span>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-192" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-192"></a>            <span class="k">return</span> <span class="n">variables</span><span class="p">[</span><span class="n">part</span><span class="p">]</span>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-193" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-193"></a>        <span class="k">if</span> <span class="n">part</span> <span class="ow">is</span> <span class="n">true</span> <span class="ow">or</span> <span class="n">part</span> <span class="ow">is</span> <span class="n">false</span><span class="p">:</span>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-194" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-194"></a>            <span class="k">return</span> <span class="n">TRUE_LIT</span> <span class="k">if</span> <span class="n">part</span> <span class="ow">is</span> <span class="n">true</span> <span class="k">else</span> <span class="n">FALSE_LIT</span>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-195" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-195"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Only Symbols can be converted to Variables, not </span><span class="si">{</span><span class="n">part</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-196" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-196"></a>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-197" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-197"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">clause_from_sympy</span><span class="p">(</span><span class="n">part</span><span class="p">:</span> <span class="n">Boolean</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Clause</span><span class="p">:</span>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-198" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-198"></a>        <span class="k">return</span> <span class="n">clause</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="n">literal_from_sympy</span><span class="p">,</span> <span class="n">Or</span><span class="o">.</span><span class="n">make_args</span><span class="p">(</span><span class="n">part</span><span class="p">)))</span>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-199" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-199"></a>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-200" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-200"></a>    <span class="c1"># `to_cnf` fails on some expressions that were built with `evaluate=False`, such as a</span>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-201" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-201"></a>    <span class="c1"># double negation. `doit` evaluates them.</span>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-202" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-202"></a>    <span class="n">converted</span><span class="p">:</span> <span class="n">Boolean</span> <span class="o">=</span> <span class="n">expr</span> <span class="k">if</span> <span class="n">is_cnf</span><span class="p">(</span><span class="n">expr</span><span class="p">)</span> <span class="k">else</span> <span class="n">to_cnf</span><span class="p">(</span><span class="n">expr</span><span class="o">.</span><span class="n">doit</span><span class="p">())</span>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-203" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-203"></a>    <span class="n">cnf_instance</span><span class="p">:</span> <span class="n">Cnf</span> <span class="o">=</span> <span class="n">cnf</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="n">clause_from_sympy</span><span class="p">,</span> <span class="n">And</span><span class="o">.</span><span class="n">make_args</span><span class="p">(</span><span class="n">converted</span><span class="p">)))</span>
+<a id="normal_form.interop.sympy.from_sympy--source--__codelineno-0-204" name="normal_form.interop.sympy.from_sympy--source--__codelineno-0-204"></a>    <span class="k">return</span> <span class="n">cnf_instance</span><span class="p">,</span> <span class="p">{</span><span class="n">var</span><span class="p">:</span> <span class="n">symbol</span> <span class="k">for</span> <span class="n">symbol</span><span class="p">,</span> <span class="n">var</span> <span class="ow">in</span> <span class="n">variables</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="normal_form.interop.sympy.to_sympy" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">to_sympy</span>
+
+
+</h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">to_sympy</span><span class="p">(</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">cnf_instance</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">,</span> <span class="n">symbols</span><span class="p">:</span> <span class="n">Symbols</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Boolean</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Convert a Cnf to a SymPy expression.</p>
+<p>Each Clause becomes an "or", and the Cnf is their "and". SymPy simplifies <code>TRUE</code> and
+<code>FALSE</code> as it builds the expression, so they are only left if they are all of it.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>cnf_instance</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Cnf (normal_form.cnf.Cnf)" href="../cnf/#normal_form.cnf.Cnf">Cnf</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>the Cnf.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>symbols</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Symbols
+
+
+  
+      module-attribute
+   (normal_form.interop.sympy.Symbols)" href="#normal_form.interop.sympy.Symbols">Symbols</a> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>the Symbol of each Variable, such as the dictionary that <code>from_sympy</code>
+returns. It can have more Variables than the Cnf. If it is <code>None</code>, the Symbols
+are those of <code>default_symbols</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<details class="return" open>
+  <summary>Return</summary>
+  <p>An expression equivalent to the Cnf. If the Cnf has no <code>TRUE</code> or <code>FALSE</code>, then
+<code>from_sympy</code> turns the expression back into the same Cnf, given the same Symbols.</p>
+</details>
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>if a Variable of the Cnf has no Symbol, if two Variables have the same
+Symbol, or if a key of <code>symbols</code> is not positive.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="TypeError">TypeError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>if a value of <code>symbols</code> is not a Symbol.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>normal_form/interop/sympy.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.interop.sympy.to_sympy--source--__codelineno-0-113">113</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.to_sympy--source--__codelineno-0-114">114</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.to_sympy--source--__codelineno-0-115">115</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.to_sympy--source--__codelineno-0-116">116</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.to_sympy--source--__codelineno-0-117">117</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.to_sympy--source--__codelineno-0-118">118</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.to_sympy--source--__codelineno-0-119">119</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.to_sympy--source--__codelineno-0-120">120</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.to_sympy--source--__codelineno-0-121">121</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.to_sympy--source--__codelineno-0-122">122</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.to_sympy--source--__codelineno-0-123">123</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.to_sympy--source--__codelineno-0-124">124</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.to_sympy--source--__codelineno-0-125">125</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.to_sympy--source--__codelineno-0-126">126</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.to_sympy--source--__codelineno-0-127">127</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.to_sympy--source--__codelineno-0-128">128</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.to_sympy--source--__codelineno-0-129">129</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.to_sympy--source--__codelineno-0-130">130</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.to_sympy--source--__codelineno-0-131">131</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.to_sympy--source--__codelineno-0-132">132</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.to_sympy--source--__codelineno-0-133">133</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.to_sympy--source--__codelineno-0-134">134</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.to_sympy--source--__codelineno-0-135">135</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.to_sympy--source--__codelineno-0-136">136</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.to_sympy--source--__codelineno-0-137">137</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.to_sympy--source--__codelineno-0-138">138</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.to_sympy--source--__codelineno-0-139">139</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.to_sympy--source--__codelineno-0-140">140</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.to_sympy--source--__codelineno-0-141">141</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.to_sympy--source--__codelineno-0-142">142</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.to_sympy--source--__codelineno-0-143">143</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.to_sympy--source--__codelineno-0-144">144</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.to_sympy--source--__codelineno-0-145">145</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.to_sympy--source--__codelineno-0-146">146</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.to_sympy--source--__codelineno-0-147">147</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.to_sympy--source--__codelineno-0-148">148</a></span>
+<span class="normal"><a href="#normal_form.interop.sympy.to_sympy--source--__codelineno-0-149">149</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.interop.sympy.to_sympy--source--__codelineno-0-113" name="normal_form.interop.sympy.to_sympy--source--__codelineno-0-113"></a><span class="k">def</span><span class="w"> </span><span class="nf">to_sympy</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">,</span> <span class="n">symbols</span><span class="p">:</span> <span class="n">Symbols</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Boolean</span><span class="p">:</span>
+<a id="normal_form.interop.sympy.to_sympy--source--__codelineno-0-114" name="normal_form.interop.sympy.to_sympy--source--__codelineno-0-114"></a><span class="w">    </span><span class="sd">"""Convert a Cnf to a SymPy expression.</span>
+<a id="normal_form.interop.sympy.to_sympy--source--__codelineno-0-115" name="normal_form.interop.sympy.to_sympy--source--__codelineno-0-115"></a>
+<a id="normal_form.interop.sympy.to_sympy--source--__codelineno-0-116" name="normal_form.interop.sympy.to_sympy--source--__codelineno-0-116"></a><span class="sd">    Each Clause becomes an "or", and the Cnf is their "and". SymPy simplifies ``TRUE`` and</span>
+<a id="normal_form.interop.sympy.to_sympy--source--__codelineno-0-117" name="normal_form.interop.sympy.to_sympy--source--__codelineno-0-117"></a><span class="sd">    ``FALSE`` as it builds the expression, so they are only left if they are all of it.</span>
+<a id="normal_form.interop.sympy.to_sympy--source--__codelineno-0-118" name="normal_form.interop.sympy.to_sympy--source--__codelineno-0-118"></a>
+<a id="normal_form.interop.sympy.to_sympy--source--__codelineno-0-119" name="normal_form.interop.sympy.to_sympy--source--__codelineno-0-119"></a><span class="sd">    Args:</span>
+<a id="normal_form.interop.sympy.to_sympy--source--__codelineno-0-120" name="normal_form.interop.sympy.to_sympy--source--__codelineno-0-120"></a><span class="sd">       cnf_instance: the Cnf.</span>
+<a id="normal_form.interop.sympy.to_sympy--source--__codelineno-0-121" name="normal_form.interop.sympy.to_sympy--source--__codelineno-0-121"></a><span class="sd">       symbols: the Symbol of each Variable, such as the dictionary that `from_sympy`</span>
+<a id="normal_form.interop.sympy.to_sympy--source--__codelineno-0-122" name="normal_form.interop.sympy.to_sympy--source--__codelineno-0-122"></a><span class="sd">          returns. It can have more Variables than the Cnf. If it is ``None``, the Symbols</span>
+<a id="normal_form.interop.sympy.to_sympy--source--__codelineno-0-123" name="normal_form.interop.sympy.to_sympy--source--__codelineno-0-123"></a><span class="sd">          are those of `default_symbols`.</span>
+<a id="normal_form.interop.sympy.to_sympy--source--__codelineno-0-124" name="normal_form.interop.sympy.to_sympy--source--__codelineno-0-124"></a>
+<a id="normal_form.interop.sympy.to_sympy--source--__codelineno-0-125" name="normal_form.interop.sympy.to_sympy--source--__codelineno-0-125"></a><span class="sd">    Return:</span>
+<a id="normal_form.interop.sympy.to_sympy--source--__codelineno-0-126" name="normal_form.interop.sympy.to_sympy--source--__codelineno-0-126"></a><span class="sd">       An expression equivalent to the Cnf. If the Cnf has no ``TRUE`` or ``FALSE``, then</span>
+<a id="normal_form.interop.sympy.to_sympy--source--__codelineno-0-127" name="normal_form.interop.sympy.to_sympy--source--__codelineno-0-127"></a><span class="sd">       `from_sympy` turns the expression back into the same Cnf, given the same Symbols.</span>
+<a id="normal_form.interop.sympy.to_sympy--source--__codelineno-0-128" name="normal_form.interop.sympy.to_sympy--source--__codelineno-0-128"></a>
+<a id="normal_form.interop.sympy.to_sympy--source--__codelineno-0-129" name="normal_form.interop.sympy.to_sympy--source--__codelineno-0-129"></a><span class="sd">    Raises:</span>
+<a id="normal_form.interop.sympy.to_sympy--source--__codelineno-0-130" name="normal_form.interop.sympy.to_sympy--source--__codelineno-0-130"></a><span class="sd">       ValueError: if a Variable of the Cnf has no Symbol, if two Variables have the same</span>
+<a id="normal_form.interop.sympy.to_sympy--source--__codelineno-0-131" name="normal_form.interop.sympy.to_sympy--source--__codelineno-0-131"></a><span class="sd">          Symbol, or if a key of ``symbols`` is not positive.</span>
+<a id="normal_form.interop.sympy.to_sympy--source--__codelineno-0-132" name="normal_form.interop.sympy.to_sympy--source--__codelineno-0-132"></a><span class="sd">       TypeError: if a value of ``symbols`` is not a Symbol.</span>
+<a id="normal_form.interop.sympy.to_sympy--source--__codelineno-0-133" name="normal_form.interop.sympy.to_sympy--source--__codelineno-0-133"></a><span class="sd">    """</span>
+<a id="normal_form.interop.sympy.to_sympy--source--__codelineno-0-134" name="normal_form.interop.sympy.to_sympy--source--__codelineno-0-134"></a>    <span class="n">names</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Variable</span><span class="p">,</span> <span class="n">Symbol</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+<a id="normal_form.interop.sympy.to_sympy--source--__codelineno-0-135" name="normal_form.interop.sympy.to_sympy--source--__codelineno-0-135"></a>        <span class="n">default_symbols</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">)</span>
+<a id="normal_form.interop.sympy.to_sympy--source--__codelineno-0-136" name="normal_form.interop.sympy.to_sympy--source--__codelineno-0-136"></a>        <span class="k">if</span> <span class="n">symbols</span> <span class="ow">is</span> <span class="kc">None</span>
+<a id="normal_form.interop.sympy.to_sympy--source--__codelineno-0-137" name="normal_form.interop.sympy.to_sympy--source--__codelineno-0-137"></a>        <span class="k">else</span> <span class="p">{</span><span class="n">var</span><span class="p">:</span> <span class="n">symbol</span> <span class="k">for</span> <span class="n">symbol</span><span class="p">,</span> <span class="n">var</span> <span class="ow">in</span> <span class="n">_variables_of</span><span class="p">(</span><span class="n">symbols</span><span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+<a id="normal_form.interop.sympy.to_sympy--source--__codelineno-0-138" name="normal_form.interop.sympy.to_sympy--source--__codelineno-0-138"></a>    <span class="p">)</span>
+<a id="normal_form.interop.sympy.to_sympy--source--__codelineno-0-139" name="normal_form.interop.sympy.to_sympy--source--__codelineno-0-139"></a>    <span class="n">unnamed</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Variable</span><span class="p">]</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">cnf_variables</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">)</span> <span class="o">-</span> <span class="n">names</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span>
+<a id="normal_form.interop.sympy.to_sympy--source--__codelineno-0-140" name="normal_form.interop.sympy.to_sympy--source--__codelineno-0-140"></a>    <span class="k">if</span> <span class="n">unnamed</span><span class="p">:</span>
+<a id="normal_form.interop.sympy.to_sympy--source--__codelineno-0-141" name="normal_form.interop.sympy.to_sympy--source--__codelineno-0-141"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"These Variables have no Symbol: </span><span class="si">{</span><span class="n">unnamed</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
+<a id="normal_form.interop.sympy.to_sympy--source--__codelineno-0-142" name="normal_form.interop.sympy.to_sympy--source--__codelineno-0-142"></a>
+<a id="normal_form.interop.sympy.to_sympy--source--__codelineno-0-143" name="normal_form.interop.sympy.to_sympy--source--__codelineno-0-143"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">literal_to_sympy</span><span class="p">(</span><span class="n">literal</span><span class="p">:</span> <span class="n">Lit</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Boolean</span><span class="p">:</span>
+<a id="normal_form.interop.sympy.to_sympy--source--__codelineno-0-144" name="normal_form.interop.sympy.to_sympy--source--__codelineno-0-144"></a>        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">literal</span><span class="p">,</span> <span class="n">Bool</span><span class="p">):</span>
+<a id="normal_form.interop.sympy.to_sympy--source--__codelineno-0-145" name="normal_form.interop.sympy.to_sympy--source--__codelineno-0-145"></a>            <span class="k">return</span> <span class="n">true</span> <span class="k">if</span> <span class="n">literal</span> <span class="ow">is</span> <span class="n">TRUE_LIT</span> <span class="k">else</span> <span class="n">false</span>
+<a id="normal_form.interop.sympy.to_sympy--source--__codelineno-0-146" name="normal_form.interop.sympy.to_sympy--source--__codelineno-0-146"></a>        <span class="n">symbol</span><span class="p">:</span> <span class="n">Symbol</span> <span class="o">=</span> <span class="n">names</span><span class="p">[</span><span class="n">variable</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">literal</span><span class="p">))]</span>
+<a id="normal_form.interop.sympy.to_sympy--source--__codelineno-0-147" name="normal_form.interop.sympy.to_sympy--source--__codelineno-0-147"></a>        <span class="k">return</span> <span class="n">symbol</span> <span class="k">if</span> <span class="n">literal</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">Not</span><span class="p">(</span><span class="n">symbol</span><span class="p">)</span>
+<a id="normal_form.interop.sympy.to_sympy--source--__codelineno-0-148" name="normal_form.interop.sympy.to_sympy--source--__codelineno-0-148"></a>
+<a id="normal_form.interop.sympy.to_sympy--source--__codelineno-0-149" name="normal_form.interop.sympy.to_sympy--source--__codelineno-0-149"></a>    <span class="k">return</span> <span class="n">And</span><span class="p">(</span><span class="o">*</span><span class="p">(</span><span class="n">Or</span><span class="p">(</span><span class="o">*</span><span class="nb">map</span><span class="p">(</span><span class="n">literal_to_sympy</span><span class="p">,</span> <span class="n">each</span><span class="p">))</span> <span class="k">for</span> <span class="n">each</span> <span class="ow">in</span> <span class="n">cnf_instance</span><span class="p">))</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+
+
+
+
+
+  
+    
+  
+  
+
+
+  <aside class="md-source-file">
+    
+      
+  <span class="md-source-file__fact">
+    <span class="md-icon" title="Last update">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
+    </span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 25, 2026 03:56:20 UTC">December 25, 2026</span>
+  </span>
+
+    
+    
+    
+    
+  </aside>
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2022 Vaibhav Karve
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://vaibhavkarve.github.io/" target="_blank" rel="noopener" title="Vaibhav&#39;s Website" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M351.9 280H161c2.9 64.5 17.2 123.9 37.5 167.4 11.4 24.5 23.7 41.8 35.1 52.4 11.2 10.5 18.9 12.2 22.9 12.2s11.7-1.7 22.9-12.2c11.4-10.6 23.7-28 35.1-52.4 20.3-43.5 34.6-102.9 37.5-167.4zm-191-48h190.9c-2.8-64.5-17.1-123.9-37.4-167.4-11.4-24.4-23.7-41.8-35.1-52.4C268.1 1.7 260.4 0 256.4 0s-11.7 1.7-22.9 12.2c-11.4 10.6-23.7 28-35.1 52.4-20.3 43.5-34.6 102.9-37.5 167.4m-48 0c3.5-85.6 25.6-165.1 57.9-217.3C78.7 47.3 10.9 131.2 1.5 232zM1.5 280c9.4 100.8 77.2 184.7 169.3 217.3-32.3-52.2-54.4-131.7-57.9-217.3zm398.4 0c-3.5 85.6-25.6 165.1-57.9 217.3 92.1-32.7 159.9-116.5 169.3-217.3zm111.4-48C501.9 131.2 434.1 47.3 342 14.7c32.3 52.2 54.4 131.7 57.9 217.3z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://github.com/vaibhavkarve" target="_blank" rel="noopener" title="Vaibhav&#39;s GitHub" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://www.linkedin.com/in/vaibhav-karve/" target="_blank" rel="noopener" title="Vaibhav&#39;s LinkedIn" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.expand", "navigation.top", "content.code.copy", "content.code.annotate"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../javascripts/mathjax.js"></script>
+      
+        <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>
