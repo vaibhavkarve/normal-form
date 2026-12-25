@@ -358,6 +358,97 @@ True
 If you write SAT code of your own, [Testing SAT code](testing-sat-code.md) shows how to test it
 with this module and with random formulas whose answers are known.
 
+## Truth tables
+
+[`truth_table`](truth_table.md#normal_form.truth_table.truth_table) shows the value of a CNF under
+every truth assignment. This one says that exactly one of 1 and 2 is true:
+
+```pycon
+>>> from normal_form.truth_table import truth_table
+>>> exactly_one: Cnf = cnf([[1, 2], [-1, -2]])
+>>> print(truth_table(exactly_one))
+1      2      value
+true   true   false
+true   false  true
+false  true   true
+false  false  false
+
+```
+
+You can also go the other way. Start from a rule written in Python, and
+[`cnf_from_truth_table`](truth_table.md#normal_form.truth_table.cnf_from_truth_table) builds a CNF
+for it. The rule gets a dictionary from each variable to `True` or `False`. Here, it says that
+exactly two of three variables are true:
+
+```pycon
+>>> from normal_form.truth_table import TruthTable, cnf_from_truth_table, truth_table_from_rule
+>>> table: TruthTable = truth_table_from_rule(lambda values: sum(values.values()) == 2, [1, 2, 3])
+>>> print(table)
+1      2      3      value
+true   true   true   false
+true   true   false  true
+true   false  true   true
+true   false  false  false
+false  true   true   true
+false  true   false  false
+false  false  true   false
+false  false  false  false
+>>> exactly_two: Cnf = cnf_from_truth_table(table)
+>>> len(exactly_two)
+5
+>>> print(cnf_from_truth_table(table, smallest=True))
+Cnf({Clause({-3, -2, -1}), Clause({1, 2}), Clause({1, 3}), Clause({2, 3})})
+
+```
+
+The first CNF has [one clause for each row that is false](theory.md#boolean-functions). With
+`smallest=True` you get [as few clauses as possible](smallest-cnfs.md), for tables of up to 14
+variables:
+
+<figure class="fig">
+<div class="plots">
+<div>
+<p>One clause for each false row</p>
+--8<-- "docs/assets/figures/plot-exactly-two-rows.svg"
+</div>
+<div>
+<p>Smallest</p>
+--8<-- "docs/assets/figures/plot-exactly-two-smallest.svg"
+</div>
+</div>
+<figcaption><strong>Figure 6. Two CNFs for "exactly two are true".</strong> The variables 1, 2 and 3 are shown as a, b and c. In the smallest CNF, one clause says that not all three are true. The others say that in each pair, at least one is true.</figcaption>
+</figure>
+
+If you already have the values as a list, use
+[`truth_table_from_values`](truth_table.md#normal_form.truth_table.truth_table_from_values). List
+them in the order of the rows above:
+
+```pycon
+>>> from normal_form.truth_table import truth_table_from_values
+>>> truth_table_from_values([False, True, True, False], [1, 2]) == truth_table(exactly_one)
+True
+
+```
+
+A table needs a value for every assignment, so a list that is too short or too long is an error.
+
+Tables also show where two CNFs differ. Pass the same variables for both, so that the rows match:
+
+```pycon
+>>> at_least_one: Cnf = cnf([[1, 2]])
+>>> first: TruthTable = truth_table(exactly_one, [1, 2])
+>>> second: TruthTable = truth_table(at_least_one, [1, 2])
+>>> for (assignment, value), other in zip(first.rows(), second.values):
+...     if value != other:
+...         print(assignment, value, other)
+{1: <Bool.TRUE: 'T'>, 2: <Bool.TRUE: 'T'>} Bool.FALSE Bool.TRUE
+
+```
+
+A table of $n$ variables has $2^n$ rows, so the limit is 20 variables. Printing shows only the first
+64 rows, and [`rows`](truth_table.md#normal_form.truth_table.TruthTable.rows) goes through all of
+them.
+
 ## Compare CNFs up to renaming
 
 Two CNFs are [*isomorphic*](theory.md#terms-that-are-not-standard-everywhere) if you can turn one
@@ -387,7 +478,7 @@ True
 --8<-- "docs/assets/figures/plot-isomorphic-b.svg"
 </div>
 </div>
-<figcaption><strong>Figure 6. Two isomorphic CNFs.</strong> Swap the columns b and c of the first CNF, and then flip every sign in the columns a and c. The result is the second CNF.</figcaption>
+<figcaption><strong>Figure 7. Two isomorphic CNFs.</strong> Swap the columns b and c of the first CNF, and then flip every sign in the columns a and c. The result is the second CNF.</figcaption>
 </figure>
 
 [`canonical_form`](isomorphism.md#normal_form.isomorphism.canonical_form) picks one CNF from each class of isomorphic

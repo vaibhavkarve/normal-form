@@ -43,6 +43,7 @@ False
 | --- | --- |
 | Test a solver, an encoding or a simplifier | **normal-form** ([guide](testing-sat-code.md)) |
 | Compare, simplify or combine small CNFs exactly | **normal-form** ([guide](user-guide.md)) |
+| Turn a small CNF into a truth table, or a truth table into a CNF | **normal-form** ([guide](user-guide.md#truth-tables)) |
 | Find a smallest equivalent CNF | **normal-form** ([guide](smallest-cnfs.md)) |
 | Compare or list small CNFs up to renaming | **normal-form** ([guide](user-guide.md#compare-cnfs-up-to-renaming)) |
 | Draw small CNFs, and what an assignment does to them | **normal-form** ([guide](plots.md)) |
@@ -51,7 +52,7 @@ False
 | Encode cardinality constraints, or convert big formulas to CNF | [PySAT](https://pysathq.github.io/) |
 | Reason about integers, arrays or other theories | [z3](https://github.com/Z3Prover/z3) |
 | Simplify Boolean expressions next to other algebra | [SymPy](https://docs.sympy.org/latest/modules/logic.html) |
-| Work with truth tables, BDDs or two-level minimisation | [pyeda](https://pypi.org/project/pyeda/) |
+| Work with truth tables of general expressions, BDDs or two-level minimisation | [pyeda](https://pypi.org/project/pyeda/) |
 | Generate known hard families of formulas | [CNFgen](https://cnfgen.readthedocs.io/) |
 | Read how a modern solver works, in Python | [cdclkit](https://pypi.org/project/cdclkit/) |
 
@@ -84,6 +85,7 @@ Done:
   same up to renaming variables and flipping signs
 - [Smallest CNFs](smallest-cnfs.md) equivalent to a given one, or to
   [its negation](smallest-cnfs.md#negate-a-cnf)
+- [Truth tables](user-guide.md#truth-tables) from CNFs, and CNFs from truth tables
 - ["Or" and "not" that stay small](theory.md#staying-small-with-helper-variables), by adding new
   variables
 
