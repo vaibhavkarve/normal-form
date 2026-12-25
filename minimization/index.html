@@ -1409,6 +1409,7 @@ compares it with the simplifiers.</p>
 <li><code>minimal_cnf</code> finds a smallest Cnf equivalent to a given Cnf.</li>
 <li><code>minimal_cnfs</code> lists a smallest Cnf for every Boolean function of a few Variables.</li>
 </ul>
+<p><code>prop.neg_cnf</code> with <code>smallest=True</code> uses this module to find a smallest negation of a Cnf.</p>
 <p>A <code>Cost</code> says what <em>smallest</em> means: the fewest Clauses, or the fewest Lits in total.</p>
 <p>Unlike <code>cnf_simplify.reduce_cnf</code>, which is fast but can stop early, these functions are exact.
 They work in two steps:</p>
@@ -1665,73 +1666,69 @@ after <code>cnf.tauto_reduce</code>.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>normal_form/minimization.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-238">238</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-239">239</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-240">240</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-241">241</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-242">242</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-243">243</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-244">244</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-245">245</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-246">246</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-247">247</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-248">248</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-249">249</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-250">250</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-251">251</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-252">252</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-253">253</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-254">254</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-255">255</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-256">256</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-257">257</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-258">258</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-259">259</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-260">260</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-261">261</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-262">262</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-263">263</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-264">264</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-265">265</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-265">265</a></span>
 <span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-266">266</a></span>
 <span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-267">267</a></span>
 <span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-268">268</a></span>
 <span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-269">269</a></span>
 <span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-270">270</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-271">271</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-238" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-238"></a><span class="k">def</span><span class="w"> </span><span class="nf">minimal_cnf</span><span class="p">(</span><span class="n">target</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">cost</span><span class="p">:</span> <span class="n">Cost</span> <span class="o">=</span> <span class="s2">"clauses"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Cnf</span><span class="p">:</span>
-<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-239" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-239"></a><span class="w">    </span><span class="sd">"""Find a smallest Cnf that is equivalent to a given one.</span>
-<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-240" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-240"></a>
-<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-241" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-241"></a><span class="sd">    There can be several smallest Cnfs. This returns one of them, and the same one on every</span>
-<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-242" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-242"></a><span class="sd">    run, but a different version of PySAT or normal-form may choose another.</span>
-<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-243" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-243"></a>
-<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-244" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-244"></a><span class="sd">    The time depends mostly on the number of prime implicates, not on the size of ``target``.</span>
-<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-245" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-245"></a><span class="sd">    It is a few milliseconds for up to 7 Variables, and under a second for most Cnfs with a</span>
-<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-246" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-246"></a><span class="sd">    few Clauses of 3 Lits up to the limit. From 8 Variables on, a Cnf that is false on most</span>
-<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-247" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-247"></a><span class="sd">    assignments, but not in a regular pattern, can take many seconds, or much</span>
-<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-248" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-248"></a><span class="sd">    longer. Use `cnf_simplify.reduce_cnf` when a small Cnf is enough and it need not be the</span>
-<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-249" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-249"></a><span class="sd">    smallest.</span>
-<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-250" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-250"></a>
-<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-251" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-251"></a><span class="sd">    Args:</span>
-<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-252" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-252"></a><span class="sd">       target: the Cnf. It may contain ``TRUE`` and ``FALSE``.</span>
-<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-253" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-253"></a><span class="sd">       cost: ``"clauses"`` for as few Clauses as possible, and then as few Lits in total as</span>
-<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-254" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-254"></a><span class="sd">          possible. ``"literals"`` for the reverse.</span>
-<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-255" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-255"></a>
-<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-256" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-256"></a><span class="sd">    Return:</span>
-<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-257" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-257"></a><span class="sd">       A smallest equivalent Cnf. It uses only Variables of ``target``. It is ``TRUE`` or</span>
-<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-258" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-258"></a><span class="sd">       ``FALSE`` if ``target`` always has that value.</span>
-<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-259" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-259"></a>
-<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-260" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-260"></a><span class="sd">    Raises:</span>
-<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-261" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-261"></a><span class="sd">       ValueError: if ``cost`` is neither ``"clauses"`` nor ``"literals"``.</span>
-<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-262" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-262"></a><span class="sd">       TooManyVariablesError: if ``target`` still has more than `MAX_VARIABLES` Variables</span>
-<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-263" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-263"></a><span class="sd">          after `cnf.tauto_reduce`.</span>
-<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-264" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-264"></a><span class="sd">    """</span>
-<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-265" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-265"></a>    <span class="n">reduced</span><span class="p">:</span> <span class="n">Cnf</span> <span class="o">=</span> <span class="n">tauto_reduce</span><span class="p">(</span><span class="n">target</span><span class="p">)</span>
-<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-266" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-266"></a>    <span class="n">variables</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Variable</span><span class="p">]</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">cnf_variables</span><span class="p">(</span><span class="n">reduced</span><span class="p">))</span>
-<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-267" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-267"></a>    <span class="n">count</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">variables</span><span class="p">)</span>
-<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-268" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-268"></a>    <span class="n">_check_limits</span><span class="p">(</span><span class="n">count</span><span class="p">,</span> <span class="n">MAX_VARIABLES</span><span class="p">,</span> <span class="n">cost</span><span class="p">)</span>
-<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-269" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-269"></a>    <span class="n">index</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Variable</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="n">var</span><span class="p">:</span> <span class="n">position</span> <span class="k">for</span> <span class="n">position</span><span class="p">,</span> <span class="n">var</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">variables</span><span class="p">)}</span>
-<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-270" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-270"></a>    <span class="n">zeros</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">_variable_tables</span><span class="p">(</span><span class="n">count</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="o">^</span> <span class="n">_truth_table</span><span class="p">(</span><span class="n">reduced</span><span class="p">,</span> <span class="n">index</span><span class="p">,</span> <span class="n">count</span><span class="p">)</span>
-<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-271" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-271"></a>    <span class="k">return</span> <span class="n">_smallest_cnf</span><span class="p">(</span><span class="n">zeros</span><span class="p">,</span> <span class="n">variables</span><span class="p">,</span> <span class="n">cost</span><span class="p">)</span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-271">271</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-272">272</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-273">273</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-274">274</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-275">275</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-276">276</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-277">277</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-278">278</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-279">279</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-280">280</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-281">281</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-282">282</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-283">283</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-284">284</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-285">285</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-286">286</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-287">287</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-288">288</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-289">289</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-290">290</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-291">291</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-292">292</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-293">293</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-294">294</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-295">295</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnf--source--__codelineno-0-296">296</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-265" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-265"></a><span class="k">def</span><span class="w"> </span><span class="nf">minimal_cnf</span><span class="p">(</span><span class="n">target</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">cost</span><span class="p">:</span> <span class="n">Cost</span> <span class="o">=</span> <span class="s2">"clauses"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Cnf</span><span class="p">:</span>
+<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-266" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-266"></a><span class="w">    </span><span class="sd">"""Find a smallest Cnf that is equivalent to a given one.</span>
+<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-267" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-267"></a>
+<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-268" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-268"></a><span class="sd">    There can be several smallest Cnfs. This returns one of them, and the same one on every</span>
+<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-269" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-269"></a><span class="sd">    run, but a different version of PySAT or normal-form may choose another.</span>
+<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-270" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-270"></a>
+<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-271" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-271"></a><span class="sd">    The time depends mostly on the number of prime implicates, not on the size of ``target``.</span>
+<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-272" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-272"></a><span class="sd">    It is a few milliseconds for up to 7 Variables, and under a second for most Cnfs with a</span>
+<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-273" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-273"></a><span class="sd">    few Clauses of 3 Lits up to the limit. From 8 Variables on, a Cnf that is false on most</span>
+<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-274" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-274"></a><span class="sd">    assignments, but not in a regular pattern, can take many seconds, or much</span>
+<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-275" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-275"></a><span class="sd">    longer. Use `cnf_simplify.reduce_cnf` when a small Cnf is enough and it need not be the</span>
+<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-276" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-276"></a><span class="sd">    smallest.</span>
+<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-277" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-277"></a>
+<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-278" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-278"></a><span class="sd">    Args:</span>
+<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-279" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-279"></a><span class="sd">       target: the Cnf. It may contain ``TRUE`` and ``FALSE``.</span>
+<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-280" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-280"></a><span class="sd">       cost: ``"clauses"`` for as few Clauses as possible, and then as few Lits in total as</span>
+<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-281" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-281"></a><span class="sd">          possible. ``"literals"`` for the reverse.</span>
+<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-282" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-282"></a>
+<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-283" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-283"></a><span class="sd">    Return:</span>
+<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-284" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-284"></a><span class="sd">       A smallest equivalent Cnf. It uses only Variables of ``target``. It is ``TRUE`` or</span>
+<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-285" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-285"></a><span class="sd">       ``FALSE`` if ``target`` always has that value.</span>
+<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-286" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-286"></a>
+<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-287" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-287"></a><span class="sd">    Raises:</span>
+<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-288" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-288"></a><span class="sd">       ValueError: if ``cost`` is neither ``"clauses"`` nor ``"literals"``.</span>
+<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-289" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-289"></a><span class="sd">       TooManyVariablesError: if ``target`` still has more than `MAX_VARIABLES` Variables</span>
+<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-290" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-290"></a><span class="sd">          after `cnf.tauto_reduce`.</span>
+<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-291" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-291"></a><span class="sd">    """</span>
+<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-292" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-292"></a>    <span class="n">ones</span><span class="p">:</span> <span class="nb">int</span>
+<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-293" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-293"></a>    <span class="n">variables</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Variable</span><span class="p">]</span>
+<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-294" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-294"></a>    <span class="n">ones</span><span class="p">,</span> <span class="n">variables</span> <span class="o">=</span> <span class="n">_table_of</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="n">cost</span><span class="p">)</span>
+<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-295" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-295"></a>    <span class="n">zeros</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">_variable_tables</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">variables</span><span class="p">))[</span><span class="mi">0</span><span class="p">]</span> <span class="o">^</span> <span class="n">ones</span>
+<a id="normal_form.minimization.minimal_cnf--source--__codelineno-0-296" name="normal_form.minimization.minimal_cnf--source--__codelineno-0-296"></a>    <span class="k">return</span> <span class="n">_smallest_cnf</span><span class="p">(</span><span class="n">zeros</span><span class="p">,</span> <span class="n">variables</span><span class="p">,</span> <span class="n">cost</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -1907,107 +1904,107 @@ or closed.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>normal_form/minimization.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-274">274</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-275">275</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-276">276</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-277">277</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-278">278</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-279">279</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-280">280</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-281">281</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-282">282</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-283">283</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-284">284</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-285">285</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-286">286</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-287">287</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-288">288</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-289">289</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-290">290</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-291">291</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-292">292</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-293">293</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-294">294</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-295">295</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-296">296</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-297">297</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-298">298</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-299">299</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-300">300</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-301">301</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-302">302</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-303">303</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-304">304</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-305">305</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-306">306</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-307">307</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-308">308</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-309">309</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-310">310</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-311">311</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-312">312</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-313">313</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-314">314</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-315">315</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-316">316</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-317">317</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-318">318</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-319">319</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-320">320</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-321">321</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-322">322</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-323">323</a></span>
-<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-324">324</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-274" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-274"></a><span class="k">def</span><span class="w"> </span><span class="nf">minimal_cnfs</span><span class="p">(</span>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-275" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-275"></a>    <span class="n">n_vars</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-276" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-276"></a>    <span class="o">*</span><span class="p">,</span>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-277" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-277"></a>    <span class="n">cost</span><span class="p">:</span> <span class="n">Cost</span> <span class="o">=</span> <span class="s2">"clauses"</span><span class="p">,</span>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-278" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-278"></a>    <span class="n">up_to_renaming</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-279" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-279"></a>    <span class="n">progress</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-280" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-280"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">Cnf</span><span class="p">]:</span>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-281" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-281"></a><span class="w">    </span><span class="sa">r</span><span class="sd">"""List a smallest Cnf for every Boolean function of some Variables.</span>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-282" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-282"></a>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-283" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-283"></a><span class="sd">    There are :math:`2^{2^n}` Boolean functions of the Variables 1 to :math:`n`. They include</span>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-284" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-284"></a><span class="sd">    those that don't depend on all the Variables, and the two constant ones. Each function</span>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-285" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-285"></a><span class="sd">    gives one Cnf, and no two of the Cnfs are equivalent.</span>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-286" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-286"></a>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-287" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-287"></a><span class="sd">    With ``up_to_renaming=True``, only one function is listed from each class of functions</span>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-288" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-288"></a><span class="sd">    that are the same up to renaming Variables and flipping their polarities. The size of a</span>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-289" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-289"></a><span class="sd">    smallest Cnf is the same for the whole class. This needs the optional dependency of</span>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-290" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-290"></a><span class="sd">    `normal_form.isomorphism`. Listing all the classes for 5 Variables takes a long time, but</span>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-291" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-291"></a><span class="sd">    the iterator gives the first ones at once.</span>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-292" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-292"></a>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-293" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-293"></a><span class="sd">    Args:</span>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-294" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-294"></a><span class="sd">       n_vars: the number of Variables.</span>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-295" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-295"></a><span class="sd">       cost: what to make as small as possible, as in `minimal_cnf`.</span>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-296" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-296"></a><span class="sd">       up_to_renaming: ``True`` to list only one function from each class.</span>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-297" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-297"></a><span class="sd">       progress: ``True`` to show a progress bar, ``False`` to hide it. The bar appears only</span>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-298" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-298"></a><span class="sd">          once the search has run for a second, and is removed when the iterator is used up</span>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-299" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-299"></a><span class="sd">          or closed.</span>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-300" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-300"></a>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-301" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-301"></a><span class="sd">    Return:</span>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-302" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-302"></a><span class="sd">       An iterator over the Cnfs, in an order that is the same on every run. It starts with</span>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-303" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-303"></a><span class="sd">       ``TRUE`` and ends with ``FALSE``.</span>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-304" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-304"></a>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-305" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-305"></a><span class="sd">    Raises:</span>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-306" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-306"></a><span class="sd">       ValueError: if ``n_vars`` is less than 1, or ``cost`` is neither ``"clauses"`` nor</span>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-307" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-307"></a><span class="sd">          ``"literals"``.</span>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-308" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-308"></a><span class="sd">       TooManyVariablesError: if ``n_vars`` is more than `MAX_LISTED_VARIABLES`, or more than</span>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-309" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-309"></a><span class="sd">          `MAX_LISTED_VARIABLES_UP_TO_RENAMING` with ``up_to_renaming=True``.</span>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-310" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-310"></a><span class="sd">       ImportError: if ``up_to_renaming`` is ``True`` and canonaut is not installed.</span>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-311" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-311"></a><span class="sd">    """</span>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-312" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-312"></a>    <span class="k">if</span> <span class="n">n_vars</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-313" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-313"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"n_vars must be at least 1."</span><span class="p">)</span>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-314" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-314"></a>    <span class="k">if</span> <span class="n">up_to_renaming</span><span class="p">:</span>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-315" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-315"></a>        <span class="n">_check_limits</span><span class="p">(</span><span class="n">n_vars</span><span class="p">,</span> <span class="n">MAX_LISTED_VARIABLES_UP_TO_RENAMING</span><span class="p">,</span> <span class="n">cost</span><span class="p">)</span>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-316" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-316"></a>        <span class="c1"># Imported here, because canonaut is an optional dependency.</span>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-317" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-317"></a>        <span class="kn">from</span><span class="w"> </span><span class="nn">normal_form.isomorphism</span><span class="w"> </span><span class="kn">import</span> <span class="n">enumerate_cnfs</span>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-318" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-318"></a>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-319" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-319"></a>        <span class="c1"># With all the Variables in each Clause, each Clause is false on one assignment. So</span>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-320" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-320"></a>        <span class="c1"># these Cnfs are the functions, except for the one that is always true.</span>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-321" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-321"></a>        <span class="n">functions</span><span class="p">:</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">Cnf</span><span class="p">]</span> <span class="o">=</span> <span class="n">enumerate_cnfs</span><span class="p">(</span><span class="n">n_vars</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="n">n_vars</span><span class="p">,</span> <span class="n">progress</span><span class="o">=</span><span class="n">progress</span><span class="p">)</span>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-322" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-322"></a>        <span class="k">return</span> <span class="n">it</span><span class="o">.</span><span class="n">chain</span><span class="p">([</span><span class="n">TRUE_CNF</span><span class="p">],</span> <span class="nb">map</span><span class="p">(</span><span class="n">ft</span><span class="o">.</span><span class="n">partial</span><span class="p">(</span><span class="n">minimal_cnf</span><span class="p">,</span> <span class="n">cost</span><span class="o">=</span><span class="n">cost</span><span class="p">),</span> <span class="n">functions</span><span class="p">))</span>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-323" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-323"></a>    <span class="n">_check_limits</span><span class="p">(</span><span class="n">n_vars</span><span class="p">,</span> <span class="n">MAX_LISTED_VARIABLES</span><span class="p">,</span> <span class="n">cost</span><span class="p">)</span>
-<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-324" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-324"></a>    <span class="k">return</span> <span class="n">_every_function</span><span class="p">(</span><span class="n">n_vars</span><span class="p">,</span> <span class="n">cost</span><span class="p">,</span> <span class="n">progress</span><span class="o">=</span><span class="n">progress</span><span class="p">)</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-358">358</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-359">359</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-360">360</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-361">361</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-362">362</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-363">363</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-364">364</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-365">365</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-366">366</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-367">367</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-368">368</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-369">369</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-370">370</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-371">371</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-372">372</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-373">373</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-374">374</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-375">375</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-376">376</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-377">377</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-378">378</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-379">379</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-380">380</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-381">381</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-382">382</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-383">383</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-384">384</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-385">385</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-386">386</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-387">387</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-388">388</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-389">389</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-390">390</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-391">391</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-392">392</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-393">393</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-394">394</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-395">395</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-396">396</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-397">397</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-398">398</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-399">399</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-400">400</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-401">401</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-402">402</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-403">403</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-404">404</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-405">405</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-406">406</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-407">407</a></span>
+<span class="normal"><a href="#normal_form.minimization.minimal_cnfs--source--__codelineno-0-408">408</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-358" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-358"></a><span class="k">def</span><span class="w"> </span><span class="nf">minimal_cnfs</span><span class="p">(</span>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-359" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-359"></a>    <span class="n">n_vars</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-360" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-360"></a>    <span class="o">*</span><span class="p">,</span>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-361" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-361"></a>    <span class="n">cost</span><span class="p">:</span> <span class="n">Cost</span> <span class="o">=</span> <span class="s2">"clauses"</span><span class="p">,</span>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-362" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-362"></a>    <span class="n">up_to_renaming</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-363" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-363"></a>    <span class="n">progress</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-364" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-364"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">Cnf</span><span class="p">]:</span>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-365" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-365"></a><span class="w">    </span><span class="sa">r</span><span class="sd">"""List a smallest Cnf for every Boolean function of some Variables.</span>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-366" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-366"></a>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-367" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-367"></a><span class="sd">    There are :math:`2^{2^n}` Boolean functions of the Variables 1 to :math:`n`. They include</span>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-368" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-368"></a><span class="sd">    those that don't depend on all the Variables, and the two constant ones. Each function</span>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-369" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-369"></a><span class="sd">    gives one Cnf, and no two of the Cnfs are equivalent.</span>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-370" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-370"></a>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-371" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-371"></a><span class="sd">    With ``up_to_renaming=True``, only one function is listed from each class of functions</span>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-372" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-372"></a><span class="sd">    that are the same up to renaming Variables and flipping their polarities. The size of a</span>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-373" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-373"></a><span class="sd">    smallest Cnf is the same for the whole class. This needs the optional dependency of</span>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-374" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-374"></a><span class="sd">    `normal_form.isomorphism`. Listing all the classes for 5 Variables takes a long time, but</span>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-375" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-375"></a><span class="sd">    the iterator gives the first ones at once.</span>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-376" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-376"></a>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-377" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-377"></a><span class="sd">    Args:</span>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-378" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-378"></a><span class="sd">       n_vars: the number of Variables.</span>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-379" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-379"></a><span class="sd">       cost: what to make as small as possible, as in `minimal_cnf`.</span>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-380" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-380"></a><span class="sd">       up_to_renaming: ``True`` to list only one function from each class.</span>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-381" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-381"></a><span class="sd">       progress: ``True`` to show a progress bar, ``False`` to hide it. The bar appears only</span>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-382" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-382"></a><span class="sd">          once the search has run for a second, and is removed when the iterator is used up</span>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-383" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-383"></a><span class="sd">          or closed.</span>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-384" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-384"></a>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-385" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-385"></a><span class="sd">    Return:</span>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-386" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-386"></a><span class="sd">       An iterator over the Cnfs, in an order that is the same on every run. It starts with</span>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-387" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-387"></a><span class="sd">       ``TRUE`` and ends with ``FALSE``.</span>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-388" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-388"></a>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-389" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-389"></a><span class="sd">    Raises:</span>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-390" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-390"></a><span class="sd">       ValueError: if ``n_vars`` is less than 1, or ``cost`` is neither ``"clauses"`` nor</span>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-391" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-391"></a><span class="sd">          ``"literals"``.</span>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-392" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-392"></a><span class="sd">       TooManyVariablesError: if ``n_vars`` is more than `MAX_LISTED_VARIABLES`, or more than</span>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-393" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-393"></a><span class="sd">          `MAX_LISTED_VARIABLES_UP_TO_RENAMING` with ``up_to_renaming=True``.</span>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-394" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-394"></a><span class="sd">       ImportError: if ``up_to_renaming`` is ``True`` and canonaut is not installed.</span>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-395" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-395"></a><span class="sd">    """</span>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-396" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-396"></a>    <span class="k">if</span> <span class="n">n_vars</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-397" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-397"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"n_vars must be at least 1."</span><span class="p">)</span>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-398" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-398"></a>    <span class="k">if</span> <span class="n">up_to_renaming</span><span class="p">:</span>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-399" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-399"></a>        <span class="n">_check_limits</span><span class="p">(</span><span class="n">n_vars</span><span class="p">,</span> <span class="n">MAX_LISTED_VARIABLES_UP_TO_RENAMING</span><span class="p">,</span> <span class="n">cost</span><span class="p">)</span>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-400" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-400"></a>        <span class="c1"># Imported here, because canonaut is an optional dependency.</span>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-401" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-401"></a>        <span class="kn">from</span><span class="w"> </span><span class="nn">normal_form.isomorphism</span><span class="w"> </span><span class="kn">import</span> <span class="n">enumerate_cnfs</span>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-402" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-402"></a>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-403" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-403"></a>        <span class="c1"># With all the Variables in each Clause, each Clause is false on one assignment. So</span>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-404" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-404"></a>        <span class="c1"># these Cnfs are the functions, except for the one that is always true.</span>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-405" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-405"></a>        <span class="n">functions</span><span class="p">:</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">Cnf</span><span class="p">]</span> <span class="o">=</span> <span class="n">enumerate_cnfs</span><span class="p">(</span><span class="n">n_vars</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="n">n_vars</span><span class="p">,</span> <span class="n">progress</span><span class="o">=</span><span class="n">progress</span><span class="p">)</span>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-406" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-406"></a>        <span class="k">return</span> <span class="n">it</span><span class="o">.</span><span class="n">chain</span><span class="p">([</span><span class="n">TRUE_CNF</span><span class="p">],</span> <span class="nb">map</span><span class="p">(</span><span class="n">ft</span><span class="o">.</span><span class="n">partial</span><span class="p">(</span><span class="n">minimal_cnf</span><span class="p">,</span> <span class="n">cost</span><span class="o">=</span><span class="n">cost</span><span class="p">),</span> <span class="n">functions</span><span class="p">))</span>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-407" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-407"></a>    <span class="n">_check_limits</span><span class="p">(</span><span class="n">n_vars</span><span class="p">,</span> <span class="n">MAX_LISTED_VARIABLES</span><span class="p">,</span> <span class="n">cost</span><span class="p">)</span>
+<a id="normal_form.minimization.minimal_cnfs--source--__codelineno-0-408" name="normal_form.minimization.minimal_cnfs--source--__codelineno-0-408"></a>    <span class="k">return</span> <span class="n">_every_function</span><span class="p">(</span><span class="n">n_vars</span><span class="p">,</span> <span class="n">cost</span><span class="p">,</span> <span class="n">progress</span><span class="o">=</span><span class="n">progress</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>

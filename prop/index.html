@@ -1615,7 +1615,8 @@
 
 <p><a href="../user-guide/#build-cnfs">Build CNFs</a> in the user guide shows how to use this module, and
 <a href="../theory/#combining-cnfs-and-why-it-can-blow-up">Theory</a> explains why the results can be large, and
-<a href="../theory/#staying-small-with-helper-variables">how to keep them small</a>.</p>
+<a href="../theory/#staying-small-with-helper-variables">how to keep them small</a>.
+<a href="../smallest-cnfs/#negate-a-cnf">Smallest CNFs</a> compares the ways to get a small equivalent negation.</p>
 
 
 <div class="doc doc-object doc-module">
@@ -1720,8 +1721,7 @@ size grows linearly, but which is only equisatisfiable.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>normal_form/prop.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.prop.clause_and_clause--source--__codelineno-0-58">58</a></span>
-<span class="normal"><a href="#normal_form.prop.clause_and_clause--source--__codelineno-0-59">59</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.prop.clause_and_clause--source--__codelineno-0-59">59</a></span>
 <span class="normal"><a href="#normal_form.prop.clause_and_clause--source--__codelineno-0-60">60</a></span>
 <span class="normal"><a href="#normal_form.prop.clause_and_clause--source--__codelineno-0-61">61</a></span>
 <span class="normal"><a href="#normal_form.prop.clause_and_clause--source--__codelineno-0-62">62</a></span>
@@ -1730,17 +1730,18 @@ size grows linearly, but which is only equisatisfiable.</p>
 <span class="normal"><a href="#normal_form.prop.clause_and_clause--source--__codelineno-0-65">65</a></span>
 <span class="normal"><a href="#normal_form.prop.clause_and_clause--source--__codelineno-0-66">66</a></span>
 <span class="normal"><a href="#normal_form.prop.clause_and_clause--source--__codelineno-0-67">67</a></span>
-<span class="normal"><a href="#normal_form.prop.clause_and_clause--source--__codelineno-0-68">68</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.prop.clause_and_clause--source--__codelineno-0-58" name="normal_form.prop.clause_and_clause--source--__codelineno-0-58"></a><span class="k">def</span><span class="w"> </span><span class="nf">clause_and_clause</span><span class="p">(</span><span class="n">clause1</span><span class="p">:</span> <span class="n">Clause</span><span class="p">,</span> <span class="n">clause2</span><span class="p">:</span> <span class="n">Clause</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Cnf</span><span class="p">:</span>
-<a id="normal_form.prop.clause_and_clause--source--__codelineno-0-59" name="normal_form.prop.clause_and_clause--source--__codelineno-0-59"></a><span class="w">    </span><span class="sd">"""Conjunction of a clause and a clause.</span>
-<a id="normal_form.prop.clause_and_clause--source--__codelineno-0-60" name="normal_form.prop.clause_and_clause--source--__codelineno-0-60"></a>
-<a id="normal_form.prop.clause_and_clause--source--__codelineno-0-61" name="normal_form.prop.clause_and_clause--source--__codelineno-0-61"></a><span class="sd">    Args:</span>
-<a id="normal_form.prop.clause_and_clause--source--__codelineno-0-62" name="normal_form.prop.clause_and_clause--source--__codelineno-0-62"></a><span class="sd">       clause1: the first clause.</span>
-<a id="normal_form.prop.clause_and_clause--source--__codelineno-0-63" name="normal_form.prop.clause_and_clause--source--__codelineno-0-63"></a><span class="sd">       clause2: the second clause.</span>
-<a id="normal_form.prop.clause_and_clause--source--__codelineno-0-64" name="normal_form.prop.clause_and_clause--source--__codelineno-0-64"></a>
-<a id="normal_form.prop.clause_and_clause--source--__codelineno-0-65" name="normal_form.prop.clause_and_clause--source--__codelineno-0-65"></a><span class="sd">    Return:</span>
-<a id="normal_form.prop.clause_and_clause--source--__codelineno-0-66" name="normal_form.prop.clause_and_clause--source--__codelineno-0-66"></a><span class="sd">       The Cnf ``clause1 ∧ clause2``, with the two clauses.</span>
-<a id="normal_form.prop.clause_and_clause--source--__codelineno-0-67" name="normal_form.prop.clause_and_clause--source--__codelineno-0-67"></a><span class="sd">    """</span>
-<a id="normal_form.prop.clause_and_clause--source--__codelineno-0-68" name="normal_form.prop.clause_and_clause--source--__codelineno-0-68"></a>    <span class="k">return</span> <span class="n">cnf</span><span class="p">([</span><span class="n">clause1</span><span class="p">,</span> <span class="n">clause2</span><span class="p">])</span>
+<span class="normal"><a href="#normal_form.prop.clause_and_clause--source--__codelineno-0-68">68</a></span>
+<span class="normal"><a href="#normal_form.prop.clause_and_clause--source--__codelineno-0-69">69</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.prop.clause_and_clause--source--__codelineno-0-59" name="normal_form.prop.clause_and_clause--source--__codelineno-0-59"></a><span class="k">def</span><span class="w"> </span><span class="nf">clause_and_clause</span><span class="p">(</span><span class="n">clause1</span><span class="p">:</span> <span class="n">Clause</span><span class="p">,</span> <span class="n">clause2</span><span class="p">:</span> <span class="n">Clause</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Cnf</span><span class="p">:</span>
+<a id="normal_form.prop.clause_and_clause--source--__codelineno-0-60" name="normal_form.prop.clause_and_clause--source--__codelineno-0-60"></a><span class="w">    </span><span class="sd">"""Conjunction of a clause and a clause.</span>
+<a id="normal_form.prop.clause_and_clause--source--__codelineno-0-61" name="normal_form.prop.clause_and_clause--source--__codelineno-0-61"></a>
+<a id="normal_form.prop.clause_and_clause--source--__codelineno-0-62" name="normal_form.prop.clause_and_clause--source--__codelineno-0-62"></a><span class="sd">    Args:</span>
+<a id="normal_form.prop.clause_and_clause--source--__codelineno-0-63" name="normal_form.prop.clause_and_clause--source--__codelineno-0-63"></a><span class="sd">       clause1: the first clause.</span>
+<a id="normal_form.prop.clause_and_clause--source--__codelineno-0-64" name="normal_form.prop.clause_and_clause--source--__codelineno-0-64"></a><span class="sd">       clause2: the second clause.</span>
+<a id="normal_form.prop.clause_and_clause--source--__codelineno-0-65" name="normal_form.prop.clause_and_clause--source--__codelineno-0-65"></a>
+<a id="normal_form.prop.clause_and_clause--source--__codelineno-0-66" name="normal_form.prop.clause_and_clause--source--__codelineno-0-66"></a><span class="sd">    Return:</span>
+<a id="normal_form.prop.clause_and_clause--source--__codelineno-0-67" name="normal_form.prop.clause_and_clause--source--__codelineno-0-67"></a><span class="sd">       The Cnf ``clause1 ∧ clause2``, with the two clauses.</span>
+<a id="normal_form.prop.clause_and_clause--source--__codelineno-0-68" name="normal_form.prop.clause_and_clause--source--__codelineno-0-68"></a><span class="sd">    """</span>
+<a id="normal_form.prop.clause_and_clause--source--__codelineno-0-69" name="normal_form.prop.clause_and_clause--source--__codelineno-0-69"></a>    <span class="k">return</span> <span class="n">cnf</span><span class="p">([</span><span class="n">clause1</span><span class="p">,</span> <span class="n">clause2</span><span class="p">])</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -1822,8 +1823,7 @@ size grows linearly, but which is only equisatisfiable.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>normal_form/prop.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.prop.clause_and_literal--source--__codelineno-0-45">45</a></span>
-<span class="normal"><a href="#normal_form.prop.clause_and_literal--source--__codelineno-0-46">46</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.prop.clause_and_literal--source--__codelineno-0-46">46</a></span>
 <span class="normal"><a href="#normal_form.prop.clause_and_literal--source--__codelineno-0-47">47</a></span>
 <span class="normal"><a href="#normal_form.prop.clause_and_literal--source--__codelineno-0-48">48</a></span>
 <span class="normal"><a href="#normal_form.prop.clause_and_literal--source--__codelineno-0-49">49</a></span>
@@ -1832,17 +1832,18 @@ size grows linearly, but which is only equisatisfiable.</p>
 <span class="normal"><a href="#normal_form.prop.clause_and_literal--source--__codelineno-0-52">52</a></span>
 <span class="normal"><a href="#normal_form.prop.clause_and_literal--source--__codelineno-0-53">53</a></span>
 <span class="normal"><a href="#normal_form.prop.clause_and_literal--source--__codelineno-0-54">54</a></span>
-<span class="normal"><a href="#normal_form.prop.clause_and_literal--source--__codelineno-0-55">55</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.prop.clause_and_literal--source--__codelineno-0-45" name="normal_form.prop.clause_and_literal--source--__codelineno-0-45"></a><span class="k">def</span><span class="w"> </span><span class="nf">clause_and_literal</span><span class="p">(</span><span class="n">clause_</span><span class="p">:</span> <span class="n">Clause</span><span class="p">,</span> <span class="n">literal</span><span class="p">:</span> <span class="n">Lit</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Cnf</span><span class="p">:</span>
-<a id="normal_form.prop.clause_and_literal--source--__codelineno-0-46" name="normal_form.prop.clause_and_literal--source--__codelineno-0-46"></a><span class="w">    </span><span class="sd">"""Conjunction of a clause and a literal.</span>
-<a id="normal_form.prop.clause_and_literal--source--__codelineno-0-47" name="normal_form.prop.clause_and_literal--source--__codelineno-0-47"></a>
-<a id="normal_form.prop.clause_and_literal--source--__codelineno-0-48" name="normal_form.prop.clause_and_literal--source--__codelineno-0-48"></a><span class="sd">    Args:</span>
-<a id="normal_form.prop.clause_and_literal--source--__codelineno-0-49" name="normal_form.prop.clause_and_literal--source--__codelineno-0-49"></a><span class="sd">       clause_: a clause.</span>
-<a id="normal_form.prop.clause_and_literal--source--__codelineno-0-50" name="normal_form.prop.clause_and_literal--source--__codelineno-0-50"></a><span class="sd">       literal: a literal.</span>
-<a id="normal_form.prop.clause_and_literal--source--__codelineno-0-51" name="normal_form.prop.clause_and_literal--source--__codelineno-0-51"></a>
-<a id="normal_form.prop.clause_and_literal--source--__codelineno-0-52" name="normal_form.prop.clause_and_literal--source--__codelineno-0-52"></a><span class="sd">    Return:</span>
-<a id="normal_form.prop.clause_and_literal--source--__codelineno-0-53" name="normal_form.prop.clause_and_literal--source--__codelineno-0-53"></a><span class="sd">       The Cnf ``clause_ ∧ literal``, with ``clause_`` and the unit clause of ``literal``.</span>
-<a id="normal_form.prop.clause_and_literal--source--__codelineno-0-54" name="normal_form.prop.clause_and_literal--source--__codelineno-0-54"></a><span class="sd">    """</span>
-<a id="normal_form.prop.clause_and_literal--source--__codelineno-0-55" name="normal_form.prop.clause_and_literal--source--__codelineno-0-55"></a>    <span class="k">return</span> <span class="n">cnf</span><span class="p">([</span><span class="n">clause_</span><span class="p">,</span> <span class="p">[</span><span class="n">literal</span><span class="p">]])</span>
+<span class="normal"><a href="#normal_form.prop.clause_and_literal--source--__codelineno-0-55">55</a></span>
+<span class="normal"><a href="#normal_form.prop.clause_and_literal--source--__codelineno-0-56">56</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.prop.clause_and_literal--source--__codelineno-0-46" name="normal_form.prop.clause_and_literal--source--__codelineno-0-46"></a><span class="k">def</span><span class="w"> </span><span class="nf">clause_and_literal</span><span class="p">(</span><span class="n">clause_</span><span class="p">:</span> <span class="n">Clause</span><span class="p">,</span> <span class="n">literal</span><span class="p">:</span> <span class="n">Lit</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Cnf</span><span class="p">:</span>
+<a id="normal_form.prop.clause_and_literal--source--__codelineno-0-47" name="normal_form.prop.clause_and_literal--source--__codelineno-0-47"></a><span class="w">    </span><span class="sd">"""Conjunction of a clause and a literal.</span>
+<a id="normal_form.prop.clause_and_literal--source--__codelineno-0-48" name="normal_form.prop.clause_and_literal--source--__codelineno-0-48"></a>
+<a id="normal_form.prop.clause_and_literal--source--__codelineno-0-49" name="normal_form.prop.clause_and_literal--source--__codelineno-0-49"></a><span class="sd">    Args:</span>
+<a id="normal_form.prop.clause_and_literal--source--__codelineno-0-50" name="normal_form.prop.clause_and_literal--source--__codelineno-0-50"></a><span class="sd">       clause_: a clause.</span>
+<a id="normal_form.prop.clause_and_literal--source--__codelineno-0-51" name="normal_form.prop.clause_and_literal--source--__codelineno-0-51"></a><span class="sd">       literal: a literal.</span>
+<a id="normal_form.prop.clause_and_literal--source--__codelineno-0-52" name="normal_form.prop.clause_and_literal--source--__codelineno-0-52"></a>
+<a id="normal_form.prop.clause_and_literal--source--__codelineno-0-53" name="normal_form.prop.clause_and_literal--source--__codelineno-0-53"></a><span class="sd">    Return:</span>
+<a id="normal_form.prop.clause_and_literal--source--__codelineno-0-54" name="normal_form.prop.clause_and_literal--source--__codelineno-0-54"></a><span class="sd">       The Cnf ``clause_ ∧ literal``, with ``clause_`` and the unit clause of ``literal``.</span>
+<a id="normal_form.prop.clause_and_literal--source--__codelineno-0-55" name="normal_form.prop.clause_and_literal--source--__codelineno-0-55"></a><span class="sd">    """</span>
+<a id="normal_form.prop.clause_and_literal--source--__codelineno-0-56" name="normal_form.prop.clause_and_literal--source--__codelineno-0-56"></a>    <span class="k">return</span> <span class="n">cnf</span><span class="p">([</span><span class="n">clause_</span><span class="p">,</span> <span class="p">[</span><span class="n">literal</span><span class="p">]])</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -1921,8 +1922,7 @@ size grows linearly, but which is only equisatisfiable.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>normal_form/prop.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.prop.clause_or_clause--source--__codelineno-0-140">140</a></span>
-<span class="normal"><a href="#normal_form.prop.clause_or_clause--source--__codelineno-0-141">141</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.prop.clause_or_clause--source--__codelineno-0-141">141</a></span>
 <span class="normal"><a href="#normal_form.prop.clause_or_clause--source--__codelineno-0-142">142</a></span>
 <span class="normal"><a href="#normal_form.prop.clause_or_clause--source--__codelineno-0-143">143</a></span>
 <span class="normal"><a href="#normal_form.prop.clause_or_clause--source--__codelineno-0-144">144</a></span>
@@ -1931,17 +1931,18 @@ size grows linearly, but which is only equisatisfiable.</p>
 <span class="normal"><a href="#normal_form.prop.clause_or_clause--source--__codelineno-0-147">147</a></span>
 <span class="normal"><a href="#normal_form.prop.clause_or_clause--source--__codelineno-0-148">148</a></span>
 <span class="normal"><a href="#normal_form.prop.clause_or_clause--source--__codelineno-0-149">149</a></span>
-<span class="normal"><a href="#normal_form.prop.clause_or_clause--source--__codelineno-0-150">150</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.prop.clause_or_clause--source--__codelineno-0-140" name="normal_form.prop.clause_or_clause--source--__codelineno-0-140"></a><span class="k">def</span><span class="w"> </span><span class="nf">clause_or_clause</span><span class="p">(</span><span class="n">clause1</span><span class="p">:</span> <span class="n">Clause</span><span class="p">,</span> <span class="n">clause2</span><span class="p">:</span> <span class="n">Clause</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Clause</span><span class="p">:</span>
-<a id="normal_form.prop.clause_or_clause--source--__codelineno-0-141" name="normal_form.prop.clause_or_clause--source--__codelineno-0-141"></a><span class="w">    </span><span class="sd">"""Disjunction of a clause and a clause.</span>
-<a id="normal_form.prop.clause_or_clause--source--__codelineno-0-142" name="normal_form.prop.clause_or_clause--source--__codelineno-0-142"></a>
-<a id="normal_form.prop.clause_or_clause--source--__codelineno-0-143" name="normal_form.prop.clause_or_clause--source--__codelineno-0-143"></a><span class="sd">    Args:</span>
-<a id="normal_form.prop.clause_or_clause--source--__codelineno-0-144" name="normal_form.prop.clause_or_clause--source--__codelineno-0-144"></a><span class="sd">       clause1: the first clause.</span>
-<a id="normal_form.prop.clause_or_clause--source--__codelineno-0-145" name="normal_form.prop.clause_or_clause--source--__codelineno-0-145"></a><span class="sd">       clause2: the second clause.</span>
-<a id="normal_form.prop.clause_or_clause--source--__codelineno-0-146" name="normal_form.prop.clause_or_clause--source--__codelineno-0-146"></a>
-<a id="normal_form.prop.clause_or_clause--source--__codelineno-0-147" name="normal_form.prop.clause_or_clause--source--__codelineno-0-147"></a><span class="sd">    Return:</span>
-<a id="normal_form.prop.clause_or_clause--source--__codelineno-0-148" name="normal_form.prop.clause_or_clause--source--__codelineno-0-148"></a><span class="sd">       The Clause ``clause1 ∨ clause2``: the union of their literals.</span>
-<a id="normal_form.prop.clause_or_clause--source--__codelineno-0-149" name="normal_form.prop.clause_or_clause--source--__codelineno-0-149"></a><span class="sd">    """</span>
-<a id="normal_form.prop.clause_or_clause--source--__codelineno-0-150" name="normal_form.prop.clause_or_clause--source--__codelineno-0-150"></a>    <span class="k">return</span> <span class="n">clause</span><span class="p">(</span><span class="n">clause1</span> <span class="o">|</span> <span class="n">clause2</span><span class="p">)</span>
+<span class="normal"><a href="#normal_form.prop.clause_or_clause--source--__codelineno-0-150">150</a></span>
+<span class="normal"><a href="#normal_form.prop.clause_or_clause--source--__codelineno-0-151">151</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.prop.clause_or_clause--source--__codelineno-0-141" name="normal_form.prop.clause_or_clause--source--__codelineno-0-141"></a><span class="k">def</span><span class="w"> </span><span class="nf">clause_or_clause</span><span class="p">(</span><span class="n">clause1</span><span class="p">:</span> <span class="n">Clause</span><span class="p">,</span> <span class="n">clause2</span><span class="p">:</span> <span class="n">Clause</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Clause</span><span class="p">:</span>
+<a id="normal_form.prop.clause_or_clause--source--__codelineno-0-142" name="normal_form.prop.clause_or_clause--source--__codelineno-0-142"></a><span class="w">    </span><span class="sd">"""Disjunction of a clause and a clause.</span>
+<a id="normal_form.prop.clause_or_clause--source--__codelineno-0-143" name="normal_form.prop.clause_or_clause--source--__codelineno-0-143"></a>
+<a id="normal_form.prop.clause_or_clause--source--__codelineno-0-144" name="normal_form.prop.clause_or_clause--source--__codelineno-0-144"></a><span class="sd">    Args:</span>
+<a id="normal_form.prop.clause_or_clause--source--__codelineno-0-145" name="normal_form.prop.clause_or_clause--source--__codelineno-0-145"></a><span class="sd">       clause1: the first clause.</span>
+<a id="normal_form.prop.clause_or_clause--source--__codelineno-0-146" name="normal_form.prop.clause_or_clause--source--__codelineno-0-146"></a><span class="sd">       clause2: the second clause.</span>
+<a id="normal_form.prop.clause_or_clause--source--__codelineno-0-147" name="normal_form.prop.clause_or_clause--source--__codelineno-0-147"></a>
+<a id="normal_form.prop.clause_or_clause--source--__codelineno-0-148" name="normal_form.prop.clause_or_clause--source--__codelineno-0-148"></a><span class="sd">    Return:</span>
+<a id="normal_form.prop.clause_or_clause--source--__codelineno-0-149" name="normal_form.prop.clause_or_clause--source--__codelineno-0-149"></a><span class="sd">       The Clause ``clause1 ∨ clause2``: the union of their literals.</span>
+<a id="normal_form.prop.clause_or_clause--source--__codelineno-0-150" name="normal_form.prop.clause_or_clause--source--__codelineno-0-150"></a><span class="sd">    """</span>
+<a id="normal_form.prop.clause_or_clause--source--__codelineno-0-151" name="normal_form.prop.clause_or_clause--source--__codelineno-0-151"></a>    <span class="k">return</span> <span class="n">clause</span><span class="p">(</span><span class="n">clause1</span> <span class="o">|</span> <span class="n">clause2</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -2023,8 +2024,7 @@ size grows linearly, but which is only equisatisfiable.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>normal_form/prop.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.prop.clause_or_literal--source--__codelineno-0-127">127</a></span>
-<span class="normal"><a href="#normal_form.prop.clause_or_literal--source--__codelineno-0-128">128</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.prop.clause_or_literal--source--__codelineno-0-128">128</a></span>
 <span class="normal"><a href="#normal_form.prop.clause_or_literal--source--__codelineno-0-129">129</a></span>
 <span class="normal"><a href="#normal_form.prop.clause_or_literal--source--__codelineno-0-130">130</a></span>
 <span class="normal"><a href="#normal_form.prop.clause_or_literal--source--__codelineno-0-131">131</a></span>
@@ -2033,17 +2033,18 @@ size grows linearly, but which is only equisatisfiable.</p>
 <span class="normal"><a href="#normal_form.prop.clause_or_literal--source--__codelineno-0-134">134</a></span>
 <span class="normal"><a href="#normal_form.prop.clause_or_literal--source--__codelineno-0-135">135</a></span>
 <span class="normal"><a href="#normal_form.prop.clause_or_literal--source--__codelineno-0-136">136</a></span>
-<span class="normal"><a href="#normal_form.prop.clause_or_literal--source--__codelineno-0-137">137</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.prop.clause_or_literal--source--__codelineno-0-127" name="normal_form.prop.clause_or_literal--source--__codelineno-0-127"></a><span class="k">def</span><span class="w"> </span><span class="nf">clause_or_literal</span><span class="p">(</span><span class="n">clause_</span><span class="p">:</span> <span class="n">Clause</span><span class="p">,</span> <span class="n">literal</span><span class="p">:</span> <span class="n">Lit</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Clause</span><span class="p">:</span>
-<a id="normal_form.prop.clause_or_literal--source--__codelineno-0-128" name="normal_form.prop.clause_or_literal--source--__codelineno-0-128"></a><span class="w">    </span><span class="sd">"""Disjunction of a clause and a literal.</span>
-<a id="normal_form.prop.clause_or_literal--source--__codelineno-0-129" name="normal_form.prop.clause_or_literal--source--__codelineno-0-129"></a>
-<a id="normal_form.prop.clause_or_literal--source--__codelineno-0-130" name="normal_form.prop.clause_or_literal--source--__codelineno-0-130"></a><span class="sd">    Args:</span>
-<a id="normal_form.prop.clause_or_literal--source--__codelineno-0-131" name="normal_form.prop.clause_or_literal--source--__codelineno-0-131"></a><span class="sd">       clause_: a clause.</span>
-<a id="normal_form.prop.clause_or_literal--source--__codelineno-0-132" name="normal_form.prop.clause_or_literal--source--__codelineno-0-132"></a><span class="sd">       literal: a literal.</span>
-<a id="normal_form.prop.clause_or_literal--source--__codelineno-0-133" name="normal_form.prop.clause_or_literal--source--__codelineno-0-133"></a>
-<a id="normal_form.prop.clause_or_literal--source--__codelineno-0-134" name="normal_form.prop.clause_or_literal--source--__codelineno-0-134"></a><span class="sd">    Return:</span>
-<a id="normal_form.prop.clause_or_literal--source--__codelineno-0-135" name="normal_form.prop.clause_or_literal--source--__codelineno-0-135"></a><span class="sd">       The Clause ``clause_ ∨ literal``: the literals of ``clause_`` and ``literal``.</span>
-<a id="normal_form.prop.clause_or_literal--source--__codelineno-0-136" name="normal_form.prop.clause_or_literal--source--__codelineno-0-136"></a><span class="sd">    """</span>
-<a id="normal_form.prop.clause_or_literal--source--__codelineno-0-137" name="normal_form.prop.clause_or_literal--source--__codelineno-0-137"></a>    <span class="k">return</span> <span class="n">clause</span><span class="p">(</span><span class="n">clause_</span> <span class="o">|</span> <span class="p">{</span><span class="n">literal</span><span class="p">})</span>
+<span class="normal"><a href="#normal_form.prop.clause_or_literal--source--__codelineno-0-137">137</a></span>
+<span class="normal"><a href="#normal_form.prop.clause_or_literal--source--__codelineno-0-138">138</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.prop.clause_or_literal--source--__codelineno-0-128" name="normal_form.prop.clause_or_literal--source--__codelineno-0-128"></a><span class="k">def</span><span class="w"> </span><span class="nf">clause_or_literal</span><span class="p">(</span><span class="n">clause_</span><span class="p">:</span> <span class="n">Clause</span><span class="p">,</span> <span class="n">literal</span><span class="p">:</span> <span class="n">Lit</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Clause</span><span class="p">:</span>
+<a id="normal_form.prop.clause_or_literal--source--__codelineno-0-129" name="normal_form.prop.clause_or_literal--source--__codelineno-0-129"></a><span class="w">    </span><span class="sd">"""Disjunction of a clause and a literal.</span>
+<a id="normal_form.prop.clause_or_literal--source--__codelineno-0-130" name="normal_form.prop.clause_or_literal--source--__codelineno-0-130"></a>
+<a id="normal_form.prop.clause_or_literal--source--__codelineno-0-131" name="normal_form.prop.clause_or_literal--source--__codelineno-0-131"></a><span class="sd">    Args:</span>
+<a id="normal_form.prop.clause_or_literal--source--__codelineno-0-132" name="normal_form.prop.clause_or_literal--source--__codelineno-0-132"></a><span class="sd">       clause_: a clause.</span>
+<a id="normal_form.prop.clause_or_literal--source--__codelineno-0-133" name="normal_form.prop.clause_or_literal--source--__codelineno-0-133"></a><span class="sd">       literal: a literal.</span>
+<a id="normal_form.prop.clause_or_literal--source--__codelineno-0-134" name="normal_form.prop.clause_or_literal--source--__codelineno-0-134"></a>
+<a id="normal_form.prop.clause_or_literal--source--__codelineno-0-135" name="normal_form.prop.clause_or_literal--source--__codelineno-0-135"></a><span class="sd">    Return:</span>
+<a id="normal_form.prop.clause_or_literal--source--__codelineno-0-136" name="normal_form.prop.clause_or_literal--source--__codelineno-0-136"></a><span class="sd">       The Clause ``clause_ ∨ literal``: the literals of ``clause_`` and ``literal``.</span>
+<a id="normal_form.prop.clause_or_literal--source--__codelineno-0-137" name="normal_form.prop.clause_or_literal--source--__codelineno-0-137"></a><span class="sd">    """</span>
+<a id="normal_form.prop.clause_or_literal--source--__codelineno-0-138" name="normal_form.prop.clause_or_literal--source--__codelineno-0-138"></a>    <span class="k">return</span> <span class="n">clause</span><span class="p">(</span><span class="n">clause_</span> <span class="o">|</span> <span class="p">{</span><span class="n">literal</span><span class="p">})</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -2120,8 +2121,7 @@ size grows linearly, but which is only equisatisfiable.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>normal_form/prop.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.prop.cnf_and_clause--source--__codelineno-0-84">84</a></span>
-<span class="normal"><a href="#normal_form.prop.cnf_and_clause--source--__codelineno-0-85">85</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.prop.cnf_and_clause--source--__codelineno-0-85">85</a></span>
 <span class="normal"><a href="#normal_form.prop.cnf_and_clause--source--__codelineno-0-86">86</a></span>
 <span class="normal"><a href="#normal_form.prop.cnf_and_clause--source--__codelineno-0-87">87</a></span>
 <span class="normal"><a href="#normal_form.prop.cnf_and_clause--source--__codelineno-0-88">88</a></span>
@@ -2130,17 +2130,18 @@ size grows linearly, but which is only equisatisfiable.</p>
 <span class="normal"><a href="#normal_form.prop.cnf_and_clause--source--__codelineno-0-91">91</a></span>
 <span class="normal"><a href="#normal_form.prop.cnf_and_clause--source--__codelineno-0-92">92</a></span>
 <span class="normal"><a href="#normal_form.prop.cnf_and_clause--source--__codelineno-0-93">93</a></span>
-<span class="normal"><a href="#normal_form.prop.cnf_and_clause--source--__codelineno-0-94">94</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.prop.cnf_and_clause--source--__codelineno-0-84" name="normal_form.prop.cnf_and_clause--source--__codelineno-0-84"></a><span class="k">def</span><span class="w"> </span><span class="nf">cnf_and_clause</span><span class="p">(</span><span class="n">cnf1</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">,</span> <span class="n">clause_</span><span class="p">:</span> <span class="n">Clause</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Cnf</span><span class="p">:</span>
-<a id="normal_form.prop.cnf_and_clause--source--__codelineno-0-85" name="normal_form.prop.cnf_and_clause--source--__codelineno-0-85"></a><span class="w">    </span><span class="sd">"""Conjunction of a Cnf and a clause.</span>
-<a id="normal_form.prop.cnf_and_clause--source--__codelineno-0-86" name="normal_form.prop.cnf_and_clause--source--__codelineno-0-86"></a>
-<a id="normal_form.prop.cnf_and_clause--source--__codelineno-0-87" name="normal_form.prop.cnf_and_clause--source--__codelineno-0-87"></a><span class="sd">    Args:</span>
-<a id="normal_form.prop.cnf_and_clause--source--__codelineno-0-88" name="normal_form.prop.cnf_and_clause--source--__codelineno-0-88"></a><span class="sd">       cnf1: a Cnf.</span>
-<a id="normal_form.prop.cnf_and_clause--source--__codelineno-0-89" name="normal_form.prop.cnf_and_clause--source--__codelineno-0-89"></a><span class="sd">       clause_: a clause.</span>
-<a id="normal_form.prop.cnf_and_clause--source--__codelineno-0-90" name="normal_form.prop.cnf_and_clause--source--__codelineno-0-90"></a>
-<a id="normal_form.prop.cnf_and_clause--source--__codelineno-0-91" name="normal_form.prop.cnf_and_clause--source--__codelineno-0-91"></a><span class="sd">    Return:</span>
-<a id="normal_form.prop.cnf_and_clause--source--__codelineno-0-92" name="normal_form.prop.cnf_and_clause--source--__codelineno-0-92"></a><span class="sd">       The Cnf ``cnf1 ∧ clause_``: the clauses of ``cnf1`` and ``clause_``.</span>
-<a id="normal_form.prop.cnf_and_clause--source--__codelineno-0-93" name="normal_form.prop.cnf_and_clause--source--__codelineno-0-93"></a><span class="sd">    """</span>
-<a id="normal_form.prop.cnf_and_clause--source--__codelineno-0-94" name="normal_form.prop.cnf_and_clause--source--__codelineno-0-94"></a>    <span class="k">return</span> <span class="n">cnf</span><span class="p">(</span><span class="n">cnf1</span> <span class="o">|</span> <span class="p">{</span><span class="n">clause_</span><span class="p">})</span>
+<span class="normal"><a href="#normal_form.prop.cnf_and_clause--source--__codelineno-0-94">94</a></span>
+<span class="normal"><a href="#normal_form.prop.cnf_and_clause--source--__codelineno-0-95">95</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.prop.cnf_and_clause--source--__codelineno-0-85" name="normal_form.prop.cnf_and_clause--source--__codelineno-0-85"></a><span class="k">def</span><span class="w"> </span><span class="nf">cnf_and_clause</span><span class="p">(</span><span class="n">cnf1</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">,</span> <span class="n">clause_</span><span class="p">:</span> <span class="n">Clause</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Cnf</span><span class="p">:</span>
+<a id="normal_form.prop.cnf_and_clause--source--__codelineno-0-86" name="normal_form.prop.cnf_and_clause--source--__codelineno-0-86"></a><span class="w">    </span><span class="sd">"""Conjunction of a Cnf and a clause.</span>
+<a id="normal_form.prop.cnf_and_clause--source--__codelineno-0-87" name="normal_form.prop.cnf_and_clause--source--__codelineno-0-87"></a>
+<a id="normal_form.prop.cnf_and_clause--source--__codelineno-0-88" name="normal_form.prop.cnf_and_clause--source--__codelineno-0-88"></a><span class="sd">    Args:</span>
+<a id="normal_form.prop.cnf_and_clause--source--__codelineno-0-89" name="normal_form.prop.cnf_and_clause--source--__codelineno-0-89"></a><span class="sd">       cnf1: a Cnf.</span>
+<a id="normal_form.prop.cnf_and_clause--source--__codelineno-0-90" name="normal_form.prop.cnf_and_clause--source--__codelineno-0-90"></a><span class="sd">       clause_: a clause.</span>
+<a id="normal_form.prop.cnf_and_clause--source--__codelineno-0-91" name="normal_form.prop.cnf_and_clause--source--__codelineno-0-91"></a>
+<a id="normal_form.prop.cnf_and_clause--source--__codelineno-0-92" name="normal_form.prop.cnf_and_clause--source--__codelineno-0-92"></a><span class="sd">    Return:</span>
+<a id="normal_form.prop.cnf_and_clause--source--__codelineno-0-93" name="normal_form.prop.cnf_and_clause--source--__codelineno-0-93"></a><span class="sd">       The Cnf ``cnf1 ∧ clause_``: the clauses of ``cnf1`` and ``clause_``.</span>
+<a id="normal_form.prop.cnf_and_clause--source--__codelineno-0-94" name="normal_form.prop.cnf_and_clause--source--__codelineno-0-94"></a><span class="sd">    """</span>
+<a id="normal_form.prop.cnf_and_clause--source--__codelineno-0-95" name="normal_form.prop.cnf_and_clause--source--__codelineno-0-95"></a>    <span class="k">return</span> <span class="n">cnf</span><span class="p">(</span><span class="n">cnf1</span> <span class="o">|</span> <span class="p">{</span><span class="n">clause_</span><span class="p">})</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -2217,8 +2218,7 @@ size grows linearly, but which is only equisatisfiable.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>normal_form/prop.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.prop.cnf_and_cnf--source--__codelineno-0-97"> 97</a></span>
-<span class="normal"><a href="#normal_form.prop.cnf_and_cnf--source--__codelineno-0-98"> 98</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.prop.cnf_and_cnf--source--__codelineno-0-98"> 98</a></span>
 <span class="normal"><a href="#normal_form.prop.cnf_and_cnf--source--__codelineno-0-99"> 99</a></span>
 <span class="normal"><a href="#normal_form.prop.cnf_and_cnf--source--__codelineno-0-100">100</a></span>
 <span class="normal"><a href="#normal_form.prop.cnf_and_cnf--source--__codelineno-0-101">101</a></span>
@@ -2227,17 +2227,18 @@ size grows linearly, but which is only equisatisfiable.</p>
 <span class="normal"><a href="#normal_form.prop.cnf_and_cnf--source--__codelineno-0-104">104</a></span>
 <span class="normal"><a href="#normal_form.prop.cnf_and_cnf--source--__codelineno-0-105">105</a></span>
 <span class="normal"><a href="#normal_form.prop.cnf_and_cnf--source--__codelineno-0-106">106</a></span>
-<span class="normal"><a href="#normal_form.prop.cnf_and_cnf--source--__codelineno-0-107">107</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.prop.cnf_and_cnf--source--__codelineno-0-97" name="normal_form.prop.cnf_and_cnf--source--__codelineno-0-97"></a><span class="k">def</span><span class="w"> </span><span class="nf">cnf_and_cnf</span><span class="p">(</span><span class="n">cnf1</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">,</span> <span class="n">cnf2</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Cnf</span><span class="p">:</span>
-<a id="normal_form.prop.cnf_and_cnf--source--__codelineno-0-98" name="normal_form.prop.cnf_and_cnf--source--__codelineno-0-98"></a><span class="w">    </span><span class="sd">"""Conjunction of a Cnf and a Cnf.</span>
-<a id="normal_form.prop.cnf_and_cnf--source--__codelineno-0-99" name="normal_form.prop.cnf_and_cnf--source--__codelineno-0-99"></a>
-<a id="normal_form.prop.cnf_and_cnf--source--__codelineno-0-100" name="normal_form.prop.cnf_and_cnf--source--__codelineno-0-100"></a><span class="sd">    Args:</span>
-<a id="normal_form.prop.cnf_and_cnf--source--__codelineno-0-101" name="normal_form.prop.cnf_and_cnf--source--__codelineno-0-101"></a><span class="sd">       cnf1: the first Cnf.</span>
-<a id="normal_form.prop.cnf_and_cnf--source--__codelineno-0-102" name="normal_form.prop.cnf_and_cnf--source--__codelineno-0-102"></a><span class="sd">       cnf2: the second Cnf.</span>
-<a id="normal_form.prop.cnf_and_cnf--source--__codelineno-0-103" name="normal_form.prop.cnf_and_cnf--source--__codelineno-0-103"></a>
-<a id="normal_form.prop.cnf_and_cnf--source--__codelineno-0-104" name="normal_form.prop.cnf_and_cnf--source--__codelineno-0-104"></a><span class="sd">    Return:</span>
-<a id="normal_form.prop.cnf_and_cnf--source--__codelineno-0-105" name="normal_form.prop.cnf_and_cnf--source--__codelineno-0-105"></a><span class="sd">       The Cnf ``cnf1 ∧ cnf2``: the union of their clauses.</span>
-<a id="normal_form.prop.cnf_and_cnf--source--__codelineno-0-106" name="normal_form.prop.cnf_and_cnf--source--__codelineno-0-106"></a><span class="sd">    """</span>
-<a id="normal_form.prop.cnf_and_cnf--source--__codelineno-0-107" name="normal_form.prop.cnf_and_cnf--source--__codelineno-0-107"></a>    <span class="k">return</span> <span class="n">cnf</span><span class="p">(</span><span class="n">cnf1</span> <span class="o">|</span> <span class="n">cnf2</span><span class="p">)</span>
+<span class="normal"><a href="#normal_form.prop.cnf_and_cnf--source--__codelineno-0-107">107</a></span>
+<span class="normal"><a href="#normal_form.prop.cnf_and_cnf--source--__codelineno-0-108">108</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.prop.cnf_and_cnf--source--__codelineno-0-98" name="normal_form.prop.cnf_and_cnf--source--__codelineno-0-98"></a><span class="k">def</span><span class="w"> </span><span class="nf">cnf_and_cnf</span><span class="p">(</span><span class="n">cnf1</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">,</span> <span class="n">cnf2</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Cnf</span><span class="p">:</span>
+<a id="normal_form.prop.cnf_and_cnf--source--__codelineno-0-99" name="normal_form.prop.cnf_and_cnf--source--__codelineno-0-99"></a><span class="w">    </span><span class="sd">"""Conjunction of a Cnf and a Cnf.</span>
+<a id="normal_form.prop.cnf_and_cnf--source--__codelineno-0-100" name="normal_form.prop.cnf_and_cnf--source--__codelineno-0-100"></a>
+<a id="normal_form.prop.cnf_and_cnf--source--__codelineno-0-101" name="normal_form.prop.cnf_and_cnf--source--__codelineno-0-101"></a><span class="sd">    Args:</span>
+<a id="normal_form.prop.cnf_and_cnf--source--__codelineno-0-102" name="normal_form.prop.cnf_and_cnf--source--__codelineno-0-102"></a><span class="sd">       cnf1: the first Cnf.</span>
+<a id="normal_form.prop.cnf_and_cnf--source--__codelineno-0-103" name="normal_form.prop.cnf_and_cnf--source--__codelineno-0-103"></a><span class="sd">       cnf2: the second Cnf.</span>
+<a id="normal_form.prop.cnf_and_cnf--source--__codelineno-0-104" name="normal_form.prop.cnf_and_cnf--source--__codelineno-0-104"></a>
+<a id="normal_form.prop.cnf_and_cnf--source--__codelineno-0-105" name="normal_form.prop.cnf_and_cnf--source--__codelineno-0-105"></a><span class="sd">    Return:</span>
+<a id="normal_form.prop.cnf_and_cnf--source--__codelineno-0-106" name="normal_form.prop.cnf_and_cnf--source--__codelineno-0-106"></a><span class="sd">       The Cnf ``cnf1 ∧ cnf2``: the union of their clauses.</span>
+<a id="normal_form.prop.cnf_and_cnf--source--__codelineno-0-107" name="normal_form.prop.cnf_and_cnf--source--__codelineno-0-107"></a><span class="sd">    """</span>
+<a id="normal_form.prop.cnf_and_cnf--source--__codelineno-0-108" name="normal_form.prop.cnf_and_cnf--source--__codelineno-0-108"></a>    <span class="k">return</span> <span class="n">cnf</span><span class="p">(</span><span class="n">cnf1</span> <span class="o">|</span> <span class="n">cnf2</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -2319,8 +2320,7 @@ size grows linearly, but which is only equisatisfiable.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>normal_form/prop.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.prop.cnf_and_literal--source--__codelineno-0-71">71</a></span>
-<span class="normal"><a href="#normal_form.prop.cnf_and_literal--source--__codelineno-0-72">72</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.prop.cnf_and_literal--source--__codelineno-0-72">72</a></span>
 <span class="normal"><a href="#normal_form.prop.cnf_and_literal--source--__codelineno-0-73">73</a></span>
 <span class="normal"><a href="#normal_form.prop.cnf_and_literal--source--__codelineno-0-74">74</a></span>
 <span class="normal"><a href="#normal_form.prop.cnf_and_literal--source--__codelineno-0-75">75</a></span>
@@ -2329,17 +2329,18 @@ size grows linearly, but which is only equisatisfiable.</p>
 <span class="normal"><a href="#normal_form.prop.cnf_and_literal--source--__codelineno-0-78">78</a></span>
 <span class="normal"><a href="#normal_form.prop.cnf_and_literal--source--__codelineno-0-79">79</a></span>
 <span class="normal"><a href="#normal_form.prop.cnf_and_literal--source--__codelineno-0-80">80</a></span>
-<span class="normal"><a href="#normal_form.prop.cnf_and_literal--source--__codelineno-0-81">81</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.prop.cnf_and_literal--source--__codelineno-0-71" name="normal_form.prop.cnf_and_literal--source--__codelineno-0-71"></a><span class="k">def</span><span class="w"> </span><span class="nf">cnf_and_literal</span><span class="p">(</span><span class="n">cnf1</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">,</span> <span class="n">literal</span><span class="p">:</span> <span class="n">Lit</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Cnf</span><span class="p">:</span>
-<a id="normal_form.prop.cnf_and_literal--source--__codelineno-0-72" name="normal_form.prop.cnf_and_literal--source--__codelineno-0-72"></a><span class="w">    </span><span class="sd">"""Conjunction of a Cnf and a literal.</span>
-<a id="normal_form.prop.cnf_and_literal--source--__codelineno-0-73" name="normal_form.prop.cnf_and_literal--source--__codelineno-0-73"></a>
-<a id="normal_form.prop.cnf_and_literal--source--__codelineno-0-74" name="normal_form.prop.cnf_and_literal--source--__codelineno-0-74"></a><span class="sd">    Args:</span>
-<a id="normal_form.prop.cnf_and_literal--source--__codelineno-0-75" name="normal_form.prop.cnf_and_literal--source--__codelineno-0-75"></a><span class="sd">       cnf1: a Cnf.</span>
-<a id="normal_form.prop.cnf_and_literal--source--__codelineno-0-76" name="normal_form.prop.cnf_and_literal--source--__codelineno-0-76"></a><span class="sd">       literal: a literal.</span>
-<a id="normal_form.prop.cnf_and_literal--source--__codelineno-0-77" name="normal_form.prop.cnf_and_literal--source--__codelineno-0-77"></a>
-<a id="normal_form.prop.cnf_and_literal--source--__codelineno-0-78" name="normal_form.prop.cnf_and_literal--source--__codelineno-0-78"></a><span class="sd">    Return:</span>
-<a id="normal_form.prop.cnf_and_literal--source--__codelineno-0-79" name="normal_form.prop.cnf_and_literal--source--__codelineno-0-79"></a><span class="sd">       The Cnf ``cnf1 ∧ literal``: the clauses of ``cnf1`` and the unit clause of ``literal``.</span>
-<a id="normal_form.prop.cnf_and_literal--source--__codelineno-0-80" name="normal_form.prop.cnf_and_literal--source--__codelineno-0-80"></a><span class="sd">    """</span>
-<a id="normal_form.prop.cnf_and_literal--source--__codelineno-0-81" name="normal_form.prop.cnf_and_literal--source--__codelineno-0-81"></a>    <span class="k">return</span> <span class="n">cnf</span><span class="p">(</span><span class="n">cnf1</span> <span class="o">|</span> <span class="p">{(</span><span class="n">literal</span><span class="p">,)})</span>
+<span class="normal"><a href="#normal_form.prop.cnf_and_literal--source--__codelineno-0-81">81</a></span>
+<span class="normal"><a href="#normal_form.prop.cnf_and_literal--source--__codelineno-0-82">82</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.prop.cnf_and_literal--source--__codelineno-0-72" name="normal_form.prop.cnf_and_literal--source--__codelineno-0-72"></a><span class="k">def</span><span class="w"> </span><span class="nf">cnf_and_literal</span><span class="p">(</span><span class="n">cnf1</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">,</span> <span class="n">literal</span><span class="p">:</span> <span class="n">Lit</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Cnf</span><span class="p">:</span>
+<a id="normal_form.prop.cnf_and_literal--source--__codelineno-0-73" name="normal_form.prop.cnf_and_literal--source--__codelineno-0-73"></a><span class="w">    </span><span class="sd">"""Conjunction of a Cnf and a literal.</span>
+<a id="normal_form.prop.cnf_and_literal--source--__codelineno-0-74" name="normal_form.prop.cnf_and_literal--source--__codelineno-0-74"></a>
+<a id="normal_form.prop.cnf_and_literal--source--__codelineno-0-75" name="normal_form.prop.cnf_and_literal--source--__codelineno-0-75"></a><span class="sd">    Args:</span>
+<a id="normal_form.prop.cnf_and_literal--source--__codelineno-0-76" name="normal_form.prop.cnf_and_literal--source--__codelineno-0-76"></a><span class="sd">       cnf1: a Cnf.</span>
+<a id="normal_form.prop.cnf_and_literal--source--__codelineno-0-77" name="normal_form.prop.cnf_and_literal--source--__codelineno-0-77"></a><span class="sd">       literal: a literal.</span>
+<a id="normal_form.prop.cnf_and_literal--source--__codelineno-0-78" name="normal_form.prop.cnf_and_literal--source--__codelineno-0-78"></a>
+<a id="normal_form.prop.cnf_and_literal--source--__codelineno-0-79" name="normal_form.prop.cnf_and_literal--source--__codelineno-0-79"></a><span class="sd">    Return:</span>
+<a id="normal_form.prop.cnf_and_literal--source--__codelineno-0-80" name="normal_form.prop.cnf_and_literal--source--__codelineno-0-80"></a><span class="sd">       The Cnf ``cnf1 ∧ literal``: the clauses of ``cnf1`` and the unit clause of ``literal``.</span>
+<a id="normal_form.prop.cnf_and_literal--source--__codelineno-0-81" name="normal_form.prop.cnf_and_literal--source--__codelineno-0-81"></a><span class="sd">    """</span>
+<a id="normal_form.prop.cnf_and_literal--source--__codelineno-0-82" name="normal_form.prop.cnf_and_literal--source--__codelineno-0-82"></a>    <span class="k">return</span> <span class="n">cnf</span><span class="p">(</span><span class="n">cnf1</span> <span class="o">|</span> <span class="p">{(</span><span class="n">literal</span><span class="p">,)})</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -2417,8 +2418,7 @@ size grows linearly, but which is only equisatisfiable.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>normal_form/prop.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.prop.cnf_or_clause--source--__codelineno-0-166">166</a></span>
-<span class="normal"><a href="#normal_form.prop.cnf_or_clause--source--__codelineno-0-167">167</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.prop.cnf_or_clause--source--__codelineno-0-167">167</a></span>
 <span class="normal"><a href="#normal_form.prop.cnf_or_clause--source--__codelineno-0-168">168</a></span>
 <span class="normal"><a href="#normal_form.prop.cnf_or_clause--source--__codelineno-0-169">169</a></span>
 <span class="normal"><a href="#normal_form.prop.cnf_or_clause--source--__codelineno-0-170">170</a></span>
@@ -2428,18 +2428,19 @@ size grows linearly, but which is only equisatisfiable.</p>
 <span class="normal"><a href="#normal_form.prop.cnf_or_clause--source--__codelineno-0-174">174</a></span>
 <span class="normal"><a href="#normal_form.prop.cnf_or_clause--source--__codelineno-0-175">175</a></span>
 <span class="normal"><a href="#normal_form.prop.cnf_or_clause--source--__codelineno-0-176">176</a></span>
-<span class="normal"><a href="#normal_form.prop.cnf_or_clause--source--__codelineno-0-177">177</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.prop.cnf_or_clause--source--__codelineno-0-166" name="normal_form.prop.cnf_or_clause--source--__codelineno-0-166"></a><span class="k">def</span><span class="w"> </span><span class="nf">cnf_or_clause</span><span class="p">(</span><span class="n">cnf1</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">,</span> <span class="n">clause_</span><span class="p">:</span> <span class="n">Clause</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Cnf</span><span class="p">:</span>
-<a id="normal_form.prop.cnf_or_clause--source--__codelineno-0-167" name="normal_form.prop.cnf_or_clause--source--__codelineno-0-167"></a><span class="w">    </span><span class="sd">"""Disjunction of a Cnf and a clause.</span>
-<a id="normal_form.prop.cnf_or_clause--source--__codelineno-0-168" name="normal_form.prop.cnf_or_clause--source--__codelineno-0-168"></a>
-<a id="normal_form.prop.cnf_or_clause--source--__codelineno-0-169" name="normal_form.prop.cnf_or_clause--source--__codelineno-0-169"></a><span class="sd">    Args:</span>
-<a id="normal_form.prop.cnf_or_clause--source--__codelineno-0-170" name="normal_form.prop.cnf_or_clause--source--__codelineno-0-170"></a><span class="sd">       cnf1: a Cnf.</span>
-<a id="normal_form.prop.cnf_or_clause--source--__codelineno-0-171" name="normal_form.prop.cnf_or_clause--source--__codelineno-0-171"></a><span class="sd">       clause_: a clause.</span>
-<a id="normal_form.prop.cnf_or_clause--source--__codelineno-0-172" name="normal_form.prop.cnf_or_clause--source--__codelineno-0-172"></a>
-<a id="normal_form.prop.cnf_or_clause--source--__codelineno-0-173" name="normal_form.prop.cnf_or_clause--source--__codelineno-0-173"></a><span class="sd">    Return:</span>
-<a id="normal_form.prop.cnf_or_clause--source--__codelineno-0-174" name="normal_form.prop.cnf_or_clause--source--__codelineno-0-174"></a><span class="sd">       The Cnf ``cnf1 ∨ clause_``, made by adding the literals of ``clause_`` to every</span>
-<a id="normal_form.prop.cnf_or_clause--source--__codelineno-0-175" name="normal_form.prop.cnf_or_clause--source--__codelineno-0-175"></a><span class="sd">          clause of ``cnf1``.</span>
-<a id="normal_form.prop.cnf_or_clause--source--__codelineno-0-176" name="normal_form.prop.cnf_or_clause--source--__codelineno-0-176"></a><span class="sd">    """</span>
-<a id="normal_form.prop.cnf_or_clause--source--__codelineno-0-177" name="normal_form.prop.cnf_or_clause--source--__codelineno-0-177"></a>    <span class="k">return</span> <span class="n">cnf</span><span class="p">([</span><span class="n">clause_or_clause</span><span class="p">(</span><span class="n">clause1</span><span class="p">,</span> <span class="n">clause_</span><span class="p">)</span> <span class="k">for</span> <span class="n">clause1</span> <span class="ow">in</span> <span class="n">cnf1</span><span class="p">])</span>
+<span class="normal"><a href="#normal_form.prop.cnf_or_clause--source--__codelineno-0-177">177</a></span>
+<span class="normal"><a href="#normal_form.prop.cnf_or_clause--source--__codelineno-0-178">178</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.prop.cnf_or_clause--source--__codelineno-0-167" name="normal_form.prop.cnf_or_clause--source--__codelineno-0-167"></a><span class="k">def</span><span class="w"> </span><span class="nf">cnf_or_clause</span><span class="p">(</span><span class="n">cnf1</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">,</span> <span class="n">clause_</span><span class="p">:</span> <span class="n">Clause</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Cnf</span><span class="p">:</span>
+<a id="normal_form.prop.cnf_or_clause--source--__codelineno-0-168" name="normal_form.prop.cnf_or_clause--source--__codelineno-0-168"></a><span class="w">    </span><span class="sd">"""Disjunction of a Cnf and a clause.</span>
+<a id="normal_form.prop.cnf_or_clause--source--__codelineno-0-169" name="normal_form.prop.cnf_or_clause--source--__codelineno-0-169"></a>
+<a id="normal_form.prop.cnf_or_clause--source--__codelineno-0-170" name="normal_form.prop.cnf_or_clause--source--__codelineno-0-170"></a><span class="sd">    Args:</span>
+<a id="normal_form.prop.cnf_or_clause--source--__codelineno-0-171" name="normal_form.prop.cnf_or_clause--source--__codelineno-0-171"></a><span class="sd">       cnf1: a Cnf.</span>
+<a id="normal_form.prop.cnf_or_clause--source--__codelineno-0-172" name="normal_form.prop.cnf_or_clause--source--__codelineno-0-172"></a><span class="sd">       clause_: a clause.</span>
+<a id="normal_form.prop.cnf_or_clause--source--__codelineno-0-173" name="normal_form.prop.cnf_or_clause--source--__codelineno-0-173"></a>
+<a id="normal_form.prop.cnf_or_clause--source--__codelineno-0-174" name="normal_form.prop.cnf_or_clause--source--__codelineno-0-174"></a><span class="sd">    Return:</span>
+<a id="normal_form.prop.cnf_or_clause--source--__codelineno-0-175" name="normal_form.prop.cnf_or_clause--source--__codelineno-0-175"></a><span class="sd">       The Cnf ``cnf1 ∨ clause_``, made by adding the literals of ``clause_`` to every</span>
+<a id="normal_form.prop.cnf_or_clause--source--__codelineno-0-176" name="normal_form.prop.cnf_or_clause--source--__codelineno-0-176"></a><span class="sd">          clause of ``cnf1``.</span>
+<a id="normal_form.prop.cnf_or_clause--source--__codelineno-0-177" name="normal_form.prop.cnf_or_clause--source--__codelineno-0-177"></a><span class="sd">    """</span>
+<a id="normal_form.prop.cnf_or_clause--source--__codelineno-0-178" name="normal_form.prop.cnf_or_clause--source--__codelineno-0-178"></a>    <span class="k">return</span> <span class="n">cnf</span><span class="p">([</span><span class="n">clause_or_clause</span><span class="p">(</span><span class="n">clause1</span><span class="p">,</span> <span class="n">clause_</span><span class="p">)</span> <span class="k">for</span> <span class="n">clause1</span> <span class="ow">in</span> <span class="n">cnf1</span><span class="p">])</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -2542,8 +2543,7 @@ size grows linearly, but which is only equisatisfiable.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>normal_form/prop.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.prop.cnf_or_cnf--source--__codelineno-0-203">203</a></span>
-<span class="normal"><a href="#normal_form.prop.cnf_or_cnf--source--__codelineno-0-204">204</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.prop.cnf_or_cnf--source--__codelineno-0-204">204</a></span>
 <span class="normal"><a href="#normal_form.prop.cnf_or_cnf--source--__codelineno-0-205">205</a></span>
 <span class="normal"><a href="#normal_form.prop.cnf_or_cnf--source--__codelineno-0-206">206</a></span>
 <span class="normal"><a href="#normal_form.prop.cnf_or_cnf--source--__codelineno-0-207">207</a></span>
@@ -2563,28 +2563,29 @@ size grows linearly, but which is only equisatisfiable.</p>
 <span class="normal"><a href="#normal_form.prop.cnf_or_cnf--source--__codelineno-0-221">221</a></span>
 <span class="normal"><a href="#normal_form.prop.cnf_or_cnf--source--__codelineno-0-222">222</a></span>
 <span class="normal"><a href="#normal_form.prop.cnf_or_cnf--source--__codelineno-0-223">223</a></span>
-<span class="normal"><a href="#normal_form.prop.cnf_or_cnf--source--__codelineno-0-224">224</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.prop.cnf_or_cnf--source--__codelineno-0-203" name="normal_form.prop.cnf_or_cnf--source--__codelineno-0-203"></a><span class="k">def</span><span class="w"> </span><span class="nf">cnf_or_cnf</span><span class="p">(</span><span class="n">cnf1</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">,</span> <span class="n">cnf2</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">steps</span><span class="p">:</span> <span class="n">trace</span><span class="o">.</span><span class="n">Steps</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Cnf</span><span class="p">:</span>
-<a id="normal_form.prop.cnf_or_cnf--source--__codelineno-0-204" name="normal_form.prop.cnf_or_cnf--source--__codelineno-0-204"></a><span class="w">    </span><span class="sd">"""Disjunction of a Cnf and a Cnf.</span>
-<a id="normal_form.prop.cnf_or_cnf--source--__codelineno-0-205" name="normal_form.prop.cnf_or_cnf--source--__codelineno-0-205"></a>
-<a id="normal_form.prop.cnf_or_cnf--source--__codelineno-0-206" name="normal_form.prop.cnf_or_cnf--source--__codelineno-0-206"></a><span class="sd">    Args:</span>
-<a id="normal_form.prop.cnf_or_cnf--source--__codelineno-0-207" name="normal_form.prop.cnf_or_cnf--source--__codelineno-0-207"></a><span class="sd">       cnf1: the first Cnf.</span>
-<a id="normal_form.prop.cnf_or_cnf--source--__codelineno-0-208" name="normal_form.prop.cnf_or_cnf--source--__codelineno-0-208"></a><span class="sd">       cnf2: the second Cnf.</span>
-<a id="normal_form.prop.cnf_or_cnf--source--__codelineno-0-209" name="normal_form.prop.cnf_or_cnf--source--__codelineno-0-209"></a><span class="sd">       steps: ``True`` to print each step, or ``"latex"`` to print them as LaTeX. See</span>
-<a id="normal_form.prop.cnf_or_cnf--source--__codelineno-0-210" name="normal_form.prop.cnf_or_cnf--source--__codelineno-0-210"></a><span class="sd">          `trace`.</span>
-<a id="normal_form.prop.cnf_or_cnf--source--__codelineno-0-211" name="normal_form.prop.cnf_or_cnf--source--__codelineno-0-211"></a>
-<a id="normal_form.prop.cnf_or_cnf--source--__codelineno-0-212" name="normal_form.prop.cnf_or_cnf--source--__codelineno-0-212"></a><span class="sd">    Return:</span>
-<a id="normal_form.prop.cnf_or_cnf--source--__codelineno-0-213" name="normal_form.prop.cnf_or_cnf--source--__codelineno-0-213"></a><span class="sd">       The Cnf ``cnf1 ∨ cnf2``, made by distributing: one clause ``c₁ ∨ c₂`` for every</span>
-<a id="normal_form.prop.cnf_or_cnf--source--__codelineno-0-214" name="normal_form.prop.cnf_or_cnf--source--__codelineno-0-214"></a><span class="sd">          clause ``c₁`` of ``cnf1`` and every clause ``c₂`` of ``cnf2``. See</span>
-<a id="normal_form.prop.cnf_or_cnf--source--__codelineno-0-215" name="normal_form.prop.cnf_or_cnf--source--__codelineno-0-215"></a><span class="sd">          `cnf_or_cnf_equisat` for a smaller Cnf that is only equisatisfiable.</span>
-<a id="normal_form.prop.cnf_or_cnf--source--__codelineno-0-216" name="normal_form.prop.cnf_or_cnf--source--__codelineno-0-216"></a><span class="sd">    """</span>
-<a id="normal_form.prop.cnf_or_cnf--source--__codelineno-0-217" name="normal_form.prop.cnf_or_cnf--source--__codelineno-0-217"></a>    <span class="n">log</span><span class="p">:</span> <span class="n">trace</span><span class="o">.</span><span class="n">Log</span> <span class="o">=</span> <span class="n">trace</span><span class="o">.</span><span class="n">new_log</span><span class="p">(</span><span class="n">steps</span><span class="p">)</span>
-<a id="normal_form.prop.cnf_or_cnf--source--__codelineno-0-218" name="normal_form.prop.cnf_or_cnf--source--__codelineno-0-218"></a>    <span class="k">if</span> <span class="n">log</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-<a id="normal_form.prop.cnf_or_cnf--source--__codelineno-0-219" name="normal_form.prop.cnf_or_cnf--source--__codelineno-0-219"></a>        <span class="n">lines</span><span class="p">:</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">trace</span><span class="o">.</span><span class="n">Line</span><span class="p">]</span> <span class="o">=</span> <span class="n">it</span><span class="o">.</span><span class="n">chain</span><span class="p">(</span>
-<a id="normal_form.prop.cnf_or_cnf--source--__codelineno-0-220" name="normal_form.prop.cnf_or_cnf--source--__codelineno-0-220"></a>            <span class="p">[</span><span class="n">trace</span><span class="o">.</span><span class="n">Line</span><span class="p">((</span><span class="n">cnf1</span><span class="p">,</span> <span class="n">cnf2</span><span class="p">))],</span> <span class="n">_distribution_lines</span><span class="p">([</span><span class="n">cnf1</span><span class="p">,</span> <span class="n">cnf2</span><span class="p">])</span>
-<a id="normal_form.prop.cnf_or_cnf--source--__codelineno-0-221" name="normal_form.prop.cnf_or_cnf--source--__codelineno-0-221"></a>        <span class="p">)</span>
-<a id="normal_form.prop.cnf_or_cnf--source--__codelineno-0-222" name="normal_form.prop.cnf_or_cnf--source--__codelineno-0-222"></a>        <span class="n">log</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">trace</span><span class="o">.</span><span class="n">derivation</span><span class="p">(</span><span class="n">lines</span><span class="p">))</span>
-<a id="normal_form.prop.cnf_or_cnf--source--__codelineno-0-223" name="normal_form.prop.cnf_or_cnf--source--__codelineno-0-223"></a>    <span class="n">trace</span><span class="o">.</span><span class="n">print_steps</span><span class="p">(</span><span class="n">steps</span><span class="p">,</span> <span class="n">log</span><span class="p">)</span>
-<a id="normal_form.prop.cnf_or_cnf--source--__codelineno-0-224" name="normal_form.prop.cnf_or_cnf--source--__codelineno-0-224"></a>    <span class="k">return</span> <span class="n">_distribute</span><span class="p">(</span><span class="n">cnf1</span><span class="p">,</span> <span class="n">cnf2</span><span class="p">)</span>
+<span class="normal"><a href="#normal_form.prop.cnf_or_cnf--source--__codelineno-0-224">224</a></span>
+<span class="normal"><a href="#normal_form.prop.cnf_or_cnf--source--__codelineno-0-225">225</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.prop.cnf_or_cnf--source--__codelineno-0-204" name="normal_form.prop.cnf_or_cnf--source--__codelineno-0-204"></a><span class="k">def</span><span class="w"> </span><span class="nf">cnf_or_cnf</span><span class="p">(</span><span class="n">cnf1</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">,</span> <span class="n">cnf2</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">steps</span><span class="p">:</span> <span class="n">trace</span><span class="o">.</span><span class="n">Steps</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Cnf</span><span class="p">:</span>
+<a id="normal_form.prop.cnf_or_cnf--source--__codelineno-0-205" name="normal_form.prop.cnf_or_cnf--source--__codelineno-0-205"></a><span class="w">    </span><span class="sd">"""Disjunction of a Cnf and a Cnf.</span>
+<a id="normal_form.prop.cnf_or_cnf--source--__codelineno-0-206" name="normal_form.prop.cnf_or_cnf--source--__codelineno-0-206"></a>
+<a id="normal_form.prop.cnf_or_cnf--source--__codelineno-0-207" name="normal_form.prop.cnf_or_cnf--source--__codelineno-0-207"></a><span class="sd">    Args:</span>
+<a id="normal_form.prop.cnf_or_cnf--source--__codelineno-0-208" name="normal_form.prop.cnf_or_cnf--source--__codelineno-0-208"></a><span class="sd">       cnf1: the first Cnf.</span>
+<a id="normal_form.prop.cnf_or_cnf--source--__codelineno-0-209" name="normal_form.prop.cnf_or_cnf--source--__codelineno-0-209"></a><span class="sd">       cnf2: the second Cnf.</span>
+<a id="normal_form.prop.cnf_or_cnf--source--__codelineno-0-210" name="normal_form.prop.cnf_or_cnf--source--__codelineno-0-210"></a><span class="sd">       steps: ``True`` to print each step, or ``"latex"`` to print them as LaTeX. See</span>
+<a id="normal_form.prop.cnf_or_cnf--source--__codelineno-0-211" name="normal_form.prop.cnf_or_cnf--source--__codelineno-0-211"></a><span class="sd">          `trace`.</span>
+<a id="normal_form.prop.cnf_or_cnf--source--__codelineno-0-212" name="normal_form.prop.cnf_or_cnf--source--__codelineno-0-212"></a>
+<a id="normal_form.prop.cnf_or_cnf--source--__codelineno-0-213" name="normal_form.prop.cnf_or_cnf--source--__codelineno-0-213"></a><span class="sd">    Return:</span>
+<a id="normal_form.prop.cnf_or_cnf--source--__codelineno-0-214" name="normal_form.prop.cnf_or_cnf--source--__codelineno-0-214"></a><span class="sd">       The Cnf ``cnf1 ∨ cnf2``, made by distributing: one clause ``c₁ ∨ c₂`` for every</span>
+<a id="normal_form.prop.cnf_or_cnf--source--__codelineno-0-215" name="normal_form.prop.cnf_or_cnf--source--__codelineno-0-215"></a><span class="sd">          clause ``c₁`` of ``cnf1`` and every clause ``c₂`` of ``cnf2``. See</span>
+<a id="normal_form.prop.cnf_or_cnf--source--__codelineno-0-216" name="normal_form.prop.cnf_or_cnf--source--__codelineno-0-216"></a><span class="sd">          `cnf_or_cnf_equisat` for a smaller Cnf that is only equisatisfiable.</span>
+<a id="normal_form.prop.cnf_or_cnf--source--__codelineno-0-217" name="normal_form.prop.cnf_or_cnf--source--__codelineno-0-217"></a><span class="sd">    """</span>
+<a id="normal_form.prop.cnf_or_cnf--source--__codelineno-0-218" name="normal_form.prop.cnf_or_cnf--source--__codelineno-0-218"></a>    <span class="n">log</span><span class="p">:</span> <span class="n">trace</span><span class="o">.</span><span class="n">Log</span> <span class="o">=</span> <span class="n">trace</span><span class="o">.</span><span class="n">new_log</span><span class="p">(</span><span class="n">steps</span><span class="p">)</span>
+<a id="normal_form.prop.cnf_or_cnf--source--__codelineno-0-219" name="normal_form.prop.cnf_or_cnf--source--__codelineno-0-219"></a>    <span class="k">if</span> <span class="n">log</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+<a id="normal_form.prop.cnf_or_cnf--source--__codelineno-0-220" name="normal_form.prop.cnf_or_cnf--source--__codelineno-0-220"></a>        <span class="n">lines</span><span class="p">:</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">trace</span><span class="o">.</span><span class="n">Line</span><span class="p">]</span> <span class="o">=</span> <span class="n">it</span><span class="o">.</span><span class="n">chain</span><span class="p">(</span>
+<a id="normal_form.prop.cnf_or_cnf--source--__codelineno-0-221" name="normal_form.prop.cnf_or_cnf--source--__codelineno-0-221"></a>            <span class="p">[</span><span class="n">trace</span><span class="o">.</span><span class="n">Line</span><span class="p">((</span><span class="n">cnf1</span><span class="p">,</span> <span class="n">cnf2</span><span class="p">))],</span> <span class="n">_distribution_lines</span><span class="p">([</span><span class="n">cnf1</span><span class="p">,</span> <span class="n">cnf2</span><span class="p">])</span>
+<a id="normal_form.prop.cnf_or_cnf--source--__codelineno-0-222" name="normal_form.prop.cnf_or_cnf--source--__codelineno-0-222"></a>        <span class="p">)</span>
+<a id="normal_form.prop.cnf_or_cnf--source--__codelineno-0-223" name="normal_form.prop.cnf_or_cnf--source--__codelineno-0-223"></a>        <span class="n">log</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">trace</span><span class="o">.</span><span class="n">derivation</span><span class="p">(</span><span class="n">lines</span><span class="p">))</span>
+<a id="normal_form.prop.cnf_or_cnf--source--__codelineno-0-224" name="normal_form.prop.cnf_or_cnf--source--__codelineno-0-224"></a>    <span class="n">trace</span><span class="o">.</span><span class="n">print_steps</span><span class="p">(</span><span class="n">steps</span><span class="p">,</span> <span class="n">log</span><span class="p">)</span>
+<a id="normal_form.prop.cnf_or_cnf--source--__codelineno-0-225" name="normal_form.prop.cnf_or_cnf--source--__codelineno-0-225"></a>    <span class="k">return</span> <span class="n">_distribute</span><span class="p">(</span><span class="n">cnf1</span><span class="p">,</span> <span class="n">cnf2</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -2694,8 +2695,7 @@ conjunction could be unsatisfiable when it should not be.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>normal_form/prop.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-254">254</a></span>
-<span class="normal"><a href="#normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-255">255</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-255">255</a></span>
 <span class="normal"><a href="#normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-256">256</a></span>
 <span class="normal"><a href="#normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-257">257</a></span>
 <span class="normal"><a href="#normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-258">258</a></span>
@@ -2723,36 +2723,37 @@ conjunction could be unsatisfiable when it should not be.</p>
 <span class="normal"><a href="#normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-280">280</a></span>
 <span class="normal"><a href="#normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-281">281</a></span>
 <span class="normal"><a href="#normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-282">282</a></span>
-<span class="normal"><a href="#normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-283">283</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-254" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-254"></a><span class="k">def</span><span class="w"> </span><span class="nf">cnf_or_cnf_equisat</span><span class="p">(</span><span class="n">cnf1</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">,</span> <span class="n">cnf2</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">avoid</span><span class="p">:</span> <span class="n">Cnf</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Cnf</span><span class="p">:</span>
-<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-255" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-255"></a><span class="w">    </span><span class="sd">"""Disjunction of a Cnf and a Cnf that stays small, by adding two helper Variables.</span>
-<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-256" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-256"></a>
-<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-257" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-257"></a><span class="sd">    This is a Tseitin-style transformation. The result has ``len(cnf1) + len(cnf2) + 1``</span>
-<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-258" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-258"></a><span class="sd">    clauses, where `cnf_or_cnf` can have ``len(cnf1) * len(cnf2)``.</span>
-<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-259" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-259"></a>
-<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-260" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-260"></a><span class="sd">    The result is equisatisfiable to ``cnf1 ∨ cnf2``, not equivalent to it, because it also</span>
-<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-261" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-261"></a><span class="sd">    depends on the helpers. The two are related as follows:</span>
-<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-262" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-262"></a>
-<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-263" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-263"></a><span class="sd">       - Every Assignment that satisfies the result also satisfies ``cnf1 ∨ cnf2``.</span>
-<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-264" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-264"></a><span class="sd">       - Every Assignment that satisfies ``cnf1 ∨ cnf2`` satisfies the result too, once the</span>
-<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-265" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-265"></a><span class="sd">         helpers get suitable values.</span>
-<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-266" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-266"></a>
-<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-267" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-267"></a><span class="sd">    Do not negate the result to get the negation of ``cnf1 ∨ cnf2``. The negation of the</span>
-<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-268" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-268"></a><span class="sd">    result is always satisfiable, by making both helpers false.</span>
-<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-269" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-269"></a>
-<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-270" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-270"></a><span class="sd">    Args:</span>
-<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-271" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-271"></a><span class="sd">       cnf1: the first Cnf.</span>
-<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-272" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-272"></a><span class="sd">       cnf2: the second Cnf.</span>
-<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-273" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-273"></a><span class="sd">       avoid: a Cnf whose Variables must not be used as helpers. Pass the Cnf that you will</span>
-<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-274" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-274"></a><span class="sd">          join to the result with `cnf_and_cnf`. If the two shared a helper, their</span>
-<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-275" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-275"></a><span class="sd">          conjunction could be unsatisfiable when it should not be.</span>
-<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-276" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-276"></a>
-<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-277" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-277"></a><span class="sd">    Return:</span>
-<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-278" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-278"></a><span class="sd">       The clause ``t₁ ∨ t₂``, a clause ``¬t₁ ∨ c`` for every clause ``c`` of ``cnf1``, and a</span>
-<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-279" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-279"></a><span class="sd">          clause ``¬t₂ ∨ c`` for every clause ``c`` of ``cnf2``. The helpers ``t₁`` and ``t₂``</span>
-<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-280" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-280"></a><span class="sd">          are the two numbers after the largest Variable of ``cnf1``, ``cnf2`` and ``avoid``.</span>
-<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-281" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-281"></a><span class="sd">    """</span>
-<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-282" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-282"></a>    <span class="n">others</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Cnf</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span> <span class="k">if</span> <span class="n">avoid</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">[</span><span class="n">avoid</span><span class="p">]</span>
-<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-283" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-283"></a>    <span class="k">return</span> <span class="n">_any_of</span><span class="p">([</span><span class="n">cnf1</span><span class="p">,</span> <span class="n">cnf2</span><span class="p">],</span> <span class="n">above</span><span class="o">=</span><span class="n">_largest_variable</span><span class="p">([</span><span class="n">cnf1</span><span class="p">,</span> <span class="n">cnf2</span><span class="p">,</span> <span class="o">*</span><span class="n">others</span><span class="p">]))</span>
+<span class="normal"><a href="#normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-283">283</a></span>
+<span class="normal"><a href="#normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-284">284</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-255" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-255"></a><span class="k">def</span><span class="w"> </span><span class="nf">cnf_or_cnf_equisat</span><span class="p">(</span><span class="n">cnf1</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">,</span> <span class="n">cnf2</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">avoid</span><span class="p">:</span> <span class="n">Cnf</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Cnf</span><span class="p">:</span>
+<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-256" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-256"></a><span class="w">    </span><span class="sd">"""Disjunction of a Cnf and a Cnf that stays small, by adding two helper Variables.</span>
+<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-257" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-257"></a>
+<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-258" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-258"></a><span class="sd">    This is a Tseitin-style transformation. The result has ``len(cnf1) + len(cnf2) + 1``</span>
+<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-259" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-259"></a><span class="sd">    clauses, where `cnf_or_cnf` can have ``len(cnf1) * len(cnf2)``.</span>
+<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-260" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-260"></a>
+<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-261" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-261"></a><span class="sd">    The result is equisatisfiable to ``cnf1 ∨ cnf2``, not equivalent to it, because it also</span>
+<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-262" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-262"></a><span class="sd">    depends on the helpers. The two are related as follows:</span>
+<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-263" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-263"></a>
+<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-264" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-264"></a><span class="sd">       - Every Assignment that satisfies the result also satisfies ``cnf1 ∨ cnf2``.</span>
+<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-265" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-265"></a><span class="sd">       - Every Assignment that satisfies ``cnf1 ∨ cnf2`` satisfies the result too, once the</span>
+<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-266" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-266"></a><span class="sd">         helpers get suitable values.</span>
+<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-267" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-267"></a>
+<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-268" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-268"></a><span class="sd">    Do not negate the result to get the negation of ``cnf1 ∨ cnf2``. The negation of the</span>
+<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-269" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-269"></a><span class="sd">    result is always satisfiable, by making both helpers false.</span>
+<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-270" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-270"></a>
+<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-271" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-271"></a><span class="sd">    Args:</span>
+<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-272" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-272"></a><span class="sd">       cnf1: the first Cnf.</span>
+<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-273" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-273"></a><span class="sd">       cnf2: the second Cnf.</span>
+<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-274" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-274"></a><span class="sd">       avoid: a Cnf whose Variables must not be used as helpers. Pass the Cnf that you will</span>
+<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-275" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-275"></a><span class="sd">          join to the result with `cnf_and_cnf`. If the two shared a helper, their</span>
+<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-276" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-276"></a><span class="sd">          conjunction could be unsatisfiable when it should not be.</span>
+<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-277" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-277"></a>
+<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-278" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-278"></a><span class="sd">    Return:</span>
+<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-279" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-279"></a><span class="sd">       The clause ``t₁ ∨ t₂``, a clause ``¬t₁ ∨ c`` for every clause ``c`` of ``cnf1``, and a</span>
+<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-280" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-280"></a><span class="sd">          clause ``¬t₂ ∨ c`` for every clause ``c`` of ``cnf2``. The helpers ``t₁`` and ``t₂``</span>
+<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-281" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-281"></a><span class="sd">          are the two numbers after the largest Variable of ``cnf1``, ``cnf2`` and ``avoid``.</span>
+<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-282" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-282"></a><span class="sd">    """</span>
+<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-283" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-283"></a>    <span class="n">others</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Cnf</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span> <span class="k">if</span> <span class="n">avoid</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">[</span><span class="n">avoid</span><span class="p">]</span>
+<a id="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-284" name="normal_form.prop.cnf_or_cnf_equisat--source--__codelineno-0-284"></a>    <span class="k">return</span> <span class="n">_any_of</span><span class="p">([</span><span class="n">cnf1</span><span class="p">,</span> <span class="n">cnf2</span><span class="p">],</span> <span class="n">above</span><span class="o">=</span><span class="n">_largest_variable</span><span class="p">([</span><span class="n">cnf1</span><span class="p">,</span> <span class="n">cnf2</span><span class="p">,</span> <span class="o">*</span><span class="n">others</span><span class="p">]))</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -2834,8 +2835,7 @@ conjunction could be unsatisfiable when it should not be.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>normal_form/prop.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.prop.cnf_or_literal--source--__codelineno-0-153">153</a></span>
-<span class="normal"><a href="#normal_form.prop.cnf_or_literal--source--__codelineno-0-154">154</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.prop.cnf_or_literal--source--__codelineno-0-154">154</a></span>
 <span class="normal"><a href="#normal_form.prop.cnf_or_literal--source--__codelineno-0-155">155</a></span>
 <span class="normal"><a href="#normal_form.prop.cnf_or_literal--source--__codelineno-0-156">156</a></span>
 <span class="normal"><a href="#normal_form.prop.cnf_or_literal--source--__codelineno-0-157">157</a></span>
@@ -2844,17 +2844,18 @@ conjunction could be unsatisfiable when it should not be.</p>
 <span class="normal"><a href="#normal_form.prop.cnf_or_literal--source--__codelineno-0-160">160</a></span>
 <span class="normal"><a href="#normal_form.prop.cnf_or_literal--source--__codelineno-0-161">161</a></span>
 <span class="normal"><a href="#normal_form.prop.cnf_or_literal--source--__codelineno-0-162">162</a></span>
-<span class="normal"><a href="#normal_form.prop.cnf_or_literal--source--__codelineno-0-163">163</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.prop.cnf_or_literal--source--__codelineno-0-153" name="normal_form.prop.cnf_or_literal--source--__codelineno-0-153"></a><span class="k">def</span><span class="w"> </span><span class="nf">cnf_or_literal</span><span class="p">(</span><span class="n">cnf1</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">,</span> <span class="n">literal</span><span class="p">:</span> <span class="n">Lit</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Cnf</span><span class="p">:</span>
-<a id="normal_form.prop.cnf_or_literal--source--__codelineno-0-154" name="normal_form.prop.cnf_or_literal--source--__codelineno-0-154"></a><span class="w">    </span><span class="sd">"""Disjunction of a Cnf and a literal.</span>
-<a id="normal_form.prop.cnf_or_literal--source--__codelineno-0-155" name="normal_form.prop.cnf_or_literal--source--__codelineno-0-155"></a>
-<a id="normal_form.prop.cnf_or_literal--source--__codelineno-0-156" name="normal_form.prop.cnf_or_literal--source--__codelineno-0-156"></a><span class="sd">    Args:</span>
-<a id="normal_form.prop.cnf_or_literal--source--__codelineno-0-157" name="normal_form.prop.cnf_or_literal--source--__codelineno-0-157"></a><span class="sd">       cnf1: a Cnf.</span>
-<a id="normal_form.prop.cnf_or_literal--source--__codelineno-0-158" name="normal_form.prop.cnf_or_literal--source--__codelineno-0-158"></a><span class="sd">       literal: a literal.</span>
-<a id="normal_form.prop.cnf_or_literal--source--__codelineno-0-159" name="normal_form.prop.cnf_or_literal--source--__codelineno-0-159"></a>
-<a id="normal_form.prop.cnf_or_literal--source--__codelineno-0-160" name="normal_form.prop.cnf_or_literal--source--__codelineno-0-160"></a><span class="sd">    Return:</span>
-<a id="normal_form.prop.cnf_or_literal--source--__codelineno-0-161" name="normal_form.prop.cnf_or_literal--source--__codelineno-0-161"></a><span class="sd">       The Cnf ``cnf1 ∨ literal``, made by adding ``literal`` to every clause of ``cnf1``.</span>
-<a id="normal_form.prop.cnf_or_literal--source--__codelineno-0-162" name="normal_form.prop.cnf_or_literal--source--__codelineno-0-162"></a><span class="sd">    """</span>
-<a id="normal_form.prop.cnf_or_literal--source--__codelineno-0-163" name="normal_form.prop.cnf_or_literal--source--__codelineno-0-163"></a>    <span class="k">return</span> <span class="n">cnf</span><span class="p">([</span><span class="n">clause_or_literal</span><span class="p">(</span><span class="n">clause</span><span class="p">,</span> <span class="n">literal</span><span class="p">)</span> <span class="k">for</span> <span class="n">clause</span> <span class="ow">in</span> <span class="n">cnf1</span><span class="p">])</span>
+<span class="normal"><a href="#normal_form.prop.cnf_or_literal--source--__codelineno-0-163">163</a></span>
+<span class="normal"><a href="#normal_form.prop.cnf_or_literal--source--__codelineno-0-164">164</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.prop.cnf_or_literal--source--__codelineno-0-154" name="normal_form.prop.cnf_or_literal--source--__codelineno-0-154"></a><span class="k">def</span><span class="w"> </span><span class="nf">cnf_or_literal</span><span class="p">(</span><span class="n">cnf1</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">,</span> <span class="n">literal</span><span class="p">:</span> <span class="n">Lit</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Cnf</span><span class="p">:</span>
+<a id="normal_form.prop.cnf_or_literal--source--__codelineno-0-155" name="normal_form.prop.cnf_or_literal--source--__codelineno-0-155"></a><span class="w">    </span><span class="sd">"""Disjunction of a Cnf and a literal.</span>
+<a id="normal_form.prop.cnf_or_literal--source--__codelineno-0-156" name="normal_form.prop.cnf_or_literal--source--__codelineno-0-156"></a>
+<a id="normal_form.prop.cnf_or_literal--source--__codelineno-0-157" name="normal_form.prop.cnf_or_literal--source--__codelineno-0-157"></a><span class="sd">    Args:</span>
+<a id="normal_form.prop.cnf_or_literal--source--__codelineno-0-158" name="normal_form.prop.cnf_or_literal--source--__codelineno-0-158"></a><span class="sd">       cnf1: a Cnf.</span>
+<a id="normal_form.prop.cnf_or_literal--source--__codelineno-0-159" name="normal_form.prop.cnf_or_literal--source--__codelineno-0-159"></a><span class="sd">       literal: a literal.</span>
+<a id="normal_form.prop.cnf_or_literal--source--__codelineno-0-160" name="normal_form.prop.cnf_or_literal--source--__codelineno-0-160"></a>
+<a id="normal_form.prop.cnf_or_literal--source--__codelineno-0-161" name="normal_form.prop.cnf_or_literal--source--__codelineno-0-161"></a><span class="sd">    Return:</span>
+<a id="normal_form.prop.cnf_or_literal--source--__codelineno-0-162" name="normal_form.prop.cnf_or_literal--source--__codelineno-0-162"></a><span class="sd">       The Cnf ``cnf1 ∨ literal``, made by adding ``literal`` to every clause of ``cnf1``.</span>
+<a id="normal_form.prop.cnf_or_literal--source--__codelineno-0-163" name="normal_form.prop.cnf_or_literal--source--__codelineno-0-163"></a><span class="sd">    """</span>
+<a id="normal_form.prop.cnf_or_literal--source--__codelineno-0-164" name="normal_form.prop.cnf_or_literal--source--__codelineno-0-164"></a>    <span class="k">return</span> <span class="n">cnf</span><span class="p">([</span><span class="n">clause_or_literal</span><span class="p">(</span><span class="n">clause</span><span class="p">,</span> <span class="n">literal</span><span class="p">)</span> <span class="k">for</span> <span class="n">clause</span> <span class="ow">in</span> <span class="n">cnf1</span><span class="p">])</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -2941,8 +2942,7 @@ conjunction could be unsatisfiable when it should not be.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>normal_form/prop.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.prop.literal_and_literal--source--__codelineno-0-32">32</a></span>
-<span class="normal"><a href="#normal_form.prop.literal_and_literal--source--__codelineno-0-33">33</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.prop.literal_and_literal--source--__codelineno-0-33">33</a></span>
 <span class="normal"><a href="#normal_form.prop.literal_and_literal--source--__codelineno-0-34">34</a></span>
 <span class="normal"><a href="#normal_form.prop.literal_and_literal--source--__codelineno-0-35">35</a></span>
 <span class="normal"><a href="#normal_form.prop.literal_and_literal--source--__codelineno-0-36">36</a></span>
@@ -2951,17 +2951,18 @@ conjunction could be unsatisfiable when it should not be.</p>
 <span class="normal"><a href="#normal_form.prop.literal_and_literal--source--__codelineno-0-39">39</a></span>
 <span class="normal"><a href="#normal_form.prop.literal_and_literal--source--__codelineno-0-40">40</a></span>
 <span class="normal"><a href="#normal_form.prop.literal_and_literal--source--__codelineno-0-41">41</a></span>
-<span class="normal"><a href="#normal_form.prop.literal_and_literal--source--__codelineno-0-42">42</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.prop.literal_and_literal--source--__codelineno-0-32" name="normal_form.prop.literal_and_literal--source--__codelineno-0-32"></a><span class="k">def</span><span class="w"> </span><span class="nf">literal_and_literal</span><span class="p">(</span><span class="n">literal1</span><span class="p">:</span> <span class="n">Lit</span><span class="p">,</span> <span class="n">literal2</span><span class="p">:</span> <span class="n">Lit</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Cnf</span><span class="p">:</span>
-<a id="normal_form.prop.literal_and_literal--source--__codelineno-0-33" name="normal_form.prop.literal_and_literal--source--__codelineno-0-33"></a><span class="w">    </span><span class="sd">"""Conjunction of a literal and a literal.</span>
-<a id="normal_form.prop.literal_and_literal--source--__codelineno-0-34" name="normal_form.prop.literal_and_literal--source--__codelineno-0-34"></a>
-<a id="normal_form.prop.literal_and_literal--source--__codelineno-0-35" name="normal_form.prop.literal_and_literal--source--__codelineno-0-35"></a><span class="sd">    Args:</span>
-<a id="normal_form.prop.literal_and_literal--source--__codelineno-0-36" name="normal_form.prop.literal_and_literal--source--__codelineno-0-36"></a><span class="sd">       literal1: the first literal.</span>
-<a id="normal_form.prop.literal_and_literal--source--__codelineno-0-37" name="normal_form.prop.literal_and_literal--source--__codelineno-0-37"></a><span class="sd">       literal2: the second literal.</span>
-<a id="normal_form.prop.literal_and_literal--source--__codelineno-0-38" name="normal_form.prop.literal_and_literal--source--__codelineno-0-38"></a>
-<a id="normal_form.prop.literal_and_literal--source--__codelineno-0-39" name="normal_form.prop.literal_and_literal--source--__codelineno-0-39"></a><span class="sd">    Return:</span>
-<a id="normal_form.prop.literal_and_literal--source--__codelineno-0-40" name="normal_form.prop.literal_and_literal--source--__codelineno-0-40"></a><span class="sd">       The Cnf ``literal1 ∧ literal2``, with one unit clause per literal.</span>
-<a id="normal_form.prop.literal_and_literal--source--__codelineno-0-41" name="normal_form.prop.literal_and_literal--source--__codelineno-0-41"></a><span class="sd">    """</span>
-<a id="normal_form.prop.literal_and_literal--source--__codelineno-0-42" name="normal_form.prop.literal_and_literal--source--__codelineno-0-42"></a>    <span class="k">return</span> <span class="n">cnf</span><span class="p">([[</span><span class="n">literal1</span><span class="p">],</span> <span class="p">[</span><span class="n">literal2</span><span class="p">]])</span>
+<span class="normal"><a href="#normal_form.prop.literal_and_literal--source--__codelineno-0-42">42</a></span>
+<span class="normal"><a href="#normal_form.prop.literal_and_literal--source--__codelineno-0-43">43</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.prop.literal_and_literal--source--__codelineno-0-33" name="normal_form.prop.literal_and_literal--source--__codelineno-0-33"></a><span class="k">def</span><span class="w"> </span><span class="nf">literal_and_literal</span><span class="p">(</span><span class="n">literal1</span><span class="p">:</span> <span class="n">Lit</span><span class="p">,</span> <span class="n">literal2</span><span class="p">:</span> <span class="n">Lit</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Cnf</span><span class="p">:</span>
+<a id="normal_form.prop.literal_and_literal--source--__codelineno-0-34" name="normal_form.prop.literal_and_literal--source--__codelineno-0-34"></a><span class="w">    </span><span class="sd">"""Conjunction of a literal and a literal.</span>
+<a id="normal_form.prop.literal_and_literal--source--__codelineno-0-35" name="normal_form.prop.literal_and_literal--source--__codelineno-0-35"></a>
+<a id="normal_form.prop.literal_and_literal--source--__codelineno-0-36" name="normal_form.prop.literal_and_literal--source--__codelineno-0-36"></a><span class="sd">    Args:</span>
+<a id="normal_form.prop.literal_and_literal--source--__codelineno-0-37" name="normal_form.prop.literal_and_literal--source--__codelineno-0-37"></a><span class="sd">       literal1: the first literal.</span>
+<a id="normal_form.prop.literal_and_literal--source--__codelineno-0-38" name="normal_form.prop.literal_and_literal--source--__codelineno-0-38"></a><span class="sd">       literal2: the second literal.</span>
+<a id="normal_form.prop.literal_and_literal--source--__codelineno-0-39" name="normal_form.prop.literal_and_literal--source--__codelineno-0-39"></a>
+<a id="normal_form.prop.literal_and_literal--source--__codelineno-0-40" name="normal_form.prop.literal_and_literal--source--__codelineno-0-40"></a><span class="sd">    Return:</span>
+<a id="normal_form.prop.literal_and_literal--source--__codelineno-0-41" name="normal_form.prop.literal_and_literal--source--__codelineno-0-41"></a><span class="sd">       The Cnf ``literal1 ∧ literal2``, with one unit clause per literal.</span>
+<a id="normal_form.prop.literal_and_literal--source--__codelineno-0-42" name="normal_form.prop.literal_and_literal--source--__codelineno-0-42"></a><span class="sd">    """</span>
+<a id="normal_form.prop.literal_and_literal--source--__codelineno-0-43" name="normal_form.prop.literal_and_literal--source--__codelineno-0-43"></a>    <span class="k">return</span> <span class="n">cnf</span><span class="p">([[</span><span class="n">literal1</span><span class="p">],</span> <span class="p">[</span><span class="n">literal2</span><span class="p">]])</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -3048,8 +3049,7 @@ conjunction could be unsatisfiable when it should not be.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>normal_form/prop.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.prop.literal_or_literal--source--__codelineno-0-114">114</a></span>
-<span class="normal"><a href="#normal_form.prop.literal_or_literal--source--__codelineno-0-115">115</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.prop.literal_or_literal--source--__codelineno-0-115">115</a></span>
 <span class="normal"><a href="#normal_form.prop.literal_or_literal--source--__codelineno-0-116">116</a></span>
 <span class="normal"><a href="#normal_form.prop.literal_or_literal--source--__codelineno-0-117">117</a></span>
 <span class="normal"><a href="#normal_form.prop.literal_or_literal--source--__codelineno-0-118">118</a></span>
@@ -3058,17 +3058,18 @@ conjunction could be unsatisfiable when it should not be.</p>
 <span class="normal"><a href="#normal_form.prop.literal_or_literal--source--__codelineno-0-121">121</a></span>
 <span class="normal"><a href="#normal_form.prop.literal_or_literal--source--__codelineno-0-122">122</a></span>
 <span class="normal"><a href="#normal_form.prop.literal_or_literal--source--__codelineno-0-123">123</a></span>
-<span class="normal"><a href="#normal_form.prop.literal_or_literal--source--__codelineno-0-124">124</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.prop.literal_or_literal--source--__codelineno-0-114" name="normal_form.prop.literal_or_literal--source--__codelineno-0-114"></a><span class="k">def</span><span class="w"> </span><span class="nf">literal_or_literal</span><span class="p">(</span><span class="n">literal1</span><span class="p">:</span> <span class="n">Lit</span><span class="p">,</span> <span class="n">literal2</span><span class="p">:</span> <span class="n">Lit</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Clause</span><span class="p">:</span>
-<a id="normal_form.prop.literal_or_literal--source--__codelineno-0-115" name="normal_form.prop.literal_or_literal--source--__codelineno-0-115"></a><span class="w">    </span><span class="sd">"""Disjunction of a literal and a literal.</span>
-<a id="normal_form.prop.literal_or_literal--source--__codelineno-0-116" name="normal_form.prop.literal_or_literal--source--__codelineno-0-116"></a>
-<a id="normal_form.prop.literal_or_literal--source--__codelineno-0-117" name="normal_form.prop.literal_or_literal--source--__codelineno-0-117"></a><span class="sd">    Args:</span>
-<a id="normal_form.prop.literal_or_literal--source--__codelineno-0-118" name="normal_form.prop.literal_or_literal--source--__codelineno-0-118"></a><span class="sd">       literal1: the first literal.</span>
-<a id="normal_form.prop.literal_or_literal--source--__codelineno-0-119" name="normal_form.prop.literal_or_literal--source--__codelineno-0-119"></a><span class="sd">       literal2: the second literal.</span>
-<a id="normal_form.prop.literal_or_literal--source--__codelineno-0-120" name="normal_form.prop.literal_or_literal--source--__codelineno-0-120"></a>
-<a id="normal_form.prop.literal_or_literal--source--__codelineno-0-121" name="normal_form.prop.literal_or_literal--source--__codelineno-0-121"></a><span class="sd">    Return:</span>
-<a id="normal_form.prop.literal_or_literal--source--__codelineno-0-122" name="normal_form.prop.literal_or_literal--source--__codelineno-0-122"></a><span class="sd">       The Clause ``literal1 ∨ literal2``.</span>
-<a id="normal_form.prop.literal_or_literal--source--__codelineno-0-123" name="normal_form.prop.literal_or_literal--source--__codelineno-0-123"></a><span class="sd">    """</span>
-<a id="normal_form.prop.literal_or_literal--source--__codelineno-0-124" name="normal_form.prop.literal_or_literal--source--__codelineno-0-124"></a>    <span class="k">return</span> <span class="n">clause</span><span class="p">([</span><span class="n">literal1</span><span class="p">,</span> <span class="n">literal2</span><span class="p">])</span>
+<span class="normal"><a href="#normal_form.prop.literal_or_literal--source--__codelineno-0-124">124</a></span>
+<span class="normal"><a href="#normal_form.prop.literal_or_literal--source--__codelineno-0-125">125</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.prop.literal_or_literal--source--__codelineno-0-115" name="normal_form.prop.literal_or_literal--source--__codelineno-0-115"></a><span class="k">def</span><span class="w"> </span><span class="nf">literal_or_literal</span><span class="p">(</span><span class="n">literal1</span><span class="p">:</span> <span class="n">Lit</span><span class="p">,</span> <span class="n">literal2</span><span class="p">:</span> <span class="n">Lit</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Clause</span><span class="p">:</span>
+<a id="normal_form.prop.literal_or_literal--source--__codelineno-0-116" name="normal_form.prop.literal_or_literal--source--__codelineno-0-116"></a><span class="w">    </span><span class="sd">"""Disjunction of a literal and a literal.</span>
+<a id="normal_form.prop.literal_or_literal--source--__codelineno-0-117" name="normal_form.prop.literal_or_literal--source--__codelineno-0-117"></a>
+<a id="normal_form.prop.literal_or_literal--source--__codelineno-0-118" name="normal_form.prop.literal_or_literal--source--__codelineno-0-118"></a><span class="sd">    Args:</span>
+<a id="normal_form.prop.literal_or_literal--source--__codelineno-0-119" name="normal_form.prop.literal_or_literal--source--__codelineno-0-119"></a><span class="sd">       literal1: the first literal.</span>
+<a id="normal_form.prop.literal_or_literal--source--__codelineno-0-120" name="normal_form.prop.literal_or_literal--source--__codelineno-0-120"></a><span class="sd">       literal2: the second literal.</span>
+<a id="normal_form.prop.literal_or_literal--source--__codelineno-0-121" name="normal_form.prop.literal_or_literal--source--__codelineno-0-121"></a>
+<a id="normal_form.prop.literal_or_literal--source--__codelineno-0-122" name="normal_form.prop.literal_or_literal--source--__codelineno-0-122"></a><span class="sd">    Return:</span>
+<a id="normal_form.prop.literal_or_literal--source--__codelineno-0-123" name="normal_form.prop.literal_or_literal--source--__codelineno-0-123"></a><span class="sd">       The Clause ``literal1 ∨ literal2``.</span>
+<a id="normal_form.prop.literal_or_literal--source--__codelineno-0-124" name="normal_form.prop.literal_or_literal--source--__codelineno-0-124"></a><span class="sd">    """</span>
+<a id="normal_form.prop.literal_or_literal--source--__codelineno-0-125" name="normal_form.prop.literal_or_literal--source--__codelineno-0-125"></a>    <span class="k">return</span> <span class="n">clause</span><span class="p">([</span><span class="n">literal1</span><span class="p">,</span> <span class="n">literal2</span><span class="p">])</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -3100,8 +3101,7 @@ the original clause, but we pass through an intermediate Cnf-instance.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>normal_form/prop.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.prop.neg_clause--source--__codelineno-0-290">290</a></span>
-<span class="normal"><a href="#normal_form.prop.neg_clause--source--__codelineno-0-291">291</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.prop.neg_clause--source--__codelineno-0-291">291</a></span>
 <span class="normal"><a href="#normal_form.prop.neg_clause--source--__codelineno-0-292">292</a></span>
 <span class="normal"><a href="#normal_form.prop.neg_clause--source--__codelineno-0-293">293</a></span>
 <span class="normal"><a href="#normal_form.prop.neg_clause--source--__codelineno-0-294">294</a></span>
@@ -3109,16 +3109,17 @@ the original clause, but we pass through an intermediate Cnf-instance.</p>
 <span class="normal"><a href="#normal_form.prop.neg_clause--source--__codelineno-0-296">296</a></span>
 <span class="normal"><a href="#normal_form.prop.neg_clause--source--__codelineno-0-297">297</a></span>
 <span class="normal"><a href="#normal_form.prop.neg_clause--source--__codelineno-0-298">298</a></span>
-<span class="normal"><a href="#normal_form.prop.neg_clause--source--__codelineno-0-299">299</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.prop.neg_clause--source--__codelineno-0-290" name="normal_form.prop.neg_clause--source--__codelineno-0-290"></a><span class="k">def</span><span class="w"> </span><span class="nf">neg_clause</span><span class="p">(</span><span class="n">clause1</span><span class="p">:</span> <span class="n">Clause</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Cnf</span><span class="p">:</span>
-<a id="normal_form.prop.neg_clause--source--__codelineno-0-291" name="normal_form.prop.neg_clause--source--__codelineno-0-291"></a><span class="w">    </span><span class="sd">"""Negate a Clause by distributing negation across literals and returning resulting Cnf.</span>
-<a id="normal_form.prop.neg_clause--source--__codelineno-0-292" name="normal_form.prop.neg_clause--source--__codelineno-0-292"></a>
-<a id="normal_form.prop.neg_clause--source--__codelineno-0-293" name="normal_form.prop.neg_clause--source--__codelineno-0-293"></a><span class="sd">    Example:</span>
-<a id="normal_form.prop.neg_clause--source--__codelineno-0-294" name="normal_form.prop.neg_clause--source--__codelineno-0-294"></a><span class="sd">        negation of (a ∨ b ∨ ¬ c) = ¬(a ∨ b ∨ ¬ c) = (¬ a ∧ ¬ b ∧ c) : Cnf.</span>
-<a id="normal_form.prop.neg_clause--source--__codelineno-0-295" name="normal_form.prop.neg_clause--source--__codelineno-0-295"></a>
-<a id="normal_form.prop.neg_clause--source--__codelineno-0-296" name="normal_form.prop.neg_clause--source--__codelineno-0-296"></a><span class="sd">    This function is an almost-involution in the sense that two negations return us back to</span>
-<a id="normal_form.prop.neg_clause--source--__codelineno-0-297" name="normal_form.prop.neg_clause--source--__codelineno-0-297"></a><span class="sd">    the original clause, but we pass through an intermediate Cnf-instance.</span>
-<a id="normal_form.prop.neg_clause--source--__codelineno-0-298" name="normal_form.prop.neg_clause--source--__codelineno-0-298"></a><span class="sd">    """</span>
-<a id="normal_form.prop.neg_clause--source--__codelineno-0-299" name="normal_form.prop.neg_clause--source--__codelineno-0-299"></a>    <span class="k">return</span> <span class="n">cnf</span><span class="p">(</span><span class="n">clause</span><span class="p">([</span><span class="n">neg</span><span class="p">(</span><span class="n">literal</span><span class="p">)])</span> <span class="k">for</span> <span class="n">literal</span> <span class="ow">in</span> <span class="n">clause1</span><span class="p">)</span>
+<span class="normal"><a href="#normal_form.prop.neg_clause--source--__codelineno-0-299">299</a></span>
+<span class="normal"><a href="#normal_form.prop.neg_clause--source--__codelineno-0-300">300</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.prop.neg_clause--source--__codelineno-0-291" name="normal_form.prop.neg_clause--source--__codelineno-0-291"></a><span class="k">def</span><span class="w"> </span><span class="nf">neg_clause</span><span class="p">(</span><span class="n">clause1</span><span class="p">:</span> <span class="n">Clause</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Cnf</span><span class="p">:</span>
+<a id="normal_form.prop.neg_clause--source--__codelineno-0-292" name="normal_form.prop.neg_clause--source--__codelineno-0-292"></a><span class="w">    </span><span class="sd">"""Negate a Clause by distributing negation across literals and returning resulting Cnf.</span>
+<a id="normal_form.prop.neg_clause--source--__codelineno-0-293" name="normal_form.prop.neg_clause--source--__codelineno-0-293"></a>
+<a id="normal_form.prop.neg_clause--source--__codelineno-0-294" name="normal_form.prop.neg_clause--source--__codelineno-0-294"></a><span class="sd">    Example:</span>
+<a id="normal_form.prop.neg_clause--source--__codelineno-0-295" name="normal_form.prop.neg_clause--source--__codelineno-0-295"></a><span class="sd">        negation of (a ∨ b ∨ ¬ c) = ¬(a ∨ b ∨ ¬ c) = (¬ a ∧ ¬ b ∧ c) : Cnf.</span>
+<a id="normal_form.prop.neg_clause--source--__codelineno-0-296" name="normal_form.prop.neg_clause--source--__codelineno-0-296"></a>
+<a id="normal_form.prop.neg_clause--source--__codelineno-0-297" name="normal_form.prop.neg_clause--source--__codelineno-0-297"></a><span class="sd">    This function is an almost-involution in the sense that two negations return us back to</span>
+<a id="normal_form.prop.neg_clause--source--__codelineno-0-298" name="normal_form.prop.neg_clause--source--__codelineno-0-298"></a><span class="sd">    the original clause, but we pass through an intermediate Cnf-instance.</span>
+<a id="normal_form.prop.neg_clause--source--__codelineno-0-299" name="normal_form.prop.neg_clause--source--__codelineno-0-299"></a><span class="sd">    """</span>
+<a id="normal_form.prop.neg_clause--source--__codelineno-0-300" name="normal_form.prop.neg_clause--source--__codelineno-0-300"></a>    <span class="k">return</span> <span class="n">cnf</span><span class="p">(</span><span class="n">clause</span><span class="p">([</span><span class="n">neg</span><span class="p">(</span><span class="n">literal</span><span class="p">)])</span> <span class="k">for</span> <span class="n">literal</span> <span class="ow">in</span> <span class="n">clause1</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -3133,7 +3134,12 @@ the original clause, but we pass through an intermediate Cnf-instance.</p>
 
 
 </h2>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">neg_cnf</span><span class="p">(</span><span class="n">cnf1</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">steps</span><span class="p">:</span> <span class="n">Steps</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Cnf</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">neg_cnf</span><span class="p">(</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">cnf1</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">,</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="o">*</span><span class="p">,</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">smallest</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">steps</span><span class="p">:</span> <span class="n">Steps</span> <span class="o">=</span> <span class="kc">False</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Cnf</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -3146,6 +3152,11 @@ the original clause, but we pass through an intermediate Cnf-instance.</p>
   <p>negation of (c₁ ∧ c₂) = ¬(c₁ ∧ c₂) = ¬c₁ ∨ ¬c₂ : Cnf.</p>
 </details>        <p>Negating twice gives back a logically equivalent Cnf, but not always the same Cnf: the
 result can contain extra, subsumed clauses that <code>tauto_reduce</code> may remove.</p>
+<p>With <code>smallest=True</code>, the result comes from the truth table of <code>cnf1</code> instead, and has
+as few clauses as possible. It is as small as
+<code>minimization.minimal_cnf(neg_cnf(cnf1))</code>, but the large negation in between is never
+built. Use <code>minimal_cnf</code> yourself to get the fewest literals instead of the fewest
+clauses. The guide on smallest CNFs compares the two in more detail.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -3177,6 +3188,25 @@ result can contain extra, subsumed clauses that <code>tauto_reduce</code> may re
           </tr>
           <tr class="doc-section-item">
             <td>
+                <code>smallest</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>True</code> to return a negation with as few clauses as possible, and then as
+few literals in total as possible. There can be several, and this returns one of
+them. It can be much slower for a Cnf with many Variables, as in
+<code>minimization.minimal_cnf</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>False</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
                 <code>steps</code>
             </td>
             <td>
@@ -3190,7 +3220,8 @@ result can contain extra, subsumed clauses that <code>tauto_reduce</code> may re
             <td>
               <div class="doc-md-description">
                 <p><code>True</code> to print each step, or <code>"latex"</code> to print them as LaTeX. See
-<code>trace</code>.</p>
+<code>trace</code>. With <code>smallest=True</code>, the steps show the truth table and the prime
+implicates, and not how the clauses are multiplied out.</p>
               </div>
             </td>
             <td>
@@ -3207,10 +3238,33 @@ result can contain extra, subsumed clauses that <code>tauto_reduce</code> may re
    equisatisfiable.</p>
 </details>
 
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code>TooManyVariablesError</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>if <code>smallest</code> is <code>True</code> and <code>cnf1</code> still has more than
+<code>minimization.MAX_VARIABLES</code> Variables after <code>tauto_reduce</code>.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
             <details class="mkdocstrings-source">
               <summary>Source code in <code>normal_form/prop.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.prop.neg_cnf--source--__codelineno-0-302">302</a></span>
-<span class="normal"><a href="#normal_form.prop.neg_cnf--source--__codelineno-0-303">303</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.prop.neg_cnf--source--__codelineno-0-303">303</a></span>
 <span class="normal"><a href="#normal_form.prop.neg_cnf--source--__codelineno-0-304">304</a></span>
 <span class="normal"><a href="#normal_form.prop.neg_cnf--source--__codelineno-0-305">305</a></span>
 <span class="normal"><a href="#normal_form.prop.neg_cnf--source--__codelineno-0-306">306</a></span>
@@ -3231,29 +3285,68 @@ result can contain extra, subsumed clauses that <code>tauto_reduce</code> may re
 <span class="normal"><a href="#normal_form.prop.neg_cnf--source--__codelineno-0-321">321</a></span>
 <span class="normal"><a href="#normal_form.prop.neg_cnf--source--__codelineno-0-322">322</a></span>
 <span class="normal"><a href="#normal_form.prop.neg_cnf--source--__codelineno-0-323">323</a></span>
-<span class="normal"><a href="#normal_form.prop.neg_cnf--source--__codelineno-0-324">324</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.prop.neg_cnf--source--__codelineno-0-302" name="normal_form.prop.neg_cnf--source--__codelineno-0-302"></a><span class="k">def</span><span class="w"> </span><span class="nf">neg_cnf</span><span class="p">(</span><span class="n">cnf1</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">steps</span><span class="p">:</span> <span class="n">trace</span><span class="o">.</span><span class="n">Steps</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Cnf</span><span class="p">:</span>
-<a id="normal_form.prop.neg_cnf--source--__codelineno-0-303" name="normal_form.prop.neg_cnf--source--__codelineno-0-303"></a><span class="w">    </span><span class="sd">"""Negate a Cnf by distributing negation across clauses and returning resulting Cnf.</span>
-<a id="normal_form.prop.neg_cnf--source--__codelineno-0-304" name="normal_form.prop.neg_cnf--source--__codelineno-0-304"></a>
-<a id="normal_form.prop.neg_cnf--source--__codelineno-0-305" name="normal_form.prop.neg_cnf--source--__codelineno-0-305"></a><span class="sd">    Example:</span>
-<a id="normal_form.prop.neg_cnf--source--__codelineno-0-306" name="normal_form.prop.neg_cnf--source--__codelineno-0-306"></a><span class="sd">        negation of (c₁ ∧ c₂) = ¬(c₁ ∧ c₂) = ¬c₁ ∨ ¬c₂ : Cnf.</span>
-<a id="normal_form.prop.neg_cnf--source--__codelineno-0-307" name="normal_form.prop.neg_cnf--source--__codelineno-0-307"></a>
-<a id="normal_form.prop.neg_cnf--source--__codelineno-0-308" name="normal_form.prop.neg_cnf--source--__codelineno-0-308"></a><span class="sd">    Negating twice gives back a logically equivalent Cnf, but not always the same Cnf: the</span>
-<a id="normal_form.prop.neg_cnf--source--__codelineno-0-309" name="normal_form.prop.neg_cnf--source--__codelineno-0-309"></a><span class="sd">    result can contain extra, subsumed clauses that `tauto_reduce` may remove.</span>
-<a id="normal_form.prop.neg_cnf--source--__codelineno-0-310" name="normal_form.prop.neg_cnf--source--__codelineno-0-310"></a>
-<a id="normal_form.prop.neg_cnf--source--__codelineno-0-311" name="normal_form.prop.neg_cnf--source--__codelineno-0-311"></a><span class="sd">    Args:</span>
-<a id="normal_form.prop.neg_cnf--source--__codelineno-0-312" name="normal_form.prop.neg_cnf--source--__codelineno-0-312"></a><span class="sd">       cnf1: the Cnf to negate.</span>
-<a id="normal_form.prop.neg_cnf--source--__codelineno-0-313" name="normal_form.prop.neg_cnf--source--__codelineno-0-313"></a><span class="sd">       steps: ``True`` to print each step, or ``"latex"`` to print them as LaTeX. See</span>
-<a id="normal_form.prop.neg_cnf--source--__codelineno-0-314" name="normal_form.prop.neg_cnf--source--__codelineno-0-314"></a><span class="sd">          `trace`.</span>
-<a id="normal_form.prop.neg_cnf--source--__codelineno-0-315" name="normal_form.prop.neg_cnf--source--__codelineno-0-315"></a>
-<a id="normal_form.prop.neg_cnf--source--__codelineno-0-316" name="normal_form.prop.neg_cnf--source--__codelineno-0-316"></a><span class="sd">    Return:</span>
-<a id="normal_form.prop.neg_cnf--source--__codelineno-0-317" name="normal_form.prop.neg_cnf--source--__codelineno-0-317"></a><span class="sd">       A Cnf equivalent to ``¬cnf1``. See `neg_cnf_equisat` for a smaller Cnf that is only</span>
-<a id="normal_form.prop.neg_cnf--source--__codelineno-0-318" name="normal_form.prop.neg_cnf--source--__codelineno-0-318"></a><span class="sd">          equisatisfiable.</span>
-<a id="normal_form.prop.neg_cnf--source--__codelineno-0-319" name="normal_form.prop.neg_cnf--source--__codelineno-0-319"></a><span class="sd">    """</span>
-<a id="normal_form.prop.neg_cnf--source--__codelineno-0-320" name="normal_form.prop.neg_cnf--source--__codelineno-0-320"></a>    <span class="n">log</span><span class="p">:</span> <span class="n">trace</span><span class="o">.</span><span class="n">Log</span> <span class="o">=</span> <span class="n">trace</span><span class="o">.</span><span class="n">new_log</span><span class="p">(</span><span class="n">steps</span><span class="p">)</span>
-<a id="normal_form.prop.neg_cnf--source--__codelineno-0-321" name="normal_form.prop.neg_cnf--source--__codelineno-0-321"></a>    <span class="k">if</span> <span class="n">log</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-<a id="normal_form.prop.neg_cnf--source--__codelineno-0-322" name="normal_form.prop.neg_cnf--source--__codelineno-0-322"></a>        <span class="n">log</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">trace</span><span class="o">.</span><span class="n">derivation</span><span class="p">(</span><span class="n">_negation_lines</span><span class="p">(</span><span class="n">cnf1</span><span class="p">)))</span>
-<a id="normal_form.prop.neg_cnf--source--__codelineno-0-323" name="normal_form.prop.neg_cnf--source--__codelineno-0-323"></a>    <span class="n">trace</span><span class="o">.</span><span class="n">print_steps</span><span class="p">(</span><span class="n">steps</span><span class="p">,</span> <span class="n">log</span><span class="p">)</span>
-<a id="normal_form.prop.neg_cnf--source--__codelineno-0-324" name="normal_form.prop.neg_cnf--source--__codelineno-0-324"></a>    <span class="k">return</span> <span class="n">ft</span><span class="o">.</span><span class="n">reduce</span><span class="p">(</span><span class="n">_distribute</span><span class="p">,</span> <span class="nb">map</span><span class="p">(</span><span class="n">neg_clause</span><span class="p">,</span> <span class="n">cnf1</span><span class="p">))</span>
+<span class="normal"><a href="#normal_form.prop.neg_cnf--source--__codelineno-0-324">324</a></span>
+<span class="normal"><a href="#normal_form.prop.neg_cnf--source--__codelineno-0-325">325</a></span>
+<span class="normal"><a href="#normal_form.prop.neg_cnf--source--__codelineno-0-326">326</a></span>
+<span class="normal"><a href="#normal_form.prop.neg_cnf--source--__codelineno-0-327">327</a></span>
+<span class="normal"><a href="#normal_form.prop.neg_cnf--source--__codelineno-0-328">328</a></span>
+<span class="normal"><a href="#normal_form.prop.neg_cnf--source--__codelineno-0-329">329</a></span>
+<span class="normal"><a href="#normal_form.prop.neg_cnf--source--__codelineno-0-330">330</a></span>
+<span class="normal"><a href="#normal_form.prop.neg_cnf--source--__codelineno-0-331">331</a></span>
+<span class="normal"><a href="#normal_form.prop.neg_cnf--source--__codelineno-0-332">332</a></span>
+<span class="normal"><a href="#normal_form.prop.neg_cnf--source--__codelineno-0-333">333</a></span>
+<span class="normal"><a href="#normal_form.prop.neg_cnf--source--__codelineno-0-334">334</a></span>
+<span class="normal"><a href="#normal_form.prop.neg_cnf--source--__codelineno-0-335">335</a></span>
+<span class="normal"><a href="#normal_form.prop.neg_cnf--source--__codelineno-0-336">336</a></span>
+<span class="normal"><a href="#normal_form.prop.neg_cnf--source--__codelineno-0-337">337</a></span>
+<span class="normal"><a href="#normal_form.prop.neg_cnf--source--__codelineno-0-338">338</a></span>
+<span class="normal"><a href="#normal_form.prop.neg_cnf--source--__codelineno-0-339">339</a></span>
+<span class="normal"><a href="#normal_form.prop.neg_cnf--source--__codelineno-0-340">340</a></span>
+<span class="normal"><a href="#normal_form.prop.neg_cnf--source--__codelineno-0-341">341</a></span>
+<span class="normal"><a href="#normal_form.prop.neg_cnf--source--__codelineno-0-342">342</a></span>
+<span class="normal"><a href="#normal_form.prop.neg_cnf--source--__codelineno-0-343">343</a></span>
+<span class="normal"><a href="#normal_form.prop.neg_cnf--source--__codelineno-0-344">344</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.prop.neg_cnf--source--__codelineno-0-303" name="normal_form.prop.neg_cnf--source--__codelineno-0-303"></a><span class="k">def</span><span class="w"> </span><span class="nf">neg_cnf</span><span class="p">(</span><span class="n">cnf1</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">smallest</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">steps</span><span class="p">:</span> <span class="n">trace</span><span class="o">.</span><span class="n">Steps</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Cnf</span><span class="p">:</span>
+<a id="normal_form.prop.neg_cnf--source--__codelineno-0-304" name="normal_form.prop.neg_cnf--source--__codelineno-0-304"></a><span class="w">    </span><span class="sd">"""Negate a Cnf by distributing negation across clauses and returning resulting Cnf.</span>
+<a id="normal_form.prop.neg_cnf--source--__codelineno-0-305" name="normal_form.prop.neg_cnf--source--__codelineno-0-305"></a>
+<a id="normal_form.prop.neg_cnf--source--__codelineno-0-306" name="normal_form.prop.neg_cnf--source--__codelineno-0-306"></a><span class="sd">    Example:</span>
+<a id="normal_form.prop.neg_cnf--source--__codelineno-0-307" name="normal_form.prop.neg_cnf--source--__codelineno-0-307"></a><span class="sd">        negation of (c₁ ∧ c₂) = ¬(c₁ ∧ c₂) = ¬c₁ ∨ ¬c₂ : Cnf.</span>
+<a id="normal_form.prop.neg_cnf--source--__codelineno-0-308" name="normal_form.prop.neg_cnf--source--__codelineno-0-308"></a>
+<a id="normal_form.prop.neg_cnf--source--__codelineno-0-309" name="normal_form.prop.neg_cnf--source--__codelineno-0-309"></a><span class="sd">    Negating twice gives back a logically equivalent Cnf, but not always the same Cnf: the</span>
+<a id="normal_form.prop.neg_cnf--source--__codelineno-0-310" name="normal_form.prop.neg_cnf--source--__codelineno-0-310"></a><span class="sd">    result can contain extra, subsumed clauses that `tauto_reduce` may remove.</span>
+<a id="normal_form.prop.neg_cnf--source--__codelineno-0-311" name="normal_form.prop.neg_cnf--source--__codelineno-0-311"></a>
+<a id="normal_form.prop.neg_cnf--source--__codelineno-0-312" name="normal_form.prop.neg_cnf--source--__codelineno-0-312"></a><span class="sd">    With ``smallest=True``, the result comes from the truth table of ``cnf1`` instead, and has</span>
+<a id="normal_form.prop.neg_cnf--source--__codelineno-0-313" name="normal_form.prop.neg_cnf--source--__codelineno-0-313"></a><span class="sd">    as few clauses as possible. It is as small as</span>
+<a id="normal_form.prop.neg_cnf--source--__codelineno-0-314" name="normal_form.prop.neg_cnf--source--__codelineno-0-314"></a><span class="sd">    ``minimization.minimal_cnf(neg_cnf(cnf1))``, but the large negation in between is never</span>
+<a id="normal_form.prop.neg_cnf--source--__codelineno-0-315" name="normal_form.prop.neg_cnf--source--__codelineno-0-315"></a><span class="sd">    built. Use ``minimal_cnf`` yourself to get the fewest literals instead of the fewest</span>
+<a id="normal_form.prop.neg_cnf--source--__codelineno-0-316" name="normal_form.prop.neg_cnf--source--__codelineno-0-316"></a><span class="sd">    clauses. The guide on smallest CNFs compares the two in more detail.</span>
+<a id="normal_form.prop.neg_cnf--source--__codelineno-0-317" name="normal_form.prop.neg_cnf--source--__codelineno-0-317"></a>
+<a id="normal_form.prop.neg_cnf--source--__codelineno-0-318" name="normal_form.prop.neg_cnf--source--__codelineno-0-318"></a><span class="sd">    Args:</span>
+<a id="normal_form.prop.neg_cnf--source--__codelineno-0-319" name="normal_form.prop.neg_cnf--source--__codelineno-0-319"></a><span class="sd">       cnf1: the Cnf to negate.</span>
+<a id="normal_form.prop.neg_cnf--source--__codelineno-0-320" name="normal_form.prop.neg_cnf--source--__codelineno-0-320"></a><span class="sd">       smallest: ``True`` to return a negation with as few clauses as possible, and then as</span>
+<a id="normal_form.prop.neg_cnf--source--__codelineno-0-321" name="normal_form.prop.neg_cnf--source--__codelineno-0-321"></a><span class="sd">          few literals in total as possible. There can be several, and this returns one of</span>
+<a id="normal_form.prop.neg_cnf--source--__codelineno-0-322" name="normal_form.prop.neg_cnf--source--__codelineno-0-322"></a><span class="sd">          them. It can be much slower for a Cnf with many Variables, as in</span>
+<a id="normal_form.prop.neg_cnf--source--__codelineno-0-323" name="normal_form.prop.neg_cnf--source--__codelineno-0-323"></a><span class="sd">          `minimization.minimal_cnf`.</span>
+<a id="normal_form.prop.neg_cnf--source--__codelineno-0-324" name="normal_form.prop.neg_cnf--source--__codelineno-0-324"></a><span class="sd">       steps: ``True`` to print each step, or ``"latex"`` to print them as LaTeX. See</span>
+<a id="normal_form.prop.neg_cnf--source--__codelineno-0-325" name="normal_form.prop.neg_cnf--source--__codelineno-0-325"></a><span class="sd">          `trace`. With ``smallest=True``, the steps show the truth table and the prime</span>
+<a id="normal_form.prop.neg_cnf--source--__codelineno-0-326" name="normal_form.prop.neg_cnf--source--__codelineno-0-326"></a><span class="sd">          implicates, and not how the clauses are multiplied out.</span>
+<a id="normal_form.prop.neg_cnf--source--__codelineno-0-327" name="normal_form.prop.neg_cnf--source--__codelineno-0-327"></a>
+<a id="normal_form.prop.neg_cnf--source--__codelineno-0-328" name="normal_form.prop.neg_cnf--source--__codelineno-0-328"></a><span class="sd">    Return:</span>
+<a id="normal_form.prop.neg_cnf--source--__codelineno-0-329" name="normal_form.prop.neg_cnf--source--__codelineno-0-329"></a><span class="sd">       A Cnf equivalent to ``¬cnf1``. See `neg_cnf_equisat` for a smaller Cnf that is only</span>
+<a id="normal_form.prop.neg_cnf--source--__codelineno-0-330" name="normal_form.prop.neg_cnf--source--__codelineno-0-330"></a><span class="sd">          equisatisfiable.</span>
+<a id="normal_form.prop.neg_cnf--source--__codelineno-0-331" name="normal_form.prop.neg_cnf--source--__codelineno-0-331"></a>
+<a id="normal_form.prop.neg_cnf--source--__codelineno-0-332" name="normal_form.prop.neg_cnf--source--__codelineno-0-332"></a><span class="sd">    Raises:</span>
+<a id="normal_form.prop.neg_cnf--source--__codelineno-0-333" name="normal_form.prop.neg_cnf--source--__codelineno-0-333"></a><span class="sd">       TooManyVariablesError: if ``smallest`` is ``True`` and ``cnf1`` still has more than</span>
+<a id="normal_form.prop.neg_cnf--source--__codelineno-0-334" name="normal_form.prop.neg_cnf--source--__codelineno-0-334"></a><span class="sd">          `minimization.MAX_VARIABLES` Variables after `tauto_reduce`.</span>
+<a id="normal_form.prop.neg_cnf--source--__codelineno-0-335" name="normal_form.prop.neg_cnf--source--__codelineno-0-335"></a><span class="sd">    """</span>
+<a id="normal_form.prop.neg_cnf--source--__codelineno-0-336" name="normal_form.prop.neg_cnf--source--__codelineno-0-336"></a>    <span class="n">log</span><span class="p">:</span> <span class="n">trace</span><span class="o">.</span><span class="n">Log</span> <span class="o">=</span> <span class="n">trace</span><span class="o">.</span><span class="n">new_log</span><span class="p">(</span><span class="n">steps</span><span class="p">)</span>
+<a id="normal_form.prop.neg_cnf--source--__codelineno-0-337" name="normal_form.prop.neg_cnf--source--__codelineno-0-337"></a>    <span class="k">if</span> <span class="n">smallest</span><span class="p">:</span>
+<a id="normal_form.prop.neg_cnf--source--__codelineno-0-338" name="normal_form.prop.neg_cnf--source--__codelineno-0-338"></a>        <span class="n">smallest_negation</span><span class="p">:</span> <span class="n">Cnf</span> <span class="o">=</span> <span class="n">_smallest_negation</span><span class="p">(</span><span class="n">cnf1</span><span class="p">,</span> <span class="n">log</span><span class="p">)</span>
+<a id="normal_form.prop.neg_cnf--source--__codelineno-0-339" name="normal_form.prop.neg_cnf--source--__codelineno-0-339"></a>        <span class="n">trace</span><span class="o">.</span><span class="n">print_steps</span><span class="p">(</span><span class="n">steps</span><span class="p">,</span> <span class="n">log</span><span class="p">)</span>
+<a id="normal_form.prop.neg_cnf--source--__codelineno-0-340" name="normal_form.prop.neg_cnf--source--__codelineno-0-340"></a>        <span class="k">return</span> <span class="n">smallest_negation</span>
+<a id="normal_form.prop.neg_cnf--source--__codelineno-0-341" name="normal_form.prop.neg_cnf--source--__codelineno-0-341"></a>    <span class="k">if</span> <span class="n">log</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+<a id="normal_form.prop.neg_cnf--source--__codelineno-0-342" name="normal_form.prop.neg_cnf--source--__codelineno-0-342"></a>        <span class="n">log</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">trace</span><span class="o">.</span><span class="n">derivation</span><span class="p">(</span><span class="n">_negation_lines</span><span class="p">(</span><span class="n">cnf1</span><span class="p">)))</span>
+<a id="normal_form.prop.neg_cnf--source--__codelineno-0-343" name="normal_form.prop.neg_cnf--source--__codelineno-0-343"></a>    <span class="n">trace</span><span class="o">.</span><span class="n">print_steps</span><span class="p">(</span><span class="n">steps</span><span class="p">,</span> <span class="n">log</span><span class="p">)</span>
+<a id="normal_form.prop.neg_cnf--source--__codelineno-0-344" name="normal_form.prop.neg_cnf--source--__codelineno-0-344"></a>    <span class="k">return</span> <span class="n">ft</span><span class="o">.</span><span class="n">reduce</span><span class="p">(</span><span class="n">_distribute</span><span class="p">,</span> <span class="nb">map</span><span class="p">(</span><span class="n">neg_clause</span><span class="p">,</span> <span class="n">cnf1</span><span class="p">))</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -3340,51 +3433,51 @@ join to the result with <code>cnf_and_cnf</code>, as in <code>cnf_or_cnf_equisat
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>normal_form/prop.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.prop.neg_cnf_equisat--source--__codelineno-0-327">327</a></span>
-<span class="normal"><a href="#normal_form.prop.neg_cnf_equisat--source--__codelineno-0-328">328</a></span>
-<span class="normal"><a href="#normal_form.prop.neg_cnf_equisat--source--__codelineno-0-329">329</a></span>
-<span class="normal"><a href="#normal_form.prop.neg_cnf_equisat--source--__codelineno-0-330">330</a></span>
-<span class="normal"><a href="#normal_form.prop.neg_cnf_equisat--source--__codelineno-0-331">331</a></span>
-<span class="normal"><a href="#normal_form.prop.neg_cnf_equisat--source--__codelineno-0-332">332</a></span>
-<span class="normal"><a href="#normal_form.prop.neg_cnf_equisat--source--__codelineno-0-333">333</a></span>
-<span class="normal"><a href="#normal_form.prop.neg_cnf_equisat--source--__codelineno-0-334">334</a></span>
-<span class="normal"><a href="#normal_form.prop.neg_cnf_equisat--source--__codelineno-0-335">335</a></span>
-<span class="normal"><a href="#normal_form.prop.neg_cnf_equisat--source--__codelineno-0-336">336</a></span>
-<span class="normal"><a href="#normal_form.prop.neg_cnf_equisat--source--__codelineno-0-337">337</a></span>
-<span class="normal"><a href="#normal_form.prop.neg_cnf_equisat--source--__codelineno-0-338">338</a></span>
-<span class="normal"><a href="#normal_form.prop.neg_cnf_equisat--source--__codelineno-0-339">339</a></span>
-<span class="normal"><a href="#normal_form.prop.neg_cnf_equisat--source--__codelineno-0-340">340</a></span>
-<span class="normal"><a href="#normal_form.prop.neg_cnf_equisat--source--__codelineno-0-341">341</a></span>
-<span class="normal"><a href="#normal_form.prop.neg_cnf_equisat--source--__codelineno-0-342">342</a></span>
-<span class="normal"><a href="#normal_form.prop.neg_cnf_equisat--source--__codelineno-0-343">343</a></span>
-<span class="normal"><a href="#normal_form.prop.neg_cnf_equisat--source--__codelineno-0-344">344</a></span>
-<span class="normal"><a href="#normal_form.prop.neg_cnf_equisat--source--__codelineno-0-345">345</a></span>
-<span class="normal"><a href="#normal_form.prop.neg_cnf_equisat--source--__codelineno-0-346">346</a></span>
-<span class="normal"><a href="#normal_form.prop.neg_cnf_equisat--source--__codelineno-0-347">347</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.prop.neg_cnf_equisat--source--__codelineno-0-347">347</a></span>
 <span class="normal"><a href="#normal_form.prop.neg_cnf_equisat--source--__codelineno-0-348">348</a></span>
-<span class="normal"><a href="#normal_form.prop.neg_cnf_equisat--source--__codelineno-0-349">349</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-327" name="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-327"></a><span class="k">def</span><span class="w"> </span><span class="nf">neg_cnf_equisat</span><span class="p">(</span><span class="n">cnf1</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">avoid</span><span class="p">:</span> <span class="n">Cnf</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Cnf</span><span class="p">:</span>
-<a id="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-328" name="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-328"></a><span class="w">    </span><span class="sd">"""Negate a Cnf so that it stays small, by adding a helper Variable for each clause.</span>
-<a id="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-329" name="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-329"></a>
-<a id="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-330" name="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-330"></a><span class="sd">    This is a Tseitin-style transformation. The result has one clause for each literal in</span>
-<a id="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-331" name="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-331"></a><span class="sd">    each clause of ``cnf1``, and one more, where `neg_cnf` can have exponentially many.</span>
-<a id="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-332" name="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-332"></a>
-<a id="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-333" name="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-333"></a><span class="sd">    The result is equisatisfiable to ``¬cnf1``, not equivalent to it, because it also depends</span>
-<a id="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-334" name="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-334"></a><span class="sd">    on the helpers. The two are related in the same way as in `cnf_or_cnf_equisat`. Do</span>
-<a id="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-335" name="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-335"></a><span class="sd">    not negate twice to get back ``cnf1``: the negation of the result is always satisfiable.</span>
-<a id="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-336" name="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-336"></a>
-<a id="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-337" name="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-337"></a><span class="sd">    Args:</span>
-<a id="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-338" name="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-338"></a><span class="sd">       cnf1: the Cnf to negate.</span>
-<a id="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-339" name="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-339"></a><span class="sd">       avoid: a Cnf whose Variables must not be used as helpers. Pass the Cnf that you will</span>
-<a id="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-340" name="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-340"></a><span class="sd">          join to the result with `cnf_and_cnf`, as in `cnf_or_cnf_equisat`.</span>
-<a id="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-341" name="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-341"></a>
-<a id="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-342" name="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-342"></a><span class="sd">    Return:</span>
-<a id="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-343" name="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-343"></a><span class="sd">       The clause ``t₁ ∨ t₂ ∨ ...`` of all the helpers, and a clause ``¬tᵢ ∨ ¬l`` for every</span>
-<a id="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-344" name="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-344"></a><span class="sd">          literal ``l`` of the i-th clause of ``cnf1``, in the order of `sorted_values`. The</span>
-<a id="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-345" name="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-345"></a><span class="sd">          helpers are the numbers after the largest Variable of ``cnf1`` and ``avoid``.</span>
-<a id="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-346" name="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-346"></a><span class="sd">    """</span>
-<a id="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-347" name="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-347"></a>    <span class="n">others</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Cnf</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span> <span class="k">if</span> <span class="n">avoid</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">[</span><span class="n">avoid</span><span class="p">]</span>
-<a id="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-348" name="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-348"></a>    <span class="n">negated_clauses</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Cnf</span><span class="p">]</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="n">neg_clause</span><span class="p">,</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">cnf1</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">sorted_values</span><span class="p">)))</span>
-<a id="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-349" name="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-349"></a>    <span class="k">return</span> <span class="n">_any_of</span><span class="p">(</span><span class="n">negated_clauses</span><span class="p">,</span> <span class="n">above</span><span class="o">=</span><span class="n">_largest_variable</span><span class="p">([</span><span class="n">cnf1</span><span class="p">,</span> <span class="o">*</span><span class="n">others</span><span class="p">]))</span>
+<span class="normal"><a href="#normal_form.prop.neg_cnf_equisat--source--__codelineno-0-349">349</a></span>
+<span class="normal"><a href="#normal_form.prop.neg_cnf_equisat--source--__codelineno-0-350">350</a></span>
+<span class="normal"><a href="#normal_form.prop.neg_cnf_equisat--source--__codelineno-0-351">351</a></span>
+<span class="normal"><a href="#normal_form.prop.neg_cnf_equisat--source--__codelineno-0-352">352</a></span>
+<span class="normal"><a href="#normal_form.prop.neg_cnf_equisat--source--__codelineno-0-353">353</a></span>
+<span class="normal"><a href="#normal_form.prop.neg_cnf_equisat--source--__codelineno-0-354">354</a></span>
+<span class="normal"><a href="#normal_form.prop.neg_cnf_equisat--source--__codelineno-0-355">355</a></span>
+<span class="normal"><a href="#normal_form.prop.neg_cnf_equisat--source--__codelineno-0-356">356</a></span>
+<span class="normal"><a href="#normal_form.prop.neg_cnf_equisat--source--__codelineno-0-357">357</a></span>
+<span class="normal"><a href="#normal_form.prop.neg_cnf_equisat--source--__codelineno-0-358">358</a></span>
+<span class="normal"><a href="#normal_form.prop.neg_cnf_equisat--source--__codelineno-0-359">359</a></span>
+<span class="normal"><a href="#normal_form.prop.neg_cnf_equisat--source--__codelineno-0-360">360</a></span>
+<span class="normal"><a href="#normal_form.prop.neg_cnf_equisat--source--__codelineno-0-361">361</a></span>
+<span class="normal"><a href="#normal_form.prop.neg_cnf_equisat--source--__codelineno-0-362">362</a></span>
+<span class="normal"><a href="#normal_form.prop.neg_cnf_equisat--source--__codelineno-0-363">363</a></span>
+<span class="normal"><a href="#normal_form.prop.neg_cnf_equisat--source--__codelineno-0-364">364</a></span>
+<span class="normal"><a href="#normal_form.prop.neg_cnf_equisat--source--__codelineno-0-365">365</a></span>
+<span class="normal"><a href="#normal_form.prop.neg_cnf_equisat--source--__codelineno-0-366">366</a></span>
+<span class="normal"><a href="#normal_form.prop.neg_cnf_equisat--source--__codelineno-0-367">367</a></span>
+<span class="normal"><a href="#normal_form.prop.neg_cnf_equisat--source--__codelineno-0-368">368</a></span>
+<span class="normal"><a href="#normal_form.prop.neg_cnf_equisat--source--__codelineno-0-369">369</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-347" name="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-347"></a><span class="k">def</span><span class="w"> </span><span class="nf">neg_cnf_equisat</span><span class="p">(</span><span class="n">cnf1</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">avoid</span><span class="p">:</span> <span class="n">Cnf</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Cnf</span><span class="p">:</span>
+<a id="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-348" name="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-348"></a><span class="w">    </span><span class="sd">"""Negate a Cnf so that it stays small, by adding a helper Variable for each clause.</span>
+<a id="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-349" name="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-349"></a>
+<a id="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-350" name="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-350"></a><span class="sd">    This is a Tseitin-style transformation. The result has one clause for each literal in</span>
+<a id="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-351" name="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-351"></a><span class="sd">    each clause of ``cnf1``, and one more, where `neg_cnf` can have exponentially many.</span>
+<a id="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-352" name="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-352"></a>
+<a id="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-353" name="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-353"></a><span class="sd">    The result is equisatisfiable to ``¬cnf1``, not equivalent to it, because it also depends</span>
+<a id="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-354" name="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-354"></a><span class="sd">    on the helpers. The two are related in the same way as in `cnf_or_cnf_equisat`. Do</span>
+<a id="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-355" name="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-355"></a><span class="sd">    not negate twice to get back ``cnf1``: the negation of the result is always satisfiable.</span>
+<a id="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-356" name="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-356"></a>
+<a id="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-357" name="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-357"></a><span class="sd">    Args:</span>
+<a id="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-358" name="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-358"></a><span class="sd">       cnf1: the Cnf to negate.</span>
+<a id="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-359" name="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-359"></a><span class="sd">       avoid: a Cnf whose Variables must not be used as helpers. Pass the Cnf that you will</span>
+<a id="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-360" name="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-360"></a><span class="sd">          join to the result with `cnf_and_cnf`, as in `cnf_or_cnf_equisat`.</span>
+<a id="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-361" name="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-361"></a>
+<a id="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-362" name="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-362"></a><span class="sd">    Return:</span>
+<a id="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-363" name="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-363"></a><span class="sd">       The clause ``t₁ ∨ t₂ ∨ ...`` of all the helpers, and a clause ``¬tᵢ ∨ ¬l`` for every</span>
+<a id="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-364" name="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-364"></a><span class="sd">          literal ``l`` of the i-th clause of ``cnf1``, in the order of `sorted_values`. The</span>
+<a id="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-365" name="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-365"></a><span class="sd">          helpers are the numbers after the largest Variable of ``cnf1`` and ``avoid``.</span>
+<a id="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-366" name="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-366"></a><span class="sd">    """</span>
+<a id="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-367" name="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-367"></a>    <span class="n">others</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Cnf</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span> <span class="k">if</span> <span class="n">avoid</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">[</span><span class="n">avoid</span><span class="p">]</span>
+<a id="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-368" name="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-368"></a>    <span class="n">negated_clauses</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Cnf</span><span class="p">]</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="n">neg_clause</span><span class="p">,</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">cnf1</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">sorted_values</span><span class="p">)))</span>
+<a id="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-369" name="normal_form.prop.neg_cnf_equisat--source--__codelineno-0-369"></a>    <span class="k">return</span> <span class="n">_any_of</span><span class="p">(</span><span class="n">negated_clauses</span><span class="p">,</span> <span class="n">above</span><span class="o">=</span><span class="n">_largest_variable</span><span class="p">([</span><span class="n">cnf1</span><span class="p">,</span> <span class="o">*</span><span class="n">others</span><span class="p">]))</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -3418,7 +3511,7 @@ join to the result with <code>cnf_and_cnf</code>, as in <code>cnf_or_cnf_equisat
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 25, 2026 03:23:54 UTC">December 25, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 25, 2026 03:32:28 UTC">December 25, 2026</span>
   </span>
 
     
