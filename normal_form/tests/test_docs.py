@@ -25,6 +25,7 @@ GUIDES: list[str] = [
     "testing-sat-code.md",
     "theory.md",
     "user-guide.md",
+    "using-sympy.md",
     "why.md",
 ]
 CODE_BLOCK: re.Pattern[str] = re.compile(

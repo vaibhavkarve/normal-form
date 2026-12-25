@@ -75,6 +75,7 @@ nav:
         - Step-by-step explanations: explanations.md
         - Plotting CNFs: plots.md
         - Testing SAT code: testing-sat-code.md
+        - Using SymPy: using-sympy.md
     - Explanation:
         - Theory: theory.md
         - Counting CNFs: counting.md
@@ -88,6 +89,7 @@ nav:
     - API Reference:
         - cnf: cnf.md
         - cnf_simplify: cnf_simplify.md
+        - interop.sympy: interop_sympy.md
         - isomorphism: isomorphism.md
         - minimization: minimization.md
         - oracle: oracle.md

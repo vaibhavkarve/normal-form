@@ -100,12 +100,14 @@ publish:
 # Write an API reference page for each module that lacks one (add new ones to mkdocs.yml).
 _write_md:
     #!/usr/bin/env bash
-    for file in normal_form/*.py; do
-      base=$(basename -- "$file" .py)
-      if [ "$base" = "__init__" ] || [ -e "docs/$base.md" ]; then
+    for file in normal_form/*.py normal_form/interop/*.py; do
+      module=${file#normal_form/}
+      module=${module%.py}
+      page="docs/${module//\//_}.md"
+      if [ "$(basename -- "$module")" = "__init__" ] || [ -e "$page" ]; then
         continue
       fi
-      echo "::: normal_form.$base" > "docs/$base.md"
+      echo "::: normal_form.${module//\//.}" > "$page"
     done
 
 # Every merge to main releases a new patch version automatically (see

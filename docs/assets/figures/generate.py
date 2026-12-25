@@ -797,6 +797,9 @@ PLOTS: dict[str, Example] = {
     "plot-smallest": Example(cnf([[-2, 1], [-1, 2], [3]])),
     "plot-negate-formula": Example(NEGATED),
     "plot-negate-smallest": Example(neg_cnf(NEGATED, smallest=True)),
+    # using-sympy.md
+    "plot-sympy-before": Example(cnf([[-1, 1], [-1, 2], [1, 3], [2, 3]])),
+    "plot-sympy-after": Example(cnf([[1, 3], [-1, 2]])),
     # counting.md
     **numbered("plot-minimal-1-any", enumerate_cnfs(1, minimally_unsat=True)),
     **numbered("plot-minimal-2-any", enumerate_cnfs(2, minimally_unsat=True)),
