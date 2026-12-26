@@ -102,6 +102,12 @@ whatever makes it.
 - A plot of an unsatisfiable CNF always has its unsatisfiable core highlighted. `generate.py`
   does this by itself.
 
+## Catalogue
+
+`catalogue/` holds the minimally unsatisfiable CNFs with up to 3 variables. It is not part of the
+package on PyPI. `just catalogue` rebuilds it and `docs/catalogue.md`; don't edit them by hand. An
+`id` that has been merged never changes.
+
 ## Contributions
 
 Outside contributions come as issues only. See [CONTRIBUTING.md](CONTRIBUTING.md).

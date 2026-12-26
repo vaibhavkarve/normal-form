@@ -86,6 +86,10 @@ clean:
 figures:
     uv run python docs/assets/figures/generate.py
 
+# Rebuild the catalogue of minimally unsatisfiable CNFs and its docs page.
+catalogue:
+    uv run python catalogue/build.py
+
 # Create website docs and serve on localhost.
 docs:
     just _write_md

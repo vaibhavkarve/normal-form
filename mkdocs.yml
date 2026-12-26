@@ -80,6 +80,7 @@ nav:
         - Theory: theory.md
         - Counting CNFs: counting.md
         - Smallest CNFs: smallest-cnfs.md
+        - Unsatisfiable CNF catalogue: catalogue.md
         - The DIMACS format: dimacs.md
         - Why normal-form?: why.md
         - Background: background.md

@@ -265,7 +265,7 @@ A CNF is [minimally unsatisfiable](theory.md#terms-that-are-not-standard-everywh
 unsatisfiable, but removing any clause makes it satisfiable. The steps above don't give a formula
 for these. Instead,
 [`enumerate_cnfs`](isomorphism.md#normal_form.isomorphism.enumerate_cnfs) lists one from each
-class:
+class. The [catalogue](catalogue.md) has all of them for up to 3 variables:
 
 ```pycon
 >>> from normal_form.isomorphism import enumerate_cnfs

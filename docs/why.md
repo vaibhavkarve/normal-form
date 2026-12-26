@@ -92,6 +92,7 @@ Done:
 - ["Or" and "not" that stay small](theory.md#staying-small-with-helper-variables), by adding new
   variables
 - [Formulas and assignments to and from SymPy](using-sympy.md)
+- A [catalogue](catalogue.md) of the minimally unsatisfiable CNFs with up to 3 variables
 
 Open, with no dates promised:
 
