@@ -1,6 +1,7 @@
 """Tests for truth_table.py."""
 
 import itertools as it
+from dataclasses import FrozenInstanceError
 
 import pytest
 from hypothesis import given, settings
@@ -205,3 +206,22 @@ def test_largest_table() -> None:
     assert table.values.count(Bool.TRUE) == len(table.values) - 1
     assert cnf_from_truth_table(table) == cnf([clause])
     assert next(it.islice(table.rows(), 1, None))[0][Variable(clause[-1])] is Bool.FALSE
+
+
+def test_table_refuses_repeated_variables() -> None:
+    values: tuple[Bool, ...] = (Bool.TRUE,) * 8
+    with pytest.raises(ValueError, match="distinct"):
+        TruthTable((Variable(1), Variable(1), Variable(2)), values)
+
+
+def test_tables_cannot_be_changed() -> None:
+    table: TruthTable = truth_table(EXACTLY_ONE)
+    with pytest.raises(FrozenInstanceError):
+        setattr(table, "values", ())  # noqa: B010
+    assert table in {table}
+
+
+def test_printing_a_table_that_just_fits_hides_no_rows() -> None:
+    lines: list[str] = str(truth_table(cnf([range(1, 7)]))).splitlines()
+    assert len(lines) == MAX_PRINTED_ROWS + 1
+    assert "more rows" not in lines[-1]

@@ -9,7 +9,7 @@ from typing import TypeAlias
 
 import pytest
 import z3
-from hypothesis import given, settings
+from hypothesis import example, given, settings
 from hypothesis import strategies as st
 from pysat.solvers import NoSuchSolverError
 
@@ -397,6 +397,9 @@ c a comment between clauses
         ("1 0\np cnf 1 1", "header line"),
         ("p cnf 1\n1 0", "header line"),
         ("p sat 1 1\n1 0", "header line"),
+        ("p abc 1 1\n1 0", "header line"),
+        ("p cnf 1 1 1\n1 0", "header line"),
+        ("p cnf 1 1\n-1", "does not end with 0"),
         ("p cnf one 1\n1 0", "must be integers"),
         ("p cnf 1 -1\n", "nonnegative"),
         ("p cnf -1 0\n", "nonnegative"),
@@ -502,3 +505,45 @@ def test_bruteforce_progress_does_not_change_the_result(cnf_instance: Cnf) -> No
 def test_progress_is_keyword_only() -> None:
     with pytest.raises(TypeError, match="positional argument"):
         cnf_bruteforce_satcheck(cnf([[1]]), False)  # ty: ignore[too-many-positional-arguments]
+
+
+# The units force one assignment. All-True is tried first, so most choices of ``values``
+# are only reached after the first chunk of `_CHUNK` assignments.
+@settings(max_examples=max(10, settings().max_examples // 10))
+@given(st.lists(st.booleans(), min_size=13, max_size=13))
+@example([False] * 13)
+def test_bruteforce_finds_an_assignment_in_any_chunk(values: list[bool]) -> None:
+    units: Cnf = cnf([[var if value else -var] for var, value in enumerate(values, start=1)])
+    result: SatResult = cnf_bruteforce_satcheck(units, progress=False)
+    assert isinstance(result, SatCnf)
+    assert assign(units, result.sat_assignment) == TRUE_CNF
+
+
+def test_bruteforce_shows_progress_by_default(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    show_bars_at_once(monkeypatch, normal_form.sat)
+    assert not cnf_bruteforce_satcheck(WIDE_UNSAT)
+    assert "Brute force" in capsys.readouterr().err
+
+
+def test_solver_info_cannot_be_changed() -> None:
+    with pytest.raises(FrozenInstanceError):
+        setattr(SolverInfo("minisat22", None), "name", "z3")  # noqa: B010
+
+
+# Codes below the SAT code, between it and the UNSAT code, and above both.
+@pytest.mark.parametrize("code", [0, 15, 30])
+def test_minisat_other_exit_codes_are_errors(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, code: int
+) -> None:
+    fake_minisat: Path = tmp_path / "minisat"
+    fake_minisat.write_text(f"#!/bin/sh\nexit {code}\n")
+    fake_minisat.chmod(0o755)
+    monkeypatch.setattr("normal_form.sat.shutil.which", lambda _: str(fake_minisat))
+    with pytest.raises(RuntimeError, match=f"exited with code {code},"):
+        cnf_minisat_satcheck(cnf([[1, 2]]))
+
+
+def test_cnf_from_dimacs_skips_blank_lines() -> None:
+    assert cnf_from_dimacs("p cnf 2 2\n\n1 0\n   \n2 0\n") == cnf([[1], [2]])

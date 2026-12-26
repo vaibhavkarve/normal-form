@@ -3,7 +3,7 @@ import sys
 from collections.abc import Collection
 
 import pytest
-from hypothesis import given, settings
+from hypothesis import find, given, settings
 from hypothesis import strategies as st
 from hypothesis.errors import InvalidArgument
 
@@ -156,3 +156,42 @@ def test_dimacs_clauses() -> None:
     assert nfst.dimacs_clauses(cnf([[2, -1], [3]])) == ((-1, 2), (3,))
     with pytest.raises(ValueError, match="TRUE or FALSE"):
         nfst.dimacs_clauses(cnf([[1, Bool.TRUE]]))
+
+
+def test_clauses_may_need_every_variable() -> None:
+    nfst.cnfs(max_vars=3, min_clause_size=3, max_clause_size=3)
+
+
+# Each family's largest Cnf fits exactly in this many Variables: a pigeonhole Cnf with h holes
+# needs h * (h + 1), and a full tree of n Variables needs n.
+@pytest.mark.parametrize(
+    ("family", "max_vars", "clauses"),
+    [("pigeonhole", 2, 3), ("pigeonhole", 6, 9), ("full_tree", 3, 8)],
+)
+def test_families_reach_the_largest_size_that_fits(
+    family: nfst.UnsatFamily, max_vars: int, clauses: int
+) -> None:
+    formula: nfst.Formula = find(
+        nfst.unsatisfiable_cnfs(max_vars=max_vars, families=[family], max_extra_clauses=0),
+        lambda drawn: len(drawn.cnf) == clauses,
+    )
+    assert cnf_variables(formula.cnf) <= set(range(1, max_vars + 1))
+
+
+@pytest.mark.parametrize("family", ["pigeonhole", "full_tree"])
+@pytest.mark.parametrize("max_vars", [2, 3, 4, 5, 6])
+@settings(max_examples=max(10, settings().max_examples // 5))
+@given(data=st.data())
+def test_families_stay_within_max_vars(
+    data: st.DataObject, family: nfst.UnsatFamily, max_vars: int
+) -> None:
+    formula: nfst.Formula = data.draw(
+        nfst.unsatisfiable_cnfs(max_vars=max_vars, families=[family])
+    )
+    assert cnf_variables(formula.cnf) <= set(range(1, max_vars + 1))
+
+
+def test_unsatisfiable_cnfs_refuse_an_unknown_family_among_known_ones() -> None:
+    families: list[str] = ["pigeonhole", "no_such_family"]
+    with pytest.raises(InvalidArgument, match="Unknown families"):
+        nfst.unsatisfiable_cnfs(families=families)

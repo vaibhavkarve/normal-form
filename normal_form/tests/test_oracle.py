@@ -258,3 +258,12 @@ def test_add_clause_only_removes_models(cnf_instance: Cnf, new_clause: frozenset
             assert holds(cnf_instance, full)
     if not oracle.is_satisfiable(cnf_instance):
         assert not oracle.is_satisfiable(bigger)
+
+
+@pytest.mark.parametrize(
+    ("model", "message"),
+    [([0], "nonzero"), ([1, -1], "gives both"), ([-1, 1], "gives both")],
+)
+def test_model_values_refuses_bad_integers(model: list[int], message: str) -> None:
+    with pytest.raises(ValueError, match=message):
+        oracle.model_values(model)

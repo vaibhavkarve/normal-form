@@ -233,3 +233,11 @@ def test_enumeration_progress_bar(
 def test_enumeration_options_are_keyword_only() -> None:
     with pytest.raises(TypeError, match="positional argument"):
         isomorphism.enumerate_cnfs(2, None, None, False, False)  # ty: ignore[too-many-positional-arguments]
+
+
+def test_enumeration_shows_progress_by_default(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    show_bars_at_once(monkeypatch, isomorphism)
+    list(isomorphism.enumerate_cnfs(2))
+    assert "Clauses" in capsys.readouterr().err

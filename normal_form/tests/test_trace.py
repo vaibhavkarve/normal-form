@@ -351,6 +351,7 @@ FUNCTIONS: list[tuple[Callable[..., object], list[object]]] = [
     (cnf_or_cnf, [cnf([[1]]), cnf([[2]])]),
     (tauto_reduce, [cnf([[1]])]),
     (tauto_reduce, [clause([1])]),
+    (tautologically_reduce_clause, [clause([1])]),
     (reduce_distance_one_clauses, [cnf([[1]])]),
     (subclause_reduction, [cnf([[1]])]),
     (reduce_cnf, [cnf([[1]])]),
@@ -395,8 +396,15 @@ def test_notebooks_break_long_formulas_into_rows() -> None:
     assert formula.startswith("$\\begin{aligned}\n& (a")
     assert formula.count(r"\wedge \\") == 1
     assert formula.count(r"\wedge") == 9
+    # A row holds as many Clauses as fit in its width: five of these.
+    assert [row.count("(") for row in formula.split(r"\\")] == [5, 5]
 
 
 def test_notebooks_show_very_long_formulas_as_text() -> None:
     assert cnf([[v] for v in range(1, 202)])._repr_latex_() is None
     assert clause(range(1, 202))._repr_latex_() is None
+
+
+def test_distributing_over_several_clauses_is_named_distribution() -> None:
+    lines: list[str] = run(cnf_or_cnf, cnf([[1], [2]]), cnf([[3]]))[1]
+    assert lines[-1].endswith(" distribute")
