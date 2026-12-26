@@ -509,3 +509,14 @@ def test_output_does_not_depend_on_hash_seed() -> None:
         for seed in range(4)
     }
     assert len(outputs) == 1
+
+
+def test_bools_are_not_less_than_themselves() -> None:
+    assert not Bool.TRUE < Bool.TRUE
+    assert not Bool.FALSE < Bool.FALSE
+
+
+@given(st.from_type(Cnf))
+def test_cnf_returns_a_cnf_as_is(cnf_instance: Cnf) -> None:
+    assert cnf(cnf_instance) is cnf_instance
+    assert all(clause(x) is x for x in cnf_instance)

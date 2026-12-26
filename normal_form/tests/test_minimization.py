@@ -251,3 +251,23 @@ def test_progress_bar(
     assert "functions" in capsys.readouterr().err
     list(minimal_cnfs(2, progress=False))
     assert capsys.readouterr().err == ""
+
+
+def test_fewest_literals_breaks_a_tie_between_fewest_clauses() -> None:
+    # Some Cnfs of 5 Clauses for this function have 15 Lits, and the smallest have 14.
+    target: Cnf = cnf(
+        [
+            [1, 2, 3, 4],
+            [1, -2, 3, 4],
+            [-1, -2, 3, 4],
+            [1, 2, -3, 4],
+            [-1, 2, -3, 4],
+            [1, -2, -3, 4],
+            [1, 2, 3, -4],
+            [1, -2, -3, -4],
+            [-1, -2, -3, -4],
+        ]
+    )
+    smallest: Cnf = minimal_cnf(target, cost="clauses")
+    assert size(smallest, "clauses") == (5, 14)
+    assert oracle.equivalent(smallest, target)
