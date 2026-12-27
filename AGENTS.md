@@ -62,9 +62,13 @@ whatever makes it.
 - No new `# pragma: no cover` to reach coverage. `if __name__ == "__main__":`
   blocks are excluded from coverage already.
 
+## Spelling
+
+- Use American spelling in code, comments and docs: "color", "behavior", "center".
+
 ## Tests
 
-- Test public behaviour and invariants.
+- Test public behavior and invariants.
 - 100% line and branch coverage is enforced on every run. New code needs a
   test for every branch.
 - Consider a [Hypothesis](https://hypothesis.readthedocs.io/) property first

@@ -83,7 +83,7 @@ a to f:
 
 <figure class="fig">
 --8<-- "docs/assets/figures/plot-six-clauses-solved.svg"
-<figcaption><strong>Figure 2. The answer, checked on the original CNF.</strong> Every clause has a tick, so every clause is true. The grey variables have no value, and none is needed.</figcaption>
+<figcaption><strong>Figure 2. The answer, checked on the original CNF.</strong> Every clause has a tick, so every clause is true. The gray variables have no value, and none is needed.</figcaption>
 </figure>
 
 ## 2. Prove a CNF unsatisfiable by merging
@@ -223,11 +223,11 @@ True
 
 ```
 
-## 4. Colour a graph
+## 4. Color a graph
 
-This is a small case of [graph colouring](https://mathworld.wolfram.com/VertexColoring.html). Can you colour the corners of a triangle so that no two neighbours have the same colour? Number
-the variables so that `colour(v, c)` means "corner $v$ has colour $c$". Each corner needs a
-colour, and the two ends of an edge can't both have colour $c$.
+This is a small case of [graph coloring](https://mathworld.wolfram.com/VertexColoring.html). Can you color the corners of a triangle so that no two neighbors have the same color? Number
+the variables so that `color(v, c)` means "corner $v$ has color $c$". Each corner needs a
+color, and the two ends of an edge can't both have color $c$.
 
 ```python
 from normal_form.cnf import Cnf, cnf
@@ -236,55 +236,55 @@ from normal_form.sat import cnf_bruteforce_satcheck
 TRIANGLE: list[tuple[int, int]] = [(1, 2), (2, 3), (1, 3)]
 
 
-def colouring(edges: list[tuple[int, int]], corners: int, colours: int) -> Cnf:
-    def colour(corner: int, c: int) -> int:
-        return (corner - 1) * colours + c
+def coloring(edges: list[tuple[int, int]], corners: int, colors: int) -> Cnf:
+    def color(corner: int, c: int) -> int:
+        return (corner - 1) * colors + c
 
-    palette: range = range(1, colours + 1)
-    some_colour: list[list[int]] = [
-        [colour(v, c) for c in palette] for v in range(1, corners + 1)
+    palette: range = range(1, colors + 1)
+    some_color: list[list[int]] = [
+        [color(v, c) for c in palette] for v in range(1, corners + 1)
     ]
     no_clash: list[list[int]] = [
-        [-colour(u, c), -colour(v, c)] for u, v in edges for c in palette
+        [-color(u, c), -color(v, c)] for u, v in edges for c in palette
     ]
-    return cnf(some_colour + no_clash)
+    return cnf(some_color + no_clash)
 ```
 
-Two colours aren't enough. In fact, the CNF is the same as the pigeonhole formula of
+Two colors aren't enough. In fact, the CNF is the same as the pigeonhole formula of
 [example 3](#3-prove-a-cnf-unsatisfiable-by-cases),
-with corners instead of pigeons and colours instead of holes:
+with corners instead of pigeons and colors instead of holes:
 
 ```pycon
->>> bool(cnf_bruteforce_satcheck(colouring(TRIANGLE, corners=3, colours=2)))
+>>> bool(cnf_bruteforce_satcheck(coloring(TRIANGLE, corners=3, colors=2)))
 False
->>> colouring(TRIANGLE, corners=3, colours=2) == pigeons
+>>> coloring(TRIANGLE, corners=3, colors=2) == pigeons
 True
 
 ```
 
-Three colours are enough:
+Three colors are enough:
 
 ```pycon
->>> answer = cnf_bruteforce_satcheck(colouring(TRIANGLE, corners=3, colours=3))
+>>> answer = cnf_bruteforce_satcheck(coloring(TRIANGLE, corners=3, colors=3))
 >>> if answer:
 ...     [v for v, value in answer.sat_assignment.items() if value]
 [1, 5, 9]
 
 ```
 
-Variables 1, 5 and 9 are `colour(1, 1)`, `colour(2, 2)` and `colour(3, 3)`: each corner gets its
-own colour.
+Variables 1, 5 and 9 are `color(1, 1)`, `color(2, 2)` and `color(3, 3)`: each corner gets its
+own color.
 
 <figure class="fig">
 --8<-- "docs/assets/figures/triangle.svg"
-<figcaption><strong>Figure 7. Colouring a triangle.</strong> The number in each corner is its colour. With only two colours, some edge always joins two corners of the same colour.</figcaption>
+<figcaption><strong>Figure 7. Coloring a triangle.</strong> The number in each corner is its color. With only two colors, some edge always joins two corners of the same color.</figcaption>
 </figure>
 
 The same answer, on the CNF itself:
 
 <figure class="fig">
---8<-- "docs/assets/figures/plot-colouring.svg"
-<figcaption><strong>Figure 8. The colouring as an assignment.</strong> Each corner has three columns, one for each colour: a to c, d to f, and g to i. The three rows with plus signs give each corner a colour. The other nine rows say that neighbours have different colours. All twelve are true.</figcaption>
+--8<-- "docs/assets/figures/plot-coloring.svg"
+<figcaption><strong>Figure 8. The coloring as an assignment.</strong> Each corner has three columns, one for each color: a to c, d to f, and g to i. The three rows with plus signs give each corner a color. The other nine rows say that neighbors have different colors. All twelve are true.</figcaption>
 </figure>
 
 ## 5. Check that an argument is valid

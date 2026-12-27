@@ -53,7 +53,7 @@ False
 | Encode cardinality constraints, or convert big formulas to CNF | [PySAT](https://pysathq.github.io/) |
 | Reason about integers, arrays or other theories | [z3](https://github.com/Z3Prover/z3) |
 | Simplify Boolean expressions next to other algebra | [SymPy](https://docs.sympy.org/latest/modules/logic.html) |
-| Work with truth tables of general expressions, BDDs or two-level minimisation | [pyeda](https://pypi.org/project/pyeda/) |
+| Work with truth tables of general expressions, BDDs or two-level minimization | [pyeda](https://pypi.org/project/pyeda/) |
 | Generate known hard families of formulas | [CNFgen](https://cnfgen.readthedocs.io/) |
 | Read how a modern solver works, in Python | [cdclkit](https://pypi.org/project/cdclkit/) |
 

@@ -163,17 +163,17 @@ def test_enumeration_agrees_with_listing_every_cnf(
     assert [len(f) for f in found] == sorted(len(f) for f in found)
 
 
-def test_enumeration_counts_every_labelled_cnf_once() -> None:
-    # By the orbit-stabiliser theorem, a class has 2^n n! / (number of symmetries) Cnfs.
+def test_enumeration_counts_every_labeled_cnf_once() -> None:
+    # By the orbit-stabilizer theorem, a class has 2^n n! / (number of symmetries) Cnfs.
     # Inclusion-exclusion counts the sets of m Clauses that use all of 3 Variables.
     found: list[Cnf] = list(isomorphism.enumerate_cnfs(3, max_clauses=4))
     for m in range(1, 5):
-        labelled: int = sum(
+        labeled: int = sum(
             48 // isomorphism.automorphism_count(cnf_instance)
             for cnf_instance in found
             if len(cnf_instance) == m
         )
-        assert labelled == sum(
+        assert labeled == sum(
             (-1) ** (3 - j) * math.comb(3, j) * math.comb(3**j - 1, m) for j in range(4)
         )
 

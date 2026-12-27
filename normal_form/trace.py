@@ -150,7 +150,7 @@ def _show_clauses(clauses: Iterable[Clause], notation: _Notation) -> str:
     """Show a conjunction of Clauses in the given order, without parentheses around it."""
     shown: list[Clause] = list(clauses)
     return notation.conjunction.join(
-        _parenthesise(_show_clause(clause_instance, notation))
+        _parenthesize(_show_clause(clause_instance, notation))
         if len(shown) > 1 and len(clause_instance) > 1
         else _show_clause(clause_instance, notation)
         for clause_instance in shown
@@ -210,7 +210,7 @@ def notebook_latex(clauses: Iterable[Clause]) -> str | None:
         width += added
         formula: str = latex_clause(clause_instance)
         needs_parentheses: bool = len(shown) > 1 and len(clause_instance) > 1
-        rows[-1].append(_parenthesise(formula) if needs_parentheses else formula)
+        rows[-1].append(_parenthesize(formula) if needs_parentheses else formula)
     lines: list[str] = [_LATEX.conjunction.join(row) for row in rows]
     if len(lines) == 1:
         return f"${lines[0]}$"
@@ -218,7 +218,7 @@ def notebook_latex(clauses: Iterable[Clause]) -> str | None:
     return f"$\\begin{{aligned}}\n{body}\n\\end{{aligned}}$"
 
 
-def _parenthesise(formula: str) -> str:
+def _parenthesize(formula: str) -> str:
     """Put parentheses around a formula."""
     return f"({formula})"
 
@@ -253,8 +253,8 @@ class Line(NamedTuple):
         shown: str = _show_clauses(sorted(term, key=clause_order), notation)
         if self.negated:
             compound: bool = len(term) > 1 or any(len(clause) > 1 for clause in term)
-            return notation.negation + (_parenthesise(shown) if compound else shown)
-        return _parenthesise(shown) if len(term) > 1 and len(self.terms) > 1 else shown
+            return notation.negation + (_parenthesize(shown) if compound else shown)
+        return _parenthesize(shown) if len(term) > 1 and len(self.terms) > 1 else shown
 
     def columns(self, notation: _Notation = _UNICODE) -> tuple[str, str]:
         """The formula, and the rule that gives it (empty for the first line)."""
