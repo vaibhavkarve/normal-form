@@ -523,8 +523,11 @@ Cnf({Clause({-2}), Clause({-1}), Clause({1, 2})})
 
 ```
 
-Use [`first_forms`](isomorphism.md#normal_form.isomorphism.first_forms) for many CNFs. Both
-functions accept at most 8 variables.
+Use [`first_forms`](isomorphism.md#normal_form.isomorphism.first_forms) for many CNFs. To list
+the first form of every class, use
+[`enumerate_first_forms`](isomorphism.md#normal_form.isomorphism.enumerate_first_forms), which is
+much faster than rewriting what `enumerate_cnfs` lists. All three functions accept at most 8
+variables.
 
 [`automorphisms`](isomorphism.md#normal_form.isomorphism.automorphisms) lists the symmetries of a CNF: the ways to
 rename and flip its variables that leave it unchanged. This one has two, because its variables

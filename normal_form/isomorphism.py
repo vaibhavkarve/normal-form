@@ -11,6 +11,7 @@ Clauses and Lits doesn't matter either, because a `Cnf` is a set of sets.
 * `automorphisms` lists the symmetries of a Cnf: the renamings and flips that leave it
   unchanged. `automorphism_count` counts them without listing them.
 * `enumerate_cnfs` lists the Cnfs on a number of Variables, one per isomorphism class.
+  `enumerate_first_forms` lists their first forms, with their numbers of symmetries.
 
 Everything here is about how a Cnf is written, not what it means. Two equivalent Cnfs, such
 as :math:`(1)` and :math:`(1 \vee 2) \wedge (1 \vee \neg 2)`, need not be isomorphic. The
@@ -54,6 +55,7 @@ from normal_form.cnf import (
     cnf,
     int_repr,
     lits,
+    sorted_values,
 )
 from normal_form.oracle import (
     TooManyVariablesError,
@@ -476,11 +478,7 @@ def enumerate_cnfs(
        RuntimeError: if a worker process fails.
        TooManyVariablesError: if ``n_vars`` is more than `oracle.MAX_VARIABLES`.
     """
-    limits: tuple[int | None, ...] = (n_vars, k, max_clause_size, max_clauses, processes)
-    if any(limit is not None and limit < 1 for limit in limits):
-        raise ValueError(
-            "n_vars, k, max_clause_size, max_clauses and processes must be at least 1."
-        )
+    _check_limits(n_vars, k, max_clause_size, max_clauses, processes)
     _check_variable_count(n_vars)
     candidates: list[_Candidate] = _candidates(n_vars, k, max_clause_size)
     if not _orderly.fits(n_vars, len(candidates)):
@@ -499,6 +497,133 @@ def enumerate_cnfs(
         progress=progress,
         processes=processes,
     )
+
+
+def enumerate_first_forms(
+    n_vars: int,
+    *,
+    k: int | None = None,
+    max_clause_size: int | None = None,
+    max_clauses: int | None = None,
+    minimally_unsat: bool = False,
+    progress: bool = True,
+    processes: int = 1,
+) -> Iterator[tuple[Cnf, int]]:
+    """List the first form of each Cnf that `enumerate_cnfs` lists, in sorted order.
+
+    The result is the same set as ``first_forms(enumerate_cnfs(...))``, but it takes much
+    less time, because the search itself finds the first forms. Cnfs with fewer Clauses
+    come first, and Cnfs with the same number of Clauses come in the order of
+    `cnf.int_repr`.
+
+    Where the search doesn't fit in memory (see `enumerate_cnfs`), this function
+    rewrites each Cnf with `first_forms`, and holds all the Cnfs of one size in memory to
+    sort them.
+
+    Args:
+       n_vars: the number of Variables. Each Cnf uses all of them.
+       k: as for `enumerate_cnfs`.
+       max_clause_size: as for `enumerate_cnfs`.
+       max_clauses: as for `enumerate_cnfs`.
+       minimally_unsat: as for `enumerate_cnfs`.
+       progress: as for `enumerate_cnfs`.
+       processes: as for `enumerate_cnfs`.
+
+    Return:
+       An iterator over each first form and its number of symmetries, as `first_form`
+       gives them.
+
+    Raises:
+       ValueError: if ``n_vars``, ``k``, ``max_clause_size``, ``max_clauses`` or
+          ``processes`` is less than 1.
+       RuntimeError: if a worker process fails.
+       TooManyVariablesError: if ``n_vars`` is more than `MAX_FIRST_FORM_VARIABLES`.
+    """
+    _check_limits(n_vars, k, max_clause_size, max_clauses, processes)
+    if n_vars > MAX_FIRST_FORM_VARIABLES:
+        raise TooManyVariablesError(
+            f"enumerate_first_forms takes at most {MAX_FIRST_FORM_VARIABLES} Variables, "
+            f"not {n_vars}."
+        )
+    # The search gives a Cnf as the numbers of its Clauses, and keeps the renaming whose
+    # sorted numbers come first. So number the Clauses in sorted order.
+    candidates: list[_Candidate] = sorted(
+        _candidates(n_vars, k, max_clause_size),
+        key=lambda item: sorted_values(item.clause),
+    )
+    if _orderly.fits(n_vars, len(candidates)):
+        return _orderly_first_forms(
+            n_vars,
+            candidates,
+            max_clauses,
+            minimally_unsat=minimally_unsat,
+            progress=progress,
+            processes=processes,
+        )
+    grown: Iterator[Cnf] = _grow(
+        n_vars,
+        candidates,
+        max_clauses,
+        minimally_unsat=minimally_unsat,
+        progress=progress,
+    )
+    return it.chain.from_iterable(
+        sorted(same_size, key=lambda pair: int_repr(pair[0]))
+        for _, same_size in it.groupby(first_forms(grown), key=lambda pair: len(pair[0]))
+    )
+
+
+def _check_limits(*limits: int | None) -> None:
+    """Refuse a limit of an enumeration that is less than 1.
+
+    Args:
+       limits: ``n_vars``, ``k``, ``max_clause_size``, ``max_clauses`` and ``processes``.
+
+    Raises:
+       ValueError: if one of them is less than 1.
+    """
+    if any(limit is not None and limit < 1 for limit in limits):
+        raise ValueError(
+            "n_vars, k, max_clause_size, max_clauses and processes must be at least 1."
+        )
+
+
+def _orderly_first_forms(
+    n_vars: int,
+    candidates: list[_Candidate],
+    max_clauses: int | None,
+    *,
+    minimally_unsat: bool,
+    progress: bool,
+    processes: int,
+) -> Iterator[tuple[Cnf, int]]:
+    """List first forms with the orderly search of `normal_form._orderly`.
+
+    Args:
+       n_vars: the number of Variables that a listed Cnf must have.
+       candidates: the Clauses to build Cnfs from, in sorted order.
+       max_clauses: the most Clauses in a Cnf, or ``None`` for no limit.
+       minimally_unsat: whether to list only the minimally unsatisfiable Cnfs.
+       progress: whether to show a progress bar.
+       processes: the number of processes to search with.
+
+    Return:
+       An iterator over first forms and their numbers of symmetries, in sorted order
+       within each size.
+    """
+    clauses: list[Clause] = [item.clause for item in candidates]
+    tables: _orderly.Tables = _orderly.build_tables(
+        n_vars,
+        clauses,
+        [item.falsified for item in candidates],
+        max_clauses,
+        minimally_unsat=minimally_unsat,
+    )
+    for numbers in _orderly.search(tables, processes=processes, progress=progress):
+        yield (
+            Cnf(map(clauses.__getitem__, numbers)),
+            _orderly.symmetry_count(tables, numbers),
+        )
 
 
 def _orderly_search(

@@ -229,6 +229,23 @@ def _is_first(chosen: tuple[int, ...], images: list[int], renamings: int) -> boo
     return True
 
 
+def symmetry_count(tables: Tables, chosen: Sequence[int]) -> int:
+    """Count the renamings that leave a Cnf unchanged.
+
+    Args:
+       tables: the search.
+       chosen: the numbers of the Clauses of the Cnf.
+
+    Return:
+       The number of renamings that send every Clause of the Cnf to one of its Clauses.
+    """
+    kept: int = tables.renamings
+    for source in chosen:
+        row: list[int] = tables.images[source]
+        kept &= ft.reduce(operator.or_, map(row.__getitem__, chosen))
+    return kept.bit_count()
+
+
 # A child is the Clause numbers of a Cnf, whether to list it, and its Node if it may
 # have children of its own.
 Child: TypeAlias = tuple[tuple[int, ...], bool, Node | None]
