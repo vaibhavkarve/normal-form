@@ -16,3 +16,8 @@ def test_canonical_form(benchmark: BenchmarkFixture, n: int) -> None:
 @pytest.mark.benchmark(group="enumerate_cnfs")
 def test_enumerate_minimally_unsat(benchmark: BenchmarkFixture) -> None:
     benchmark(lambda: list(isomorphism.enumerate_cnfs(4, k=3, minimally_unsat=True)))
+
+
+@pytest.mark.benchmark(group="enumerate_cnfs")
+def test_enumerate_minimally_unsat_of_any_size(benchmark: BenchmarkFixture) -> None:
+    benchmark(lambda: list(isomorphism.enumerate_cnfs(4, max_clauses=7, minimally_unsat=True)))

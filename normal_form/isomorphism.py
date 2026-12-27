@@ -39,6 +39,7 @@ except ImportError as error:
         'normal_form.isomorphism needs canonaut: pip install "normal-form[isomorphism]"'
     ) from error
 
+from normal_form import _orderly
 from normal_form.cnf import (
     TRUE_LIT,
     Bool,
@@ -218,6 +219,7 @@ def enumerate_cnfs(
     max_clauses: int | None = None,
     minimally_unsat: bool = False,
     progress: bool = True,
+    processes: int = 1,
 ) -> Iterator[Cnf]:
     """List the Cnfs on exactly ``n_vars`` Variables, one per isomorphism class.
 
@@ -225,8 +227,18 @@ def enumerate_cnfs(
     Variable and its negation, are listed. Cnfs with fewer Clauses come first.
 
     The number of classes grows very fast with ``n_vars``. The filters are applied during
-    the search, so they also make it faster. The search keeps every class with the current
-    number of Clauses in memory.
+    the search, so they also make it faster.
+
+    The search is an orderly one: it grows a Cnf by adding Clauses in a fixed order, and
+    keeps it only if it comes first among all its renamings and flips. So it needs no list
+    of the Cnfs that it has seen, and its memory doesn't grow with their number. It writes
+    what it finds to a temporary folder and gives the Cnfs out once it has finished, so
+    that those with fewer Clauses come first.
+
+    This search needs a table with :math:`2^n n!` bits for each pair of Clauses. If that is
+    more than 256 MiB, which happens from about 7 Variables on, the search instead keeps
+    every class with the current number of Clauses in memory. It then gives out the Cnfs of
+    each size as soon as it has them, and ignores ``processes``.
 
     Args:
        n_vars: the number of Variables. Each Cnf uses all of them.
@@ -236,27 +248,76 @@ def enumerate_cnfs(
           unsatisfiable, but removing any Clause makes them satisfiable.
        progress: ``True`` to show a progress bar, ``False`` to hide it. For each number of
           Clauses in turn, the bar counts the smaller Cnfs extended so far, and shows how
-          many Cnfs were listed. It appears only once the search has run for a second, and
-          is removed when the iterator is used up or closed.
+          many Cnfs were listed. The orderly search counts the parts of the search that are
+          done instead. The bar appears only once the search has run for a second, and is
+          removed when the search ends or the iterator is closed.
+       processes: the number of processes to search with. The result is the same for any
+          number. With more than 1, a script must call this function under
+          ``if __name__ == "__main__":``, as `multiprocessing` requires.
 
     Return:
        An iterator over the canonical forms of the Cnfs, in an order that is the same on
        every run.
 
     Raises:
-       ValueError: if ``n_vars``, ``k`` or ``max_clauses`` is less than 1.
+       ValueError: if ``n_vars``, ``k``, ``max_clauses`` or ``processes`` is less than 1.
+       RuntimeError: if a worker process fails.
        TooManyVariablesError: if ``n_vars`` is more than `oracle.MAX_VARIABLES`.
     """
-    if any(limit is not None and limit < 1 for limit in (n_vars, k, max_clauses)):
-        raise ValueError("n_vars, k and max_clauses must be at least 1.")
+    if any(limit is not None and limit < 1 for limit in (n_vars, k, max_clauses, processes)):
+        raise ValueError("n_vars, k, max_clauses and processes must be at least 1.")
     _check_variable_count(n_vars)
-    return _grow(
+    candidates: list[_Candidate] = _candidates(n_vars, k)
+    if not _orderly.fits(n_vars, len(candidates)):
+        return _grow(
+            n_vars,
+            candidates,
+            max_clauses,
+            minimally_unsat=minimally_unsat,
+            progress=progress,
+        )
+    return _orderly_search(
         n_vars,
-        _candidates(n_vars, k),
+        candidates,
         max_clauses,
         minimally_unsat=minimally_unsat,
         progress=progress,
+        processes=processes,
     )
+
+
+def _orderly_search(
+    n_vars: int,
+    candidates: list[_Candidate],
+    max_clauses: int | None,
+    *,
+    minimally_unsat: bool,
+    progress: bool,
+    processes: int,
+) -> Iterator[Cnf]:
+    """List Cnfs with the orderly search of `normal_form._orderly`.
+
+    Args:
+       n_vars: the number of Variables that a listed Cnf must have.
+       candidates: the Clauses to build Cnfs from.
+       max_clauses: the most Clauses in a Cnf, or ``None`` for no limit.
+       minimally_unsat: whether to list only the minimally unsatisfiable Cnfs.
+       progress: whether to show a progress bar.
+       processes: the number of processes to search with.
+
+    Return:
+       An iterator over canonical forms, those with fewer Clauses first.
+    """
+    clauses: list[Clause] = [item.clause for item in candidates]
+    tables: _orderly.Tables = _orderly.build_tables(
+        n_vars,
+        clauses,
+        [item.falsified for item in candidates],
+        max_clauses,
+        minimally_unsat=minimally_unsat,
+    )
+    for numbers in _orderly.search(tables, processes=processes, progress=progress):
+        yield canonical_form(Cnf(map(clauses.__getitem__, numbers)))
 
 
 def _candidates(n_vars: int, k: int | None) -> list[_Candidate]:

@@ -535,7 +535,8 @@ Cnf({Clause({-2, -1}), Clause({-2, 1}), Clause({-1, 2}), Clause({1, 2})})
 [Counting CNFs](counting.md#minimally-unsatisfiable-cnfs) has plots of these three.
 
 The lists grow quickly. There are 39 minimally unsatisfiable CNFs on three variables, and 42,220
-on four, which take under a minute to list. [Counting CNFs](counting.md)
+on four, which take a few seconds to list. On larger inputs, `processes` searches with several
+processes, in a script whose calls are under `if __name__ == "__main__":`. [Counting CNFs](counting.md)
 has more counts, with proofs.
 
 ### What a canonical form guarantees
