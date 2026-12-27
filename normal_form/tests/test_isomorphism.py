@@ -400,3 +400,61 @@ def test_first_form_refuses_too_many_variables() -> None:
     too_many: int = isomorphism.MAX_FIRST_FORM_VARIABLES + 1
     with pytest.raises(oracle.TooManyVariablesError):
         isomorphism.first_form(cnf([range(1, too_many + 1)]))
+
+
+@settings(max_examples=max(10, settings().max_examples // 5))
+@given(
+    n_vars=st.integers(1, 3),
+    k=st.none() | st.integers(1, 3),
+    max_clause_size=st.none() | st.integers(1, 3),
+    max_clauses=st.integers(1, 5),
+    minimally_unsat=st.booleans(),
+    tables_fit=st.booleans(),
+)
+def test_enumerate_first_forms_is_the_sorted_first_forms_of_enumerate_cnfs(
+    n_vars: int,
+    k: int | None,
+    max_clause_size: int | None,
+    max_clauses: int,
+    minimally_unsat: bool,
+    tables_fit: bool,
+) -> None:
+    options: dict[str, int | bool | None] = {
+        "k": k,
+        "max_clause_size": max_clause_size,
+        "max_clauses": max_clauses,
+        "minimally_unsat": minimally_unsat,
+    }
+    expected: list[tuple[Cnf, int]] = sorted(
+        isomorphism.first_forms(isomorphism.enumerate_cnfs(n_vars, **options)),
+        key=lambda pair: (len(pair[0]), int_repr(pair[0])),
+    )
+    with pytest.MonkeyPatch.context() as patch:
+        if not tables_fit:
+            by_growing_levels(patch)
+        assert list(isomorphism.enumerate_first_forms(n_vars, **options)) == expected
+
+
+def test_enumerate_first_forms_is_sorted_in_several_processes() -> None:
+    found: list[tuple[Cnf, int]] = list(
+        isomorphism.enumerate_first_forms(4, max_clauses=7, minimally_unsat=True)
+    )
+    assert found == sorted(found, key=lambda pair: (len(pair[0]), int_repr(pair[0])))
+    assert found == list(
+        isomorphism.enumerate_first_forms(4, max_clauses=7, minimally_unsat=True, processes=3)
+    )
+
+
+def test_enumerate_first_forms_refuses_limits_below_one() -> None:
+    with pytest.raises(ValueError, match="at least 1"):
+        isomorphism.enumerate_first_forms(2, max_clauses=0)
+
+
+def test_enumerate_first_forms_refuses_too_many_variables() -> None:
+    with pytest.raises(oracle.TooManyVariablesError):
+        isomorphism.enumerate_first_forms(isomorphism.MAX_FIRST_FORM_VARIABLES + 1)
+
+
+def test_enumerate_first_forms_options_are_keyword_only() -> None:
+    with pytest.raises(TypeError, match="positional argument"):
+        isomorphism.enumerate_first_forms(2, None, None, None, False)  # ty: ignore[too-many-positional-arguments]
