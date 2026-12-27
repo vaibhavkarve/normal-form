@@ -4,10 +4,10 @@ import math
 import sys
 
 import pytest
-from hypothesis import given
+from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from normal_form import isomorphism, oracle
+from normal_form import _orderly, isomorphism, oracle
 from normal_form.cnf import Bool, Clause, Cnf, cnf
 from normal_form.sat import cnf_variables
 from normal_form.tests.conftest import cnfs, lits_up_to, show_bars_at_once
@@ -193,19 +193,69 @@ def test_max_clauses_cuts_the_list_short() -> None:
     assert short == [f for f in everything if len(f) <= 5]
 
 
+def by_growing_levels(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Make `enumerate_cnfs` behave as it does when the tables don't fit in memory."""
+    monkeypatch.setattr(_orderly, "MAX_TABLE_BYTES", 0)
+
+
+@settings(max_examples=max(10, settings().max_examples // 5))
+@given(
+    n_vars=st.integers(1, 3),
+    k=st.none() | st.integers(1, 3),
+    max_clauses=st.integers(1, 5),
+    minimally_unsat=st.booleans(),
+)
+def test_both_searches_find_the_same_cnfs(
+    n_vars: int, k: int | None, max_clauses: int, minimally_unsat: bool
+) -> None:
+    options: dict[str, int | bool | None] = {
+        "k": k,
+        "max_clauses": max_clauses,
+        "minimally_unsat": minimally_unsat,
+    }
+    orderly: list[Cnf] = list(isomorphism.enumerate_cnfs(n_vars, **options))
+    with pytest.MonkeyPatch.context() as patch:
+        by_growing_levels(patch)
+        levels: list[Cnf] = list(isomorphism.enumerate_cnfs(n_vars, **options))
+    assert len(orderly) == len(levels) == len(set(orderly))
+    assert set(orderly) == set(levels)
+    assert list(map(len, orderly)) == list(map(len, levels))
+
+
+def test_minimally_unsatisfiable_cnfs_without_the_tables(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    by_growing_levels(monkeypatch)
+    assert len(list(isomorphism.enumerate_cnfs(3, minimally_unsat=True))) == 39
+
+
+@pytest.mark.parametrize("minimally_unsat", [True, False])
+def test_enumeration_is_the_same_in_several_processes(minimally_unsat: bool) -> None:
+    listed: list[list[Cnf]] = [
+        list(
+            isomorphism.enumerate_cnfs(
+                3, max_clauses=5, minimally_unsat=minimally_unsat, processes=processes
+            )
+        )
+        for processes in (1, 3)
+    ]
+    assert listed[0] == listed[1]
+
+
 def test_enumeration_with_clauses_longer_than_n_vars_is_empty() -> None:
     assert list(isomorphism.enumerate_cnfs(2, k=3)) == []
     assert list(isomorphism.enumerate_cnfs(2, k=3, minimally_unsat=True)) == []
 
 
 @pytest.mark.parametrize(
-    ("n_vars", "k", "max_clauses"), [(0, None, None), (2, 0, None), (2, None, 0)]
+    ("n_vars", "k", "max_clauses", "processes"),
+    [(0, None, None, 1), (2, 0, None, 1), (2, None, 0, 1), (2, None, None, 0)],
 )
 def test_enumeration_refuses_limits_below_one(
-    n_vars: int, k: int | None, max_clauses: int | None
+    n_vars: int, k: int | None, max_clauses: int | None, processes: int
 ) -> None:
     with pytest.raises(ValueError, match="at least 1"):
-        isomorphism.enumerate_cnfs(n_vars, k=k, max_clauses=max_clauses)
+        isomorphism.enumerate_cnfs(n_vars, k=k, max_clauses=max_clauses, processes=processes)
 
 
 def test_enumeration_refuses_too_many_variables() -> None:
@@ -224,9 +274,19 @@ def test_import_without_canonaut_says_how_to_install(monkeypatch: pytest.MonkeyP
 def test_enumeration_progress_bar(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], progress: bool
 ) -> None:
+    show_bars_at_once(monkeypatch, _orderly)
+    listed: list[Cnf] = list(isomorphism.enumerate_cnfs(3, max_clauses=5, progress=progress))
+    assert listed == list(isomorphism.enumerate_cnfs(3, max_clauses=5, progress=False))
+    assert ("Searching Cnfs" in capsys.readouterr().err) is progress
+
+
+@pytest.mark.parametrize("progress", [True, False])
+def test_enumeration_progress_bar_without_the_tables(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], progress: bool
+) -> None:
+    by_growing_levels(monkeypatch)
     show_bars_at_once(monkeypatch, isomorphism)
-    listed: list[Cnf] = list(isomorphism.enumerate_cnfs(2, progress=progress))
-    assert listed == list(isomorphism.enumerate_cnfs(2, progress=False))
+    list(isomorphism.enumerate_cnfs(2, progress=progress))
     assert ("Clauses" in capsys.readouterr().err) is progress
 
 
@@ -238,6 +298,6 @@ def test_enumeration_options_are_keyword_only() -> None:
 def test_enumeration_shows_progress_by_default(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    show_bars_at_once(monkeypatch, isomorphism)
+    show_bars_at_once(monkeypatch, _orderly)
     list(isomorphism.enumerate_cnfs(2))
-    assert "Clauses" in capsys.readouterr().err
+    assert "Searching Cnfs" in capsys.readouterr().err
