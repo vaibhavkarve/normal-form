@@ -519,8 +519,8 @@ can be swapped:
 ```
 
 [`enumerate_cnfs`](isomorphism.md#normal_form.isomorphism.enumerate_cnfs) lists every CNF on a number of variables,
-one from each class. You can limit the size of its clauses (`k`) and their number
-(`max_clauses`), or ask only for the minimally unsatisfiable CNFs. Those are unsatisfiable, but
+one from each class. You can fix the size of its clauses (`k`), or limit it
+(`max_clause_size`). You can also limit their number (`max_clauses`), or ask only for the minimally unsatisfiable CNFs. Those are unsatisfiable, but
 removing any clause makes them satisfiable. There are three of them on two variables:
 
 ```pycon

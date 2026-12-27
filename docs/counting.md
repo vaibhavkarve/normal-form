@@ -276,6 +276,14 @@ class:
 
 ```
 
+Use `max_clause_size` to allow clauses of at most that many literals:
+
+```pycon
+>>> [len(list(enumerate_cnfs(n, max_clause_size=2, minimally_unsat=True))) for n in (1, 2, 3)]
+[1, 3, 7]
+
+```
+
 [`plot_matrix`](plots.md) draws them as grids. Each row is one clause, and variables 1, 2 and 3 are shown as the
 letters a, b and c. These are all the classes on one and two variables:
 

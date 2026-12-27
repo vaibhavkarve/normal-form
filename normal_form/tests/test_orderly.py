@@ -13,7 +13,7 @@ from normal_form import _orderly, isomorphism
 
 def tables(n_vars: int) -> _orderly.Tables:
     """Return the tables of a search for minimally unsatisfiable Cnfs."""
-    candidates: list[isomorphism._Candidate] = isomorphism._candidates(n_vars, None)
+    candidates: list[isomorphism._Candidate] = isomorphism._candidates(n_vars, None, None)
     return _orderly.build_tables(
         n_vars,
         [item.clause for item in candidates],

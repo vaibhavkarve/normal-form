@@ -216,6 +216,7 @@ def enumerate_cnfs(
     n_vars: int,
     *,
     k: int | None = None,
+    max_clause_size: int | None = None,
     max_clauses: int | None = None,
     minimally_unsat: bool = False,
     progress: bool = True,
@@ -243,6 +244,8 @@ def enumerate_cnfs(
     Args:
        n_vars: the number of Variables. Each Cnf uses all of them.
        k: if given, list only the Cnfs whose Clauses all have ``k`` Lits.
+       max_clause_size: if given, list only the Cnfs whose Clauses have at most this many
+          Lits. If ``k`` is larger than this, there are no such Cnfs.
        max_clauses: if given, list only the Cnfs with at most this many Clauses.
        minimally_unsat: if ``True``, list only the minimally unsatisfiable Cnfs. These are
           unsatisfiable, but removing any Clause makes them satisfiable.
@@ -260,14 +263,18 @@ def enumerate_cnfs(
        every run.
 
     Raises:
-       ValueError: if ``n_vars``, ``k``, ``max_clauses`` or ``processes`` is less than 1.
+       ValueError: if ``n_vars``, ``k``, ``max_clause_size``, ``max_clauses`` or
+          ``processes`` is less than 1.
        RuntimeError: if a worker process fails.
        TooManyVariablesError: if ``n_vars`` is more than `oracle.MAX_VARIABLES`.
     """
-    if any(limit is not None and limit < 1 for limit in (n_vars, k, max_clauses, processes)):
-        raise ValueError("n_vars, k, max_clauses and processes must be at least 1.")
+    limits: tuple[int | None, ...] = (n_vars, k, max_clause_size, max_clauses, processes)
+    if any(limit is not None and limit < 1 for limit in limits):
+        raise ValueError(
+            "n_vars, k, max_clause_size, max_clauses and processes must be at least 1."
+        )
     _check_variable_count(n_vars)
-    candidates: list[_Candidate] = _candidates(n_vars, k)
+    candidates: list[_Candidate] = _candidates(n_vars, k, max_clause_size)
     if not _orderly.fits(n_vars, len(candidates)):
         return _grow(
             n_vars,
@@ -320,12 +327,13 @@ def _orderly_search(
         yield canonical_form(Cnf(map(clauses.__getitem__, numbers)))
 
 
-def _candidates(n_vars: int, k: int | None) -> list[_Candidate]:
+def _candidates(n_vars: int, k: int | None, max_clause_size: int | None) -> list[_Candidate]:
     """List the Clauses that a Cnf on the Variables 1 to ``n_vars`` can have.
 
     Args:
        n_vars: the number of Variables.
        k: the number of Lits in each Clause, or ``None`` for any number.
+       max_clause_size: the most Lits in a Clause, or ``None`` for no limit.
 
     Return:
        The Clauses that don't hold a Variable and its negation. Bit :math:`x` of
@@ -334,7 +342,8 @@ def _candidates(n_vars: int, k: int | None) -> list[_Candidate]:
     full: int
     tables: list[int]
     full, tables = _variable_tables(n_vars)
-    sizes: Iterable[int] = range(1, n_vars + 1) if k is None else [k]
+    largest: int = n_vars if max_clause_size is None else min(n_vars, max_clause_size)
+    sizes: Iterable[int] = [size for size in range(1, largest + 1) if k is None or size == k]
     return [
         _Candidate(
             Clause(sign * var for var, sign in zip(chosen, signs, strict=True)),
