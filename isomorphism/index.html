@@ -1506,9 +1506,9 @@ Clauses and Lits doesn't matter either, because a <code>Cnf</code> is a set of s
 as :math:<code>(1)</code> and :math:<code>(1 \vee 2) \wedge (1 \vee \neg 2)</code>, need not be isomorphic. The
 Bools <code>TRUE</code> and <code>FALSE</code> are only ever matched with themselves, and nothing is
 simplified first.</p>
-<p>The work is done on a coloured graph, with one vertex per Clause and one per Lit. Edges
+<p>The work is done on a colored graph, with one vertex per Clause and one per Lit. Edges
 join each Variable to its negation, and each Clause to its Lits. The symmetries of this graph
-are exactly those of the Cnf. The graph is canonicalised by
+are exactly those of the Cnf. The graph is canonicalized by
 <a href="https://pypi.org/project/canonaut/">canonaut</a>, a Rust port of
 <a href="https://pallini.di.uniroma1.it/">nauty</a>. canonaut is an optional dependency: install it
 with <code>pip install "normal-form[isomorphism]"</code>.</p>
