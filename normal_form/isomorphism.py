@@ -219,19 +219,6 @@ MAX_FIRST_FORM_VARIABLES: Final[int] = 8
 """The most Variables that `first_form` accepts. Its cost grows with :math:`2^n n!`."""
 
 
-class FirstForm(NamedTuple):
-    """The first Cnf of an isomorphism class in sorted order, and its symmetries.
-
-    Attributes:
-       cnf: the Cnf of the class that comes first.
-       automorphism_count: the number of symmetries of the class, as
-          `automorphism_count` counts them.
-    """
-
-    cnf: Cnf
-    automorphism_count: int
-
-
 # A Clause as its Lits in increasing order, and what no renaming changes about it: its
 # Bools, its number of Lits and its number of Variables.
 _Row: TypeAlias = tuple[Lit, ...]
@@ -281,7 +268,7 @@ class _Renamings(NamedTuple):
     column: Callable[[_Row], _Column]
 
 
-def first_form(cnf_instance: Cnf) -> FirstForm:
+def first_form(cnf_instance: Cnf) -> tuple[Cnf, int]:
     """Find the Cnf that comes first among all renamings and flips of a Cnf.
 
     Rename the Variables to 1, 2, ..., :math:`n` and flip them in every possible way. Write
@@ -297,7 +284,7 @@ def first_form(cnf_instance: Cnf) -> FirstForm:
        cnf_instance: the Cnf.
 
     Return:
-       The first form, and the number of symmetries.
+       The first form, and the number of symmetries, as `automorphism_count` counts them.
 
     Raises:
        TooManyVariablesError: if the Cnf has more than `MAX_FIRST_FORM_VARIABLES`
@@ -306,7 +293,7 @@ def first_form(cnf_instance: Cnf) -> FirstForm:
     return next(first_forms([cnf_instance]))
 
 
-def first_forms(cnf_instances: Iterable[Cnf]) -> Iterator[FirstForm]:
+def first_forms(cnf_instances: Iterable[Cnf]) -> Iterator[tuple[Cnf, int]]:
     """Find the first form of each of many Cnfs, lazily. See `first_form`.
 
     What is worked out for one Cnf is kept for the later ones, as long as the iterator is
@@ -388,7 +375,7 @@ def _shape(row: _Row) -> _Shape:
     return constants, len(row), len({abs(x) for x in row if not isinstance(x, Bool)})
 
 
-def _first_form(cnf_instance: Cnf, renamings: _Renamings) -> FirstForm:
+def _first_form(cnf_instance: Cnf, renamings: _Renamings) -> tuple[Cnf, int]:
     """Find the first form of a Cnf on the Variables 1 to :math:`n`.
 
     Walk all Clauses in sorted order. Take a Clause if some renaming that is still left
@@ -421,7 +408,7 @@ def _first_form(cnf_instance: Cnf, renamings: _Renamings) -> FirstForm:
         if left & having:
             left &= having
             taken.append(target)
-    return FirstForm(cnf(taken), left.bit_count())
+    return cnf(taken), left.bit_count()
 
 
 # Enumeration

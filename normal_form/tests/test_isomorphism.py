@@ -389,9 +389,11 @@ def test_first_forms_is_first_form_of_each(cnf_instances: list[Cnf]) -> None:
 def test_first_form_counts_automorphisms_on_more_variables(n_vars: int) -> None:
     # A cycle of implications, which can be turned around and rotated.
     cycle: Cnf = cnf([-var, var % n_vars + 1] for var in range(1, n_vars + 1))
-    found: isomorphism.FirstForm = isomorphism.first_form(cycle)
-    assert found.automorphism_count == isomorphism.automorphism_count(cycle)
-    assert isomorphism.isomorphic(found.cnf, cycle)
+    first: Cnf
+    count: int
+    first, count = isomorphism.first_form(cycle)
+    assert count == isomorphism.automorphism_count(cycle)
+    assert isomorphism.isomorphic(first, cycle)
 
 
 def test_first_form_refuses_too_many_variables() -> None:

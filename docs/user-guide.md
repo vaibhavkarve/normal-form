@@ -510,13 +510,15 @@ Cnf({Clause({-2}), Clause({-1}), Clause({1, 2})})
 [`first_form`](isomorphism.md#normal_form.isomorphism.first_form) also picks one CNF from
 each class, by a rule that other programs can reproduce. Rename and flip the variables in
 every possible way, and write each result with `int_repr`. The first form is the result that
-comes first in sorted order. `first_form` also counts the symmetries:
+comes first in sorted order. `first_form` returns that CNF and the number of symmetries:
 
 ```pycon
->>> found: isomorphism.FirstForm = isomorphism.first_form(cnf([[-5], [-7], [5, 7]]))
->>> print(found.cnf)
+>>> first: Cnf
+>>> count: int
+>>> first, count = isomorphism.first_form(cnf([[-5], [-7], [5, 7]]))
+>>> print(first)
 Cnf({Clause({-2}), Clause({-1}), Clause({1, 2})})
->>> found.automorphism_count
+>>> count
 2
 
 ```
