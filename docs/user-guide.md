@@ -507,6 +507,25 @@ Cnf({Clause({-2}), Clause({-1}), Clause({1, 2})})
 
 ```
 
+[`first_form`](isomorphism.md#normal_form.isomorphism.first_form) also picks one CNF from
+each class, by a rule that other programs can reproduce. Rename and flip the variables in
+every possible way, and write each result with `int_repr`. The first form is the result that
+comes first in sorted order. `first_form` returns that CNF and the number of symmetries:
+
+```pycon
+>>> first: Cnf
+>>> count: int
+>>> first, count = isomorphism.first_form(cnf([[-5], [-7], [5, 7]]))
+>>> print(first)
+Cnf({Clause({-2}), Clause({-1}), Clause({1, 2})})
+>>> count
+2
+
+```
+
+Use [`first_forms`](isomorphism.md#normal_form.isomorphism.first_forms) for many CNFs. Both
+functions accept at most 8 variables.
+
 [`automorphisms`](isomorphism.md#normal_form.isomorphism.automorphisms) lists the symmetries of a CNF: the ways to
 rename and flip its variables that leave it unchanged. This one has two, because its variables
 can be swapped:
@@ -520,8 +539,9 @@ can be swapped:
 
 [`enumerate_cnfs`](isomorphism.md#normal_form.isomorphism.enumerate_cnfs) lists every CNF on a number of variables,
 one from each class. You can fix the size of its clauses (`k`), or limit it
-(`max_clause_size`). You can also limit their number (`max_clauses`), or ask only for the minimally unsatisfiable CNFs. Those are unsatisfiable, but
-removing any clause makes them satisfiable. There are three of them on two variables:
+(`max_clause_size`). You can also limit their number (`max_clauses`), or ask only for the
+minimally unsatisfiable CNFs. Those are unsatisfiable, but removing any clause makes them
+satisfiable. There are three of them on two variables:
 
 ```pycon
 >>> for f in isomorphism.enumerate_cnfs(2, minimally_unsat=True):
