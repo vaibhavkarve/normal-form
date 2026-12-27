@@ -1115,6 +1115,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#normal_form.isomorphism.enumerate_first_forms" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        enumerate_first_forms
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#normal_form.isomorphism.first_form" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1489,6 +1500,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#normal_form.isomorphism.enumerate_first_forms" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        enumerate_first_forms
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#normal_form.isomorphism.first_form" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1568,7 +1590,8 @@ Clauses and Lits doesn't matter either, because a <code>Cnf</code> is a set of s
   symmetries. <code>first_forms</code> does the same for many Cnfs.</li>
 <li><code>automorphisms</code> lists the symmetries of a Cnf: the renamings and flips that leave it
   unchanged. <code>automorphism_count</code> counts them without listing them.</li>
-<li><code>enumerate_cnfs</code> lists the Cnfs on a number of Variables, one per isomorphism class.</li>
+<li><code>enumerate_cnfs</code> lists the Cnfs on a number of Variables, one per isomorphism class.
+  <code>enumerate_first_forms</code> lists their first forms, with their numbers of symmetries.</li>
 </ul>
 <p>Everything here is about how a Cnf is written, not what it means. Two equivalent Cnfs, such
 as :math:<code>(1)</code> and :math:<code>(1 \vee 2) \wedge (1 \vee \neg 2)</code>, need not be isomorphic. The
@@ -1680,25 +1703,25 @@ with <code>pip install "normal-form[isomorphism]"</code>.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>normal_form/isomorphism.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.isomorphism.automorphism_count--source--__codelineno-0-204">204</a></span>
-<span class="normal"><a href="#normal_form.isomorphism.automorphism_count--source--__codelineno-0-205">205</a></span>
-<span class="normal"><a href="#normal_form.isomorphism.automorphism_count--source--__codelineno-0-206">206</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.isomorphism.automorphism_count--source--__codelineno-0-206">206</a></span>
 <span class="normal"><a href="#normal_form.isomorphism.automorphism_count--source--__codelineno-0-207">207</a></span>
 <span class="normal"><a href="#normal_form.isomorphism.automorphism_count--source--__codelineno-0-208">208</a></span>
 <span class="normal"><a href="#normal_form.isomorphism.automorphism_count--source--__codelineno-0-209">209</a></span>
 <span class="normal"><a href="#normal_form.isomorphism.automorphism_count--source--__codelineno-0-210">210</a></span>
 <span class="normal"><a href="#normal_form.isomorphism.automorphism_count--source--__codelineno-0-211">211</a></span>
 <span class="normal"><a href="#normal_form.isomorphism.automorphism_count--source--__codelineno-0-212">212</a></span>
-<span class="normal"><a href="#normal_form.isomorphism.automorphism_count--source--__codelineno-0-213">213</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.isomorphism.automorphism_count--source--__codelineno-0-204" name="normal_form.isomorphism.automorphism_count--source--__codelineno-0-204"></a><span class="k">def</span><span class="w"> </span><span class="nf">automorphism_count</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<a id="normal_form.isomorphism.automorphism_count--source--__codelineno-0-205" name="normal_form.isomorphism.automorphism_count--source--__codelineno-0-205"></a><span class="w">    </span><span class="sd">"""Count the symmetries of a Cnf, without listing them.</span>
-<a id="normal_form.isomorphism.automorphism_count--source--__codelineno-0-206" name="normal_form.isomorphism.automorphism_count--source--__codelineno-0-206"></a>
-<a id="normal_form.isomorphism.automorphism_count--source--__codelineno-0-207" name="normal_form.isomorphism.automorphism_count--source--__codelineno-0-207"></a><span class="sd">    Args:</span>
-<a id="normal_form.isomorphism.automorphism_count--source--__codelineno-0-208" name="normal_form.isomorphism.automorphism_count--source--__codelineno-0-208"></a><span class="sd">       cnf_instance: the Cnf.</span>
-<a id="normal_form.isomorphism.automorphism_count--source--__codelineno-0-209" name="normal_form.isomorphism.automorphism_count--source--__codelineno-0-209"></a>
-<a id="normal_form.isomorphism.automorphism_count--source--__codelineno-0-210" name="normal_form.isomorphism.automorphism_count--source--__codelineno-0-210"></a><span class="sd">    Return:</span>
-<a id="normal_form.isomorphism.automorphism_count--source--__codelineno-0-211" name="normal_form.isomorphism.automorphism_count--source--__codelineno-0-211"></a><span class="sd">       The number of renamings that `automorphisms` gives.</span>
-<a id="normal_form.isomorphism.automorphism_count--source--__codelineno-0-212" name="normal_form.isomorphism.automorphism_count--source--__codelineno-0-212"></a><span class="sd">    """</span>
-<a id="normal_form.isomorphism.automorphism_count--source--__codelineno-0-213" name="normal_form.isomorphism.automorphism_count--source--__codelineno-0-213"></a>    <span class="k">return</span> <span class="n">_canonize</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">)</span><span class="o">.</span><span class="n">group_order</span>
+<span class="normal"><a href="#normal_form.isomorphism.automorphism_count--source--__codelineno-0-213">213</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.automorphism_count--source--__codelineno-0-214">214</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.automorphism_count--source--__codelineno-0-215">215</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.isomorphism.automorphism_count--source--__codelineno-0-206" name="normal_form.isomorphism.automorphism_count--source--__codelineno-0-206"></a><span class="k">def</span><span class="w"> </span><span class="nf">automorphism_count</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<a id="normal_form.isomorphism.automorphism_count--source--__codelineno-0-207" name="normal_form.isomorphism.automorphism_count--source--__codelineno-0-207"></a><span class="w">    </span><span class="sd">"""Count the symmetries of a Cnf, without listing them.</span>
+<a id="normal_form.isomorphism.automorphism_count--source--__codelineno-0-208" name="normal_form.isomorphism.automorphism_count--source--__codelineno-0-208"></a>
+<a id="normal_form.isomorphism.automorphism_count--source--__codelineno-0-209" name="normal_form.isomorphism.automorphism_count--source--__codelineno-0-209"></a><span class="sd">    Args:</span>
+<a id="normal_form.isomorphism.automorphism_count--source--__codelineno-0-210" name="normal_form.isomorphism.automorphism_count--source--__codelineno-0-210"></a><span class="sd">       cnf_instance: the Cnf.</span>
+<a id="normal_form.isomorphism.automorphism_count--source--__codelineno-0-211" name="normal_form.isomorphism.automorphism_count--source--__codelineno-0-211"></a>
+<a id="normal_form.isomorphism.automorphism_count--source--__codelineno-0-212" name="normal_form.isomorphism.automorphism_count--source--__codelineno-0-212"></a><span class="sd">    Return:</span>
+<a id="normal_form.isomorphism.automorphism_count--source--__codelineno-0-213" name="normal_form.isomorphism.automorphism_count--source--__codelineno-0-213"></a><span class="sd">       The number of renamings that `automorphisms` gives.</span>
+<a id="normal_form.isomorphism.automorphism_count--source--__codelineno-0-214" name="normal_form.isomorphism.automorphism_count--source--__codelineno-0-214"></a><span class="sd">    """</span>
+<a id="normal_form.isomorphism.automorphism_count--source--__codelineno-0-215" name="normal_form.isomorphism.automorphism_count--source--__codelineno-0-215"></a>    <span class="k">return</span> <span class="n">_canonize</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">)</span><span class="o">.</span><span class="n">group_order</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -1766,9 +1789,7 @@ nothing. Each symmetry has every Variable of the Cnf as a key.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>normal_form/isomorphism.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.isomorphism.automorphisms--source--__codelineno-0-184">184</a></span>
-<span class="normal"><a href="#normal_form.isomorphism.automorphisms--source--__codelineno-0-185">185</a></span>
-<span class="normal"><a href="#normal_form.isomorphism.automorphisms--source--__codelineno-0-186">186</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.isomorphism.automorphisms--source--__codelineno-0-186">186</a></span>
 <span class="normal"><a href="#normal_form.isomorphism.automorphisms--source--__codelineno-0-187">187</a></span>
 <span class="normal"><a href="#normal_form.isomorphism.automorphisms--source--__codelineno-0-188">188</a></span>
 <span class="normal"><a href="#normal_form.isomorphism.automorphisms--source--__codelineno-0-189">189</a></span>
@@ -1783,24 +1804,26 @@ nothing. Each symmetry has every Variable of the Cnf as a key.</p>
 <span class="normal"><a href="#normal_form.isomorphism.automorphisms--source--__codelineno-0-198">198</a></span>
 <span class="normal"><a href="#normal_form.isomorphism.automorphisms--source--__codelineno-0-199">199</a></span>
 <span class="normal"><a href="#normal_form.isomorphism.automorphisms--source--__codelineno-0-200">200</a></span>
-<span class="normal"><a href="#normal_form.isomorphism.automorphisms--source--__codelineno-0-201">201</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.isomorphism.automorphisms--source--__codelineno-0-184" name="normal_form.isomorphism.automorphisms--source--__codelineno-0-184"></a><span class="k">def</span><span class="w"> </span><span class="nf">automorphisms</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]:</span>
-<a id="normal_form.isomorphism.automorphisms--source--__codelineno-0-185" name="normal_form.isomorphism.automorphisms--source--__codelineno-0-185"></a><span class="w">    </span><span class="sd">"""List the symmetries of a Cnf, lazily.</span>
-<a id="normal_form.isomorphism.automorphisms--source--__codelineno-0-186" name="normal_form.isomorphism.automorphisms--source--__codelineno-0-186"></a>
-<a id="normal_form.isomorphism.automorphisms--source--__codelineno-0-187" name="normal_form.isomorphism.automorphisms--source--__codelineno-0-187"></a><span class="sd">    A symmetry is a renaming that leaves the Cnf unchanged when `oracle.rename_variables`</span>
-<a id="normal_form.isomorphism.automorphisms--source--__codelineno-0-188" name="normal_form.isomorphism.automorphisms--source--__codelineno-0-188"></a><span class="sd">    applies it. It maps each Variable to its new name, negated if the Variable is flipped</span>
-<a id="normal_form.isomorphism.automorphisms--source--__codelineno-0-189" name="normal_form.isomorphism.automorphisms--source--__codelineno-0-189"></a><span class="sd">    too. There can be as many as :math:`2^n n!` symmetries for :math:`n` Variables, so check</span>
-<a id="normal_form.isomorphism.automorphisms--source--__codelineno-0-190" name="normal_form.isomorphism.automorphisms--source--__codelineno-0-190"></a><span class="sd">    `automorphism_count` before you list them all.</span>
-<a id="normal_form.isomorphism.automorphisms--source--__codelineno-0-191" name="normal_form.isomorphism.automorphisms--source--__codelineno-0-191"></a>
-<a id="normal_form.isomorphism.automorphisms--source--__codelineno-0-192" name="normal_form.isomorphism.automorphisms--source--__codelineno-0-192"></a><span class="sd">    Args:</span>
-<a id="normal_form.isomorphism.automorphisms--source--__codelineno-0-193" name="normal_form.isomorphism.automorphisms--source--__codelineno-0-193"></a><span class="sd">       cnf_instance: the Cnf.</span>
-<a id="normal_form.isomorphism.automorphisms--source--__codelineno-0-194" name="normal_form.isomorphism.automorphisms--source--__codelineno-0-194"></a>
-<a id="normal_form.isomorphism.automorphisms--source--__codelineno-0-195" name="normal_form.isomorphism.automorphisms--source--__codelineno-0-195"></a><span class="sd">    Return:</span>
-<a id="normal_form.isomorphism.automorphisms--source--__codelineno-0-196" name="normal_form.isomorphism.automorphisms--source--__codelineno-0-196"></a><span class="sd">       An iterator over the symmetries, each one once, including the one that changes</span>
-<a id="normal_form.isomorphism.automorphisms--source--__codelineno-0-197" name="normal_form.isomorphism.automorphisms--source--__codelineno-0-197"></a><span class="sd">       nothing. Each symmetry has every Variable of the Cnf as a key.</span>
-<a id="normal_form.isomorphism.automorphisms--source--__codelineno-0-198" name="normal_form.isomorphism.automorphisms--source--__codelineno-0-198"></a><span class="sd">    """</span>
-<a id="normal_form.isomorphism.automorphisms--source--__codelineno-0-199" name="normal_form.isomorphism.automorphisms--source--__codelineno-0-199"></a>    <span class="n">variables</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Variable</span><span class="p">]</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">cnf_variables</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">))</span>
-<a id="normal_form.isomorphism.automorphisms--source--__codelineno-0-200" name="normal_form.isomorphism.automorphisms--source--__codelineno-0-200"></a>    <span class="k">for</span> <span class="n">symmetry</span> <span class="ow">in</span> <span class="n">_canonize</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">)</span><span class="o">.</span><span class="n">automorphism_group</span><span class="p">():</span>
-<a id="normal_form.isomorphism.automorphisms--source--__codelineno-0-201" name="normal_form.isomorphism.automorphisms--source--__codelineno-0-201"></a>        <span class="k">yield</span> <span class="p">{</span><span class="n">var</span><span class="p">:</span> <span class="n">cast</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="n">symmetry</span><span class="p">[</span><span class="n">var</span><span class="p">])</span> <span class="k">for</span> <span class="n">var</span> <span class="ow">in</span> <span class="n">variables</span><span class="p">}</span>
+<span class="normal"><a href="#normal_form.isomorphism.automorphisms--source--__codelineno-0-201">201</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.automorphisms--source--__codelineno-0-202">202</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.automorphisms--source--__codelineno-0-203">203</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.isomorphism.automorphisms--source--__codelineno-0-186" name="normal_form.isomorphism.automorphisms--source--__codelineno-0-186"></a><span class="k">def</span><span class="w"> </span><span class="nf">automorphisms</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]:</span>
+<a id="normal_form.isomorphism.automorphisms--source--__codelineno-0-187" name="normal_form.isomorphism.automorphisms--source--__codelineno-0-187"></a><span class="w">    </span><span class="sd">"""List the symmetries of a Cnf, lazily.</span>
+<a id="normal_form.isomorphism.automorphisms--source--__codelineno-0-188" name="normal_form.isomorphism.automorphisms--source--__codelineno-0-188"></a>
+<a id="normal_form.isomorphism.automorphisms--source--__codelineno-0-189" name="normal_form.isomorphism.automorphisms--source--__codelineno-0-189"></a><span class="sd">    A symmetry is a renaming that leaves the Cnf unchanged when `oracle.rename_variables`</span>
+<a id="normal_form.isomorphism.automorphisms--source--__codelineno-0-190" name="normal_form.isomorphism.automorphisms--source--__codelineno-0-190"></a><span class="sd">    applies it. It maps each Variable to its new name, negated if the Variable is flipped</span>
+<a id="normal_form.isomorphism.automorphisms--source--__codelineno-0-191" name="normal_form.isomorphism.automorphisms--source--__codelineno-0-191"></a><span class="sd">    too. There can be as many as :math:`2^n n!` symmetries for :math:`n` Variables, so check</span>
+<a id="normal_form.isomorphism.automorphisms--source--__codelineno-0-192" name="normal_form.isomorphism.automorphisms--source--__codelineno-0-192"></a><span class="sd">    `automorphism_count` before you list them all.</span>
+<a id="normal_form.isomorphism.automorphisms--source--__codelineno-0-193" name="normal_form.isomorphism.automorphisms--source--__codelineno-0-193"></a>
+<a id="normal_form.isomorphism.automorphisms--source--__codelineno-0-194" name="normal_form.isomorphism.automorphisms--source--__codelineno-0-194"></a><span class="sd">    Args:</span>
+<a id="normal_form.isomorphism.automorphisms--source--__codelineno-0-195" name="normal_form.isomorphism.automorphisms--source--__codelineno-0-195"></a><span class="sd">       cnf_instance: the Cnf.</span>
+<a id="normal_form.isomorphism.automorphisms--source--__codelineno-0-196" name="normal_form.isomorphism.automorphisms--source--__codelineno-0-196"></a>
+<a id="normal_form.isomorphism.automorphisms--source--__codelineno-0-197" name="normal_form.isomorphism.automorphisms--source--__codelineno-0-197"></a><span class="sd">    Return:</span>
+<a id="normal_form.isomorphism.automorphisms--source--__codelineno-0-198" name="normal_form.isomorphism.automorphisms--source--__codelineno-0-198"></a><span class="sd">       An iterator over the symmetries, each one once, including the one that changes</span>
+<a id="normal_form.isomorphism.automorphisms--source--__codelineno-0-199" name="normal_form.isomorphism.automorphisms--source--__codelineno-0-199"></a><span class="sd">       nothing. Each symmetry has every Variable of the Cnf as a key.</span>
+<a id="normal_form.isomorphism.automorphisms--source--__codelineno-0-200" name="normal_form.isomorphism.automorphisms--source--__codelineno-0-200"></a><span class="sd">    """</span>
+<a id="normal_form.isomorphism.automorphisms--source--__codelineno-0-201" name="normal_form.isomorphism.automorphisms--source--__codelineno-0-201"></a>    <span class="n">variables</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Variable</span><span class="p">]</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">cnf_variables</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">))</span>
+<a id="normal_form.isomorphism.automorphisms--source--__codelineno-0-202" name="normal_form.isomorphism.automorphisms--source--__codelineno-0-202"></a>    <span class="k">for</span> <span class="n">symmetry</span> <span class="ow">in</span> <span class="n">_canonize</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">)</span><span class="o">.</span><span class="n">automorphism_group</span><span class="p">():</span>
+<a id="normal_form.isomorphism.automorphisms--source--__codelineno-0-203" name="normal_form.isomorphism.automorphisms--source--__codelineno-0-203"></a>        <span class="k">yield</span> <span class="p">{</span><span class="n">var</span><span class="p">:</span> <span class="n">cast</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="n">symmetry</span><span class="p">[</span><span class="n">var</span><span class="p">])</span> <span class="k">for</span> <span class="n">var</span> <span class="ow">in</span> <span class="n">variables</span><span class="p">}</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -1869,9 +1892,7 @@ need not be the first Cnf of its class in alphabetical order.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>normal_form/isomorphism.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.isomorphism.canonical_form--source--__codelineno-0-122">122</a></span>
-<span class="normal"><a href="#normal_form.isomorphism.canonical_form--source--__codelineno-0-123">123</a></span>
-<span class="normal"><a href="#normal_form.isomorphism.canonical_form--source--__codelineno-0-124">124</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.isomorphism.canonical_form--source--__codelineno-0-124">124</a></span>
 <span class="normal"><a href="#normal_form.isomorphism.canonical_form--source--__codelineno-0-125">125</a></span>
 <span class="normal"><a href="#normal_form.isomorphism.canonical_form--source--__codelineno-0-126">126</a></span>
 <span class="normal"><a href="#normal_form.isomorphism.canonical_form--source--__codelineno-0-127">127</a></span>
@@ -1888,26 +1909,28 @@ need not be the first Cnf of its class in alphabetical order.</p>
 <span class="normal"><a href="#normal_form.isomorphism.canonical_form--source--__codelineno-0-138">138</a></span>
 <span class="normal"><a href="#normal_form.isomorphism.canonical_form--source--__codelineno-0-139">139</a></span>
 <span class="normal"><a href="#normal_form.isomorphism.canonical_form--source--__codelineno-0-140">140</a></span>
-<span class="normal"><a href="#normal_form.isomorphism.canonical_form--source--__codelineno-0-141">141</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.isomorphism.canonical_form--source--__codelineno-0-122" name="normal_form.isomorphism.canonical_form--source--__codelineno-0-122"></a><span class="k">def</span><span class="w"> </span><span class="nf">canonical_form</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Cnf</span><span class="p">:</span>
-<a id="normal_form.isomorphism.canonical_form--source--__codelineno-0-123" name="normal_form.isomorphism.canonical_form--source--__codelineno-0-123"></a><span class="w">    </span><span class="sd">"""Return the canonical form of a Cnf.</span>
-<a id="normal_form.isomorphism.canonical_form--source--__codelineno-0-124" name="normal_form.isomorphism.canonical_form--source--__codelineno-0-124"></a>
-<a id="normal_form.isomorphism.canonical_form--source--__codelineno-0-125" name="normal_form.isomorphism.canonical_form--source--__codelineno-0-125"></a><span class="sd">    The canonical form is isomorphic to the Cnf, and two Cnfs have the same canonical form</span>
-<a id="normal_form.isomorphism.canonical_form--source--__codelineno-0-126" name="normal_form.isomorphism.canonical_form--source--__codelineno-0-126"></a><span class="sd">    exactly when they are isomorphic. Its Variables are numbered from 1 up, with no gaps, and</span>
-<a id="normal_form.isomorphism.canonical_form--source--__codelineno-0-127" name="normal_form.isomorphism.canonical_form--source--__codelineno-0-127"></a><span class="sd">    each Variable is in at least as many Clauses as its negation is. This function is</span>
-<a id="normal_form.isomorphism.canonical_form--source--__codelineno-0-128" name="normal_form.isomorphism.canonical_form--source--__codelineno-0-128"></a><span class="sd">    idempotent.</span>
-<a id="normal_form.isomorphism.canonical_form--source--__codelineno-0-129" name="normal_form.isomorphism.canonical_form--source--__codelineno-0-129"></a>
-<a id="normal_form.isomorphism.canonical_form--source--__codelineno-0-130" name="normal_form.isomorphism.canonical_form--source--__codelineno-0-130"></a><span class="sd">    The canonical form is the same on every run, but a different version of canonaut or</span>
-<a id="normal_form.isomorphism.canonical_form--source--__codelineno-0-131" name="normal_form.isomorphism.canonical_form--source--__codelineno-0-131"></a><span class="sd">    normal-form may choose a different Cnf from the same class. If you store canonical forms,</span>
-<a id="normal_form.isomorphism.canonical_form--source--__codelineno-0-132" name="normal_form.isomorphism.canonical_form--source--__codelineno-0-132"></a><span class="sd">    store both versions too. There is no simpler description of the choice: for example, it</span>
-<a id="normal_form.isomorphism.canonical_form--source--__codelineno-0-133" name="normal_form.isomorphism.canonical_form--source--__codelineno-0-133"></a><span class="sd">    need not be the first Cnf of its class in alphabetical order.</span>
-<a id="normal_form.isomorphism.canonical_form--source--__codelineno-0-134" name="normal_form.isomorphism.canonical_form--source--__codelineno-0-134"></a>
-<a id="normal_form.isomorphism.canonical_form--source--__codelineno-0-135" name="normal_form.isomorphism.canonical_form--source--__codelineno-0-135"></a><span class="sd">    Args:</span>
-<a id="normal_form.isomorphism.canonical_form--source--__codelineno-0-136" name="normal_form.isomorphism.canonical_form--source--__codelineno-0-136"></a><span class="sd">       cnf_instance: the Cnf.</span>
-<a id="normal_form.isomorphism.canonical_form--source--__codelineno-0-137" name="normal_form.isomorphism.canonical_form--source--__codelineno-0-137"></a>
-<a id="normal_form.isomorphism.canonical_form--source--__codelineno-0-138" name="normal_form.isomorphism.canonical_form--source--__codelineno-0-138"></a><span class="sd">    Return:</span>
-<a id="normal_form.isomorphism.canonical_form--source--__codelineno-0-139" name="normal_form.isomorphism.canonical_form--source--__codelineno-0-139"></a><span class="sd">       The Cnf that represents the isomorphism class of ``cnf_instance``.</span>
-<a id="normal_form.isomorphism.canonical_form--source--__codelineno-0-140" name="normal_form.isomorphism.canonical_form--source--__codelineno-0-140"></a><span class="sd">    """</span>
-<a id="normal_form.isomorphism.canonical_form--source--__codelineno-0-141" name="normal_form.isomorphism.canonical_form--source--__codelineno-0-141"></a>    <span class="k">return</span> <span class="n">rename_variables</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">,</span> <span class="n">_canonical_renaming</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">))</span>
+<span class="normal"><a href="#normal_form.isomorphism.canonical_form--source--__codelineno-0-141">141</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.canonical_form--source--__codelineno-0-142">142</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.canonical_form--source--__codelineno-0-143">143</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.isomorphism.canonical_form--source--__codelineno-0-124" name="normal_form.isomorphism.canonical_form--source--__codelineno-0-124"></a><span class="k">def</span><span class="w"> </span><span class="nf">canonical_form</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Cnf</span><span class="p">:</span>
+<a id="normal_form.isomorphism.canonical_form--source--__codelineno-0-125" name="normal_form.isomorphism.canonical_form--source--__codelineno-0-125"></a><span class="w">    </span><span class="sd">"""Return the canonical form of a Cnf.</span>
+<a id="normal_form.isomorphism.canonical_form--source--__codelineno-0-126" name="normal_form.isomorphism.canonical_form--source--__codelineno-0-126"></a>
+<a id="normal_form.isomorphism.canonical_form--source--__codelineno-0-127" name="normal_form.isomorphism.canonical_form--source--__codelineno-0-127"></a><span class="sd">    The canonical form is isomorphic to the Cnf, and two Cnfs have the same canonical form</span>
+<a id="normal_form.isomorphism.canonical_form--source--__codelineno-0-128" name="normal_form.isomorphism.canonical_form--source--__codelineno-0-128"></a><span class="sd">    exactly when they are isomorphic. Its Variables are numbered from 1 up, with no gaps, and</span>
+<a id="normal_form.isomorphism.canonical_form--source--__codelineno-0-129" name="normal_form.isomorphism.canonical_form--source--__codelineno-0-129"></a><span class="sd">    each Variable is in at least as many Clauses as its negation is. This function is</span>
+<a id="normal_form.isomorphism.canonical_form--source--__codelineno-0-130" name="normal_form.isomorphism.canonical_form--source--__codelineno-0-130"></a><span class="sd">    idempotent.</span>
+<a id="normal_form.isomorphism.canonical_form--source--__codelineno-0-131" name="normal_form.isomorphism.canonical_form--source--__codelineno-0-131"></a>
+<a id="normal_form.isomorphism.canonical_form--source--__codelineno-0-132" name="normal_form.isomorphism.canonical_form--source--__codelineno-0-132"></a><span class="sd">    The canonical form is the same on every run, but a different version of canonaut or</span>
+<a id="normal_form.isomorphism.canonical_form--source--__codelineno-0-133" name="normal_form.isomorphism.canonical_form--source--__codelineno-0-133"></a><span class="sd">    normal-form may choose a different Cnf from the same class. If you store canonical forms,</span>
+<a id="normal_form.isomorphism.canonical_form--source--__codelineno-0-134" name="normal_form.isomorphism.canonical_form--source--__codelineno-0-134"></a><span class="sd">    store both versions too. There is no simpler description of the choice: for example, it</span>
+<a id="normal_form.isomorphism.canonical_form--source--__codelineno-0-135" name="normal_form.isomorphism.canonical_form--source--__codelineno-0-135"></a><span class="sd">    need not be the first Cnf of its class in alphabetical order.</span>
+<a id="normal_form.isomorphism.canonical_form--source--__codelineno-0-136" name="normal_form.isomorphism.canonical_form--source--__codelineno-0-136"></a>
+<a id="normal_form.isomorphism.canonical_form--source--__codelineno-0-137" name="normal_form.isomorphism.canonical_form--source--__codelineno-0-137"></a><span class="sd">    Args:</span>
+<a id="normal_form.isomorphism.canonical_form--source--__codelineno-0-138" name="normal_form.isomorphism.canonical_form--source--__codelineno-0-138"></a><span class="sd">       cnf_instance: the Cnf.</span>
+<a id="normal_form.isomorphism.canonical_form--source--__codelineno-0-139" name="normal_form.isomorphism.canonical_form--source--__codelineno-0-139"></a>
+<a id="normal_form.isomorphism.canonical_form--source--__codelineno-0-140" name="normal_form.isomorphism.canonical_form--source--__codelineno-0-140"></a><span class="sd">    Return:</span>
+<a id="normal_form.isomorphism.canonical_form--source--__codelineno-0-141" name="normal_form.isomorphism.canonical_form--source--__codelineno-0-141"></a><span class="sd">       The Cnf that represents the isomorphism class of ``cnf_instance``.</span>
+<a id="normal_form.isomorphism.canonical_form--source--__codelineno-0-142" name="normal_form.isomorphism.canonical_form--source--__codelineno-0-142"></a><span class="sd">    """</span>
+<a id="normal_form.isomorphism.canonical_form--source--__codelineno-0-143" name="normal_form.isomorphism.canonical_form--source--__codelineno-0-143"></a>    <span class="k">return</span> <span class="n">rename_variables</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">,</span> <span class="n">_canonical_renaming</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">))</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -1971,9 +1994,7 @@ it too.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>normal_form/isomorphism.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.isomorphism.canonical_key--source--__codelineno-0-144">144</a></span>
-<span class="normal"><a href="#normal_form.isomorphism.canonical_key--source--__codelineno-0-145">145</a></span>
-<span class="normal"><a href="#normal_form.isomorphism.canonical_key--source--__codelineno-0-146">146</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.isomorphism.canonical_key--source--__codelineno-0-146">146</a></span>
 <span class="normal"><a href="#normal_form.isomorphism.canonical_key--source--__codelineno-0-147">147</a></span>
 <span class="normal"><a href="#normal_form.isomorphism.canonical_key--source--__codelineno-0-148">148</a></span>
 <span class="normal"><a href="#normal_form.isomorphism.canonical_key--source--__codelineno-0-149">149</a></span>
@@ -1985,21 +2006,23 @@ it too.</p>
 <span class="normal"><a href="#normal_form.isomorphism.canonical_key--source--__codelineno-0-155">155</a></span>
 <span class="normal"><a href="#normal_form.isomorphism.canonical_key--source--__codelineno-0-156">156</a></span>
 <span class="normal"><a href="#normal_form.isomorphism.canonical_key--source--__codelineno-0-157">157</a></span>
-<span class="normal"><a href="#normal_form.isomorphism.canonical_key--source--__codelineno-0-158">158</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.isomorphism.canonical_key--source--__codelineno-0-144" name="normal_form.isomorphism.canonical_key--source--__codelineno-0-144"></a><span class="k">def</span><span class="w"> </span><span class="nf">canonical_key</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
-<a id="normal_form.isomorphism.canonical_key--source--__codelineno-0-145" name="normal_form.isomorphism.canonical_key--source--__codelineno-0-145"></a><span class="w">    </span><span class="sd">"""Return a key that two Cnfs share exactly when they are isomorphic.</span>
-<a id="normal_form.isomorphism.canonical_key--source--__codelineno-0-146" name="normal_form.isomorphism.canonical_key--source--__codelineno-0-146"></a>
-<a id="normal_form.isomorphism.canonical_key--source--__codelineno-0-147" name="normal_form.isomorphism.canonical_key--source--__codelineno-0-147"></a><span class="sd">    The key is the canonical form as ASCII text, with Clauses separated by commas and Lits</span>
-<a id="normal_form.isomorphism.canonical_key--source--__codelineno-0-148" name="normal_form.isomorphism.canonical_key--source--__codelineno-0-148"></a><span class="sd">    by spaces, such as ``b"-2,-1,1 2"``. The note on versions in `canonical_form` applies to</span>
-<a id="normal_form.isomorphism.canonical_key--source--__codelineno-0-149" name="normal_form.isomorphism.canonical_key--source--__codelineno-0-149"></a><span class="sd">    it too.</span>
-<a id="normal_form.isomorphism.canonical_key--source--__codelineno-0-150" name="normal_form.isomorphism.canonical_key--source--__codelineno-0-150"></a>
-<a id="normal_form.isomorphism.canonical_key--source--__codelineno-0-151" name="normal_form.isomorphism.canonical_key--source--__codelineno-0-151"></a><span class="sd">    Args:</span>
-<a id="normal_form.isomorphism.canonical_key--source--__codelineno-0-152" name="normal_form.isomorphism.canonical_key--source--__codelineno-0-152"></a><span class="sd">       cnf_instance: the Cnf.</span>
-<a id="normal_form.isomorphism.canonical_key--source--__codelineno-0-153" name="normal_form.isomorphism.canonical_key--source--__codelineno-0-153"></a>
-<a id="normal_form.isomorphism.canonical_key--source--__codelineno-0-154" name="normal_form.isomorphism.canonical_key--source--__codelineno-0-154"></a><span class="sd">    Return:</span>
-<a id="normal_form.isomorphism.canonical_key--source--__codelineno-0-155" name="normal_form.isomorphism.canonical_key--source--__codelineno-0-155"></a><span class="sd">       The key.</span>
-<a id="normal_form.isomorphism.canonical_key--source--__codelineno-0-156" name="normal_form.isomorphism.canonical_key--source--__codelineno-0-156"></a><span class="sd">    """</span>
-<a id="normal_form.isomorphism.canonical_key--source--__codelineno-0-157" name="normal_form.isomorphism.canonical_key--source--__codelineno-0-157"></a>    <span class="n">rows</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">Lit</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="n">int_repr</span><span class="p">(</span><span class="n">canonical_form</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">))</span>
-<a id="normal_form.isomorphism.canonical_key--source--__codelineno-0-158" name="normal_form.isomorphism.canonical_key--source--__codelineno-0-158"></a>    <span class="k">return</span> <span class="s2">","</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="n">_lit_text</span><span class="p">,</span> <span class="n">row</span><span class="p">))</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">"ascii"</span><span class="p">)</span>
+<span class="normal"><a href="#normal_form.isomorphism.canonical_key--source--__codelineno-0-158">158</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.canonical_key--source--__codelineno-0-159">159</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.canonical_key--source--__codelineno-0-160">160</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.isomorphism.canonical_key--source--__codelineno-0-146" name="normal_form.isomorphism.canonical_key--source--__codelineno-0-146"></a><span class="k">def</span><span class="w"> </span><span class="nf">canonical_key</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
+<a id="normal_form.isomorphism.canonical_key--source--__codelineno-0-147" name="normal_form.isomorphism.canonical_key--source--__codelineno-0-147"></a><span class="w">    </span><span class="sd">"""Return a key that two Cnfs share exactly when they are isomorphic.</span>
+<a id="normal_form.isomorphism.canonical_key--source--__codelineno-0-148" name="normal_form.isomorphism.canonical_key--source--__codelineno-0-148"></a>
+<a id="normal_form.isomorphism.canonical_key--source--__codelineno-0-149" name="normal_form.isomorphism.canonical_key--source--__codelineno-0-149"></a><span class="sd">    The key is the canonical form as ASCII text, with Clauses separated by commas and Lits</span>
+<a id="normal_form.isomorphism.canonical_key--source--__codelineno-0-150" name="normal_form.isomorphism.canonical_key--source--__codelineno-0-150"></a><span class="sd">    by spaces, such as ``b"-2,-1,1 2"``. The note on versions in `canonical_form` applies to</span>
+<a id="normal_form.isomorphism.canonical_key--source--__codelineno-0-151" name="normal_form.isomorphism.canonical_key--source--__codelineno-0-151"></a><span class="sd">    it too.</span>
+<a id="normal_form.isomorphism.canonical_key--source--__codelineno-0-152" name="normal_form.isomorphism.canonical_key--source--__codelineno-0-152"></a>
+<a id="normal_form.isomorphism.canonical_key--source--__codelineno-0-153" name="normal_form.isomorphism.canonical_key--source--__codelineno-0-153"></a><span class="sd">    Args:</span>
+<a id="normal_form.isomorphism.canonical_key--source--__codelineno-0-154" name="normal_form.isomorphism.canonical_key--source--__codelineno-0-154"></a><span class="sd">       cnf_instance: the Cnf.</span>
+<a id="normal_form.isomorphism.canonical_key--source--__codelineno-0-155" name="normal_form.isomorphism.canonical_key--source--__codelineno-0-155"></a>
+<a id="normal_form.isomorphism.canonical_key--source--__codelineno-0-156" name="normal_form.isomorphism.canonical_key--source--__codelineno-0-156"></a><span class="sd">    Return:</span>
+<a id="normal_form.isomorphism.canonical_key--source--__codelineno-0-157" name="normal_form.isomorphism.canonical_key--source--__codelineno-0-157"></a><span class="sd">       The key.</span>
+<a id="normal_form.isomorphism.canonical_key--source--__codelineno-0-158" name="normal_form.isomorphism.canonical_key--source--__codelineno-0-158"></a><span class="sd">    """</span>
+<a id="normal_form.isomorphism.canonical_key--source--__codelineno-0-159" name="normal_form.isomorphism.canonical_key--source--__codelineno-0-159"></a>    <span class="n">rows</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">Lit</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="n">int_repr</span><span class="p">(</span><span class="n">canonical_form</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">))</span>
+<a id="normal_form.isomorphism.canonical_key--source--__codelineno-0-160" name="normal_form.isomorphism.canonical_key--source--__codelineno-0-160"></a>    <span class="k">return</span> <span class="s2">","</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="n">_lit_text</span><span class="p">,</span> <span class="n">row</span><span class="p">))</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">"ascii"</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -2231,9 +2254,7 @@ every run.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>normal_form/isomorphism.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-423">423</a></span>
-<span class="normal"><a href="#normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-424">424</a></span>
-<span class="normal"><a href="#normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-425">425</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-425">425</a></span>
 <span class="normal"><a href="#normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-426">426</a></span>
 <span class="normal"><a href="#normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-427">427</a></span>
 <span class="normal"><a href="#normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-428">428</a></span>
@@ -2307,87 +2328,441 @@ every run.</p>
 <span class="normal"><a href="#normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-496">496</a></span>
 <span class="normal"><a href="#normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-497">497</a></span>
 <span class="normal"><a href="#normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-498">498</a></span>
-<span class="normal"><a href="#normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-499">499</a></span>
-<span class="normal"><a href="#normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-500">500</a></span>
-<span class="normal"><a href="#normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-501">501</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-423" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-423"></a><span class="k">def</span><span class="w"> </span><span class="nf">enumerate_cnfs</span><span class="p">(</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-424" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-424"></a>    <span class="n">n_vars</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-425" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-425"></a>    <span class="o">*</span><span class="p">,</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-426" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-426"></a>    <span class="n">k</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-427" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-427"></a>    <span class="n">max_clause_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-428" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-428"></a>    <span class="n">max_clauses</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-429" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-429"></a>    <span class="n">minimally_unsat</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-430" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-430"></a>    <span class="n">progress</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-431" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-431"></a>    <span class="n">processes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-432" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-432"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">Cnf</span><span class="p">]:</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-433" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-433"></a><span class="w">    </span><span class="sd">"""List the Cnfs on exactly ``n_vars`` Variables, one per isomorphism class.</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-434" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-434"></a>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-435" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-435"></a><span class="sd">    Only Cnfs without the Bools ``TRUE`` and ``FALSE``, and without Clauses that hold both a</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-436" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-436"></a><span class="sd">    Variable and its negation, are listed. Cnfs with fewer Clauses come first.</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-437" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-437"></a>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-438" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-438"></a><span class="sd">    The number of classes grows very fast with ``n_vars``. The filters are applied during</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-439" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-439"></a><span class="sd">    the search, so they also make it faster.</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-440" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-440"></a>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-441" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-441"></a><span class="sd">    The search is an orderly one: it grows a Cnf by adding Clauses in a fixed order, and</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-442" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-442"></a><span class="sd">    keeps it only if it comes first among all its renamings and flips. So it needs no list</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-443" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-443"></a><span class="sd">    of the Cnfs that it has seen, and its memory doesn't grow with their number. It writes</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-444" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-444"></a><span class="sd">    what it finds to a temporary folder and gives the Cnfs out once it has finished, so</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-445" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-445"></a><span class="sd">    that those with fewer Clauses come first.</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-446" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-446"></a>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-447" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-447"></a><span class="sd">    This search needs a table with :math:`2^n n!` bits for each pair of Clauses. If that is</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-448" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-448"></a><span class="sd">    more than 256 MiB, which happens from about 7 Variables on, the search instead keeps</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-449" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-449"></a><span class="sd">    every class with the current number of Clauses in memory. It then gives out the Cnfs of</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-450" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-450"></a><span class="sd">    each size as soon as it has them, and ignores ``processes``.</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-451" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-451"></a>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-452" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-452"></a><span class="sd">    Args:</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-453" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-453"></a><span class="sd">       n_vars: the number of Variables. Each Cnf uses all of them.</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-454" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-454"></a><span class="sd">       k: if given, list only the Cnfs whose Clauses all have ``k`` Lits.</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-455" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-455"></a><span class="sd">       max_clause_size: if given, list only the Cnfs whose Clauses have at most this many</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-456" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-456"></a><span class="sd">          Lits. If ``k`` is larger than this, there are no such Cnfs.</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-457" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-457"></a><span class="sd">       max_clauses: if given, list only the Cnfs with at most this many Clauses.</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-458" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-458"></a><span class="sd">       minimally_unsat: if ``True``, list only the minimally unsatisfiable Cnfs. These are</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-459" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-459"></a><span class="sd">          unsatisfiable, but removing any Clause makes them satisfiable.</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-460" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-460"></a><span class="sd">       progress: ``True`` to show a progress bar, ``False`` to hide it. For each number of</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-461" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-461"></a><span class="sd">          Clauses in turn, the bar counts the smaller Cnfs extended so far, and shows how</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-462" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-462"></a><span class="sd">          many Cnfs were listed. The orderly search counts the parts of the search that are</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-463" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-463"></a><span class="sd">          done instead. The bar appears only once the search has run for a second, and is</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-464" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-464"></a><span class="sd">          removed when the search ends or the iterator is closed.</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-465" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-465"></a><span class="sd">       processes: the number of processes to search with. The result is the same for any</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-466" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-466"></a><span class="sd">          number. With more than 1, a script must call this function under</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-467" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-467"></a><span class="sd">          ``if __name__ == "__main__":``, as `multiprocessing` requires.</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-468" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-468"></a>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-469" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-469"></a><span class="sd">    Return:</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-470" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-470"></a><span class="sd">       An iterator over the canonical forms of the Cnfs, in an order that is the same on</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-471" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-471"></a><span class="sd">       every run.</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-472" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-472"></a>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-473" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-473"></a><span class="sd">    Raises:</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-474" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-474"></a><span class="sd">       ValueError: if ``n_vars``, ``k``, ``max_clause_size``, ``max_clauses`` or</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-475" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-475"></a><span class="sd">          ``processes`` is less than 1.</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-476" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-476"></a><span class="sd">       RuntimeError: if a worker process fails.</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-477" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-477"></a><span class="sd">       TooManyVariablesError: if ``n_vars`` is more than `oracle.MAX_VARIABLES`.</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-478" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-478"></a><span class="sd">    """</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-479" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-479"></a>    <span class="n">limits</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">n_vars</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">max_clause_size</span><span class="p">,</span> <span class="n">max_clauses</span><span class="p">,</span> <span class="n">processes</span><span class="p">)</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-480" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-480"></a>    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">limit</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">limit</span> <span class="o">&lt;</span> <span class="mi">1</span> <span class="k">for</span> <span class="n">limit</span> <span class="ow">in</span> <span class="n">limits</span><span class="p">):</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-481" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-481"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-482" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-482"></a>            <span class="s2">"n_vars, k, max_clause_size, max_clauses and processes must be at least 1."</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-483" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-483"></a>        <span class="p">)</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-484" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-484"></a>    <span class="n">_check_variable_count</span><span class="p">(</span><span class="n">n_vars</span><span class="p">)</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-485" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-485"></a>    <span class="n">candidates</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">_Candidate</span><span class="p">]</span> <span class="o">=</span> <span class="n">_candidates</span><span class="p">(</span><span class="n">n_vars</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">max_clause_size</span><span class="p">)</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-486" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-486"></a>    <span class="k">if</span> <span class="ow">not</span> <span class="n">_orderly</span><span class="o">.</span><span class="n">fits</span><span class="p">(</span><span class="n">n_vars</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">candidates</span><span class="p">)):</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-487" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-487"></a>        <span class="k">return</span> <span class="n">_grow</span><span class="p">(</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-488" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-488"></a>            <span class="n">n_vars</span><span class="p">,</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-489" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-489"></a>            <span class="n">candidates</span><span class="p">,</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-490" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-490"></a>            <span class="n">max_clauses</span><span class="p">,</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-491" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-491"></a>            <span class="n">minimally_unsat</span><span class="o">=</span><span class="n">minimally_unsat</span><span class="p">,</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-492" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-492"></a>            <span class="n">progress</span><span class="o">=</span><span class="n">progress</span><span class="p">,</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-493" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-493"></a>        <span class="p">)</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-494" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-494"></a>    <span class="k">return</span> <span class="n">_orderly_search</span><span class="p">(</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-495" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-495"></a>        <span class="n">n_vars</span><span class="p">,</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-496" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-496"></a>        <span class="n">candidates</span><span class="p">,</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-497" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-497"></a>        <span class="n">max_clauses</span><span class="p">,</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-498" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-498"></a>        <span class="n">minimally_unsat</span><span class="o">=</span><span class="n">minimally_unsat</span><span class="p">,</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-499" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-499"></a>        <span class="n">progress</span><span class="o">=</span><span class="n">progress</span><span class="p">,</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-500" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-500"></a>        <span class="n">processes</span><span class="o">=</span><span class="n">processes</span><span class="p">,</span>
-<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-501" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-501"></a>    <span class="p">)</span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-499">499</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-425" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-425"></a><span class="k">def</span><span class="w"> </span><span class="nf">enumerate_cnfs</span><span class="p">(</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-426" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-426"></a>    <span class="n">n_vars</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-427" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-427"></a>    <span class="o">*</span><span class="p">,</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-428" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-428"></a>    <span class="n">k</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-429" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-429"></a>    <span class="n">max_clause_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-430" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-430"></a>    <span class="n">max_clauses</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-431" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-431"></a>    <span class="n">minimally_unsat</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-432" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-432"></a>    <span class="n">progress</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-433" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-433"></a>    <span class="n">processes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-434" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-434"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">Cnf</span><span class="p">]:</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-435" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-435"></a><span class="w">    </span><span class="sd">"""List the Cnfs on exactly ``n_vars`` Variables, one per isomorphism class.</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-436" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-436"></a>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-437" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-437"></a><span class="sd">    Only Cnfs without the Bools ``TRUE`` and ``FALSE``, and without Clauses that hold both a</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-438" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-438"></a><span class="sd">    Variable and its negation, are listed. Cnfs with fewer Clauses come first.</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-439" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-439"></a>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-440" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-440"></a><span class="sd">    The number of classes grows very fast with ``n_vars``. The filters are applied during</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-441" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-441"></a><span class="sd">    the search, so they also make it faster.</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-442" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-442"></a>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-443" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-443"></a><span class="sd">    The search is an orderly one: it grows a Cnf by adding Clauses in a fixed order, and</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-444" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-444"></a><span class="sd">    keeps it only if it comes first among all its renamings and flips. So it needs no list</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-445" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-445"></a><span class="sd">    of the Cnfs that it has seen, and its memory doesn't grow with their number. It writes</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-446" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-446"></a><span class="sd">    what it finds to a temporary folder and gives the Cnfs out once it has finished, so</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-447" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-447"></a><span class="sd">    that those with fewer Clauses come first.</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-448" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-448"></a>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-449" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-449"></a><span class="sd">    This search needs a table with :math:`2^n n!` bits for each pair of Clauses. If that is</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-450" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-450"></a><span class="sd">    more than 256 MiB, which happens from about 7 Variables on, the search instead keeps</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-451" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-451"></a><span class="sd">    every class with the current number of Clauses in memory. It then gives out the Cnfs of</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-452" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-452"></a><span class="sd">    each size as soon as it has them, and ignores ``processes``.</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-453" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-453"></a>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-454" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-454"></a><span class="sd">    Args:</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-455" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-455"></a><span class="sd">       n_vars: the number of Variables. Each Cnf uses all of them.</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-456" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-456"></a><span class="sd">       k: if given, list only the Cnfs whose Clauses all have ``k`` Lits.</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-457" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-457"></a><span class="sd">       max_clause_size: if given, list only the Cnfs whose Clauses have at most this many</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-458" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-458"></a><span class="sd">          Lits. If ``k`` is larger than this, there are no such Cnfs.</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-459" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-459"></a><span class="sd">       max_clauses: if given, list only the Cnfs with at most this many Clauses.</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-460" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-460"></a><span class="sd">       minimally_unsat: if ``True``, list only the minimally unsatisfiable Cnfs. These are</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-461" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-461"></a><span class="sd">          unsatisfiable, but removing any Clause makes them satisfiable.</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-462" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-462"></a><span class="sd">       progress: ``True`` to show a progress bar, ``False`` to hide it. For each number of</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-463" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-463"></a><span class="sd">          Clauses in turn, the bar counts the smaller Cnfs extended so far, and shows how</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-464" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-464"></a><span class="sd">          many Cnfs were listed. The orderly search counts the parts of the search that are</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-465" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-465"></a><span class="sd">          done instead. The bar appears only once the search has run for a second, and is</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-466" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-466"></a><span class="sd">          removed when the search ends or the iterator is closed.</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-467" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-467"></a><span class="sd">       processes: the number of processes to search with. The result is the same for any</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-468" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-468"></a><span class="sd">          number. With more than 1, a script must call this function under</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-469" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-469"></a><span class="sd">          ``if __name__ == "__main__":``, as `multiprocessing` requires.</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-470" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-470"></a>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-471" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-471"></a><span class="sd">    Return:</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-472" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-472"></a><span class="sd">       An iterator over the canonical forms of the Cnfs, in an order that is the same on</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-473" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-473"></a><span class="sd">       every run.</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-474" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-474"></a>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-475" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-475"></a><span class="sd">    Raises:</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-476" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-476"></a><span class="sd">       ValueError: if ``n_vars``, ``k``, ``max_clause_size``, ``max_clauses`` or</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-477" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-477"></a><span class="sd">          ``processes`` is less than 1.</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-478" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-478"></a><span class="sd">       RuntimeError: if a worker process fails.</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-479" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-479"></a><span class="sd">       TooManyVariablesError: if ``n_vars`` is more than `oracle.MAX_VARIABLES`.</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-480" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-480"></a><span class="sd">    """</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-481" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-481"></a>    <span class="n">_check_limits</span><span class="p">(</span><span class="n">n_vars</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">max_clause_size</span><span class="p">,</span> <span class="n">max_clauses</span><span class="p">,</span> <span class="n">processes</span><span class="p">)</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-482" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-482"></a>    <span class="n">_check_variable_count</span><span class="p">(</span><span class="n">n_vars</span><span class="p">)</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-483" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-483"></a>    <span class="n">candidates</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">_Candidate</span><span class="p">]</span> <span class="o">=</span> <span class="n">_candidates</span><span class="p">(</span><span class="n">n_vars</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">max_clause_size</span><span class="p">)</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-484" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-484"></a>    <span class="k">if</span> <span class="ow">not</span> <span class="n">_orderly</span><span class="o">.</span><span class="n">fits</span><span class="p">(</span><span class="n">n_vars</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">candidates</span><span class="p">)):</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-485" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-485"></a>        <span class="k">return</span> <span class="n">_grow</span><span class="p">(</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-486" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-486"></a>            <span class="n">n_vars</span><span class="p">,</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-487" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-487"></a>            <span class="n">candidates</span><span class="p">,</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-488" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-488"></a>            <span class="n">max_clauses</span><span class="p">,</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-489" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-489"></a>            <span class="n">minimally_unsat</span><span class="o">=</span><span class="n">minimally_unsat</span><span class="p">,</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-490" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-490"></a>            <span class="n">progress</span><span class="o">=</span><span class="n">progress</span><span class="p">,</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-491" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-491"></a>        <span class="p">)</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-492" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-492"></a>    <span class="k">return</span> <span class="n">_orderly_search</span><span class="p">(</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-493" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-493"></a>        <span class="n">n_vars</span><span class="p">,</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-494" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-494"></a>        <span class="n">candidates</span><span class="p">,</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-495" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-495"></a>        <span class="n">max_clauses</span><span class="p">,</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-496" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-496"></a>        <span class="n">minimally_unsat</span><span class="o">=</span><span class="n">minimally_unsat</span><span class="p">,</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-497" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-497"></a>        <span class="n">progress</span><span class="o">=</span><span class="n">progress</span><span class="p">,</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-498" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-498"></a>        <span class="n">processes</span><span class="o">=</span><span class="n">processes</span><span class="p">,</span>
+<a id="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-499" name="normal_form.isomorphism.enumerate_cnfs--source--__codelineno-0-499"></a>    <span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="normal_form.isomorphism.enumerate_first_forms" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">enumerate_first_forms</span>
+
+
+</h2>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">enumerate_first_forms</span><span class="p">(</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">n_vars</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="o">*</span><span class="p">,</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">k</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">max_clause_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">max_clauses</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">minimally_unsat</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">progress</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="n">processes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">Cnf</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>List the first form of each Cnf that <code>enumerate_cnfs</code> lists, in sorted order.</p>
+<p>The result is the same set as <code>first_forms(enumerate_cnfs(...))</code>, but it takes much
+less time, because the search itself finds the first forms. Cnfs with fewer Clauses
+come first, and Cnfs with the same number of Clauses come in the order of
+<code>cnf.int_repr</code>.</p>
+<p>Where the search doesn't fit in memory (see <code>enumerate_cnfs</code>), this function
+rewrites each Cnf with <code>first_forms</code>, and holds all the Cnfs of one size in memory to
+sort them.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>n_vars</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>the number of Variables. Each Cnf uses all of them.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>k</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>as for <code>enumerate_cnfs</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>max_clause_size</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>as for <code>enumerate_cnfs</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>max_clauses</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>as for <code>enumerate_cnfs</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>minimally_unsat</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>as for <code>enumerate_cnfs</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>False</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>progress</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>as for <code>enumerate_cnfs</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>True</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>processes</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>as for <code>enumerate_cnfs</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>1</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<details class="return" open>
+  <summary>Return</summary>
+  <p>An iterator over each first form and its number of symmetries, as <code>first_form</code>
+gives them.</p>
+</details>
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>if <code>n_vars</code>, <code>k</code>, <code>max_clause_size</code>, <code>max_clauses</code> or
+<code>processes</code> is less than 1.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="RuntimeError">RuntimeError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>if a worker process fails.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="TooManyVariablesError (normal_form.oracle.TooManyVariablesError)" href="../oracle/#normal_form.oracle.TooManyVariablesError">TooManyVariablesError</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>if <code>n_vars</code> is more than <code>MAX_FIRST_FORM_VARIABLES</code>.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>normal_form/isomorphism.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-502">502</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-503">503</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-504">504</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-505">505</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-506">506</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-507">507</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-508">508</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-509">509</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-510">510</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-511">511</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-512">512</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-513">513</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-514">514</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-515">515</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-516">516</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-517">517</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-518">518</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-519">519</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-520">520</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-521">521</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-522">522</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-523">523</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-524">524</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-525">525</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-526">526</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-527">527</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-528">528</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-529">529</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-530">530</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-531">531</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-532">532</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-533">533</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-534">534</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-535">535</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-536">536</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-537">537</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-538">538</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-539">539</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-540">540</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-541">541</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-542">542</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-543">543</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-544">544</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-545">545</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-546">546</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-547">547</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-548">548</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-549">549</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-550">550</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-551">551</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-552">552</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-553">553</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-554">554</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-555">555</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-556">556</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-557">557</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-558">558</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-559">559</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-560">560</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-561">561</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-562">562</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-563">563</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-564">564</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-565">565</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-566">566</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-567">567</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-568">568</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-569">569</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-570">570</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-571">571</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-572">572</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-573">573</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-502" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-502"></a><span class="k">def</span><span class="w"> </span><span class="nf">enumerate_first_forms</span><span class="p">(</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-503" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-503"></a>    <span class="n">n_vars</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-504" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-504"></a>    <span class="o">*</span><span class="p">,</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-505" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-505"></a>    <span class="n">k</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-506" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-506"></a>    <span class="n">max_clause_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-507" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-507"></a>    <span class="n">max_clauses</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-508" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-508"></a>    <span class="n">minimally_unsat</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-509" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-509"></a>    <span class="n">progress</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-510" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-510"></a>    <span class="n">processes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-511" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-511"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">Cnf</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]:</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-512" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-512"></a><span class="w">    </span><span class="sd">"""List the first form of each Cnf that `enumerate_cnfs` lists, in sorted order.</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-513" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-513"></a>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-514" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-514"></a><span class="sd">    The result is the same set as ``first_forms(enumerate_cnfs(...))``, but it takes much</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-515" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-515"></a><span class="sd">    less time, because the search itself finds the first forms. Cnfs with fewer Clauses</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-516" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-516"></a><span class="sd">    come first, and Cnfs with the same number of Clauses come in the order of</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-517" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-517"></a><span class="sd">    `cnf.int_repr`.</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-518" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-518"></a>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-519" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-519"></a><span class="sd">    Where the search doesn't fit in memory (see `enumerate_cnfs`), this function</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-520" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-520"></a><span class="sd">    rewrites each Cnf with `first_forms`, and holds all the Cnfs of one size in memory to</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-521" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-521"></a><span class="sd">    sort them.</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-522" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-522"></a>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-523" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-523"></a><span class="sd">    Args:</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-524" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-524"></a><span class="sd">       n_vars: the number of Variables. Each Cnf uses all of them.</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-525" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-525"></a><span class="sd">       k: as for `enumerate_cnfs`.</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-526" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-526"></a><span class="sd">       max_clause_size: as for `enumerate_cnfs`.</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-527" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-527"></a><span class="sd">       max_clauses: as for `enumerate_cnfs`.</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-528" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-528"></a><span class="sd">       minimally_unsat: as for `enumerate_cnfs`.</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-529" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-529"></a><span class="sd">       progress: as for `enumerate_cnfs`.</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-530" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-530"></a><span class="sd">       processes: as for `enumerate_cnfs`.</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-531" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-531"></a>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-532" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-532"></a><span class="sd">    Return:</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-533" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-533"></a><span class="sd">       An iterator over each first form and its number of symmetries, as `first_form`</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-534" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-534"></a><span class="sd">       gives them.</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-535" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-535"></a>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-536" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-536"></a><span class="sd">    Raises:</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-537" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-537"></a><span class="sd">       ValueError: if ``n_vars``, ``k``, ``max_clause_size``, ``max_clauses`` or</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-538" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-538"></a><span class="sd">          ``processes`` is less than 1.</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-539" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-539"></a><span class="sd">       RuntimeError: if a worker process fails.</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-540" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-540"></a><span class="sd">       TooManyVariablesError: if ``n_vars`` is more than `MAX_FIRST_FORM_VARIABLES`.</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-541" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-541"></a><span class="sd">    """</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-542" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-542"></a>    <span class="n">_check_limits</span><span class="p">(</span><span class="n">n_vars</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">max_clause_size</span><span class="p">,</span> <span class="n">max_clauses</span><span class="p">,</span> <span class="n">processes</span><span class="p">)</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-543" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-543"></a>    <span class="k">if</span> <span class="n">n_vars</span> <span class="o">&gt;</span> <span class="n">MAX_FIRST_FORM_VARIABLES</span><span class="p">:</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-544" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-544"></a>        <span class="k">raise</span> <span class="n">TooManyVariablesError</span><span class="p">(</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-545" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-545"></a>            <span class="sa">f</span><span class="s2">"enumerate_first_forms takes at most </span><span class="si">{</span><span class="n">MAX_FIRST_FORM_VARIABLES</span><span class="si">}</span><span class="s2"> Variables, "</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-546" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-546"></a>            <span class="sa">f</span><span class="s2">"not </span><span class="si">{</span><span class="n">n_vars</span><span class="si">}</span><span class="s2">."</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-547" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-547"></a>        <span class="p">)</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-548" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-548"></a>    <span class="c1"># The search gives a Cnf as the numbers of its Clauses, and keeps the renaming whose</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-549" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-549"></a>    <span class="c1"># sorted numbers come first. So number the Clauses in sorted order.</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-550" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-550"></a>    <span class="n">candidates</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">_Candidate</span><span class="p">]</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-551" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-551"></a>        <span class="n">_candidates</span><span class="p">(</span><span class="n">n_vars</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">max_clause_size</span><span class="p">),</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-552" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-552"></a>        <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">item</span><span class="p">:</span> <span class="n">sorted_values</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">clause</span><span class="p">),</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-553" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-553"></a>    <span class="p">)</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-554" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-554"></a>    <span class="k">if</span> <span class="n">_orderly</span><span class="o">.</span><span class="n">fits</span><span class="p">(</span><span class="n">n_vars</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">candidates</span><span class="p">)):</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-555" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-555"></a>        <span class="k">return</span> <span class="n">_orderly_first_forms</span><span class="p">(</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-556" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-556"></a>            <span class="n">n_vars</span><span class="p">,</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-557" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-557"></a>            <span class="n">candidates</span><span class="p">,</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-558" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-558"></a>            <span class="n">max_clauses</span><span class="p">,</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-559" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-559"></a>            <span class="n">minimally_unsat</span><span class="o">=</span><span class="n">minimally_unsat</span><span class="p">,</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-560" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-560"></a>            <span class="n">progress</span><span class="o">=</span><span class="n">progress</span><span class="p">,</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-561" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-561"></a>            <span class="n">processes</span><span class="o">=</span><span class="n">processes</span><span class="p">,</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-562" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-562"></a>        <span class="p">)</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-563" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-563"></a>    <span class="n">grown</span><span class="p">:</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">Cnf</span><span class="p">]</span> <span class="o">=</span> <span class="n">_grow</span><span class="p">(</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-564" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-564"></a>        <span class="n">n_vars</span><span class="p">,</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-565" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-565"></a>        <span class="n">candidates</span><span class="p">,</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-566" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-566"></a>        <span class="n">max_clauses</span><span class="p">,</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-567" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-567"></a>        <span class="n">minimally_unsat</span><span class="o">=</span><span class="n">minimally_unsat</span><span class="p">,</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-568" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-568"></a>        <span class="n">progress</span><span class="o">=</span><span class="n">progress</span><span class="p">,</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-569" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-569"></a>    <span class="p">)</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-570" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-570"></a>    <span class="k">return</span> <span class="n">it</span><span class="o">.</span><span class="n">chain</span><span class="o">.</span><span class="n">from_iterable</span><span class="p">(</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-571" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-571"></a>        <span class="nb">sorted</span><span class="p">(</span><span class="n">same_size</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">pair</span><span class="p">:</span> <span class="n">int_repr</span><span class="p">(</span><span class="n">pair</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-572" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-572"></a>        <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">same_size</span> <span class="ow">in</span> <span class="n">it</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">first_forms</span><span class="p">(</span><span class="n">grown</span><span class="p">),</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">pair</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">pair</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
+<a id="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-573" name="normal_form.isomorphism.enumerate_first_forms--source--__codelineno-0-573"></a>    <span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -2479,9 +2854,7 @@ Variables.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>normal_form/isomorphism.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.isomorphism.first_form--source--__codelineno-0-271">271</a></span>
-<span class="normal"><a href="#normal_form.isomorphism.first_form--source--__codelineno-0-272">272</a></span>
-<span class="normal"><a href="#normal_form.isomorphism.first_form--source--__codelineno-0-273">273</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.isomorphism.first_form--source--__codelineno-0-273">273</a></span>
 <span class="normal"><a href="#normal_form.isomorphism.first_form--source--__codelineno-0-274">274</a></span>
 <span class="normal"><a href="#normal_form.isomorphism.first_form--source--__codelineno-0-275">275</a></span>
 <span class="normal"><a href="#normal_form.isomorphism.first_form--source--__codelineno-0-276">276</a></span>
@@ -2501,29 +2874,31 @@ Variables.</p>
 <span class="normal"><a href="#normal_form.isomorphism.first_form--source--__codelineno-0-290">290</a></span>
 <span class="normal"><a href="#normal_form.isomorphism.first_form--source--__codelineno-0-291">291</a></span>
 <span class="normal"><a href="#normal_form.isomorphism.first_form--source--__codelineno-0-292">292</a></span>
-<span class="normal"><a href="#normal_form.isomorphism.first_form--source--__codelineno-0-293">293</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.isomorphism.first_form--source--__codelineno-0-271" name="normal_form.isomorphism.first_form--source--__codelineno-0-271"></a><span class="k">def</span><span class="w"> </span><span class="nf">first_form</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Cnf</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
-<a id="normal_form.isomorphism.first_form--source--__codelineno-0-272" name="normal_form.isomorphism.first_form--source--__codelineno-0-272"></a><span class="w">    </span><span class="sd">"""Find the Cnf that comes first among all renamings and flips of a Cnf.</span>
-<a id="normal_form.isomorphism.first_form--source--__codelineno-0-273" name="normal_form.isomorphism.first_form--source--__codelineno-0-273"></a>
-<a id="normal_form.isomorphism.first_form--source--__codelineno-0-274" name="normal_form.isomorphism.first_form--source--__codelineno-0-274"></a><span class="sd">    Rename the Variables to 1, 2, ..., :math:`n` and flip them in every possible way. Write</span>
-<a id="normal_form.isomorphism.first_form--source--__codelineno-0-275" name="normal_form.isomorphism.first_form--source--__codelineno-0-275"></a><span class="sd">    each result as `cnf.int_repr` does: the Lits of each Clause in increasing order, and</span>
-<a id="normal_form.isomorphism.first_form--source--__codelineno-0-276" name="normal_form.isomorphism.first_form--source--__codelineno-0-276"></a><span class="sd">    the Clauses in the order of those tuples. The first form is the result that comes</span>
-<a id="normal_form.isomorphism.first_form--source--__codelineno-0-277" name="normal_form.isomorphism.first_form--source--__codelineno-0-277"></a><span class="sd">    first. So, unlike `canonical_form`, its choice has a simple definition that other</span>
-<a id="normal_form.isomorphism.first_form--source--__codelineno-0-278" name="normal_form.isomorphism.first_form--source--__codelineno-0-278"></a><span class="sd">    programs can reproduce, and it doesn't depend on canonaut. But it takes much longer to</span>
-<a id="normal_form.isomorphism.first_form--source--__codelineno-0-279" name="normal_form.isomorphism.first_form--source--__codelineno-0-279"></a><span class="sd">    find for many Variables.</span>
-<a id="normal_form.isomorphism.first_form--source--__codelineno-0-280" name="normal_form.isomorphism.first_form--source--__codelineno-0-280"></a>
-<a id="normal_form.isomorphism.first_form--source--__codelineno-0-281" name="normal_form.isomorphism.first_form--source--__codelineno-0-281"></a><span class="sd">    To find the first forms of many Cnfs, use `first_forms`, which is faster.</span>
+<span class="normal"><a href="#normal_form.isomorphism.first_form--source--__codelineno-0-293">293</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.first_form--source--__codelineno-0-294">294</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.first_form--source--__codelineno-0-295">295</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.isomorphism.first_form--source--__codelineno-0-273" name="normal_form.isomorphism.first_form--source--__codelineno-0-273"></a><span class="k">def</span><span class="w"> </span><span class="nf">first_form</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Cnf</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
+<a id="normal_form.isomorphism.first_form--source--__codelineno-0-274" name="normal_form.isomorphism.first_form--source--__codelineno-0-274"></a><span class="w">    </span><span class="sd">"""Find the Cnf that comes first among all renamings and flips of a Cnf.</span>
+<a id="normal_form.isomorphism.first_form--source--__codelineno-0-275" name="normal_form.isomorphism.first_form--source--__codelineno-0-275"></a>
+<a id="normal_form.isomorphism.first_form--source--__codelineno-0-276" name="normal_form.isomorphism.first_form--source--__codelineno-0-276"></a><span class="sd">    Rename the Variables to 1, 2, ..., :math:`n` and flip them in every possible way. Write</span>
+<a id="normal_form.isomorphism.first_form--source--__codelineno-0-277" name="normal_form.isomorphism.first_form--source--__codelineno-0-277"></a><span class="sd">    each result as `cnf.int_repr` does: the Lits of each Clause in increasing order, and</span>
+<a id="normal_form.isomorphism.first_form--source--__codelineno-0-278" name="normal_form.isomorphism.first_form--source--__codelineno-0-278"></a><span class="sd">    the Clauses in the order of those tuples. The first form is the result that comes</span>
+<a id="normal_form.isomorphism.first_form--source--__codelineno-0-279" name="normal_form.isomorphism.first_form--source--__codelineno-0-279"></a><span class="sd">    first. So, unlike `canonical_form`, its choice has a simple definition that other</span>
+<a id="normal_form.isomorphism.first_form--source--__codelineno-0-280" name="normal_form.isomorphism.first_form--source--__codelineno-0-280"></a><span class="sd">    programs can reproduce, and it doesn't depend on canonaut. But it takes much longer to</span>
+<a id="normal_form.isomorphism.first_form--source--__codelineno-0-281" name="normal_form.isomorphism.first_form--source--__codelineno-0-281"></a><span class="sd">    find for many Variables.</span>
 <a id="normal_form.isomorphism.first_form--source--__codelineno-0-282" name="normal_form.isomorphism.first_form--source--__codelineno-0-282"></a>
-<a id="normal_form.isomorphism.first_form--source--__codelineno-0-283" name="normal_form.isomorphism.first_form--source--__codelineno-0-283"></a><span class="sd">    Args:</span>
-<a id="normal_form.isomorphism.first_form--source--__codelineno-0-284" name="normal_form.isomorphism.first_form--source--__codelineno-0-284"></a><span class="sd">       cnf_instance: the Cnf.</span>
-<a id="normal_form.isomorphism.first_form--source--__codelineno-0-285" name="normal_form.isomorphism.first_form--source--__codelineno-0-285"></a>
-<a id="normal_form.isomorphism.first_form--source--__codelineno-0-286" name="normal_form.isomorphism.first_form--source--__codelineno-0-286"></a><span class="sd">    Return:</span>
-<a id="normal_form.isomorphism.first_form--source--__codelineno-0-287" name="normal_form.isomorphism.first_form--source--__codelineno-0-287"></a><span class="sd">       The first form, and the number of symmetries, as `automorphism_count` counts them.</span>
-<a id="normal_form.isomorphism.first_form--source--__codelineno-0-288" name="normal_form.isomorphism.first_form--source--__codelineno-0-288"></a>
-<a id="normal_form.isomorphism.first_form--source--__codelineno-0-289" name="normal_form.isomorphism.first_form--source--__codelineno-0-289"></a><span class="sd">    Raises:</span>
-<a id="normal_form.isomorphism.first_form--source--__codelineno-0-290" name="normal_form.isomorphism.first_form--source--__codelineno-0-290"></a><span class="sd">       TooManyVariablesError: if the Cnf has more than `MAX_FIRST_FORM_VARIABLES`</span>
-<a id="normal_form.isomorphism.first_form--source--__codelineno-0-291" name="normal_form.isomorphism.first_form--source--__codelineno-0-291"></a><span class="sd">          Variables.</span>
-<a id="normal_form.isomorphism.first_form--source--__codelineno-0-292" name="normal_form.isomorphism.first_form--source--__codelineno-0-292"></a><span class="sd">    """</span>
-<a id="normal_form.isomorphism.first_form--source--__codelineno-0-293" name="normal_form.isomorphism.first_form--source--__codelineno-0-293"></a>    <span class="k">return</span> <span class="nb">next</span><span class="p">(</span><span class="n">first_forms</span><span class="p">([</span><span class="n">cnf_instance</span><span class="p">]))</span>
+<a id="normal_form.isomorphism.first_form--source--__codelineno-0-283" name="normal_form.isomorphism.first_form--source--__codelineno-0-283"></a><span class="sd">    To find the first forms of many Cnfs, use `first_forms`, which is faster.</span>
+<a id="normal_form.isomorphism.first_form--source--__codelineno-0-284" name="normal_form.isomorphism.first_form--source--__codelineno-0-284"></a>
+<a id="normal_form.isomorphism.first_form--source--__codelineno-0-285" name="normal_form.isomorphism.first_form--source--__codelineno-0-285"></a><span class="sd">    Args:</span>
+<a id="normal_form.isomorphism.first_form--source--__codelineno-0-286" name="normal_form.isomorphism.first_form--source--__codelineno-0-286"></a><span class="sd">       cnf_instance: the Cnf.</span>
+<a id="normal_form.isomorphism.first_form--source--__codelineno-0-287" name="normal_form.isomorphism.first_form--source--__codelineno-0-287"></a>
+<a id="normal_form.isomorphism.first_form--source--__codelineno-0-288" name="normal_form.isomorphism.first_form--source--__codelineno-0-288"></a><span class="sd">    Return:</span>
+<a id="normal_form.isomorphism.first_form--source--__codelineno-0-289" name="normal_form.isomorphism.first_form--source--__codelineno-0-289"></a><span class="sd">       The first form, and the number of symmetries, as `automorphism_count` counts them.</span>
+<a id="normal_form.isomorphism.first_form--source--__codelineno-0-290" name="normal_form.isomorphism.first_form--source--__codelineno-0-290"></a>
+<a id="normal_form.isomorphism.first_form--source--__codelineno-0-291" name="normal_form.isomorphism.first_form--source--__codelineno-0-291"></a><span class="sd">    Raises:</span>
+<a id="normal_form.isomorphism.first_form--source--__codelineno-0-292" name="normal_form.isomorphism.first_form--source--__codelineno-0-292"></a><span class="sd">       TooManyVariablesError: if the Cnf has more than `MAX_FIRST_FORM_VARIABLES`</span>
+<a id="normal_form.isomorphism.first_form--source--__codelineno-0-293" name="normal_form.isomorphism.first_form--source--__codelineno-0-293"></a><span class="sd">          Variables.</span>
+<a id="normal_form.isomorphism.first_form--source--__codelineno-0-294" name="normal_form.isomorphism.first_form--source--__codelineno-0-294"></a><span class="sd">    """</span>
+<a id="normal_form.isomorphism.first_form--source--__codelineno-0-295" name="normal_form.isomorphism.first_form--source--__codelineno-0-295"></a>    <span class="k">return</span> <span class="nb">next</span><span class="p">(</span><span class="n">first_forms</span><span class="p">([</span><span class="n">cnf_instance</span><span class="p">]))</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -2613,9 +2988,7 @@ Variables.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>normal_form/isomorphism.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.isomorphism.first_forms--source--__codelineno-0-296">296</a></span>
-<span class="normal"><a href="#normal_form.isomorphism.first_forms--source--__codelineno-0-297">297</a></span>
-<span class="normal"><a href="#normal_form.isomorphism.first_forms--source--__codelineno-0-298">298</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.isomorphism.first_forms--source--__codelineno-0-298">298</a></span>
 <span class="normal"><a href="#normal_form.isomorphism.first_forms--source--__codelineno-0-299">299</a></span>
 <span class="normal"><a href="#normal_form.isomorphism.first_forms--source--__codelineno-0-300">300</a></span>
 <span class="normal"><a href="#normal_form.isomorphism.first_forms--source--__codelineno-0-301">301</a></span>
@@ -2641,35 +3014,37 @@ Variables.</p>
 <span class="normal"><a href="#normal_form.isomorphism.first_forms--source--__codelineno-0-321">321</a></span>
 <span class="normal"><a href="#normal_form.isomorphism.first_forms--source--__codelineno-0-322">322</a></span>
 <span class="normal"><a href="#normal_form.isomorphism.first_forms--source--__codelineno-0-323">323</a></span>
-<span class="normal"><a href="#normal_form.isomorphism.first_forms--source--__codelineno-0-324">324</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.isomorphism.first_forms--source--__codelineno-0-296" name="normal_form.isomorphism.first_forms--source--__codelineno-0-296"></a><span class="k">def</span><span class="w"> </span><span class="nf">first_forms</span><span class="p">(</span><span class="n">cnf_instances</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">Cnf</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">Cnf</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]:</span>
-<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-297" name="normal_form.isomorphism.first_forms--source--__codelineno-0-297"></a><span class="w">    </span><span class="sd">"""Find the first form of each of many Cnfs, lazily. See `first_form`.</span>
-<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-298" name="normal_form.isomorphism.first_forms--source--__codelineno-0-298"></a>
-<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-299" name="normal_form.isomorphism.first_forms--source--__codelineno-0-299"></a><span class="sd">    What is worked out for one Cnf is kept for the later ones, as long as the iterator is</span>
-<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-300" name="normal_form.isomorphism.first_forms--source--__codelineno-0-300"></a><span class="sd">    in use. Nothing is kept for Cnfs on so many Variables that it could take more than</span>
-<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-301" name="normal_form.isomorphism.first_forms--source--__codelineno-0-301"></a><span class="sd">    256 MiB, which happens from 6 Variables on.</span>
-<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-302" name="normal_form.isomorphism.first_forms--source--__codelineno-0-302"></a>
-<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-303" name="normal_form.isomorphism.first_forms--source--__codelineno-0-303"></a><span class="sd">    Args:</span>
-<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-304" name="normal_form.isomorphism.first_forms--source--__codelineno-0-304"></a><span class="sd">       cnf_instances: the Cnfs.</span>
-<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-305" name="normal_form.isomorphism.first_forms--source--__codelineno-0-305"></a>
-<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-306" name="normal_form.isomorphism.first_forms--source--__codelineno-0-306"></a><span class="sd">    Return:</span>
-<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-307" name="normal_form.isomorphism.first_forms--source--__codelineno-0-307"></a><span class="sd">       An iterator over the first form of each Cnf, in the same order.</span>
-<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-308" name="normal_form.isomorphism.first_forms--source--__codelineno-0-308"></a>
-<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-309" name="normal_form.isomorphism.first_forms--source--__codelineno-0-309"></a><span class="sd">    Raises:</span>
-<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-310" name="normal_form.isomorphism.first_forms--source--__codelineno-0-310"></a><span class="sd">       TooManyVariablesError: if a Cnf has more than `MAX_FIRST_FORM_VARIABLES`</span>
-<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-311" name="normal_form.isomorphism.first_forms--source--__codelineno-0-311"></a><span class="sd">          Variables.</span>
-<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-312" name="normal_form.isomorphism.first_forms--source--__codelineno-0-312"></a><span class="sd">    """</span>
-<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-313" name="normal_form.isomorphism.first_forms--source--__codelineno-0-313"></a>    <span class="n">renamings</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">int</span><span class="p">],</span> <span class="n">_Renamings</span><span class="p">]</span> <span class="o">=</span> <span class="n">ft</span><span class="o">.</span><span class="n">cache</span><span class="p">(</span><span class="n">_renamings</span><span class="p">)</span>
-<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-314" name="normal_form.isomorphism.first_forms--source--__codelineno-0-314"></a>    <span class="k">for</span> <span class="n">cnf_instance</span> <span class="ow">in</span> <span class="n">cnf_instances</span><span class="p">:</span>
-<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-315" name="normal_form.isomorphism.first_forms--source--__codelineno-0-315"></a>        <span class="n">variables</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Variable</span><span class="p">]</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">cnf_variables</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">))</span>
-<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-316" name="normal_form.isomorphism.first_forms--source--__codelineno-0-316"></a>        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">variables</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">MAX_FIRST_FORM_VARIABLES</span><span class="p">:</span>
-<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-317" name="normal_form.isomorphism.first_forms--source--__codelineno-0-317"></a>            <span class="k">raise</span> <span class="n">TooManyVariablesError</span><span class="p">(</span>
-<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-318" name="normal_form.isomorphism.first_forms--source--__codelineno-0-318"></a>                <span class="sa">f</span><span class="s2">"first_form takes at most </span><span class="si">{</span><span class="n">MAX_FIRST_FORM_VARIABLES</span><span class="si">}</span><span class="s2"> Variables, "</span>
-<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-319" name="normal_form.isomorphism.first_forms--source--__codelineno-0-319"></a>                <span class="sa">f</span><span class="s2">"not </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">variables</span><span class="p">)</span><span class="si">}</span><span class="s2">."</span>
-<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-320" name="normal_form.isomorphism.first_forms--source--__codelineno-0-320"></a>            <span class="p">)</span>
-<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-321" name="normal_form.isomorphism.first_forms--source--__codelineno-0-321"></a>        <span class="n">numbered</span><span class="p">:</span> <span class="n">Cnf</span> <span class="o">=</span> <span class="n">rename_variables</span><span class="p">(</span>
-<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-322" name="normal_form.isomorphism.first_forms--source--__codelineno-0-322"></a>            <span class="n">cnf_instance</span><span class="p">,</span> <span class="p">{</span><span class="n">var</span><span class="p">:</span> <span class="n">number</span> <span class="k">for</span> <span class="n">number</span><span class="p">,</span> <span class="n">var</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">variables</span><span class="p">,</span> <span class="mi">1</span><span class="p">)}</span>
-<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-323" name="normal_form.isomorphism.first_forms--source--__codelineno-0-323"></a>        <span class="p">)</span>
-<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-324" name="normal_form.isomorphism.first_forms--source--__codelineno-0-324"></a>        <span class="k">yield</span> <span class="n">_first_form</span><span class="p">(</span><span class="n">numbered</span><span class="p">,</span> <span class="n">renamings</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">variables</span><span class="p">)))</span>
+<span class="normal"><a href="#normal_form.isomorphism.first_forms--source--__codelineno-0-324">324</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.first_forms--source--__codelineno-0-325">325</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.first_forms--source--__codelineno-0-326">326</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.isomorphism.first_forms--source--__codelineno-0-298" name="normal_form.isomorphism.first_forms--source--__codelineno-0-298"></a><span class="k">def</span><span class="w"> </span><span class="nf">first_forms</span><span class="p">(</span><span class="n">cnf_instances</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">Cnf</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">Cnf</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]:</span>
+<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-299" name="normal_form.isomorphism.first_forms--source--__codelineno-0-299"></a><span class="w">    </span><span class="sd">"""Find the first form of each of many Cnfs, lazily. See `first_form`.</span>
+<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-300" name="normal_form.isomorphism.first_forms--source--__codelineno-0-300"></a>
+<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-301" name="normal_form.isomorphism.first_forms--source--__codelineno-0-301"></a><span class="sd">    What is worked out for one Cnf is kept for the later ones, as long as the iterator is</span>
+<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-302" name="normal_form.isomorphism.first_forms--source--__codelineno-0-302"></a><span class="sd">    in use. Nothing is kept for Cnfs on so many Variables that it could take more than</span>
+<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-303" name="normal_form.isomorphism.first_forms--source--__codelineno-0-303"></a><span class="sd">    256 MiB, which happens from 6 Variables on.</span>
+<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-304" name="normal_form.isomorphism.first_forms--source--__codelineno-0-304"></a>
+<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-305" name="normal_form.isomorphism.first_forms--source--__codelineno-0-305"></a><span class="sd">    Args:</span>
+<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-306" name="normal_form.isomorphism.first_forms--source--__codelineno-0-306"></a><span class="sd">       cnf_instances: the Cnfs.</span>
+<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-307" name="normal_form.isomorphism.first_forms--source--__codelineno-0-307"></a>
+<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-308" name="normal_form.isomorphism.first_forms--source--__codelineno-0-308"></a><span class="sd">    Return:</span>
+<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-309" name="normal_form.isomorphism.first_forms--source--__codelineno-0-309"></a><span class="sd">       An iterator over the first form of each Cnf, in the same order.</span>
+<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-310" name="normal_form.isomorphism.first_forms--source--__codelineno-0-310"></a>
+<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-311" name="normal_form.isomorphism.first_forms--source--__codelineno-0-311"></a><span class="sd">    Raises:</span>
+<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-312" name="normal_form.isomorphism.first_forms--source--__codelineno-0-312"></a><span class="sd">       TooManyVariablesError: if a Cnf has more than `MAX_FIRST_FORM_VARIABLES`</span>
+<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-313" name="normal_form.isomorphism.first_forms--source--__codelineno-0-313"></a><span class="sd">          Variables.</span>
+<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-314" name="normal_form.isomorphism.first_forms--source--__codelineno-0-314"></a><span class="sd">    """</span>
+<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-315" name="normal_form.isomorphism.first_forms--source--__codelineno-0-315"></a>    <span class="n">renamings</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">int</span><span class="p">],</span> <span class="n">_Renamings</span><span class="p">]</span> <span class="o">=</span> <span class="n">ft</span><span class="o">.</span><span class="n">cache</span><span class="p">(</span><span class="n">_renamings</span><span class="p">)</span>
+<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-316" name="normal_form.isomorphism.first_forms--source--__codelineno-0-316"></a>    <span class="k">for</span> <span class="n">cnf_instance</span> <span class="ow">in</span> <span class="n">cnf_instances</span><span class="p">:</span>
+<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-317" name="normal_form.isomorphism.first_forms--source--__codelineno-0-317"></a>        <span class="n">variables</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Variable</span><span class="p">]</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">cnf_variables</span><span class="p">(</span><span class="n">cnf_instance</span><span class="p">))</span>
+<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-318" name="normal_form.isomorphism.first_forms--source--__codelineno-0-318"></a>        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">variables</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">MAX_FIRST_FORM_VARIABLES</span><span class="p">:</span>
+<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-319" name="normal_form.isomorphism.first_forms--source--__codelineno-0-319"></a>            <span class="k">raise</span> <span class="n">TooManyVariablesError</span><span class="p">(</span>
+<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-320" name="normal_form.isomorphism.first_forms--source--__codelineno-0-320"></a>                <span class="sa">f</span><span class="s2">"first_form takes at most </span><span class="si">{</span><span class="n">MAX_FIRST_FORM_VARIABLES</span><span class="si">}</span><span class="s2"> Variables, "</span>
+<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-321" name="normal_form.isomorphism.first_forms--source--__codelineno-0-321"></a>                <span class="sa">f</span><span class="s2">"not </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">variables</span><span class="p">)</span><span class="si">}</span><span class="s2">."</span>
+<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-322" name="normal_form.isomorphism.first_forms--source--__codelineno-0-322"></a>            <span class="p">)</span>
+<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-323" name="normal_form.isomorphism.first_forms--source--__codelineno-0-323"></a>        <span class="n">numbered</span><span class="p">:</span> <span class="n">Cnf</span> <span class="o">=</span> <span class="n">rename_variables</span><span class="p">(</span>
+<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-324" name="normal_form.isomorphism.first_forms--source--__codelineno-0-324"></a>            <span class="n">cnf_instance</span><span class="p">,</span> <span class="p">{</span><span class="n">var</span><span class="p">:</span> <span class="n">number</span> <span class="k">for</span> <span class="n">number</span><span class="p">,</span> <span class="n">var</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">variables</span><span class="p">,</span> <span class="mi">1</span><span class="p">)}</span>
+<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-325" name="normal_form.isomorphism.first_forms--source--__codelineno-0-325"></a>        <span class="p">)</span>
+<a id="normal_form.isomorphism.first_forms--source--__codelineno-0-326" name="normal_form.isomorphism.first_forms--source--__codelineno-0-326"></a>        <span class="k">yield</span> <span class="n">_first_form</span><span class="p">(</span><span class="n">numbered</span><span class="p">,</span> <span class="n">renamings</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">variables</span><span class="p">)))</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -2746,9 +3121,7 @@ Variables.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>normal_form/isomorphism.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.isomorphism.isomorphic--source--__codelineno-0-166">166</a></span>
-<span class="normal"><a href="#normal_form.isomorphism.isomorphic--source--__codelineno-0-167">167</a></span>
-<span class="normal"><a href="#normal_form.isomorphism.isomorphic--source--__codelineno-0-168">168</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#normal_form.isomorphism.isomorphic--source--__codelineno-0-168">168</a></span>
 <span class="normal"><a href="#normal_form.isomorphism.isomorphic--source--__codelineno-0-169">169</a></span>
 <span class="normal"><a href="#normal_form.isomorphism.isomorphic--source--__codelineno-0-170">170</a></span>
 <span class="normal"><a href="#normal_form.isomorphism.isomorphic--source--__codelineno-0-171">171</a></span>
@@ -2759,20 +3132,22 @@ Variables.</p>
 <span class="normal"><a href="#normal_form.isomorphism.isomorphic--source--__codelineno-0-176">176</a></span>
 <span class="normal"><a href="#normal_form.isomorphism.isomorphic--source--__codelineno-0-177">177</a></span>
 <span class="normal"><a href="#normal_form.isomorphism.isomorphic--source--__codelineno-0-178">178</a></span>
-<span class="normal"><a href="#normal_form.isomorphism.isomorphic--source--__codelineno-0-179">179</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.isomorphism.isomorphic--source--__codelineno-0-166" name="normal_form.isomorphism.isomorphic--source--__codelineno-0-166"></a><span class="k">def</span><span class="w"> </span><span class="nf">isomorphic</span><span class="p">(</span><span class="n">cnf1</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">,</span> <span class="n">cnf2</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<a id="normal_form.isomorphism.isomorphic--source--__codelineno-0-167" name="normal_form.isomorphism.isomorphic--source--__codelineno-0-167"></a><span class="w">    </span><span class="sd">"""Decide whether two Cnfs are the same up to renaming and flipping Variables.</span>
-<a id="normal_form.isomorphism.isomorphic--source--__codelineno-0-168" name="normal_form.isomorphism.isomorphic--source--__codelineno-0-168"></a>
-<a id="normal_form.isomorphism.isomorphic--source--__codelineno-0-169" name="normal_form.isomorphism.isomorphic--source--__codelineno-0-169"></a><span class="sd">    Args:</span>
-<a id="normal_form.isomorphism.isomorphic--source--__codelineno-0-170" name="normal_form.isomorphism.isomorphic--source--__codelineno-0-170"></a><span class="sd">       cnf1: the first Cnf.</span>
-<a id="normal_form.isomorphism.isomorphic--source--__codelineno-0-171" name="normal_form.isomorphism.isomorphic--source--__codelineno-0-171"></a><span class="sd">       cnf2: the second Cnf.</span>
-<a id="normal_form.isomorphism.isomorphic--source--__codelineno-0-172" name="normal_form.isomorphism.isomorphic--source--__codelineno-0-172"></a>
-<a id="normal_form.isomorphism.isomorphic--source--__codelineno-0-173" name="normal_form.isomorphism.isomorphic--source--__codelineno-0-173"></a><span class="sd">    Return:</span>
-<a id="normal_form.isomorphism.isomorphic--source--__codelineno-0-174" name="normal_form.isomorphism.isomorphic--source--__codelineno-0-174"></a><span class="sd">       ``True`` if some renaming and flipping of Variables turns ``cnf1`` into ``cnf2``.</span>
-<a id="normal_form.isomorphism.isomorphic--source--__codelineno-0-175" name="normal_form.isomorphism.isomorphic--source--__codelineno-0-175"></a><span class="sd">    """</span>
-<a id="normal_form.isomorphism.isomorphic--source--__codelineno-0-176" name="normal_form.isomorphism.isomorphic--source--__codelineno-0-176"></a>    <span class="c1"># Isomorphic Cnfs have Clauses of the same sizes, which is quick to check.</span>
-<a id="normal_form.isomorphism.isomorphic--source--__codelineno-0-177" name="normal_form.isomorphism.isomorphic--source--__codelineno-0-177"></a>    <span class="k">if</span> <span class="n">Counter</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">len</span><span class="p">,</span> <span class="n">cnf1</span><span class="p">))</span> <span class="o">!=</span> <span class="n">Counter</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">len</span><span class="p">,</span> <span class="n">cnf2</span><span class="p">)):</span>
-<a id="normal_form.isomorphism.isomorphic--source--__codelineno-0-178" name="normal_form.isomorphism.isomorphic--source--__codelineno-0-178"></a>        <span class="k">return</span> <span class="kc">False</span>
-<a id="normal_form.isomorphism.isomorphic--source--__codelineno-0-179" name="normal_form.isomorphism.isomorphic--source--__codelineno-0-179"></a>    <span class="k">return</span> <span class="n">canonical_form</span><span class="p">(</span><span class="n">cnf1</span><span class="p">)</span> <span class="o">==</span> <span class="n">canonical_form</span><span class="p">(</span><span class="n">cnf2</span><span class="p">)</span>
+<span class="normal"><a href="#normal_form.isomorphism.isomorphic--source--__codelineno-0-179">179</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.isomorphic--source--__codelineno-0-180">180</a></span>
+<span class="normal"><a href="#normal_form.isomorphism.isomorphic--source--__codelineno-0-181">181</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="normal_form.isomorphism.isomorphic--source--__codelineno-0-168" name="normal_form.isomorphism.isomorphic--source--__codelineno-0-168"></a><span class="k">def</span><span class="w"> </span><span class="nf">isomorphic</span><span class="p">(</span><span class="n">cnf1</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">,</span> <span class="n">cnf2</span><span class="p">:</span> <span class="n">Cnf</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<a id="normal_form.isomorphism.isomorphic--source--__codelineno-0-169" name="normal_form.isomorphism.isomorphic--source--__codelineno-0-169"></a><span class="w">    </span><span class="sd">"""Decide whether two Cnfs are the same up to renaming and flipping Variables.</span>
+<a id="normal_form.isomorphism.isomorphic--source--__codelineno-0-170" name="normal_form.isomorphism.isomorphic--source--__codelineno-0-170"></a>
+<a id="normal_form.isomorphism.isomorphic--source--__codelineno-0-171" name="normal_form.isomorphism.isomorphic--source--__codelineno-0-171"></a><span class="sd">    Args:</span>
+<a id="normal_form.isomorphism.isomorphic--source--__codelineno-0-172" name="normal_form.isomorphism.isomorphic--source--__codelineno-0-172"></a><span class="sd">       cnf1: the first Cnf.</span>
+<a id="normal_form.isomorphism.isomorphic--source--__codelineno-0-173" name="normal_form.isomorphism.isomorphic--source--__codelineno-0-173"></a><span class="sd">       cnf2: the second Cnf.</span>
+<a id="normal_form.isomorphism.isomorphic--source--__codelineno-0-174" name="normal_form.isomorphism.isomorphic--source--__codelineno-0-174"></a>
+<a id="normal_form.isomorphism.isomorphic--source--__codelineno-0-175" name="normal_form.isomorphism.isomorphic--source--__codelineno-0-175"></a><span class="sd">    Return:</span>
+<a id="normal_form.isomorphism.isomorphic--source--__codelineno-0-176" name="normal_form.isomorphism.isomorphic--source--__codelineno-0-176"></a><span class="sd">       ``True`` if some renaming and flipping of Variables turns ``cnf1`` into ``cnf2``.</span>
+<a id="normal_form.isomorphism.isomorphic--source--__codelineno-0-177" name="normal_form.isomorphism.isomorphic--source--__codelineno-0-177"></a><span class="sd">    """</span>
+<a id="normal_form.isomorphism.isomorphic--source--__codelineno-0-178" name="normal_form.isomorphism.isomorphic--source--__codelineno-0-178"></a>    <span class="c1"># Isomorphic Cnfs have Clauses of the same sizes, which is quick to check.</span>
+<a id="normal_form.isomorphism.isomorphic--source--__codelineno-0-179" name="normal_form.isomorphism.isomorphic--source--__codelineno-0-179"></a>    <span class="k">if</span> <span class="n">Counter</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">len</span><span class="p">,</span> <span class="n">cnf1</span><span class="p">))</span> <span class="o">!=</span> <span class="n">Counter</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">len</span><span class="p">,</span> <span class="n">cnf2</span><span class="p">)):</span>
+<a id="normal_form.isomorphism.isomorphic--source--__codelineno-0-180" name="normal_form.isomorphism.isomorphic--source--__codelineno-0-180"></a>        <span class="k">return</span> <span class="kc">False</span>
+<a id="normal_form.isomorphism.isomorphic--source--__codelineno-0-181" name="normal_form.isomorphism.isomorphic--source--__codelineno-0-181"></a>    <span class="k">return</span> <span class="n">canonical_form</span><span class="p">(</span><span class="n">cnf1</span><span class="p">)</span> <span class="o">==</span> <span class="n">canonical_form</span><span class="p">(</span><span class="n">cnf2</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
