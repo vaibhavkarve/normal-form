@@ -1,7 +1,9 @@
+import functools as ft
 import importlib
 import itertools as it
 import math
 import sys
+from collections.abc import Callable, Iterator
 
 import pytest
 from hypothesis import given, settings
@@ -193,6 +195,36 @@ def test_max_clauses_cuts_the_list_short() -> None:
     assert short == [f for f in everything if len(f) <= 5]
 
 
+@settings(max_examples=max(10, settings().max_examples // 5))
+@given(
+    n_vars=st.integers(1, 3),
+    k=st.none() | st.integers(1, 3),
+    max_clause_size=st.integers(1, 4),
+    minimally_unsat=st.booleans(),
+)
+def test_max_clause_size_drops_only_the_cnfs_with_longer_clauses(
+    n_vars: int, k: int | None, max_clause_size: int, minimally_unsat: bool
+) -> None:
+    listed: Callable[..., Iterator[Cnf]] = ft.partial(
+        isomorphism.enumerate_cnfs,
+        n_vars,
+        k=k,
+        max_clauses=5,
+        minimally_unsat=minimally_unsat,
+    )
+    assert list(listed(max_clause_size=max_clause_size)) == [
+        f for f in listed() if all(len(clause) <= max_clause_size for clause in f)
+    ]
+
+
+def test_minimally_unsatisfiable_cnfs_with_at_most_three_literals() -> None:
+    found: list[Cnf] = list(
+        isomorphism.enumerate_cnfs(4, max_clause_size=3, minimally_unsat=True)
+    )
+    assert max(len(clause) for f in found for clause in f) == 3
+    assert len(set(found)) == len(found) == 3759
+
+
 def by_growing_levels(monkeypatch: pytest.MonkeyPatch) -> None:
     """Make `enumerate_cnfs` behave as it does when the tables don't fit in memory."""
     monkeypatch.setattr(_orderly, "MAX_TABLE_BYTES", 0)
@@ -202,14 +234,20 @@ def by_growing_levels(monkeypatch: pytest.MonkeyPatch) -> None:
 @given(
     n_vars=st.integers(1, 3),
     k=st.none() | st.integers(1, 3),
+    max_clause_size=st.none() | st.integers(1, 3),
     max_clauses=st.integers(1, 5),
     minimally_unsat=st.booleans(),
 )
 def test_both_searches_find_the_same_cnfs(
-    n_vars: int, k: int | None, max_clauses: int, minimally_unsat: bool
+    n_vars: int,
+    k: int | None,
+    max_clause_size: int | None,
+    max_clauses: int,
+    minimally_unsat: bool,
 ) -> None:
     options: dict[str, int | bool | None] = {
         "k": k,
+        "max_clause_size": max_clause_size,
         "max_clauses": max_clauses,
         "minimally_unsat": minimally_unsat,
     }
@@ -248,14 +286,30 @@ def test_enumeration_with_clauses_longer_than_n_vars_is_empty() -> None:
 
 
 @pytest.mark.parametrize(
-    ("n_vars", "k", "max_clauses", "processes"),
-    [(0, None, None, 1), (2, 0, None, 1), (2, None, 0, 1), (2, None, None, 0)],
+    ("n_vars", "k", "max_clause_size", "max_clauses", "processes"),
+    [
+        (0, None, None, None, 1),
+        (2, 0, None, None, 1),
+        (2, None, 0, None, 1),
+        (2, None, None, 0, 1),
+        (2, None, None, None, 0),
+    ],
 )
 def test_enumeration_refuses_limits_below_one(
-    n_vars: int, k: int | None, max_clauses: int | None, processes: int
+    n_vars: int,
+    k: int | None,
+    max_clause_size: int | None,
+    max_clauses: int | None,
+    processes: int,
 ) -> None:
     with pytest.raises(ValueError, match="at least 1"):
-        isomorphism.enumerate_cnfs(n_vars, k=k, max_clauses=max_clauses, processes=processes)
+        isomorphism.enumerate_cnfs(
+            n_vars,
+            k=k,
+            max_clause_size=max_clause_size,
+            max_clauses=max_clauses,
+            processes=processes,
+        )
 
 
 def test_enumeration_refuses_too_many_variables() -> None:
