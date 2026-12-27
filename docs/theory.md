@@ -295,7 +295,7 @@ Cnf({Clause({-4, -2, 3}), Clause({4})})
 
 <figure class="fig">
 --8<-- "docs/assets/figures/plot-three-clauses-assign.svg"
-<figcaption><strong>Figure 8. Assigning a variable.</strong> Variable a is true, so the clause with a tick is true and disappears. The false literal (red) disappears from its clause. What is still grey is the result.</figcaption>
+<figcaption><strong>Figure 8. Assigning a variable.</strong> Variable a is true, so the clause with a tick is true and disappears. The false literal (red) disappears from its clause. What is still gray is the result.</figcaption>
 </figure>
 
 ## Combining CNFs, and why it can blow up

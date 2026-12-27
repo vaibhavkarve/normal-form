@@ -1,7 +1,7 @@
 """Draw the figures of the docs' guide pages as SVG files, next to this script.
 
 Run it with ``just figures``. The pages include the SVG files inline, so the figures take
-their fonts from the site and their colours from ``docs/stylesheets/figures.css``, in light
+their fonts from the site and their colors from ``docs/stylesheets/figures.css``, in light
 and in dark mode. The charts read their numbers from the tables in ``docs/benchmarks.md``
 and ``docs/counting.md``, so they always agree.
 
@@ -50,7 +50,7 @@ def svg(height: int, label: str, *parts: str) -> str:
 
 
 def text(x: float, y: float, words: str, css: str = "", anchor: str = "middle") -> str:
-    """Draw a line of text that is centred vertically on ``y``."""
+    """Draw a line of text that is centered vertically on ``y``."""
     return f'<text x="{x:g}" y="{y + 5:g}" text-anchor="{anchor}" class="{css}">{words}</text>'
 
 
@@ -125,7 +125,7 @@ def formula_width(symbols: str, css: str = "") -> float:
 
 
 def formula(x: float, y: float, symbols: str, css: str = "", anchor: str = "middle") -> str:
-    """Draw a formula that is centred vertically on ``y``, in TeX's font and spacing.
+    """Draw a formula that is centered vertically on ``y``, in TeX's font and spacing.
 
     ``|`` stands for "or", ``&`` for "and", ``-`` for "not" and ``~`` for "is equivalent to".
     """
@@ -148,7 +148,7 @@ def formula(x: float, y: float, symbols: str, css: str = "", anchor: str = "midd
 
 
 def chip(x: float, y: float, symbols: str, width: float = 0, css: str = "node") -> str:
-    """Draw a clause in a box centred on ``(x, y)``."""
+    """Draw a clause in a box centered on ``(x, y)``."""
     width = width or formula_width(symbols) + 24
     return rect(x - width / 2, y - 16, width, 32, css) + formula(x, y, symbols)
 
@@ -340,9 +340,9 @@ def pigeons() -> str:
             crowded: bool = hole != alone
             parts.append(rect(x, 32, 89, 62, "clash" if crowded else "node"))
             for k, pigeon in enumerate((1, 2) if crowded else (0,)):
-                centre: float = x + (24.5 + 40 * k if crowded else 44.5)
-                parts.append(circle(centre, 63, 16, "blue"))
-                parts.append(formula(centre, 63, str(pigeon), "on bold"))
+                center: float = x + (24.5 + 40 * k if crowded else 44.5)
+                parts.append(circle(center, 63, 16, "blue"))
+                parts.append(formula(center, 63, str(pigeon), "on bold"))
             parts.append(text(x + 44.5, 110, f"Hole {hole}", "small muted"))
         return "".join(parts)
 
@@ -356,12 +356,12 @@ def pigeons() -> str:
 
 
 def triangle() -> str:
-    """Show a triangle that two colours can't colour and three can."""
+    """Show a triangle that two colors can't color and three can."""
 
-    def coloured(left: int, title: str, fills: Sequence[str]) -> str:
+    def colored(left: int, title: str, fills: Sequence[str]) -> str:
         corners: list[Point] = [(left + 90, 60), (left + 34, 154), (left + 146, 154)]
         clash: bool = fills[1] == fills[2]
-        colours: list[str] = ["blue", "orange", "teal"]
+        colors: list[str] = ["blue", "orange", "teal"]
         return "".join(
             [
                 text(left + 90, 12, title, "bold"),
@@ -369,7 +369,7 @@ def triangle() -> str:
                 path(corners[1:], "edge-bad" if clash else "edge"),
                 *[
                     circle(x, y, 18, f"{fill} ring")
-                    + formula(x, y, str(colours.index(fill) + 1), "on bold")
+                    + formula(x, y, str(colors.index(fill) + 1), "on bold")
                     for (x, y), fill in zip(corners, fills, strict=True)
                 ],
                 text(
@@ -380,10 +380,10 @@ def triangle() -> str:
 
     return svg(
         204,
-        "With two colours, two neighbouring corners always have the same colour. "
-        "With three colours, each corner gets its own.",
-        coloured(8, "Two colours", ["blue", "orange", "orange"]),
-        coloured(212, "Three colours", ["blue", "orange", "teal"]),
+        "With two colors, two neighboring corners always have the same color. "
+        "With three colors, each corner gets its own.",
+        colored(8, "Two colors", ["blue", "orange", "orange"]),
+        colored(212, "Three colors", ["blue", "orange", "teal"]),
     )
 
 
@@ -509,8 +509,8 @@ def benchmark_rows(header: str) -> dict[str, list[float]]:
     return rows
 
 
-def marker(x: float, y: float, colour: str, title: str = "") -> str:
-    """Draw a data point. Each colour has its own shape, so colour is never the only clue."""
+def marker(x: float, y: float, color: str, title: str = "") -> str:
+    """Draw a data point. Each color has its own shape, so color is never the only clue."""
     shapes: dict[str, str] = {
         "blue": "M-5.5 0 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 Z",
         "orange": "M-5 -5 H5 V5 H-5 Z",
@@ -519,8 +519,8 @@ def marker(x: float, y: float, colour: str, title: str = "") -> str:
     }
     tooltip: str = f"<title>{title}</title>" if title else ""
     return (
-        f'<path d="{shapes[colour]}" transform="translate({x:g} {y:g})" '
-        f'class="{colour} ring">{tooltip}</path>'
+        f'<path d="{shapes[color]}" transform="translate({x:g} {y:g})" '
+        f'class="{color} ring">{tooltip}</path>'
     )
 
 
@@ -544,10 +544,10 @@ def log_chart(
         return bottom - (bottom - top) * share
 
     parts: list[str] = []
-    for i, (name, colour, _, _) in enumerate(series):
+    for i, (name, color, _, _) in enumerate(series):
         y: int = 12 + 24 * i
-        parts.append(path([(2, y), (30, y)], f"series line-{colour}"))
-        parts.append(marker(16, y, colour))
+        parts.append(path([(2, y), (30, y)], f"series line-{color}"))
+        parts.append(marker(16, y, color))
         parts.append(text(40, y, name, "code small", "start"))
     parts.append(text(2, top - 20, "Time (log scale)", "small bold", "start"))
     for exponent in exponents:
@@ -556,11 +556,11 @@ def log_chart(
         parts.append(text(left - 10, height, f"{10.0**exponent:g} ms", "small muted", "end"))
     parts.extend(text(x_of(tick), bottom + 18, str(tick), "small muted") for tick in ticks)
     parts.append(text((left + right) / 2, bottom + 42, "Number of variables", "small bold"))
-    for name, colour, xs, times in series:
+    for name, color, xs, times in series:
         points: list[Point] = [(x_of(x), y_of(t)) for x, t in zip(xs, times, strict=True)]
-        parts.append(path(points, f"series line-{colour}"))
+        parts.append(path(points, f"series line-{color}"))
         parts.extend(
-            marker(px, py, colour, f"{name}: {t:g} ms at {x} variables")
+            marker(px, py, color, f"{name}: {t:g} ms at {x} variables")
             for (px, py), x, t in zip(points, xs, times, strict=True)
         )
     return svg(bottom + 54, label, *parts)
@@ -659,7 +659,7 @@ def unsat_share() -> str:
         for _, n, share in group:
             unsat: float = full * float(share.strip("<> ")) / 100
             parts.append(formula(left - 10, y + 9, f"n={n}", "small muted", "end"))
-            # A small gap separates the two parts without relying on their colours.
+            # A small gap separates the two parts without relying on their colors.
             parts.append(rect(left, y, max(full - unsat - 2, 0), 18, "blue", 0))
             parts.append(rect(left + full - unsat, y, unsat, 18, "orange", 0))
             parts.append(
@@ -678,8 +678,8 @@ def unsat_share() -> str:
 # Plots
 # =====
 # These figures are the output of `normal_form.plotting`, for the example Cnfs of the pages.
-# Only their colours change, to those of the page, so that they work in dark mode too.
-PLOT_COLOURS: dict[str, str] = {
+# Only their colors change, to those of the page, so that they work in dark mode too.
+PLOT_COLORS: dict[str, str] = {
     plotting.ON: "on",
     plotting.INK: "ink",
     plotting.MUTED: "muted",
@@ -717,14 +717,12 @@ GOAL: Cnf = cnf([[2, 4], [3]])
 SEARCHED: Cnf = cnf([[1, 2], [-1, 2], [-1, -2]])
 
 
-def colouring(corners: int, colours: int) -> Cnf:
-    """Make the CNF of ``docs/examples.md`` that colours corners which are all neighbours.
+def coloring(corners: int, colors: int) -> Cnf:
+    """Make the CNF of ``docs/examples.md`` that colors corners which are all neighbors.
 
-    With one colour fewer than corners, it is also the pigeonhole formula of that page.
+    With one color fewer than corners, it is also the pigeonhole formula of that page.
     """
-    names: list[range] = [
-        range(1 + colours * i, 1 + colours * (i + 1)) for i in range(corners)
-    ]
+    names: list[range] = [range(1 + colors * i, 1 + colors * (i + 1)) for i in range(corners)]
     return cnf(
         [
             *names,
@@ -760,8 +758,8 @@ PLOTS: dict[str, Example] = {
     "plot-isomorphic-b": Example(cnf([[-1, -3], [1, 2]])),
     # examples.md
     "plot-six-clauses-solved": Example(SIX_CLAUSES, [1, 4, 5]),
-    "plot-pigeons": Example(colouring(3, 2)),
-    "plot-colouring": Example(colouring(3, 3), [1, -2, -3, -4, 5, -6, -7, -8, 9]),
+    "plot-pigeons": Example(coloring(3, 2)),
+    "plot-coloring": Example(coloring(3, 3), [1, -2, -3, -4, 5, -6, -7, -8, 9]),
     "plot-argument": Example(cnf([[-1, 2], [-2, 3], [1], [-3]])),
     "plot-converse": Example(cnf([[-1, 2], [-2, 3], [3], [-1]]), [-1, 3]),
     # theory.md
@@ -857,7 +855,7 @@ def plot_svg(example: Example, *, transparent: bool) -> tuple[str, str]:
 
 
 def inline_plot(example: Example) -> str:
-    """Draw a plot as an ``<svg>`` that takes its colours from the page."""
+    """Draw a plot as an ``<svg>`` that takes its colors from the page."""
     drawing: str
     label: str
     drawing, label = plot_svg(example, transparent=True)
@@ -866,7 +864,7 @@ def inline_plot(example: Example) -> str:
     drawing = re.sub(unwanted, "", drawing, flags=re.DOTALL)
     drawing = re.sub(
         r"#[0-9a-f]{6}(?=[;\"])",
-        lambda colour: f"var(--fig-{PLOT_COLOURS[colour.group()]})",
+        lambda color: f"var(--fig-{PLOT_COLORS[color.group()]})",
         drawing,
     )
     view_box: str = re.findall(r'viewBox="[^"]*"', drawing)[0]
@@ -883,16 +881,16 @@ def inline_plot(example: Example) -> str:
 def readme_plot(example: Example, *, dark: bool) -> str:
     """Draw a plot as a file of its own, for light or dark mode.
 
-    GitHub and PyPI show the README's plots as images, which can't use the page's colours. The
-    dark colours are those of ``figures.css``.
+    GitHub and PyPI show the README's plots as images, which can't use the page's colors. The
+    dark colors are those of ``figures.css``.
     """
     drawing: str = plot_svg(example, transparent=dark)[0]
     if dark:
         css: str = STYLESHEET.read_text().split('[data-md-color-scheme="slate"]')[1]
-        colours: dict[str, str] = dict(re.findall(r"--fig-([\w-]+): (#\w{6});", css))
+        colors: dict[str, str] = dict(re.findall(r"--fig-([\w-]+): (#\w{6});", css))
         drawing = re.sub(
             r"#[0-9a-f]{6}(?=[;\"])",
-            lambda colour: colours[PLOT_COLOURS[colour.group()]],
+            lambda color: colors[PLOT_COLORS[color.group()]],
             drawing,
         )
     lines: list[str] = drawing.splitlines()

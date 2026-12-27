@@ -8,8 +8,8 @@ Clauses that can't all be true.
 It returns a `Plot`, which a notebook shows by itself. Elsewhere, save it with
 ``plot.savefig("name.svg")``, or as a PNG or PDF.
 
-There are no options for colours or sizes. People with colour blindness can tell the colours
-apart, and a sign, a symbol or a label always repeats what a colour says. The plot gets larger
+There are no options for colors or sizes. People with color blindness can tell the colors
+apart, and a sign, a symbol or a label always repeats what a color says. The plot gets larger
 with the Cnf, up to a limit, and names and formulas that would be too small to read are left
 out.
 
@@ -56,7 +56,7 @@ Column: TypeAlias = int | Bool
 
 # Style
 # =====
-# These are the light-mode colours of the docs' figures. Text has a contrast of at least 4.5:1
+# These are the light-mode colors of the docs' figures. Text has a contrast of at least 4.5:1
 # with what it is on, and shapes that carry meaning have at least 3:1 (WCAG 2.2, level AA).
 SURFACE: str = "#ffffff"
 INK: str = "#1f2933"
@@ -71,7 +71,7 @@ ON: str = "#ffffff"
 # Lengths are in inches, and font sizes in points.
 CELL: float = 0.36
 ROW_PITCH: float = 1.36  # The height of a row of a matrix, as a multiple of its columns.
-MIN_LABELLED_CELL: float = 0.2
+MIN_LABELED_CELL: float = 0.2
 MAX_HEIGHT: float = 16
 MARGIN: float = 0.15
 FONT: float = 11
@@ -91,8 +91,8 @@ class Look(NamedTuple):
 class Kind(Enum):
     """The kinds of Lit that `plot_matrix` tells apart.
 
-    A Lit without a value is light grey, and only its sign says whether it is negated. So the
-    only colours of the tiles are green for true and red for false.
+    A Lit without a value is light gray, and only its sign says whether it is negated. So the
+    only colors of the tiles are green for true and red for false.
     """
 
     POSITIVE = Look("variable", GRID, INK, EDGE)
@@ -111,7 +111,7 @@ STATUS: dict[bool | None, tuple[str, str]] = {
     False: ("✗", RED),
     None: ("?", MUTED),
 }
-"""The symbol and colour of a Clause that is true, false or undecided."""
+"""The symbol and color of a Clause that is true, false or undecided."""
 
 
 class Plot(Figure):
@@ -309,7 +309,7 @@ def _text(
     *,
     bold: bool = False,
 ) -> Text:
-    """Write text that is centred vertically on a point. Math is in TeX's font."""
+    """Write text that is centered vertically on a point. Math is in TeX's font."""
     return axes.text(
         *at,
         words,
@@ -324,7 +324,7 @@ def _text(
 
 
 def _square(at: Point, size: float) -> Patch:
-    """Make a square with rounded corners, centred on a point."""
+    """Make a square with rounded corners, centered on a point."""
     corner: Point = (at[0] - size / 2, at[1] - size / 2)
     return FancyBboxPatch(
         corner, size, size, boxstyle=f"round,pad=0,rounding_size={size * 0.14}"
@@ -334,7 +334,7 @@ def _square(at: Point, size: float) -> Patch:
 def _shapes(
     axes: Axes, shapes: Sequence[Patch], fill: str, border: str = "none", width: float = 1
 ) -> None:
-    """Draw shapes that share their colours."""
+    """Draw shapes that share their colors."""
     axes.add_collection(
         PatchCollection(
             shapes, facecolor=fill, edgecolor=border, linewidth=width, clip_on=False, zorder=3
@@ -351,7 +351,7 @@ def _legend(view: View, kinds: Collection[Kind]) -> list[tuple[Kind, str, str]]:
        kinds: the kinds of tile that are in the matrix.
 
     Return:
-       The kind of tile, the sign and the label of each entry. Under an assignment, the grey
+       The kind of tile, the sign and the label of each entry. Under an assignment, the gray
        tiles share one entry, which says that they have no value.
     """
     shown: list[Kind] = [kind for kind in Kind if kind in kinds]
@@ -406,9 +406,9 @@ def plot_matrix(cnf_instance: Cnf, result: SatCnf | UnsatCnf | Model | None = No
        result: what a solver from `sat` returned, or any assignment in a form that
           `oracle.is_model` takes. It can be partial.
 
-          * An assignment, or an `sat.SatCnf` that holds one, colours each Lit that it
+          * An assignment, or an `sat.SatCnf` that holds one, colors each Lit that it
             gives a value: green for true and red for false. The others stay light
-            grey. Each Clause is marked as true (``✓``), false (``✗``) or undecided (``?``).
+            gray. Each Clause is marked as true (``✓``), false (``✗``) or undecided (``?``).
             The title is "Satisfiable" if every Clause is true, and "SAT-status unknown" if
             not, since another assignment might satisfy the Cnf.
           * An `sat.UnsatCnf` highlights Clauses that can't all be true: its
@@ -425,12 +425,12 @@ def plot_matrix(cnf_instance: Cnf, result: SatCnf | UnsatCnf | Model | None = No
     """
     view: View = _view(cnf_instance, result)
     cell: float = min(CELL, MAX_HEIGHT / max(ROW_PITCH * len(view.clauses), len(view.columns)))
-    labelled: bool = cell >= MIN_LABELLED_CELL
+    labeled: bool = cell >= MIN_LABELED_CELL
     with matplotlib.style.context("default"):
         plot: Plot
         axes: Axes
         plot, axes = _new_plot()
-        _highlight_conflict(axes, view, cell, _label_rows(axes, view, cell) if labelled else 0)
+        _highlight_conflict(axes, view, cell, _label_rows(axes, view, cell) if labeled else 0)
         tiles: dict[Kind, list[Patch]] = defaultdict(list)
         dots: list[Patch] = []
         for (row, clause), (number, column) in it.product(
@@ -460,14 +460,14 @@ def plot_matrix(cnf_instance: Cnf, result: SatCnf | UnsatCnf | Model | None = No
 
 
 def _row_middle(row: int, cell: float) -> float:
-    """Return the height at which a row of the matrix is centred."""
+    """Return the height at which a row of the matrix is centered."""
     return (row + 0.5) * ROW_PITCH * cell
 
 
 def _highlight_conflict(axes: Axes, view: View, cell: float, labels_end: float) -> None:
     """Draw a light red band with a red border behind each Clause that is in the conflict.
 
-    The border makes the bands stand out for people who don't see the colour.
+    The border makes the bands stand out for people who don't see the color.
 
     Args:
        axes: where to draw.

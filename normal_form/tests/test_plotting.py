@@ -38,11 +38,11 @@ def words(plot: Plot) -> list[str]:
 
 
 def fills(plot: Plot) -> set[str]:
-    """The fill colours of the shapes and the colours of the lines on a plot."""
+    """The fill colors of the shapes and the colors of the lines on a plot."""
     return {
-        to_hex(colour)
+        to_hex(color)
         for collection in plot.axes[0].collections
-        for colour in (*collection.get_facecolor(), *collection.get_edgecolor())
+        for color in (*collection.get_facecolor(), *collection.get_edgecolor())
     }
 
 
@@ -51,9 +51,9 @@ def cycle(length: int) -> Cnf:
     return cnf([[var, var % length + 1] for var in range(1, length + 1)])
 
 
-def is_grey(colour: str) -> bool:
-    """Whether the channels of a ``#rrggbb`` colour are close to each other."""
-    channels: list[int] = [int(colour[i : i + 2], 16) for i in (1, 3, 5)]
+def is_gray(color: str) -> bool:
+    """Whether the channels of a ``#rrggbb`` color are close to each other."""
+    channels: list[int] = [int(color[i : i + 2], 16) for i in (1, 3, 5)]
     return max(channels) - min(channels) <= 32
 
 
@@ -87,13 +87,13 @@ def test_only_the_sign_tells_negated_variables_apart() -> None:
     assert fills(plot_matrix(cnf([[1]]))) == fills(plot_matrix(cnf([[-1]])))
 
 
-def test_only_values_have_a_colour() -> None:
-    assert all(map(is_grey, fills(plot_matrix(EXAMPLE))))
-    assert all(map(is_grey, fills(plot_matrix(EXAMPLE, {}))))
+def test_only_values_have_a_color() -> None:
+    assert all(map(is_gray, fills(plot_matrix(EXAMPLE))))
+    assert all(map(is_gray, fills(plot_matrix(EXAMPLE, {}))))
     assert {plotting.RED, plotting.RED_TINT} <= fills(plot_matrix(UNSAT, UnsatCnf(UNSAT)))
     assert fills(plot_matrix(UNSAT)).isdisjoint({plotting.RED, plotting.RED_TINT})
-    colours: set[str] = fills(plot_matrix(EXAMPLE, {1: True, 4: False}))
-    assert {colour for colour in colours if not is_grey(colour)} == {
+    colors: set[str] = fills(plot_matrix(EXAMPLE, {1: True, 4: False}))
+    assert {color for color in colors if not is_gray(color)} == {
         plotting.TEAL,
         plotting.RED,
     }

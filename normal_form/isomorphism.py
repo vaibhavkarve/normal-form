@@ -15,9 +15,9 @@ as :math:`(1)` and :math:`(1 \vee 2) \wedge (1 \vee \neg 2)`, need not be isomor
 Bools ``TRUE`` and ``FALSE`` are only ever matched with themselves, and nothing is
 simplified first.
 
-The work is done on a coloured graph, with one vertex per Clause and one per Lit. Edges
+The work is done on a colored graph, with one vertex per Clause and one per Lit. Edges
 join each Variable to its negation, and each Clause to its Lits. The symmetries of this graph
-are exactly those of the Cnf. The graph is canonicalised by
+are exactly those of the Cnf. The graph is canonicalized by
 [canonaut](https://pypi.org/project/canonaut/), a Rust port of
 [nauty](https://pallini.di.uniroma1.it/). canonaut is an optional dependency: install it
 with ``pip install "normal-form[isomorphism]"``.
@@ -56,7 +56,7 @@ from normal_form.sat import cnf_variables
 # Canonical Forms
 # ===============
 def _canonize(cnf_instance: Cnf) -> canonaut.CanonResult:
-    """Canonicalise the coloured graph of a Cnf.
+    """Canonicalize the colored graph of a Cnf.
 
     Args:
        cnf_instance: the Cnf.
