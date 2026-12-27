@@ -2,6 +2,7 @@ import functools as ft
 import importlib
 import itertools as it
 import math
+import operator
 import sys
 from collections.abc import Callable, Iterator
 
@@ -10,7 +11,7 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from normal_form import _orderly, isomorphism, oracle
-from normal_form.cnf import Bool, Clause, Cnf, cnf
+from normal_form.cnf import Bool, Clause, Cnf, cnf, int_repr
 from normal_form.sat import cnf_variables
 from normal_form.tests.conftest import cnfs, lits_up_to, show_bars_at_once
 
@@ -355,3 +356,45 @@ def test_enumeration_shows_progress_by_default(
     show_bars_at_once(monkeypatch, _orderly)
     list(isomorphism.enumerate_cnfs(2))
     assert "Searching Cnfs" in capsys.readouterr().err
+
+
+def every_renaming(cnf_instance: Cnf) -> list[Cnf]:
+    """Rename and flip a Cnf onto the Variables 1 to n in every possible way."""
+    variables: list[int] = sorted(cnf_variables(cnf_instance))
+    return [
+        oracle.rename_variables(
+            cnf_instance,
+            dict(zip(variables, map(operator.mul, order, signs), strict=True)),
+        )
+        for order in it.permutations(range(1, len(variables) + 1))
+        for signs in it.product((1, -1), repeat=len(variables))
+    ]
+
+
+@given(cnfs(lits_up_to(4), max_clause_size=4, max_clauses=6))
+def test_first_form_is_the_first_of_all_renamings(cnf_instance: Cnf) -> None:
+    renamed: list[Cnf] = every_renaming(cnf_instance)
+    first: Cnf = min(renamed, key=int_repr)
+    assert isomorphism.first_form(cnf_instance) == (first, renamed.count(first))
+
+
+@given(st.lists(cnfs(lits_up_to(4), max_clause_size=3, max_clauses=5), max_size=4))
+def test_first_forms_is_first_form_of_each(cnf_instances: list[Cnf]) -> None:
+    assert list(isomorphism.first_forms(cnf_instances)) == list(
+        map(isomorphism.first_form, cnf_instances)
+    )
+
+
+@pytest.mark.parametrize("n_vars", [5, 6])
+def test_first_form_counts_automorphisms_on_more_variables(n_vars: int) -> None:
+    # A cycle of implications, which can be turned around and rotated.
+    cycle: Cnf = cnf([-var, var % n_vars + 1] for var in range(1, n_vars + 1))
+    found: isomorphism.FirstForm = isomorphism.first_form(cycle)
+    assert found.automorphism_count == isomorphism.automorphism_count(cycle)
+    assert isomorphism.isomorphic(found.cnf, cycle)
+
+
+def test_first_form_refuses_too_many_variables() -> None:
+    too_many: int = isomorphism.MAX_FIRST_FORM_VARIABLES + 1
+    with pytest.raises(oracle.TooManyVariablesError):
+        isomorphism.first_form(cnf([range(1, too_many + 1)]))

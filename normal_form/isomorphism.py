@@ -6,6 +6,8 @@ Clauses and Lits doesn't matter either, because a `Cnf` is a set of sets.
 
 * `canonical_form` picks one Cnf from each isomorphism class, and `canonical_key` turns it
   into bytes. `isomorphic` compares two Cnfs.
+* `first_form` picks the Cnf of a class that comes first in sorted order, and counts the
+  symmetries. `first_forms` does the same for many Cnfs.
 * `automorphisms` lists the symmetries of a Cnf: the renamings and flips that leave it
   unchanged. `automorphism_count` counts them without listing them.
 * `enumerate_cnfs` lists the Cnfs on a number of Variables, one per isomorphism class.
@@ -15,7 +17,8 @@ as :math:`(1)` and :math:`(1 \vee 2) \wedge (1 \vee \neg 2)`, need not be isomor
 Bools ``TRUE`` and ``FALSE`` are only ever matched with themselves, and nothing is
 simplified first.
 
-The work is done on a colored graph, with one vertex per Clause and one per Lit. Edges
+`first_form` tries the renamings and flips itself, in pure Python. For the other functions,
+the work is done on a colored graph, with one vertex per Clause and one per Lit. Edges
 join each Variable to its negation, and each Clause to its Lits. The symmetries of this graph
 are exactly those of the Cnf. The graph is canonicalized by
 [canonaut](https://pypi.org/project/canonaut/), a Rust port of
@@ -25,10 +28,11 @@ with ``pip install "normal-form[isomorphism]"``.
 
 import functools as ft
 import itertools as it
+import math
 import operator
 from collections import Counter
 from collections.abc import Callable, Hashable, Iterable, Iterator, Mapping
-from typing import NamedTuple, cast
+from typing import Final, NamedTuple, TypeAlias, cast
 
 from tqdm.auto import tqdm
 
@@ -47,10 +51,16 @@ from normal_form.cnf import (
     Cnf,
     Lit,
     Variable,
+    cnf,
     int_repr,
     lits,
 )
-from normal_form.oracle import _check_variable_count, _variable_tables, rename_variables
+from normal_form.oracle import (
+    TooManyVariablesError,
+    _check_variable_count,
+    _variable_tables,
+    rename_variables,
+)
 from normal_form.sat import cnf_variables
 
 
@@ -201,6 +211,217 @@ def automorphism_count(cnf_instance: Cnf) -> int:
        The number of renamings that `automorphisms` gives.
     """
     return _canonize(cnf_instance).group_order
+
+
+# First Forms
+# ===========
+MAX_FIRST_FORM_VARIABLES: Final[int] = 8
+"""The most Variables that `first_form` accepts. Its cost grows with :math:`2^n n!`."""
+
+
+class FirstForm(NamedTuple):
+    """The first Cnf of an isomorphism class in sorted order, and its symmetries.
+
+    Attributes:
+       cnf: the Cnf of the class that comes first.
+       automorphism_count: the number of symmetries of the class, as
+          `automorphism_count` counts them.
+    """
+
+    cnf: Cnf
+    automorphism_count: int
+
+
+# A Clause as its Lits in increasing order, and what no renaming changes about it: its
+# Bools, its number of Lits and its number of Variables.
+_Row: TypeAlias = tuple[Lit, ...]
+_Shape: TypeAlias = tuple[frozenset[Bool], int, int]
+
+
+class _Column(dict[_Row, int]):
+    """For one target Clause, the renamings that send each source Clause to it.
+
+    An entry is worked out the first time that it is asked for.
+    """
+
+    def __init__(self, into: Mapping[Lit, int]) -> None:
+        """Start with no entries.
+
+        Args:
+           into: for each Lit, the renamings that send it to some Lit of the target.
+        """
+        super().__init__()
+        self.into: Mapping[Lit, int] = into
+
+    def __missing__(self, source: _Row) -> int:
+        """Work out the renamings that send ``source`` to the target.
+
+        A renaming keeps different Lits different, so for Clauses of the same shape it is
+        enough that each Lit of the source goes to some Lit of the target.
+        """
+        # -1 has every bit set, so it is what the empty Clause gives.
+        renamings: int = ft.reduce(operator.and_, map(self.into.__getitem__, source), -1)
+        self[source] = renamings
+        return renamings
+
+
+class _Renamings(NamedTuple):
+    """All the renamings and flips of :math:`n` Variables, as sets held in ints.
+
+    Attributes:
+       everything: the set of all renamings, with bit :math:`g` for renaming number
+          :math:`g`.
+       rows: a function that lists every Clause of a shape, in sorted order, each with
+          the shape.
+       column: a function that gives the `_Column` of a target Clause.
+    """
+
+    everything: int
+    rows: Callable[[_Shape], list[tuple[_Row, _Shape]]]
+    column: Callable[[_Row], _Column]
+
+
+def first_form(cnf_instance: Cnf) -> FirstForm:
+    """Find the Cnf that comes first among all renamings and flips of a Cnf.
+
+    Rename the Variables to 1, 2, ..., :math:`n` and flip them in every possible way. Write
+    each result as `cnf.int_repr` does: the Lits of each Clause in increasing order, and
+    the Clauses in the order of those tuples. The first form is the result that comes
+    first. So, unlike `canonical_form`, its choice has a simple definition that other
+    programs can reproduce, and it doesn't depend on canonaut. But it takes much longer to
+    find for many Variables.
+
+    To find the first forms of many Cnfs, use `first_forms`, which is faster.
+
+    Args:
+       cnf_instance: the Cnf.
+
+    Return:
+       The first form, and the number of symmetries.
+
+    Raises:
+       TooManyVariablesError: if the Cnf has more than `MAX_FIRST_FORM_VARIABLES`
+          Variables.
+    """
+    return next(first_forms([cnf_instance]))
+
+
+def first_forms(cnf_instances: Iterable[Cnf]) -> Iterator[FirstForm]:
+    """Find the first form of each of many Cnfs, lazily. See `first_form`.
+
+    What is worked out for one Cnf is kept for the later ones, as long as the iterator is
+    in use. Nothing is kept for Cnfs on so many Variables that it could take more than
+    256 MiB, which happens from 6 Variables on.
+
+    Args:
+       cnf_instances: the Cnfs.
+
+    Return:
+       An iterator over the first form of each Cnf, in the same order.
+
+    Raises:
+       TooManyVariablesError: if a Cnf has more than `MAX_FIRST_FORM_VARIABLES`
+          Variables.
+    """
+    renamings: Callable[[int], _Renamings] = ft.cache(_renamings)
+    for cnf_instance in cnf_instances:
+        variables: list[Variable] = sorted(cnf_variables(cnf_instance))
+        if len(variables) > MAX_FIRST_FORM_VARIABLES:
+            raise TooManyVariablesError(
+                f"first_form takes at most {MAX_FIRST_FORM_VARIABLES} Variables, "
+                f"not {len(variables)}."
+            )
+        numbered: Cnf = rename_variables(
+            cnf_instance, {var: number for number, var in enumerate(variables, 1)}
+        )
+        yield _first_form(numbered, renamings(len(variables)))
+
+
+def _renamings(n_vars: int) -> _Renamings:
+    """Prepare the renamings and flips of the Variables 1 to ``n_vars``.
+
+    Args:
+       n_vars: the number of Variables.
+
+    Return:
+       The renamings.
+    """
+    everything: int = (1 << (math.factorial(n_vars) << n_vars)) - 1
+    images: dict[Lit, dict[Lit, int]] = {
+        **{constant: {constant: everything} for constant in Bool},
+        **{
+            x: {y: sent for y, sent in row.items()}
+            for x, row in _orderly._literal_images(n_vars).items()
+        },
+    }
+    literals: tuple[Lit, ...] = (*Bool, *range(-n_vars, 0), *range(1, n_vars + 1))
+
+    def rows(shape: _Shape) -> list[tuple[_Row, _Shape]]:
+        size: int = shape[1]
+        return [
+            (row, shape) for row in it.combinations(literals, size) if _shape(row) == shape
+        ]
+
+    def column(target: _Row) -> _Column:
+        return _Column(
+            {
+                x: ft.reduce(operator.or_, (row.get(y, 0) for y in target), 0)
+                for x, row in images.items()
+            }
+        )
+
+    # Keep the columns only where all of them together fit in memory.
+    small: bool = _orderly.fits(n_vars, 3**n_vars)
+    return _Renamings(everything, ft.cache(rows), ft.cache(column) if small else column)
+
+
+def _shape(row: _Row) -> _Shape:
+    """Describe what no renaming changes about a Clause.
+
+    Args:
+       row: the Lits of the Clause.
+
+    Return:
+       Its Bools, its number of Lits, and its number of Variables.
+    """
+    constants: frozenset[Bool] = frozenset(x for x in row if isinstance(x, Bool))
+    return constants, len(row), len({abs(x) for x in row if not isinstance(x, Bool)})
+
+
+def _first_form(cnf_instance: Cnf, renamings: _Renamings) -> FirstForm:
+    """Find the first form of a Cnf on the Variables 1 to :math:`n`.
+
+    Walk all Clauses in sorted order. Take a Clause if some renaming that is still left
+    sends the Cnf to one that has it, and then keep only those renamings. The Clauses
+    taken are the first form, and the renamings left at the end are those that give it.
+
+    Args:
+       cnf_instance: the Cnf.
+       renamings: the renamings of its Variables.
+
+    Return:
+       The first form, and the number of symmetries.
+    """
+    by_shape: dict[_Shape, list[_Row]] = {}
+    for row in int_repr(cnf_instance):
+        by_shape.setdefault(_shape(row), []).append(row)
+    # A Clause can only be the image of one of the same shape.
+    targets: list[tuple[_Row, _Shape]] = sorted(
+        it.chain.from_iterable(map(renamings.rows, by_shape))
+    )
+    left: int = renamings.everything
+    taken: list[_Row] = []
+    for target, shape in targets:
+        if len(taken) == len(cnf_instance):
+            break
+        column: _Column = renamings.column(target)
+        having: int = 0
+        for source in by_shape[shape]:
+            having |= column[source]
+        if left & having:
+            left &= having
+            taken.append(target)
+    return FirstForm(cnf(taken), left.bit_count())
 
 
 # Enumeration
