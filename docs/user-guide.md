@@ -355,8 +355,9 @@ Checking satisfiability does not look for a core, so you pay for it only when yo
 ## Check whether an unsatisfiable CNF is minimal or saturated
 
 A CNF is *minimally unsatisfiable* if it is unsatisfiable, and deleting any one of its clauses
-makes it satisfiable. It is *saturated* if it is unsatisfiable, and adding any literal to any
-one of its clauses makes it satisfiable. A saturated CNF is always minimally unsatisfiable.
+makes it satisfiable. It is *saturated* if it is minimally unsatisfiable, and adding a literal to
+any one of its clauses makes it satisfiable. The literal is of a variable that the CNF has and the
+clause doesn't.
 
 ```pycon
 >>> from normal_form.sat import is_minimally_unsat, is_saturated

@@ -308,18 +308,19 @@ def is_minimally_unsat(cnf_instance: Cnf) -> bool:
 def is_saturated(cnf_instance: Cnf) -> bool:
     """Whether a Cnf is saturated minimally unsatisfiable.
 
-    Such a Cnf is unsatisfiable, and becomes satisfiable if any literal is added to any of
-    its Clauses. The literal is on a Variable that the Clause doesn't have yet.
+    Such a Cnf is minimally unsatisfiable, and becomes satisfiable if a literal is added to
+    any one of its Clauses. The literal is on a Variable that the Cnf has and the Clause
+    doesn't.
 
-    A saturated Cnf is always minimally unsatisfiable: adding a new Variable to a Clause
-    that isn't needed would leave the Cnf unsatisfiable. So there is no need to check both.
-    Uses PySAT.
+    A new Variable in a Clause of a minimally unsatisfiable Cnf always gives a satisfiable
+    Cnf, so allowing new Variables too would not change the answer. Uses PySAT.
 
     Args:
        cnf_instance: any Cnf.
 
     Return:
-       ``True`` if the Cnf is unsatisfiable and no Clause of it can be lengthened.
+       ``True`` if the Cnf is minimally unsatisfiable and no Clause of it can be
+       lengthened.
     """
     return _check_clauses(cnf_instance, saturated=True)
 
