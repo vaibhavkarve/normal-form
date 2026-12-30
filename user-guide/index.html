@@ -475,6 +475,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#check-whether-an-unsatisfiable-cnf-is-minimal-or-saturated" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Check whether an unsatisfiable CNF is minimal or saturated
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#check-the-results" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1505,6 +1516,17 @@
     <span class="md-ellipsis">
       
         Find out why a CNF is unsatisfiable
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-whether-an-unsatisfiable-cnf-is-minimal-or-saturated" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Check whether an unsatisfiable CNF is minimal or saturated
       
     </span>
   </a>
@@ -8083,53 +8105,67 @@ smaller one. To get a core with as few clauses as possible, ask for it:</p>
 simplification. Both searches use PySAT, whichever function found that the CNF is unsatisfiable.
 Checking satisfiability does not look for a core, so you pay for it only when you call
 <code>unsat_core</code>. Each call searches again.</p>
+<h2 id="check-whether-an-unsatisfiable-cnf-is-minimal-or-saturated">Check whether an unsatisfiable CNF is minimal or saturated</h2>
+<p>A CNF is <em>minimally unsatisfiable</em> if it is unsatisfiable, and deleting any one of its clauses
+makes it satisfiable. It is <em>saturated</em> if it is minimally unsatisfiable, and adding a literal to
+any one of its clauses makes it satisfiable. The literal is of a variable that the CNF has and the
+clause doesn't.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">normal_form.sat</span><span class="w"> </span><span class="kn">import</span> <span class="n">is_minimally_unsat</span><span class="p">,</span> <span class="n">is_saturated</span>
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">chain</span><span class="p">:</span> <span class="n">Cnf</span> <span class="o">=</span> <span class="n">cnf</span><span class="p">([[</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">]])</span>
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">is_minimally_unsat</span><span class="p">(</span><span class="n">chain</span><span class="p">),</span> <span class="n">is_saturated</span><span class="p">(</span><span class="n">chain</span><span class="p">)</span>
+<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="go">(True, False)</span>
+<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">is_saturated</span><span class="p">(</span><span class="n">cnf</span><span class="p">([[</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">]]))</span>
+<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a><span class="go">True</span>
+</code></pre></div>
+<p>The chain is not saturated, because adding <span class="arithmatex">\(\neg a\)</span> to its last clause leaves it
+unsatisfiable. Here <span class="arithmatex">\(a\)</span> is variable 1.</p>
 <h2 id="check-the-results">Check the results</h2>
 <p><a href="../oracle/"><code>normal_form.oracle</code></a> checks answers without using a solver. <a href="../oracle/#normal_form.oracle.is_model"><code>is_model</code></a> tells you
 whether an assignment really satisfies a CNF, and it works at any size. <a href="../oracle/#normal_form.oracle.is_satisfiable"><code>is_satisfiable</code></a>,
 <a href="../oracle/#normal_form.oracle.equivalent"><code>equivalent</code></a> and <a href="../oracle/#normal_form.oracle.equisatisfiable"><code>equisatisfiable</code></a> try every assignment, so they accept at most 20 variables.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">normal_form</span><span class="w"> </span><span class="kn">import</span> <span class="n">oracle</span>
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">oracle</span><span class="o">.</span><span class="n">is_model</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="p">{</span><span class="mi">1</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span> <span class="mi">2</span><span class="p">:</span> <span class="kc">True</span><span class="p">})</span>
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="go">True</span>
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">oracle</span><span class="o">.</span><span class="n">is_model</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">])</span>
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="go">False</span>
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">oracle</span><span class="o">.</span><span class="n">equivalent</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="n">reduce_cnf</span><span class="p">(</span><span class="n">tauto_reduce</span><span class="p">(</span><span class="n">z</span><span class="p">)))</span>
-<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a><span class="go">True</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">normal_form</span><span class="w"> </span><span class="kn">import</span> <span class="n">oracle</span>
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">oracle</span><span class="o">.</span><span class="n">is_model</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="p">{</span><span class="mi">1</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span> <span class="mi">2</span><span class="p">:</span> <span class="kc">True</span><span class="p">})</span>
+<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="go">True</span>
+<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">oracle</span><span class="o">.</span><span class="n">is_model</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">])</span>
+<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="go">False</span>
+<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">oracle</span><span class="o">.</span><span class="n">equivalent</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="n">reduce_cnf</span><span class="p">(</span><span class="n">tauto_reduce</span><span class="p">(</span><span class="n">z</span><span class="p">)))</span>
+<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a><span class="go">True</span>
 </code></pre></div>
 <p>If you write SAT code of your own, <a href="../testing-sat-code/">Testing SAT code</a> shows how to test it
 with this module and with random formulas whose answers are known.</p>
 <h2 id="truth-tables">Truth tables</h2>
 <p><a href="../truth_table/#normal_form.truth_table.truth_table"><code>truth_table</code></a> shows the value of a CNF under
 every truth assignment. This one says that exactly one of 1 and 2 is true:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">normal_form.truth_table</span><span class="w"> </span><span class="kn">import</span> <span class="n">truth_table</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">exactly_one</span><span class="p">:</span> <span class="n">Cnf</span> <span class="o">=</span> <span class="n">cnf</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">]])</span>
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">truth_table</span><span class="p">(</span><span class="n">exactly_one</span><span class="p">))</span>
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="go">1      2      value</span>
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="go">true   true   false</span>
-<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a><span class="go">true   false  true</span>
-<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a><span class="go">false  true   true</span>
-<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a><span class="go">false  false  false</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">normal_form.truth_table</span><span class="w"> </span><span class="kn">import</span> <span class="n">truth_table</span>
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">exactly_one</span><span class="p">:</span> <span class="n">Cnf</span> <span class="o">=</span> <span class="n">cnf</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">]])</span>
+<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">truth_table</span><span class="p">(</span><span class="n">exactly_one</span><span class="p">))</span>
+<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a><span class="go">1      2      value</span>
+<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a><span class="go">true   true   false</span>
+<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a><span class="go">true   false  true</span>
+<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a><span class="go">false  true   true</span>
+<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a><span class="go">false  false  false</span>
 </code></pre></div>
 <p>You can also go the other way. Start from a rule written in Python, and
 <a href="../truth_table/#normal_form.truth_table.cnf_from_truth_table"><code>cnf_from_truth_table</code></a> builds a CNF
 for it. The rule gets a dictionary from each variable to <code>True</code> or <code>False</code>. Here, it says that
 exactly two of three variables are true:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">normal_form.truth_table</span><span class="w"> </span><span class="kn">import</span> <span class="n">TruthTable</span><span class="p">,</span> <span class="n">cnf_from_truth_table</span><span class="p">,</span> <span class="n">truth_table_from_rule</span>
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">table</span><span class="p">:</span> <span class="n">TruthTable</span> <span class="o">=</span> <span class="n">truth_table_from_rule</span><span class="p">(</span><span class="k">lambda</span> <span class="n">values</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="n">values</span><span class="o">.</span><span class="n">values</span><span class="p">())</span> <span class="o">==</span> <span class="mi">2</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">table</span><span class="p">)</span>
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a><span class="go">1      2      3      value</span>
-<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a><span class="go">true   true   true   false</span>
-<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a><span class="go">true   true   false  true</span>
-<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a><span class="go">true   false  true   true</span>
-<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a><span class="go">true   false  false  false</span>
-<a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a><span class="go">false  true   true   true</span>
-<a id="__codelineno-19-10" name="__codelineno-19-10" href="#__codelineno-19-10"></a><span class="go">false  true   false  false</span>
-<a id="__codelineno-19-11" name="__codelineno-19-11" href="#__codelineno-19-11"></a><span class="go">false  false  true   false</span>
-<a id="__codelineno-19-12" name="__codelineno-19-12" href="#__codelineno-19-12"></a><span class="go">false  false  false  false</span>
-<a id="__codelineno-19-13" name="__codelineno-19-13" href="#__codelineno-19-13"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">exactly_two</span><span class="p">:</span> <span class="n">Cnf</span> <span class="o">=</span> <span class="n">cnf_from_truth_table</span><span class="p">(</span><span class="n">table</span><span class="p">)</span>
-<a id="__codelineno-19-14" name="__codelineno-19-14" href="#__codelineno-19-14"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">len</span><span class="p">(</span><span class="n">exactly_two</span><span class="p">)</span>
-<a id="__codelineno-19-15" name="__codelineno-19-15" href="#__codelineno-19-15"></a><span class="go">5</span>
-<a id="__codelineno-19-16" name="__codelineno-19-16" href="#__codelineno-19-16"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">cnf_from_truth_table</span><span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="n">smallest</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
-<a id="__codelineno-19-17" name="__codelineno-19-17" href="#__codelineno-19-17"></a><span class="go">Cnf({Clause({-3, -2, -1}), Clause({1, 2}), Clause({1, 3}), Clause({2, 3})})</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">normal_form.truth_table</span><span class="w"> </span><span class="kn">import</span> <span class="n">TruthTable</span><span class="p">,</span> <span class="n">cnf_from_truth_table</span><span class="p">,</span> <span class="n">truth_table_from_rule</span>
+<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">table</span><span class="p">:</span> <span class="n">TruthTable</span> <span class="o">=</span> <span class="n">truth_table_from_rule</span><span class="p">(</span><span class="k">lambda</span> <span class="n">values</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="n">values</span><span class="o">.</span><span class="n">values</span><span class="p">())</span> <span class="o">==</span> <span class="mi">2</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>
+<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">table</span><span class="p">)</span>
+<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a><span class="go">1      2      3      value</span>
+<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a><span class="go">true   true   true   false</span>
+<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a><span class="go">true   true   false  true</span>
+<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a><span class="go">true   false  true   true</span>
+<a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a><span class="go">true   false  false  false</span>
+<a id="__codelineno-20-9" name="__codelineno-20-9" href="#__codelineno-20-9"></a><span class="go">false  true   true   true</span>
+<a id="__codelineno-20-10" name="__codelineno-20-10" href="#__codelineno-20-10"></a><span class="go">false  true   false  false</span>
+<a id="__codelineno-20-11" name="__codelineno-20-11" href="#__codelineno-20-11"></a><span class="go">false  false  true   false</span>
+<a id="__codelineno-20-12" name="__codelineno-20-12" href="#__codelineno-20-12"></a><span class="go">false  false  false  false</span>
+<a id="__codelineno-20-13" name="__codelineno-20-13" href="#__codelineno-20-13"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">exactly_two</span><span class="p">:</span> <span class="n">Cnf</span> <span class="o">=</span> <span class="n">cnf_from_truth_table</span><span class="p">(</span><span class="n">table</span><span class="p">)</span>
+<a id="__codelineno-20-14" name="__codelineno-20-14" href="#__codelineno-20-14"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">len</span><span class="p">(</span><span class="n">exactly_two</span><span class="p">)</span>
+<a id="__codelineno-20-15" name="__codelineno-20-15" href="#__codelineno-20-15"></a><span class="go">5</span>
+<a id="__codelineno-20-16" name="__codelineno-20-16" href="#__codelineno-20-16"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">cnf_from_truth_table</span><span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="n">smallest</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+<a id="__codelineno-20-17" name="__codelineno-20-17" href="#__codelineno-20-17"></a><span class="go">Cnf({Clause({-3, -2, -1}), Clause({1, 2}), Clause({1, 3}), Clause({2, 3})})</span>
 </code></pre></div>
 <p>The first CNF has <a href="../theory/#boolean-functions">one clause for each row that is false</a>. With
 <code>smallest=True</code> you get <a href="../smallest-cnfs/">as few clauses as possible</a>, for tables of up to 14
@@ -9716,19 +9752,19 @@ z
 <p>If you already have the values as a list, use
 <a href="../truth_table/#normal_form.truth_table.truth_table_from_values"><code>truth_table_from_values</code></a>. List
 them in the order of the rows above:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">normal_form.truth_table</span><span class="w"> </span><span class="kn">import</span> <span class="n">truth_table_from_values</span>
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">truth_table_from_values</span><span class="p">([</span><span class="kc">False</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="kc">False</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span> <span class="o">==</span> <span class="n">truth_table</span><span class="p">(</span><span class="n">exactly_one</span><span class="p">)</span>
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="go">True</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">normal_form.truth_table</span><span class="w"> </span><span class="kn">import</span> <span class="n">truth_table_from_values</span>
+<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">truth_table_from_values</span><span class="p">([</span><span class="kc">False</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="kc">False</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span> <span class="o">==</span> <span class="n">truth_table</span><span class="p">(</span><span class="n">exactly_one</span><span class="p">)</span>
+<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a><span class="go">True</span>
 </code></pre></div>
 <p>A table needs a value for every assignment, so a list that is too short or too long is an error.</p>
 <p>Tables also show where two CNFs differ. Pass the same variables for both, so that the rows match:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">at_least_one</span><span class="p">:</span> <span class="n">Cnf</span> <span class="o">=</span> <span class="n">cnf</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]])</span>
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">first</span><span class="p">:</span> <span class="n">TruthTable</span> <span class="o">=</span> <span class="n">truth_table</span><span class="p">(</span><span class="n">exactly_one</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span>
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">second</span><span class="p">:</span> <span class="n">TruthTable</span> <span class="o">=</span> <span class="n">truth_table</span><span class="p">(</span><span class="n">at_least_one</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span>
-<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a><span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="p">(</span><span class="n">assignment</span><span class="p">,</span> <span class="n">value</span><span class="p">),</span> <span class="n">other</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">first</span><span class="o">.</span><span class="n">rows</span><span class="p">(),</span> <span class="n">second</span><span class="o">.</span><span class="n">values</span><span class="p">):</span>
-<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a><span class="gp">... </span>    <span class="k">if</span> <span class="n">value</span> <span class="o">!=</span> <span class="n">other</span><span class="p">:</span>
-<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a><span class="gp">... </span>        <span class="nb">print</span><span class="p">(</span><span class="n">assignment</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="n">other</span><span class="p">)</span>
-<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a><span class="go">{1: &lt;Bool.TRUE: 'T'&gt;, 2: &lt;Bool.TRUE: 'T'&gt;} Bool.FALSE Bool.TRUE</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">at_least_one</span><span class="p">:</span> <span class="n">Cnf</span> <span class="o">=</span> <span class="n">cnf</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]])</span>
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">first</span><span class="p">:</span> <span class="n">TruthTable</span> <span class="o">=</span> <span class="n">truth_table</span><span class="p">(</span><span class="n">exactly_one</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span>
+<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">second</span><span class="p">:</span> <span class="n">TruthTable</span> <span class="o">=</span> <span class="n">truth_table</span><span class="p">(</span><span class="n">at_least_one</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span>
+<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a><span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="p">(</span><span class="n">assignment</span><span class="p">,</span> <span class="n">value</span><span class="p">),</span> <span class="n">other</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">first</span><span class="o">.</span><span class="n">rows</span><span class="p">(),</span> <span class="n">second</span><span class="o">.</span><span class="n">values</span><span class="p">):</span>
+<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a><span class="gp">... </span>    <span class="k">if</span> <span class="n">value</span> <span class="o">!=</span> <span class="n">other</span><span class="p">:</span>
+<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a><span class="gp">... </span>        <span class="nb">print</span><span class="p">(</span><span class="n">assignment</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="n">other</span><span class="p">)</span>
+<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a><span class="go">{1: &lt;Bool.TRUE: 'T'&gt;, 2: &lt;Bool.TRUE: 'T'&gt;} Bool.FALSE Bool.TRUE</span>
 </code></pre></div>
 <p>A table of <span class="arithmatex">\(n\)</span> variables has <span class="arithmatex">\(2^n\)</span> rows, so the limit is 20 variables. Printing shows only the first
 64 rows, and <a href="../truth_table/#normal_form.truth_table.TruthTable.rows"><code>rows</code></a> goes through all of
@@ -9738,13 +9774,13 @@ them.</p>
 into the other by renaming variables and flipping their signs.
 <a href="../isomorphism/#normal_form.isomorphism.isomorphic"><code>isomorphic</code></a> checks this. Here, swap variables 2 and 3, and
 then negate 1 and 3:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">normal_form</span><span class="w"> </span><span class="kn">import</span> <span class="n">isomorphism</span>
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">a</span><span class="p">:</span> <span class="n">Cnf</span> <span class="o">=</span> <span class="n">cnf</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">]])</span>
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">b</span><span class="p">:</span> <span class="n">Cnf</span> <span class="o">=</span> <span class="n">cnf</span><span class="p">([[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]])</span>
-<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">a</span> <span class="o">==</span> <span class="n">b</span>
-<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a><span class="go">False</span>
-<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">isomorphism</span><span class="o">.</span><span class="n">isomorphic</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span>
-<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a><span class="go">True</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">normal_form</span><span class="w"> </span><span class="kn">import</span> <span class="n">isomorphism</span>
+<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">a</span><span class="p">:</span> <span class="n">Cnf</span> <span class="o">=</span> <span class="n">cnf</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">]])</span>
+<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">b</span><span class="p">:</span> <span class="n">Cnf</span> <span class="o">=</span> <span class="n">cnf</span><span class="p">([[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]])</span>
+<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">a</span> <span class="o">==</span> <span class="n">b</span>
+<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a><span class="go">False</span>
+<a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">isomorphism</span><span class="o">.</span><span class="n">isomorphic</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span>
+<a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a><span class="go">True</span>
 </code></pre></div>
 <figure class="fig">
 <div class="plots">
@@ -11035,22 +11071,22 @@ z
 <p><a href="../isomorphism/#normal_form.isomorphism.canonical_form"><code>canonical_form</code></a> picks one CNF from each class of isomorphic
 CNFs, and <a href="../isomorphism/#normal_form.isomorphism.canonical_key"><code>canonical_key</code></a> gives it as bytes. Use them to
 remove duplicates:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">isomorphism</span><span class="o">.</span><span class="n">canonical_form</span><span class="p">(</span><span class="n">cnf</span><span class="p">([[</span><span class="o">-</span><span class="mi">5</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mi">7</span><span class="p">],</span> <span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">7</span><span class="p">]])))</span>
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a><span class="go">Cnf({Clause({-2}), Clause({-1}), Clause({1, 2})})</span>
-<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">len</span><span class="p">({</span><span class="n">isomorphism</span><span class="o">.</span><span class="n">canonical_key</span><span class="p">(</span><span class="n">f</span><span class="p">)</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">cnf</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">]]))})</span>
-<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a><span class="go">2</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">isomorphism</span><span class="o">.</span><span class="n">canonical_form</span><span class="p">(</span><span class="n">cnf</span><span class="p">([[</span><span class="o">-</span><span class="mi">5</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mi">7</span><span class="p">],</span> <span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">7</span><span class="p">]])))</span>
+<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a><span class="go">Cnf({Clause({-2}), Clause({-1}), Clause({1, 2})})</span>
+<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">len</span><span class="p">({</span><span class="n">isomorphism</span><span class="o">.</span><span class="n">canonical_key</span><span class="p">(</span><span class="n">f</span><span class="p">)</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">cnf</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">]]))})</span>
+<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="go">2</span>
 </code></pre></div>
 <p><a href="../isomorphism/#normal_form.isomorphism.first_form"><code>first_form</code></a> also picks one CNF from
 each class, by a rule that other programs can reproduce. Rename and flip the variables in
 every possible way, and write each result with <code>int_repr</code>. The first form is the result that
 comes first in sorted order. <code>first_form</code> returns that CNF and the number of symmetries:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">first</span><span class="p">:</span> <span class="n">Cnf</span>
-<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">count</span><span class="p">:</span> <span class="nb">int</span>
-<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">first</span><span class="p">,</span> <span class="n">count</span> <span class="o">=</span> <span class="n">isomorphism</span><span class="o">.</span><span class="n">first_form</span><span class="p">(</span><span class="n">cnf</span><span class="p">([[</span><span class="o">-</span><span class="mi">5</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mi">7</span><span class="p">],</span> <span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">7</span><span class="p">]]))</span>
-<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">first</span><span class="p">)</span>
-<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a><span class="go">Cnf({Clause({-2}), Clause({-1}), Clause({1, 2})})</span>
-<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">count</span>
-<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a><span class="go">2</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">first</span><span class="p">:</span> <span class="n">Cnf</span>
+<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">count</span><span class="p">:</span> <span class="nb">int</span>
+<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">first</span><span class="p">,</span> <span class="n">count</span> <span class="o">=</span> <span class="n">isomorphism</span><span class="o">.</span><span class="n">first_form</span><span class="p">(</span><span class="n">cnf</span><span class="p">([[</span><span class="o">-</span><span class="mi">5</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mi">7</span><span class="p">],</span> <span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">7</span><span class="p">]]))</span>
+<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">first</span><span class="p">)</span>
+<a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a><span class="go">Cnf({Clause({-2}), Clause({-1}), Clause({1, 2})})</span>
+<a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">count</span>
+<a id="__codelineno-25-7" name="__codelineno-25-7" href="#__codelineno-25-7"></a><span class="go">2</span>
 </code></pre></div>
 <p>Use <a href="../isomorphism/#normal_form.isomorphism.first_forms"><code>first_forms</code></a> for many CNFs. To list
 the first form of every class, use
@@ -11060,20 +11096,20 @@ variables.</p>
 <p><a href="../isomorphism/#normal_form.isomorphism.automorphisms"><code>automorphisms</code></a> lists the symmetries of a CNF: the ways to
 rename and flip its variables that leave it unchanged. This one has two, because its variables
 can be swapped:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">symmetries</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">isomorphism</span><span class="o">.</span><span class="n">automorphisms</span><span class="p">(</span><span class="n">cnf</span><span class="p">([[</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">]])))</span>
-<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">sorted</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">symmetry</span><span class="o">.</span><span class="n">items</span><span class="p">())</span> <span class="k">for</span> <span class="n">symmetry</span> <span class="ow">in</span> <span class="n">symmetries</span><span class="p">)</span>
-<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a><span class="go">[[(1, 1), (2, 2)], [(1, 2), (2, 1)]]</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">symmetries</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">isomorphism</span><span class="o">.</span><span class="n">automorphisms</span><span class="p">(</span><span class="n">cnf</span><span class="p">([[</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">]])))</span>
+<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">sorted</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">symmetry</span><span class="o">.</span><span class="n">items</span><span class="p">())</span> <span class="k">for</span> <span class="n">symmetry</span> <span class="ow">in</span> <span class="n">symmetries</span><span class="p">)</span>
+<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a><span class="go">[[(1, 1), (2, 2)], [(1, 2), (2, 1)]]</span>
 </code></pre></div>
 <p><a href="../isomorphism/#normal_form.isomorphism.enumerate_cnfs"><code>enumerate_cnfs</code></a> lists every CNF on a number of variables,
 one from each class. You can fix the size of its clauses (<code>k</code>), or limit it
 (<code>max_clause_size</code>). You can also limit their number (<code>max_clauses</code>), or ask only for the
 minimally unsatisfiable CNFs. Those are unsatisfiable, but removing any clause makes them
 satisfiable. There are three of them on two variables:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">isomorphism</span><span class="o">.</span><span class="n">enumerate_cnfs</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">minimally_unsat</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
-<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a><span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
-<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a><span class="go">Cnf({Clause({-2}), Clause({-1}), Clause({1, 2})})</span>
-<a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a><span class="go">Cnf({Clause({-2}), Clause({-1, 2}), Clause({1, 2})})</span>
-<a id="__codelineno-26-5" name="__codelineno-26-5" href="#__codelineno-26-5"></a><span class="go">Cnf({Clause({-2, -1}), Clause({-2, 1}), Clause({-1, 2}), Clause({1, 2})})</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">isomorphism</span><span class="o">.</span><span class="n">enumerate_cnfs</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">minimally_unsat</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a><span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a><span class="go">Cnf({Clause({-2}), Clause({-1}), Clause({1, 2})})</span>
+<a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a><span class="go">Cnf({Clause({-2}), Clause({-1, 2}), Clause({1, 2})})</span>
+<a id="__codelineno-27-5" name="__codelineno-27-5" href="#__codelineno-27-5"></a><span class="go">Cnf({Clause({-2, -1}), Clause({-2, 1}), Clause({-1, 2}), Clause({1, 2})})</span>
 </code></pre></div>
 <p><a href="../counting/#minimally-unsatisfiable-cnfs">Counting CNFs</a> has plots of these three.</p>
 <p>The lists grow quickly. There are 39 minimally unsatisfiable CNFs on three variables, and 42,220
@@ -11102,12 +11138,12 @@ has more counts, with proofs.</p>
   <a href="../theory/#truth-assignments-and-satisfiability">equivalent</a> can have different canonical
   forms:</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">c</span><span class="p">:</span> <span class="n">Cnf</span> <span class="o">=</span> <span class="n">cnf</span><span class="p">([[</span><span class="mi">1</span><span class="p">]])</span>
-<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">d</span><span class="p">:</span> <span class="n">Cnf</span> <span class="o">=</span> <span class="n">cnf</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">]])</span>
-<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">oracle</span><span class="o">.</span><span class="n">equivalent</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span>
-<a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a><span class="go">True</span>
-<a id="__codelineno-27-5" name="__codelineno-27-5" href="#__codelineno-27-5"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">isomorphism</span><span class="o">.</span><span class="n">isomorphic</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span>
-<a id="__codelineno-27-6" name="__codelineno-27-6" href="#__codelineno-27-6"></a><span class="go">False</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">c</span><span class="p">:</span> <span class="n">Cnf</span> <span class="o">=</span> <span class="n">cnf</span><span class="p">([[</span><span class="mi">1</span><span class="p">]])</span>
+<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">d</span><span class="p">:</span> <span class="n">Cnf</span> <span class="o">=</span> <span class="n">cnf</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">]])</span>
+<a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">oracle</span><span class="o">.</span><span class="n">equivalent</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span>
+<a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a><span class="go">True</span>
+<a id="__codelineno-28-5" name="__codelineno-28-5" href="#__codelineno-28-5"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">isomorphism</span><span class="o">.</span><span class="n">isomorphic</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span>
+<a id="__codelineno-28-6" name="__codelineno-28-6" href="#__codelineno-28-6"></a><span class="go">False</span>
 </code></pre></div>
 <p>If you want to ignore such differences, <a href="#simplify">simplify</a> both CNFs first. That removes some
 of them, but not all, because equivalent CNFs can still be different after they are simplified.</p>
@@ -11131,7 +11167,7 @@ of them, but not all, because equivalent CNFs can still be different after they 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 27, 2026 23:38:03 UTC">December 27, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 30, 2026 16:24:25 UTC">December 30, 2026</span>
   </span>
 
     
