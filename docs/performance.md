@@ -53,6 +53,7 @@ request. If you see a warning, run the comparison again on your own machine.
 | `test_bench_isomorphism.py` ([`isomorphism`](isomorphism.md)) | `canonical_form` and `first_forms` on random 3-SAT Cnfs, and listing the minimally unsatisfiable 3-CNFs on 4 variables |
 | `test_bench_minimization.py` ([`minimization`](minimization.md)) | a smallest CNF for random Boolean functions and for random 3-CNFs, and for all functions of 3 variables |
 | `test_bench_prop.py` ([`prop`](prop.md)) | growth of `cnf_and_cnf`, `cnf_or_cnf` and `neg_cnf` |
+| `test_bench_saturation.py` ([`sat`](sat.md)) | checking whether a CNF is minimally unsatisfiable, and whether it is saturated |
 | `test_bench_sat.py` ([`sat`](sat.md)) | the brute-force solver as the number of variables grows, PySAT, MiniSat and z3 side by side (and PySAT without normal-form), and [DIMACS](dimacs.md) conversion |
 | `test_bench_unsat_core.py` ([`sat`](sat.md)) | finding a minimal unsatisfiable core, and a smallest one |
 
