@@ -1359,7 +1359,7 @@ wheels = [
 
 [[package]]
 name = "normal-form"
-version = "0.7.18"
+version = "0.7.19"
 source = { editable = "." }
 default-groups = ["dev", "docs"]
 dependencies = [
