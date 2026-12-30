@@ -352,6 +352,26 @@ simplification. Both searches use PySAT, whichever function found that the CNF i
 Checking satisfiability does not look for a core, so you pay for it only when you call
 `unsat_core`. Each call searches again.
 
+## Check whether an unsatisfiable CNF is minimal or saturated
+
+A CNF is *minimally unsatisfiable* if it is unsatisfiable, and deleting any one of its clauses
+makes it satisfiable. It is *saturated* if it is minimally unsatisfiable, and adding a literal to
+any one of its clauses makes it satisfiable. The literal is of a variable that the CNF has and the
+clause doesn't.
+
+```pycon
+>>> from normal_form.sat import is_minimally_unsat, is_saturated
+>>> chain: Cnf = cnf([[1], [-1, 2], [-2]])
+>>> is_minimally_unsat(chain), is_saturated(chain)
+(True, False)
+>>> is_saturated(cnf([[1], [-1, 2], [-1, -2]]))
+True
+
+```
+
+The chain is not saturated, because adding $\neg a$ to its last clause leaves it
+unsatisfiable. Here $a$ is variable 1.
+
 ## Check the results
 
 [`normal_form.oracle`](oracle.md) checks answers without using a solver. [`is_model`](oracle.md#normal_form.oracle.is_model) tells you

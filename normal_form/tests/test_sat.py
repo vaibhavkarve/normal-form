@@ -18,6 +18,7 @@ from normal_form import oracle
 from normal_form.cnf import (
     TRUE_CNF,
     Bool,
+    Clause,
     Cnf,
     assign,
     cnf,
@@ -39,6 +40,8 @@ from normal_form.sat import (
     cnf_variables,
     cnf_z3_satcheck,
     generate_assignments,
+    is_minimally_unsat,
+    is_saturated,
     minisat_executable,
     model_to_assignment,
 )
@@ -547,3 +550,58 @@ def test_minisat_other_exit_codes_are_errors(
 
 def test_cnf_from_dimacs_skips_blank_lines() -> None:
     assert cnf_from_dimacs("p cnf 2 2\n\n1 0\n   \n2 0\n") == cnf([[1], [2]])
+
+
+def unsat_by_trial(cnf_instance: Cnf) -> bool:
+    return not cnf_bruteforce_satcheck(cnf_instance, progress=False)
+
+
+def minimal_by_definition(cnf_instance: Cnf) -> bool:
+    """Delete each Clause in turn."""
+    return unsat_by_trial(cnf_instance) and all(
+        len(cnf_instance) == 1 or not unsat_by_trial(Cnf(cnf_instance - {deleted}))
+        for deleted in cnf_instance
+    )
+
+
+def saturated_by_definition(cnf_instance: Cnf) -> bool:
+    """Add to each Clause each literal of a Variable it lacks, a new Variable included."""
+    variables: frozenset[int] = cnf_variables(cnf_instance)
+    new: int = 1 + max(variables, default=0)
+    return unsat_by_trial(cnf_instance) and not any(
+        unsat_by_trial(Cnf((cnf_instance - {old}) | {Clause(old | {sign * added})}))
+        for old in cnf_instance
+        for added in (variables | {new}) - {abs(x) for x in old if isinstance(x, int)}
+        for sign in (1, -1)
+    )
+
+
+# Each example compares with a definition that solves many Cnfs by trial and error.
+@settings(deadline=None)
+@given(x=cnfs(lits_up_to(3), max_clause_size=3, max_clauses=8))
+@example(x=cnf([[1], [-1]]))
+@example(x=cnf([[1], [-1, 2], [-1, -2]]))
+@example(x=cnf([[1], [-1], [2]]))
+@example(x=cnf([[Bool.FALSE]]))
+@example(x=cnf([[Bool.TRUE], [Bool.FALSE]]))
+def test_minimal_and_saturated_agree_with_their_definitions(x: Cnf) -> None:
+    assert is_minimally_unsat(x) == minimal_by_definition(x)
+    assert is_saturated(x) == saturated_by_definition(x)
+
+
+@pytest.mark.parametrize(
+    ("clauses", "minimal", "saturated"),
+    [
+        ([[1], [-1]], True, True),
+        ([[1], [-1, 2], [-2]], True, False),
+        ([[1], [-1, 2], [-1, -2]], True, True),
+        ([[1], [-1], [2]], False, False),
+        ([[1, 2], [-1]], False, False),
+        ([[Bool.FALSE]], True, True),
+    ],
+)
+def test_minimal_and_saturated_examples(
+    clauses: list[list[int | Bool]], minimal: bool, saturated: bool
+) -> None:
+    assert is_minimally_unsat(cnf(clauses)) == minimal
+    assert is_saturated(cnf(clauses)) == saturated

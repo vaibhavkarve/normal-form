@@ -238,6 +238,93 @@ def _smallest_core(switched: list[list[int]], switches: list[int]) -> list[int]:
         return [switches[position - 1] for position in optux.compute()]
 
 
+# Minimal and Saturated Unsatisfiable Cnfs
+# ========================================
+
+
+def _check_clauses(cnf_instance: Cnf, *, saturated: bool) -> bool:
+    """Whether each Clause of an unsatisfiable Cnf is needed, and can't be lengthened.
+
+    An assignment that falsifies only one Clause shows that the Cnf needs that Clause. A
+    Clause can be lengthened, leaving the Cnf unsatisfiable, exactly if some Variable that
+    it lacks has only one value among those assignments.
+
+    Args:
+       cnf_instance: any Cnf.
+       saturated: whether the Cnf must be saturated too, and not only minimal.
+
+    Return:
+       Whether the Cnf is minimally unsatisfiable, or saturated.
+    """
+    variables: list[int] = sorted(cnf_variables(cnf_instance))
+    first_switch: int = 1 + max(variables, default=0)
+    clauses: list[Clause] = sorted(cnf_instance, key=sorted_values)
+    switches: list[int] = list(range(first_switch, first_switch + len(clauses)))
+    # A Clause that holds TRUE is left out: turning it off changes nothing.
+    switched: list[list[int]] = [
+        [-switch, *(literal for literal in clause_ if isinstance(literal, int))]
+        for switch, clause_ in zip(switches, clauses, strict=True)
+        if TRUE_LIT not in clause_
+    ]
+    with Solver(name='minisat22', bootstrap_with=switched) as solver:
+        if solver.solve(assumptions=switches):
+            return False
+        for switch, clause_ in zip(switches, clauses, strict=True):
+            others: list[int] = [-switch, *(other for other in switches if other != switch)]
+            if not solver.solve(assumptions=others):
+                return False
+            if not saturated:
+                continue
+            seen: set[int] = set(solver.get_model() or [])
+            present: set[int] = {abs(x) for x in clause_ if isinstance(x, int)}
+            for variable_ in variables:
+                if variable_ in present:
+                    continue
+                for literal in (variable_, -variable_):
+                    if literal in seen:
+                        continue
+                    if not solver.solve(assumptions=[*others, literal]):
+                        return False
+                    seen.update(solver.get_model() or [])
+    return True
+
+
+def is_minimally_unsat(cnf_instance: Cnf) -> bool:
+    """Whether a Cnf is minimally unsatisfiable.
+
+    Such a Cnf is unsatisfiable, and becomes satisfiable if any one of its Clauses is
+    deleted. The Cnf is taken as it is, without reducing it first, so a Cnf with a
+    redundant Clause is not minimal. Uses PySAT.
+
+    Args:
+       cnf_instance: any Cnf.
+
+    Return:
+       ``True`` if the Cnf is unsatisfiable and it needs each of its Clauses.
+    """
+    return _check_clauses(cnf_instance, saturated=False)
+
+
+def is_saturated(cnf_instance: Cnf) -> bool:
+    """Whether a Cnf is saturated minimally unsatisfiable.
+
+    Such a Cnf is minimally unsatisfiable, and becomes satisfiable if a literal is added to
+    any one of its Clauses. The literal is on a Variable that the Cnf has and the Clause
+    doesn't.
+
+    A new Variable in a Clause of a minimally unsatisfiable Cnf always gives a satisfiable
+    Cnf, so allowing new Variables too would not change the answer. Uses PySAT.
+
+    Args:
+       cnf_instance: any Cnf.
+
+    Return:
+       ``True`` if the Cnf is minimally unsatisfiable and no Clause of it can be
+       lengthened.
+    """
+    return _check_clauses(cnf_instance, saturated=True)
+
+
 # Functions for Checking Satisfiability of Cnfs
 # =============================================
 
